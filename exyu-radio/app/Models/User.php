@@ -41,6 +41,11 @@ class User extends Authenticatable
         return $this->belongsToMany(Role::class);
     }
 
+    public function articles(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Article::class, 'author_id');
+    }
+
     public function avatar(): BelongsTo
     {
         return $this->belongsTo(Media::class, 'avatar_media_id');

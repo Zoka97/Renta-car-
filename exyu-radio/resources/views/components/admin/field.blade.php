@@ -82,7 +82,7 @@
                     <template x-for="m in items" :key="'h'+m.id"><input type="hidden" name="{{ $name }}[]" :value="m.id"></template>
                     <div x-ref="list" class="grid grid-cols-4 gap-2 sm:grid-cols-6">
                         <template x-for="(m, i) in items" :key="m.id">
-                            <div class="group relative aspect-square cursor-move overflow-hidden rounded-lg border border-line bg-black/40">
+                            <div class="m-item group relative aspect-square cursor-move overflow-hidden rounded-lg border border-line bg-black/40">
                                 <img :src="m.thumb || m.url" class="h-full w-full object-cover" alt="">
                                 <button type="button" @click="remove(i)" class="absolute right-1 top-1 hidden h-6 w-6 rounded bg-black/80 text-xs group-hover:block">✕</button>
                             </div>

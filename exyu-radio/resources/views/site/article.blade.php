@@ -1,4 +1,7 @@
 <x-layouts.site>
+    @if ($preview ?? false)
+        <div class="sticky top-[72px] z-40 bg-teal px-4 py-2 text-center text-sm font-semibold text-black">{{ __('PREGLED – ova verzija možda još nije objavljena') }}</div>
+    @endif
     <article class="pb-10">
         <header class="container-x max-w-4xl pt-8 pb-8 text-center">
             <div class="mb-4 flex flex-wrap justify-center gap-2">

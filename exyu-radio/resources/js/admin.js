@@ -4,6 +4,12 @@ import Sortable from 'sortablejs';
 
 const csrf = () => document.querySelector('meta[name="csrf-token"]')?.content;
 const uid = () => Math.random().toString(16).slice(2, 14);
+/* Sortable moves DOM nodes itself; put the node back so Alpine's x-for re-renders from the reordered array. */
+const revertDom = (el, e, sel) => {
+    e.item.remove();
+    const ref = [...el.querySelectorAll(`:scope > ${sel}`)][e.oldIndex] || null;
+    el.insertBefore(e.item, ref);
+};
 
 /* ---------------- Media library picker (global modal) ---------------- */
 Alpine.store('media', {
@@ -41,7 +47,10 @@ Alpine.data('mediaField', (initial = null, multiple = false) => ({
     remove(i) { this.items.splice(i, 1); this.$dispatch('media-changed'); },
     get ids() { return this.items.map((i) => i.id); },
     init() {
-        if (this.multiple && this.$refs.list) Sortable.create(this.$refs.list, { animation: 150, onEnd: (e) => { const m = this.items.splice(e.oldIndex, 1)[0]; this.items.splice(e.newIndex, 0, m); } });
+        if (this.multiple && this.$refs.list) {
+            const el = this.$refs.list;
+            Sortable.create(el, { animation: 150, draggable: '.m-item', onEnd: (e) => { if (e.oldIndex === e.newIndex) return; revertDom(el, e, '.m-item'); const m = this.items.splice(e.oldIndex, 1)[0]; this.items.splice(e.newIndex, 0, m); } });
+        }
     },
 }));
 
@@ -80,15 +89,16 @@ Alpine.data('pageBuilder', (initial = {}, locales = ['sr']) => ({
         this.$watch('locale', () => this.$nextTick(() => this.bindSortable()));
     },
     bindSortable() {
-        const el = this.$refs['list_' + this.locale];
+        const el = this.$el.querySelector(`[data-list="${this.locale}"]`);
         if (!el || el._sortable) return;
         el._sortable = Sortable.create(el, {
-            handle: '.drag-handle', animation: 150,
+            handle: '.drag-handle', draggable: '.pb-block', animation: 150,
             onEnd: (e) => {
+                if (e.oldIndex === e.newIndex) return;
+                revertDom(el, e, '.pb-block');
                 const list = this.blocks[this.locale];
                 const moved = list.splice(e.oldIndex, 1)[0];
                 list.splice(e.newIndex, 0, moved);
-                this.blocks[this.locale] = [...list];
                 this.$dispatch('content-changed');
             },
         });
@@ -138,7 +148,7 @@ Alpine.data('menuBuilder', (initial = [], locales = ['sr']) => ({
 
 /* ---------------- Autosave for content editors ---------------- */
 Alpine.data('autosave', (url, seconds = 30) => ({
-    dirty: false, status: '', timer: null,
+    dirty: false, saveMsg: '', timer: null,
     init() {
         if (!url) return;
         this.$el.addEventListener('input', () => (this.dirty = true));
@@ -151,13 +161,13 @@ Alpine.data('autosave', (url, seconds = 30) => ({
         if (!this.dirty) return;
         const fd = new FormData(this.$el);
         fd.delete('_method');
-        this.status = 'Automatsko čuvanje…';
+        this.saveMsg = 'Automatsko čuvanje…';
         try {
             const r = await fetch(url, { method: 'POST', body: fd, headers: { Accept: 'application/json' } });
             const d = await r.json();
-            this.status = r.ok ? `Nacrt automatski sačuvan u ${d.time}` : 'Autosave nije uspeo';
+            this.saveMsg = r.ok ? `Nacrt automatski sačuvan u ${d.time}` : 'Autosave nije uspeo';
             if (r.ok) this.dirty = false;
-        } catch (e) { this.status = 'Autosave nije uspeo (veza)'; }
+        } catch (e) { this.saveMsg = 'Autosave nije uspeo (veza)'; }
     },
     destroy() { clearInterval(this.timer); },
 }));

@@ -36,7 +36,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         // Content
         Route::middleware('can:pages.manage')->group(function () {
-            Route::resource('pages', Admin\PageController::class)->except('show');
+            Route::resource('pages', Admin\PageController::class)->except('show')->withTrashed(['destroy']);
+            Route::post('pages/{id}/untrash', [Admin\PageController::class, 'untrash'])->name('pages.untrash');
             Route::post('pages/{page}/autosave', [Admin\PageController::class, 'autosave'])->name('pages.autosave');
             Route::get('pages/{page}/revisions', [Admin\PageController::class, 'revisions'])->name('pages.revisions');
             Route::post('pages/{page}/revisions/{revision}', [Admin\PageController::class, 'restore'])->name('pages.restore');
@@ -44,7 +45,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::get('pages/{page}/preview/{locale}', [Admin\PageController::class, 'preview'])->name('pages.preview');
         });
         Route::group([], function () { // permission checked in ArticleController (manage or manage_own)
-            Route::resource('articles', Admin\ArticleController::class)->except('show');
+            Route::resource('articles', Admin\ArticleController::class)->except('show')->withTrashed(['destroy']);
+            Route::post('articles/{id}/untrash', [Admin\ArticleController::class, 'untrash'])->name('articles.untrash');
             Route::post('articles/{article}/autosave', [Admin\ArticleController::class, 'autosave'])->name('articles.autosave');
             Route::get('articles/{article}/revisions', [Admin\ArticleController::class, 'revisions'])->name('articles.revisions');
             Route::post('articles/{article}/revisions/{revision}', [Admin\ArticleController::class, 'restore'])->name('articles.restore');
