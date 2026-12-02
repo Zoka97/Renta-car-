@@ -1,7 +1,6 @@
 <x-admin.layout :title="$title">
     <x-slot:actions>
         @if (Route::has("admin.$route.create"))<a href="{{ route("admin.$route.create") }}" class="a-btn a-btn-primary">+ Novi unos</a>@endif
-        @yield('extra-actions')
         @isset($extraActions){!! $extraActions !!}@endisset
     </x-slot:actions>
     <div class="a-card">

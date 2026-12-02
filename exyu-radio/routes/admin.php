@@ -84,8 +84,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::post('homepage/{section}/toggle', [Admin\HomeSectionController::class, 'toggle'])->name('homepage.toggle');
             Route::delete('homepage/{section}', [Admin\HomeSectionController::class, 'destroy'])->name('homepage.destroy');
         });
-        Route::get('settings/{group?}', [Admin\SettingController::class, 'edit'])->name('settings.edit')->middleware('can:settings.manage');
-        Route::put('settings/{group}', [Admin\SettingController::class, 'update'])->name('settings.update')->middleware('can:settings.manage');
+        // settings.manage for all groups; SEO managers may edit the "seo" group (checked in the controller)
+        Route::get('settings/{group?}', [Admin\SettingController::class, 'edit'])->name('settings.edit');
+        Route::put('settings/{group}', [Admin\SettingController::class, 'update'])->name('settings.update');
         Route::post('settings-mail-test', [Admin\SettingController::class, 'testMail'])->name('settings.mail-test')->middleware('can:settings.manage');
         Route::get('translations', [Admin\TranslationController::class, 'index'])->name('translations.index')->middleware('can:translations.manage');
         Route::put('translations', [Admin\TranslationController::class, 'update'])->name('translations.update')->middleware('can:translations.manage');
@@ -153,7 +154,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
         });
 
         // SEO
-        Route::get('seo', [Admin\SeoController::class, 'index'])->name('seo.index')->middleware('can:seo.manage');
+        Route::middleware('can:seo.manage')->group(function () {
+            Route::get('seo', [Admin\SeoController::class, 'index'])->name('seo.index');
+            Route::get('seo/{type}/{id}', [Admin\SeoController::class, 'edit'])->name('seo.edit')->where('type', 'page|article|category');
+            Route::put('seo/{type}/{id}', [Admin\SeoController::class, 'update'])->name('seo.update')->where('type', 'page|article|category');
+        });
         Route::middleware('can:redirects.manage')->group(function () {
             Route::resource('redirects', Admin\RedirectController::class)->except('show');
             Route::get('not-found', [Admin\NotFoundController::class, 'index'])->name('not-found.index');

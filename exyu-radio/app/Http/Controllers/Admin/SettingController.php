@@ -13,10 +13,17 @@ class SettingController extends Controller
     public function edit(?string $group = null)
     {
         $schema = config('exyu_settings');
-        $group ??= array_key_first($schema);
+        $group ??= auth()->user()->hasPermission('settings.manage') ? array_key_first($schema) : 'seo';
         abort_unless(isset($schema[$group]), 404);
+        $this->authorizeGroup($group);
 
         return view('admin.settings.edit', ['schema' => $schema, 'group' => $group, 'fields' => $schema[$group]['fields']]);
+    }
+
+    private function authorizeGroup(string $group): void
+    {
+        $u = auth()->user();
+        abort_unless($u->hasPermission('settings.manage') || ($group === 'seo' && $u->hasPermission('seo.manage')), 403);
     }
 
     private function rule(array $f): array
@@ -39,6 +46,7 @@ class SettingController extends Controller
     {
         $schema = config("exyu_settings.$group");
         abort_unless($schema, 404);
+        $this->authorizeGroup($group);
         $rules = [];
         $names = [];
         foreach ($schema['fields'] as $key => $f) {

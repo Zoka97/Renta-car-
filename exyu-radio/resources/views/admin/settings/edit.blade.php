@@ -1,6 +1,7 @@
 <x-admin.layout title="Globalna podešavanja">
     <div class="mb-5 flex flex-wrap gap-1">
         @foreach ($schema as $g => $def)
+            @continue(! auth()->user()->hasPermission('settings.manage') && $g !== 'seo')
             <a href="{{ route('admin.settings.edit', $g) }}" class="tab" aria-selected="{{ $g === $group ? 'true' : 'false' }}">{{ $def['label'] }}</a>
         @endforeach
     </div>

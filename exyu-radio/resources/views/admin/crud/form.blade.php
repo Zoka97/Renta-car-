@@ -23,4 +23,5 @@
             @isset($sidebar)@include($sidebar)@endisset
         </aside>
     </form>
+    @stack('outside')
 </x-admin.layout>

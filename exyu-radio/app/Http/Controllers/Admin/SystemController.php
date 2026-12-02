@@ -1,0 +1,76 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Services\SystemCheck;
+use App\Services\Updater;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+
+class SystemController extends Controller
+{
+    public function __construct(private Updater $updater) {}
+
+    public function index(SystemCheck $check)
+    {
+        $logFile = storage_path('logs/laravel.log');
+        $tail = is_file($logFile) ? $this->tail($logFile, 60) : '';
+
+        return view('admin.system.index', [
+            'env' => $this->updater->environment(),
+            'pending' => rescue(fn () => $this->updater->pendingMigrations(), ['(greška pri čitanju migracija)'], false),
+            'checks' => $check->all(),
+            'cron' => cache('exyu:schedule_last_run'),
+            'log' => $tail,
+            'protected' => Updater::PROTECTED,
+        ]);
+    }
+
+    public function migrate()
+    {
+        try {
+            $out = $this->updater->migrate();
+        } catch (\Throwable $e) {
+            return back()->with('error', 'Migracije nisu uspele: '.$e->getMessage());
+        }
+
+        return back()->with('success', 'Migracije su izvršene. '.trim(strip_tags($out)));
+    }
+
+    public function clearCache()
+    {
+        $this->updater->clearCaches();
+
+        return back()->with('success', 'Keš je obrisan.');
+    }
+
+    public function update(Request $request)
+    {
+        $request->validate(['package' => 'required|file|mimes:zip|max:204800', 'password' => 'required|string']);
+        if (! Hash::check($request->input('password'), $request->user()->password)) {
+            return back()->with('error', 'Pogrešna lozinka.');
+        }
+        $path = $request->file('package')->getRealPath();
+        try {
+            $r = $this->updater->apply($path, auth()->id());
+        } catch (\Throwable $e) {
+            report($e);
+
+            return back()->with('error', 'Ažuriranje nije uspelo: '.$e->getMessage());
+        }
+
+        return back()->with('success', "Sistem je ažuriran na verziju {$r['version']} ({$r['files']} fajlova). Backup baze pre ažuriranja: {$r['backup']}.");
+    }
+
+    private function tail(string $file, int $lines): string
+    {
+        $size = filesize($file);
+        $fh = fopen($file, 'r');
+        fseek($fh, max(0, $size - 40000));
+        $data = stream_get_contents($fh);
+        fclose($fh);
+
+        return implode("\n", array_slice(explode("\n", $data), -$lines));
+    }
+}

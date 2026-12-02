@@ -1,0 +1,166 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Models\Album;
+use App\Models\Artist;
+use App\Models\Genre;
+use App\Models\Track;
+use App\Models\TrackHistory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
+
+class TrackController extends CrudController
+{
+    protected string $model = Track::class;
+
+    protected string $route = 'tracks';
+
+    protected string $title = 'Pesme (muzička arhiva)';
+
+    protected string $singular = 'pesma';
+
+    protected array $searchable = ['title'];
+
+    protected ?array $slug = ['field' => 'slug', 'from' => 'title'];
+
+    protected function fields(?Model $item): array
+    {
+        return [
+            ['name' => 'title', 'label' => 'Naziv pesme', 'required' => true, 'rules' => 'required|string|max:200'],
+            ['name' => 'artist_id', 'label' => 'Izvođač', 'type' => 'select', 'required' => true, 'options' => Artist::orderBy('name')->pluck('name', 'id')->all(), 'rules' => 'required|exists:artists,id', 'span' => '',
+                'help' => 'Nema izvođača na listi? Dodajte ga u Radio → Izvođači.'],
+            ['name' => 'album_id', 'label' => 'Album', 'type' => 'select', 'options' => Album::with('artist')->orderBy('title')->get()->mapWithKeys(fn ($a) => [$a->id => $a->title.' – '.$a->artist?->name])->all(), 'rules' => 'nullable|exists:albums,id', 'span' => ''],
+            ['name' => 'genre_id', 'label' => 'Žanr', 'type' => 'select', 'options' => Genre::all()->mapWithKeys(fn ($g) => [$g->id => $g->t('name')])->all(), 'rules' => 'nullable|exists:genres,id', 'span' => ''],
+            ['name' => 'release_year', 'label' => 'Godina izdanja', 'type' => 'number', 'rules' => 'nullable|integer|min:1900|max:2100', 'span' => ''],
+            ['name' => 'duration', 'label' => 'Trajanje (mm:ss)', 'virtual' => true, 'rules' => ['nullable', 'regex:/^\d{1,3}:[0-5]\d$/'], 'span' => '',
+                'value' => $item?->duration_seconds ? sprintf('%d:%02d', intdiv($item->duration_seconds, 60), $item->duration_seconds % 60) : ''],
+            ['name' => 'slug', 'label' => 'URL (slug) – prazno = automatski', 'rules' => 'nullable|string|max:220', 'span' => ''],
+            ['name' => 'cover_media_id', 'label' => 'Omot (prazno = omot albuma)', 'type' => 'media', 'rules' => 'nullable|exists:media,id'],
+            ['name' => 'is_votable', 'label' => 'Uključena u glasanje za top listu', 'type' => 'checkbox'],
+        ];
+    }
+
+    protected function columns(): array
+    {
+        return ['title' => 'Pesma', 'artist' => 'Izvođač', 'album' => 'Album', 'release_year' => 'God.', 'dur' => 'Trajanje', 'play_count' => 'Emitovano', 'is_votable' => 'Glasanje'];
+    }
+
+    protected function query(Request $request): \Illuminate\Database\Eloquent\Builder
+    {
+        $q = Track::query()->with('artist', 'album');
+        if ($t = trim((string) $request->query('q'))) {
+            $q->where(fn ($w) => $w->where('title', 'like', "%$t%")->orWhereHas('artist', fn ($a) => $a->where('name', 'like', "%$t%"))->orWhereHas('album', fn ($a) => $a->where('title', 'like', "%$t%")));
+        }
+
+        return $q->when($request->query('votable') !== null && $request->query('votable') !== '', fn ($q) => $q->where('is_votable', $request->boolean('votable')))
+            ->when($request->query('artist'), fn ($q, $a) => $q->where('artist_id', $a))
+            ->orderBy($request->query('sort') === 'plays' ? 'play_count' : 'id', 'desc');
+    }
+
+    protected function filters(Request $request): array
+    {
+        return [
+            'votable' => ['label' => 'Glasanje', 'options' => ['1' => 'U glasanju', '0' => 'Nije u glasanju']],
+            'sort' => ['label' => 'Sortiranje', 'options' => ['plays' => 'Najviše emitovane']],
+        ];
+    }
+
+    protected function column(Model $item, string $key): mixed
+    {
+        return match ($key) {
+            'artist' => e($item->artist?->name),
+            'album' => e($item->album?->title ?? '—'),
+            'dur' => e($item->durationLabel() ?? '—'),
+            default => parent::column($item, $key),
+        };
+    }
+
+    protected function fillData(Model $item, array $data, Request $request): void
+    {
+        parent::fillData($item, $data, $request);
+        $d = $request->input('duration');
+        $item->duration_seconds = $d ? ((int) explode(':', $d)[0] * 60 + (int) explode(':', $d)[1]) : null;
+    }
+
+    protected function viewData(?Model $item): array
+    {
+        return ['sidebar' => 'admin.tracks.sidebar', 'history' => $item ? TrackHistory::where('track_id', $item->id)->latest('played_at')->limit(10)->get() : collect()];
+    }
+
+    public function index(Request $request)
+    {
+        $view = parent::index($request);
+
+        return $view->with('extraActions', view('admin.tracks.import')->render());
+    }
+
+    /** CSV import: artist;title;album;year;duration(mm:ss);genre — creates missing artists/albums. */
+    public function import(Request $request)
+    {
+        $request->validate(['csv' => 'required|file|mimes:csv,txt|max:5120']);
+        $fh = fopen($request->file('csv')->getRealPath(), 'r');
+        $first = fgets($fh);
+        $delim = substr_count($first, ';') >= substr_count($first, ',') ? ';' : ',';
+        rewind($fh);
+        $created = $skipped = 0;
+        $line = 0;
+        while (($row = fgetcsv($fh, 0, $delim)) !== false) {
+            $line++;
+            $row = array_map(fn ($v) => trim(preg_replace('/^\xEF\xBB\xBF/', '', (string) $v)), $row);
+            if ($line === 1 && in_array(mb_strtolower($row[0] ?? ''), ['artist', 'izvođač', 'izvodjac', 'izvodjač'], true)) {
+                continue;
+            }
+            [$artistName, $title] = [$row[0] ?? '', $row[1] ?? ''];
+            if ($artistName === '' || $title === '' || $line > 20000) {
+                $skipped++;
+
+                continue;
+            }
+            $artist = Artist::firstOrCreate(['name' => mb_substr($artistName, 0, 191)], ['slug' => unique_slug(Artist::class, $artistName)]);
+            if (Track::where('match_key', Track::makeMatchKey($artist->name, $title))->exists()) {
+                $skipped++;
+
+                continue;
+            }
+            $album = null;
+            if (! empty($row[2])) {
+                $album = Album::firstOrCreate(['artist_id' => $artist->id, 'title' => mb_substr($row[2], 0, 191)], ['slug' => unique_slug(Album::class, $artist->name.' '.$row[2]), 'release_year' => (int) ($row[3] ?? 0) ?: null]);
+            }
+            $genre = ! empty($row[5]) ? Genre::whereTranslation('name', $row[5], 'sr')->first() : null;
+            $dur = null;
+            if (! empty($row[4]) && preg_match('/^(\d+):(\d{2})$/', $row[4], $m)) {
+                $dur = $m[1] * 60 + $m[2];
+            }
+            $t = new Track(['artist_id' => $artist->id, 'album_id' => $album?->id, 'genre_id' => $genre?->id, 'title' => mb_substr($title, 0, 200),
+                'release_year' => (int) ($row[3] ?? 0) ?: null, 'duration_seconds' => $dur]);
+            $t->slug = unique_slug(Track::class, $artist->name.' '.$title);
+            $t->save();
+            $created++;
+        }
+        fclose($fh);
+
+        return back()->with('success', "Uvoz završen: dodato $created pesama, preskočeno $skipped (duplikati ili prazni redovi).");
+    }
+
+    /** JSON search for pickers (playlists, chart). */
+    public function search(Request $request)
+    {
+        $t = trim((string) $request->query('q'));
+
+        return response()->json(Track::with('artist')
+            ->when($t, fn ($q) => $q->where(fn ($w) => $w->where('title', 'like', "%$t%")->orWhereHas('artist', fn ($a) => $a->where('name', 'like', "%$t%"))))
+            ->orderBy('title')->limit(20)->get()->map(fn ($tr) => ['id' => $tr->id, 'label' => $tr->label(), 'year' => $tr->release_year]));
+    }
+
+    public function history(Request $request)
+    {
+        $rows = TrackHistory::with('track.artist')
+            ->when(trim((string) $request->query('q')), fn ($q, $t) => $q->where('raw_title', 'like', "%$t%"))
+            ->when($request->query('date'), fn ($q, $d) => $q->whereDate('played_at', $d))
+            ->when($request->query('unmatched'), fn ($q) => $q->whereNull('track_id'))
+            ->latest('played_at')->paginate(50)->withQueryString();
+
+        return view('admin.tracks.history', ['rows' => $rows]);
+    }
+}

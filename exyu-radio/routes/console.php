@@ -104,4 +104,6 @@ if (Installer::isInstalled()) {
     Schedule::command('exyu:privacy-purge')->dailyAt('04:15');
     Schedule::command('exyu:publish-scheduled')->everyFiveMinutes();
     Schedule::command('auth:clear-resets')->daily();
+    // Heartbeat so Admin → System can show whether the cron job runs.
+    Schedule::call(fn () => cache()->forever('exyu:schedule_last_run', now()->toIso8601String()))->everyMinute()->name('exyu-heartbeat');
 }

@@ -1,0 +1,104 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Playlist;
+use App\Models\StreamSetting;
+use App\Services\StreamService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+
+class StreamController extends Controller
+{
+    public function edit(StreamService $stream)
+    {
+        $s = StreamSetting::current();
+
+        return view('admin.stream.edit', [
+            's' => $s,
+            'guess' => $stream->guessMetadataUrl($s),
+            'playlists' => Playlist::orderBy('name')->pluck('name', 'id')->all(),
+            'newToken' => session('automation_token'),
+            'test' => session('stream_test'),
+        ]);
+    }
+
+    public function update(Request $request, StreamService $stream)
+    {
+        $data = $request->validate([
+            'stream_type' => ['required', Rule::in(array_keys(StreamSetting::TYPES))],
+            'stream_url' => 'nullable|url:http,https|max:255',
+            'fallback_stream_url' => 'nullable|url:http,https|max:255',
+            'metadata_url' => 'nullable|url:http,https|max:255',
+            'stream_format' => 'nullable|in:mp3,aac,ogg,opus',
+            'bitrate' => 'nullable|integer|min:8|max:1024',
+            'next_track_source' => ['required', Rule::in(array_keys(StreamSetting::NEXT_SOURCES))],
+            'active_playlist_id' => 'nullable|exists:playlists,id',
+        ]);
+        $s = StreamSetting::current();
+        $s->fill($data + ['is_enabled' => $request->boolean('is_enabled')]);
+        if (! $s->isConfigured()) {
+            $s->status = 'not_configured';
+        } elseif ($s->isDirty(['stream_url', 'metadata_url', 'stream_type', 'is_enabled'])) {
+            $s->status = 'unknown';
+        }
+        if ($s->is_enabled && ! $s->stream_url) {
+            return back()->withInput()->withErrors(['stream_url' => 'Za uključivanje unesite URL streama.']);
+        }
+        $s->save();
+        $stream->forgetSettings();
+        Cache::forget('exyu.nowplaying');
+
+        return back()->with('success', 'Podešavanja streama su sačuvana.');
+    }
+
+    public function test(StreamService $stream)
+    {
+        $s = StreamSetting::current();
+        if (! $s->stream_url) {
+            return back()->with('error', 'Prvo unesite i sačuvajte URL streama.');
+        }
+        $result = ['time' => now()->format('H:i:s')];
+        // 1) Is the stream itself reachable?
+        try {
+            $ctx = stream_context_create(['http' => ['method' => 'GET', 'timeout' => 6, 'header' => "Icy-MetaData: 0\r\nUser-Agent: ExYuRadio-Check/1.0\r\n"], 'ssl' => ['verify_peer' => true]]);
+            $fh = @fopen($s->stream_url, 'r', false, $ctx);
+            if ($fh) {
+                $meta = stream_get_meta_data($fh);
+                $headers = implode("\n", $meta['wrapper_data'] ?? []);
+                $bytes = strlen((string) fread($fh, 4096));
+                fclose($fh);
+                preg_match('/content-type:\s*([^\r\n;]+)/i', $headers, $ct);
+                $result['stream'] = ['ok' => $bytes > 0, 'type' => $ct[1] ?? '?', 'bytes' => $bytes];
+            } else {
+                $result['stream'] = ['ok' => false, 'error' => error_get_last()['message'] ?? 'Nije moguće otvoriti stream.'];
+            }
+        } catch (\Throwable $e) {
+            $result['stream'] = ['ok' => false, 'error' => $e->getMessage()];
+        }
+        // 2) Metadata
+        try {
+            $m = $stream->fetchMetadata($s);
+            $result['meta'] = ['ok' => true, 'online' => $m['online'] ?? false, 'raw' => $m['raw'] ?? null, 'listeners' => $m['listeners'] ?? null, 'bitrate' => $m['bitrate'] ?? null];
+        } catch (\Throwable $e) {
+            $result['meta'] = ['ok' => false, 'error' => $e->getMessage()];
+        }
+        if (! str_starts_with($s->stream_url, 'https://') && request()->isSecure()) {
+            $result['warning'] = 'Sajt radi preko HTTPS, a stream preko HTTP – pregledači blokiraju takav zvuk (mixed content). Koristite HTTPS stream URL.';
+        }
+        Cache::forget('exyu.nowplaying');
+
+        return back()->with('stream_test', $result);
+    }
+
+    public function token()
+    {
+        $token = 'exyu_'.Str::random(40);
+        StreamSetting::current()->forceFill(['automation_token_hash' => hash('sha256', $token)])->save();
+
+        return back()->with('automation_token', $token)->with('success', 'Novi automation token je generisan. Stari više ne važi.');
+    }
+}
