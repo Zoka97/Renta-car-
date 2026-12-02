@@ -122,3 +122,32 @@ if (! function_exists('flush_menu_cache')) {
         }
     }
 }
+
+if (! function_exists('exyu_slug')) {
+    /** Serbian-aware slug (đ → dj, č/ć → c, š → s, ž → z; Cyrillic transliterated). */
+    function exyu_slug(?string $s, int $max = 180): string
+    {
+        $s = mb_strtolower((string) $s);
+        $s = strtr($s, ['đ' => 'dj', 'ђ' => 'dj', 'љ' => 'lj', 'њ' => 'nj', 'џ' => 'dz', 'ћ' => 'c', 'ч' => 'c', 'ш' => 's', 'ж' => 'z', 'ć' => 'c', 'č' => 'c', 'š' => 's', 'ž' => 'z']);
+
+        return \Illuminate\Support\Str::limit(\Illuminate\Support\Str::slug($s), $max, '');
+    }
+}
+
+if (! function_exists('unique_slug')) {
+    /** Unique slug for a model column; $locale for JSON (translatable) slug columns. */
+    function unique_slug(string $modelClass, string $base, ?string $locale = null, ?int $ignoreId = null, string $column = 'slug'): string
+    {
+        $base = exyu_slug($base) ?: 'stavka';
+        $slug = $base;
+        $i = 2;
+        while ($modelClass::query()
+            ->when(in_array(\Illuminate\Database\Eloquent\SoftDeletes::class, class_uses_recursive($modelClass)), fn ($q) => $q->withTrashed())
+            ->where($locale ? "$column->$locale" : $column, $slug)
+            ->when($ignoreId, fn ($q) => $q->whereKeyNot($ignoreId))->exists()) {
+            $slug = $base.'-'.$i++;
+        }
+
+        return $slug;
+    }
+}

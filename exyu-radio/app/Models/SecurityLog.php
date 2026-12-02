@@ -16,6 +16,8 @@ class SecurityLog extends Model
         'ip_blocked' => 'IP blokiran', 'blocked_request' => 'Zahtev sa blokirane IP adrese', 'inactive_login' => 'Prijava neaktivnog naloga',
         'upload_rejected' => 'Odbijen upload', 'spam_blocked' => 'Blokiran spam', 'permission_denied' => 'Odbijen pristup',
         'backup_restored' => 'Vraćen backup', 'system_updated' => 'Ažuriran sistem', 'installer_blocked' => 'Pokušaj pristupa instalaciji',
+        'login_password_ok' => 'Lozinka ispravna, čeka 2FA', 'login_denied' => 'Odbijena prijava (bez pristupa)', 'ip_autoblocked' => 'IP automatski blokiran',
+        'password_reset_requested' => 'Zahtev za reset lozinke', '2fa_recovery_used' => 'Iskorišćen rezervni 2FA kod', '2fa_reset' => '2FA resetovan od strane administratora',
     ];
 
     protected $fillable = ['user_id', 'event', 'level', 'email', 'ip', 'user_agent', 'meta', 'created_at'];

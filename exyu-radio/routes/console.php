@@ -1,8 +1,107 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
+use App\Models\Role;
+use App\Models\User;
+use App\Services\BackupService;
+use App\Services\ChartService;
+use App\Support\Installer;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schedule;
+use Illuminate\Support\Facades\Validator;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+/*
+| EXYU RADIO console commands.
+| cPanel cron (every minute):  * * * * * cd /home/USER/exyu && php artisan schedule:run >> /dev/null 2>&1
+*/
+
+Artisan::command('exyu:create-admin {email?} {--name=} {--password=} {--role=super_admin}', function () {
+    $email = $this->argument('email') ?: $this->ask('Email');
+    $name = $this->option('name') ?: $this->ask('Ime i prezime', 'Administrator');
+    $password = $this->option('password') ?: $this->secret('Lozinka (min. 12 znakova, velika/mala slova, broj)');
+    $v = Validator::make(compact('email', 'name', 'password'), [
+        'email' => 'required|email|unique:users,email', 'name' => 'required|max:100',
+        'password' => ['required', \Illuminate\Validation\Rules\Password::min(12)->mixedCase()->numbers()],
+    ]);
+    if ($v->fails()) {
+        foreach ($v->errors()->all() as $e) {
+            $this->error($e);
+        }
+
+        return 1;
+    }
+    $role = Role::where('name', $this->option('role'))->first();
+    if (! $role) {
+        $this->error('Nepostojeća uloga: '.$this->option('role').'. Pokrenite: php artisan exyu:sync-permissions');
+
+        return 1;
+    }
+    $user = User::create(['name' => $name, 'email' => mb_strtolower($email), 'password' => $password, 'is_active' => true]);
+    $user->forceFill(['password_changed_at' => now(), 'email_verified_at' => now()])->save();
+    $user->roles()->sync([$role->id]);
+    $this->info("Nalog {$user->email} je kreiran ({$role->label}). Prijava: ".url('/admin/login'));
+    if ($role->requires_2fa) {
+        $this->line('Napomena: pri prvoj prijavi biće zatraženo podešavanje dvofaktorske autentifikacije.');
+    }
+
+    return 0;
+})->purpose('Kreira administratorski nalog');
+
+Artisan::command('exyu:sync-permissions', function () {
+    $this->call('db:seed', ['--class' => \Database\Seeders\RolesAndPermissionsSeeder::class, '--force' => true]);
+    $this->info('Uloge i dozvole su sinhronizovane sa config/exyu.php.');
+})->purpose('Sinhronizuje uloge i dozvole iz konfiguracije');
+
+Artisan::command('exyu:backup {--type=} {--offsite}', function (BackupService $backups) {
+    $type = $this->option('type') ?: setting('backup.type', 'full');
+    $b = $backups->create($type, null, 'Automatski backup');
+    $this->info("Backup kreiran: {$b->filename} (".number_format($b->size / 1048576, 2).' MB)');
+    if ($this->option('offsite') || setting('backup.offsite_driver', 'none') !== 'none') {
+        $this->line($backups->sendOffsite($b) ? 'Kopija poslata van hostinga.' : 'Slanje van hostinga NIJE uspelo – pogledajte bezbednosni log.');
+    }
+    $backups->applyRetention();
+})->purpose('Pravi backup baze (i medija)');
+
+Artisan::command('exyu:chart-snapshots', function (ChartService $chart) {
+    $chart->snapshotFinishedPeriods();
+    $this->info('Rezultati završenih nedelja/meseci su arhivirani.');
+})->purpose('Arhivira rezultate top liste za završene periode');
+
+Artisan::command('exyu:privacy-purge', function () {
+    $days = max(7, (int) setting('privacy.retention_days', 180));
+    $cut = now()->subDays($days);
+    $n = 0;
+    foreach (['contact_messages', 'listener_messages', 'music_requests', 'subscribers', 'ad_events'] as $t) {
+        $n += DB::table($t)->whereNotNull('ip_hash')->where('created_at', '<', $cut)->update(['ip_hash' => null]);
+    }
+    $n += DB::table('votes')->where('created_at', '<', $cut)->delete();
+    $n += DB::table('security_logs')->where('created_at', '<', now()->subDays(max($days, 90)))->delete();
+    $n += DB::table('page_views')->where('viewed_on', '<', now()->subDays(max($days, 400))->toDateString())->delete();
+    $n += DB::table('not_found_logs')->where('updated_at', '<', $cut)->delete();
+    DB::table('blocked_ips')->whereNotNull('expires_at')->where('expires_at', '<', now())->delete();
+    $this->info("Uklonjeno/anonimizovano zapisa: $n (starije od $days dana).");
+})->purpose('Briše/anonimizuje stare lične podatke (GDPR / ZZPL)');
+
+Artisan::command('exyu:publish-scheduled', function () {
+    // Content goes live by itself (published_at <= now); this only flushes caches so menus/sitemaps refresh.
+    flush_menu_cache();
+    \Illuminate\Support\Facades\Cache::forget('exyu.sitemap');
+    $this->info('Keš osvežen.');
+})->purpose('Osvežava keš za zakazane objave');
+
+if (Installer::isInstalled()) {
+    try {
+        $freq = setting('backup.schedule', 'daily');
+        if ($freq === 'daily') {
+            Schedule::command('exyu:backup')->dailyAt('03:30')->withoutOverlapping();
+        } elseif ($freq === 'weekly') {
+            Schedule::command('exyu:backup')->weeklyOn(1, '03:30')->withoutOverlapping();
+        }
+    } catch (\Throwable) {
+        // database not reachable yet
+    }
+    Schedule::command('exyu:chart-snapshots')->hourly();
+    Schedule::command('exyu:privacy-purge')->dailyAt('04:15');
+    Schedule::command('exyu:publish-scheduled')->everyFiveMinutes();
+    Schedule::command('auth:clear-resets')->daily();
+}

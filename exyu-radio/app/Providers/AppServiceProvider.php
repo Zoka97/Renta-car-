@@ -56,6 +56,8 @@ class AppServiceProvider extends ServiceProvider
             Limit::perHour(30)->by('loginh|'.$r->ip()),
         ]);
 
+        \Illuminate\Auth\Notifications\ResetPassword::createUrlUsing(fn ($user, string $token) => route('admin.password.reset', ['token' => $token, 'email' => $user->getEmailForPasswordReset()]));
+
         Event::listen(Failed::class, function (Failed $e) {
             SecurityLogger::log('login_failed', 'warning', $e->user?->id, $e->credentials['email'] ?? null);
         });

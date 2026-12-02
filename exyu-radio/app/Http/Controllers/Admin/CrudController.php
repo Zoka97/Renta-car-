@@ -78,6 +78,9 @@ abstract class CrudController extends Controller
     {
         $rules = [];
         foreach ($this->fields($item) as $f) {
+            if (! isset($f['name'])) {
+                continue;
+            }
             if (isset($f['rules'])) {
                 $rules[$f['name']] = $f['rules'];
             }
@@ -96,8 +99,16 @@ abstract class CrudController extends Controller
     protected function fillData(Model $item, array $data, Request $request): void
     {
         foreach ($this->fields($item) as $f) {
-            $name = $f['name'];
             $type = $f['type'] ?? 'text';
+            if ($type === 'translation_status') {
+                $item->translation_status = self::cleanTranslationStatus($request->input('translation_status', []));
+
+                continue;
+            }
+            if (! isset($f['name'])) {
+                continue;
+            }
+            $name = $f['name'];
             if (! empty($f['virtual']) || ! array_key_exists($name, $data) && $type !== 'checkbox') {
                 continue;
             }
@@ -118,6 +129,44 @@ abstract class CrudController extends Controller
             }
             $item->{$name} = $v;
         }
+    }
+
+    /** ['field' => 'slug', 'from' => 'name'] → auto-generate unique slugs (per locale for translatable columns). */
+    protected ?array $slug = null;
+
+    protected function applySlug(Model $item): void
+    {
+        if (! $this->slug) {
+            return;
+        }
+        [$field, $from] = [$this->slug['field'] ?? 'slug', $this->slug['from']];
+        $translatable = method_exists($item, 'getTranslatableAttributes') && in_array($field, $item->getTranslatableAttributes(), true);
+        if ($translatable) {
+            $out = [];
+            foreach (locales() as $loc) {
+                $wanted = $item->t($field, $loc, false) ?: $item->t($from, $loc, false);
+                if ($wanted) {
+                    $out[$loc] = unique_slug($this->model, $wanted, $loc, $item->getKey(), $field);
+                }
+            }
+            $item->{$field} = $out;
+        } else {
+            $srcRaw = $item->{$from};
+            $src = is_array($srcRaw) ? ($srcRaw[config('exyu.default_locale')] ?? reset($srcRaw)) : $srcRaw;
+            $item->{$field} = unique_slug($this->model, $item->{$field} ?: (string) $src, null, $item->getKey(), $field);
+        }
+    }
+
+    public static function cleanTranslationStatus(mixed $input): array
+    {
+        $allowed = array_keys(config('exyu.translation_statuses'));
+        $out = [];
+        foreach (locales() as $loc) {
+            $v = is_array($input) ? ($input[$loc] ?? null) : null;
+            $out[$loc] = in_array($v, $allowed, true) ? $v : 'missing';
+        }
+
+        return $out;
     }
 
     protected function afterSave(Model $item, Request $request): void {}
@@ -167,6 +216,7 @@ abstract class CrudController extends Controller
         $data = $request->validate($this->rules(null));
         $item = new $this->model;
         $this->fillData($item, $data, $request);
+        $this->applySlug($item);
         $item->save();
         $this->afterSave($item, $request);
 
@@ -185,6 +235,7 @@ abstract class CrudController extends Controller
         $item = $this->model::findOrFail($id);
         $data = $request->validate($this->rules($item));
         $this->fillData($item, $data, $request);
+        $this->applySlug($item);
         $item->save();
         $this->afterSave($item, $request);
 
