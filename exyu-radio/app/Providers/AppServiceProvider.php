@@ -1,0 +1,99 @@
+<?php
+
+namespace App\Providers;
+
+use App\Models\User;
+use App\Services\SeoManager;
+use App\Support\DatabaseTranslationLoader;
+use App\Support\Installer;
+use App\Support\SecurityLogger;
+use App\Support\Settings;
+use Illuminate\Auth\Events\Failed;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\URL;
+use Illuminate\Support\ServiceProvider;
+
+class AppServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        $this->app->singleton(Settings::class);
+        $this->app->scoped(SeoManager::class);
+
+        $this->app->extend('translation.loader', fn ($loader, $app) => new DatabaseTranslationLoader($app['files'], [$app->langPath(), base_path('vendor/laravel/framework/src/Illuminate/Translation/lang')]));
+    }
+
+    public function boot(): void
+    {
+        Paginator::defaultView('vendor.pagination.exyu');
+        Paginator::defaultSimpleView('vendor.pagination.exyu');
+
+        if (str_starts_with((string) config('app.url'), 'https://') && $this->app->environment('production')) {
+            URL::forceScheme('https');
+        }
+
+        Gate::before(function (User $user, string $ability) {
+            if (! $user->is_active) {
+                return false;
+            }
+
+            return $user->hasPermission($ability) ? true : null;
+        });
+
+        RateLimiter::for('forms', fn (Request $r) => [
+            Limit::perMinute((int) setting('security.form_rate_per_minute', 3))->by('forms|'.$r->ip()),
+            Limit::perHour((int) setting('security.form_rate_per_hour', 20))->by('formsh|'.$r->ip()),
+        ]);
+        RateLimiter::for('api', fn (Request $r) => Limit::perMinute(120)->by($r->user()?->id ?: $r->ip()));
+        RateLimiter::for('nowplaying', fn (Request $r) => Limit::perMinute(30)->by($r->ip()));
+        RateLimiter::for('login', fn (Request $r) => [
+            Limit::perMinute(5)->by(mb_strtolower((string) $r->input('email')).'|'.$r->ip()),
+            Limit::perHour(30)->by('loginh|'.$r->ip()),
+        ]);
+
+        Event::listen(Failed::class, function (Failed $e) {
+            SecurityLogger::log('login_failed', 'warning', $e->user?->id, $e->credentials['email'] ?? null);
+        });
+
+        if (Installer::isInstalled()) {
+            $this->applyRuntimeSettings();
+        }
+    }
+
+    /** Settings managed in the CMS that override .env defaults (mail, timezone, GA…). */
+    private function applyRuntimeSettings(): void
+    {
+        try {
+            $tz = setting('site.timezone');
+            if ($tz && in_array($tz, timezone_identifiers_list(), true)) {
+                config(['app.timezone' => $tz]);
+                date_default_timezone_set($tz);
+            }
+            if (setting('mail.enabled')) {
+                $password = setting('mail.password');
+                try {
+                    $password = $password ? decrypt($password) : null;
+                } catch (\Throwable) {
+                    $password = null;
+                }
+                config([
+                    'mail.default' => 'smtp',
+                    'mail.mailers.smtp.host' => setting('mail.host'),
+                    'mail.mailers.smtp.port' => (int) setting('mail.port', 587),
+                    'mail.mailers.smtp.username' => setting('mail.username'),
+                    'mail.mailers.smtp.password' => $password,
+                    'mail.mailers.smtp.scheme' => setting('mail.encryption') === 'ssl' ? 'smtps' : null,
+                    'mail.from.address' => setting('mail.from_address', config('mail.from.address')),
+                    'mail.from.name' => setting('mail.from_name', setting('site.name', 'EXYU RADIO')),
+                ]);
+            }
+        } catch (\Throwable $e) {
+            report($e);
+        }
+    }
+}

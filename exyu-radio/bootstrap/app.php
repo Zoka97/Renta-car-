@@ -1,0 +1,55 @@
+<?php
+
+use App\Http\Middleware\AdminAccess;
+use App\Http\Middleware\BlockIps;
+use App\Http\Middleware\CloudflareRealIp;
+use App\Http\Middleware\EnsureInstalled;
+use App\Http\Middleware\ModuleEnabled;
+use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\SetLocale;
+use App\Http\Middleware\TrackPageView;
+use App\Support\NotFoundHandler;
+use Illuminate\Foundation\Application;
+use Illuminate\Foundation\Configuration\Exceptions;
+use Illuminate\Foundation\Configuration\Middleware;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+
+// First run on a fresh host: create .env from the example and generate an APP_KEY
+// so the web installer can start (sessions/CSRF need a key).
+(function () {
+    $base = dirname(__DIR__);
+    if (! file_exists($base.'/.env') && file_exists($base.'/.env.example') && is_writable($base)) {
+        $env = file_get_contents($base.'/.env.example');
+        $env = preg_replace('/^APP_KEY=.*$/m', 'APP_KEY=base64:'.base64_encode(random_bytes(32)), $env);
+        file_put_contents($base.'/.env', $env);
+        @chmod($base.'/.env', 0640);
+    }
+})();
+
+return Application::configure(basePath: dirname(__DIR__))
+    ->withRouting(
+        web: __DIR__.'/../routes/web.php',
+        api: __DIR__.'/../routes/api.php',
+        commands: __DIR__.'/../routes/console.php',
+        health: '/up',
+    )
+    ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->prepend(CloudflareRealIp::class);
+        $middleware->append(SecurityHeaders::class);
+        $middleware->web(prepend: [EnsureInstalled::class], append: [BlockIps::class]);
+        $middleware->api(prepend: [BlockIps::class]);
+        $middleware->trustProxies(at: env('TRUSTED_PROXIES', '127.0.0.1'));
+        $middleware->alias([
+            'admin' => AdminAccess::class,
+            'locale' => SetLocale::class,
+            'module' => ModuleEnabled::class,
+            'track' => TrackPageView::class,
+        ]);
+        $middleware->redirectGuestsTo(fn () => route('admin.login'));
+        $middleware->validateCsrfTokens(except: ['api/*']);
+    })
+    ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->render(function (NotFoundHttpException $e, $request) {
+            return NotFoundHandler::handle($request);
+        });
+    })->create();

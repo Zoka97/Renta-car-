@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="EXYU RADIO"><title>EXYU RADIO</title><defs>
+<linearGradient id="fmetal" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#EDEDEA"/><stop offset=".45" stop-color="#B9B9B4"/><stop offset=".55" stop-color="#A3A39E"/><stop offset="1" stop-color="#DCDCD8"/></linearGradient>
+<linearGradient id="fmatte" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#232323"/><stop offset="1" stop-color="#0D0D0D"/></linearGradient>
+<radialGradient id="freel" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#4A3426"/><stop offset=".8" stop-color="#2B1E16"/><stop offset="1" stop-color="#1A120D"/></radialGradient>
+</defs><rect width="64" height="64" rx="12" fill="#111111"/>
+<rect x="6" y="14" width="52" height="36" rx="5" fill="#FF6B1A"/>
+<rect x="6" y="19" width="52" height="3" fill="#2EC4B6"/>
+<rect x="14" y="26" width="36" height="15" rx="7.5" fill="#111111"/>
+<circle cx="22" cy="33.5" r="5" fill="#F2E8D5"/><circle cx="42" cy="33.5" r="5" fill="#F2E8D5"/>
+<circle cx="22" cy="33.5" r="1.8" fill="#111111"/><circle cx="42" cy="33.5" r="1.8" fill="#111111"/>
+<path d="M18 50 L21 44 H43 L46 50 Z" fill="#111111"/></svg>

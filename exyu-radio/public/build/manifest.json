@@ -1,0 +1,41 @@
+{
+  "resources/css/app.css": {
+    "file": "assets/app-C8sILS4N.css",
+    "src": "resources/css/app.css",
+    "isEntry": true,
+    "name": "app",
+    "names": [
+      "app.css"
+    ]
+  },
+  "resources/fonts/bebas-neue-latin-400-normal.woff2": {
+    "file": "assets/bebas-neue-latin-400-normal-9mHNbWWO.woff2",
+    "src": "resources/fonts/bebas-neue-latin-400-normal.woff2"
+  },
+  "resources/fonts/bebas-neue-latin-ext-400-normal.woff2": {
+    "file": "assets/bebas-neue-latin-ext-400-normal-DWiEslNC.woff2",
+    "src": "resources/fonts/bebas-neue-latin-ext-400-normal.woff2"
+  },
+  "resources/fonts/inter-latin-ext-wght-normal.woff2": {
+    "file": "assets/inter-latin-ext-wght-normal-DO1Apj_S.woff2",
+    "src": "resources/fonts/inter-latin-ext-wght-normal.woff2"
+  },
+  "resources/fonts/inter-latin-wght-normal.woff2": {
+    "file": "assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+    "src": "resources/fonts/inter-latin-wght-normal.woff2"
+  },
+  "resources/fonts/michroma-latin-400-normal.woff2": {
+    "file": "assets/michroma-latin-400-normal-4gS0VCia.woff2",
+    "src": "resources/fonts/michroma-latin-400-normal.woff2"
+  },
+  "resources/fonts/michroma-latin-ext-400-normal.woff2": {
+    "file": "assets/michroma-latin-ext-400-normal-BeYM1uOO.woff2",
+    "src": "resources/fonts/michroma-latin-ext-400-normal.woff2"
+  },
+  "resources/js/app.js": {
+    "file": "assets/app-DMmk4cnE.js",
+    "name": "app",
+    "src": "resources/js/app.js",
+    "isEntry": true
+  }
+}

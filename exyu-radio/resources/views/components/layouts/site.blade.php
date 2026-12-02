@@ -1,0 +1,135 @@
+@php
+    $seo = app(\App\Services\SeoManager::class);
+    $locale = app()->getLocale();
+    $siteName = setting('site.name', 'EXYU RADIO');
+    $np = app(\App\Services\StreamService::class)->nowPlaying();
+    $exyuConfig = [
+        'locale' => $locale,
+        'siteName' => $siteName,
+        'tagline' => tsetting('site.tagline'),
+        'nowPlayingUrl' => route('api.now-playing'),
+        'nowPlaying' => $np,
+        'pollSeconds' => (int) setting('stream.poll_seconds', 15),
+        'offlineText' => tsetting('stream.offline_text'),
+        'artwork192' => asset('brand/app-icon-192.png'),
+        'artwork512' => asset('brand/app-icon-512.png'),
+        'pwa' => module_enabled('pwa'),
+        'cookieBanner' => (bool) setting('privacy.cookie_banner', true),
+        'ga4' => setting('analytics.ga4_id') ?: null,
+    ];
+    $alternates = $seo->alternates ?: collect(locales())->mapWithKeys(fn ($l) => [$l => lroute('home', [], $l)])->all();
+@endphp
+<!DOCTYPE html>
+<html lang="{{ config('exyu.locales.'.$locale.'.hreflang', $locale) }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>{{ $seo->fullTitle() }}</title>
+    <meta name="description" content="{{ $seo->metaDescription() }}">
+    <meta name="robots" content="{{ $seo->robots() }}">
+    @if ($seo->focusKeyword)<meta name="keywords" content="{{ $seo->focusKeyword }}">@endif
+    <link rel="canonical" href="{{ $seo->canonicalUrl() }}">
+    @foreach ($alternates as $l => $url)
+        <link rel="alternate" hreflang="{{ config('exyu.locales.'.$l.'.hreflang', $l) }}" href="{{ $url }}">
+    @endforeach
+    @isset($alternates[config('exyu.default_locale')])<link rel="alternate" hreflang="x-default" href="{{ $alternates[config('exyu.default_locale')] }}">@endisset
+
+    <meta property="og:site_name" content="{{ $siteName }}">
+    <meta property="og:type" content="{{ $seo->type }}">
+    <meta property="og:title" content="{{ $seo->title ?: $seo->fullTitle() }}">
+    <meta property="og:description" content="{{ $seo->metaDescription() }}">
+    <meta property="og:url" content="{{ $seo->canonicalUrl() }}">
+    <meta property="og:image" content="{{ $seo->imageUrl() }}">
+    <meta property="og:locale" content="{{ config('exyu.locales.'.$locale.'.og') }}">
+    @if ($seo->publishedTime)<meta property="article:published_time" content="{{ $seo->publishedTime }}">@endif
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ $seo->title ?: $seo->fullTitle() }}">
+    <meta name="twitter:description" content="{{ $seo->metaDescription() }}">
+    <meta name="twitter:image" content="{{ $seo->imageUrl() }}">
+    @if (setting('seo.google_verification'))<meta name="google-site-verification" content="{{ setting('seo.google_verification') }}">@endif
+    @if (setting('seo.bing_verification'))<meta name="msvalidate.01" content="{{ setting('seo.bing_verification') }}">@endif
+
+    <link rel="icon" href="{{ setting('brand.favicon') ? media_url((int) setting('brand.favicon')) : asset('brand/favicon.svg') }}" type="{{ setting('brand.favicon') ? 'image/png' : 'image/svg+xml' }}">
+    <link rel="alternate icon" href="{{ asset('favicon.ico') }}">
+    <link rel="apple-touch-icon" href="{{ asset('brand/app-icon-180.png') }}">
+    @if (module_enabled('pwa'))
+        <link rel="manifest" href="{{ route('pwa.manifest') }}">
+        <meta name="theme-color" content="{{ setting('theme.background', '#0F0F10') }}">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+        <meta name="apple-mobile-web-app-title" content="{{ $siteName }}">
+        @foreach ([[750,1334,2],[1170,2532,3],[1179,2556,3],[1284,2778,3],[1290,2796,3],[1536,2048,2],[1668,2388,2],[2048,2732,2]] as [$w,$h,$r])
+            <link rel="apple-touch-startup-image" media="(device-width: {{ intval($w/$r) }}px) and (device-height: {{ intval($h/$r) }}px) and (-webkit-device-pixel-ratio: {{ $r }})" href="{{ asset("brand/splash-{$w}x{$h}.png") }}">
+        @endforeach
+    @endif
+    <link rel="alternate" type="application/rss+xml" title="{{ $siteName }}" href="{{ url('/sitemap.xml') }}">
+
+    <style>:root{--c-accent:{{ setting('theme.accent', '#FF6B1A') }};--c-accent2:{{ setting('theme.accent2', '#2EC4B6') }};--c-cream:{{ setting('theme.cream', '#F2E8D5') }};--c-bg:{{ setting('theme.background', '#0F0F10') }};--c-surface:{{ setting('theme.surface', '#1B1B1D') }};}</style>
+    @if (setting('theme.custom_css'))<style>{!! str_replace('</', '<\/', (string) setting('theme.custom_css')) !!}</style>@endif
+
+    <script>
+        window.EXYU = {!! json_encode($exyuConfig, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!};
+        window.exyuLoadTracking = function () {
+            if (window.__exyuTracking) return; window.__exyuTracking = true;
+            var ga = window.EXYU.ga4;
+            if (ga) {
+                var s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(ga); document.head.appendChild(s);
+                window.dataLayer = window.dataLayer || []; window.gtag = function(){ dataLayer.push(arguments); };
+                gtag('js', new Date()); gtag('config', ga, { anonymize_ip: true });
+            }
+            @if (setting('ads.adsense_client') && module_enabled('advertising'))
+                var a = document.createElement('script'); a.async = true; a.crossOrigin = 'anonymous';
+                a.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ urlencode((string) setting('ads.adsense_client')) }}'; document.head.appendChild(a);
+            @endif
+        };
+    </script>
+    @if (in_array(setting('security.captcha_provider'), ['turnstile']) && setting('security.captcha_site_key'))
+        <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    @elseif (setting('security.captcha_provider') === 'hcaptcha' && setting('security.captcha_site_key'))
+        <script src="https://js.hcaptcha.com/1/api.js" async defer></script>
+    @endif
+
+    @foreach ($seo->allSchema() as $schema)
+        <script type="application/ld+json">{!! json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
+    @endforeach
+
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @livewireStyles
+</head>
+<body class="min-h-screen {{ setting('theme.noise', true) ? 'has-noise' : '' }}">
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] btn btn-accent">{{ __('Preskoči na sadržaj') }}</a>
+
+    @if (tsetting('site.maintenance_message'))
+        <div class="relative z-40 bg-accent px-4 py-2 text-center text-sm font-semibold text-black">{{ tsetting('site.maintenance_message') }}</div>
+    @endif
+
+    @include('partials.header')
+
+    <main id="main" class="relative z-10 pb-28">
+        @if (count($seo->breadcrumbs) > 1)
+            <nav aria-label="breadcrumb" class="container-x pt-6">
+                <ol class="flex flex-wrap items-center gap-2 text-xs text-muted">
+                    @foreach ($seo->breadcrumbs as $b)
+                        <li class="flex items-center gap-2">
+                            @if (! $loop->last && $b['url'])<a href="{{ $b['url'] }}" wire:navigate class="hover:text-accent">{{ $b['name'] }}</a>@else<span class="text-silver" aria-current="page">{{ $b['name'] }}</span>@endif
+                            @unless ($loop->last)<span aria-hidden="true">/</span>@endunless
+                        </li>
+                    @endforeach
+                </ol>
+            </nav>
+        @endif
+        {{ $slot ?? '' }}
+        @yield('content')
+    </main>
+
+    @include('partials.footer')
+
+    @persist('player')
+        @include('partials.mini-player')
+    @endpersist
+
+    @include('partials.cookie-consent')
+    @livewireScriptConfig
+</body>
+</html>

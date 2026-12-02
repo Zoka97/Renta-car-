@@ -1,0 +1,179 @@
+<?php
+
+return [
+    'version' => '1.0.0',
+
+    'locales' => [
+        'sr' => ['name' => 'Srpski', 'native' => 'Srpski', 'hreflang' => 'sr-Latn', 'og' => 'sr_RS'],
+        'en' => ['name' => 'English', 'native' => 'English', 'hreflang' => 'en', 'og' => 'en_US'],
+    ],
+    'default_locale' => 'sr',
+
+    // Translated URL segments per locale.
+    'segments' => [
+        'sr' => [
+            'magazine' => 'magazin', 'category' => 'kategorija', 'tag' => 'tag', 'archive' => 'muzicka-arhiva',
+            'artist' => 'izvodjac', 'album' => 'album', 'chart' => 'top-lista', 'requests' => 'muzicke-zelje',
+            'messages' => 'poruke', 'history' => 'istorija-emitovanja', 'contact' => 'kontakt', 'search' => 'pretraga',
+            'gallery' => 'galerija', 'newsletter' => 'newsletter', 'facts' => 'zanimljivosti',
+        ],
+        'en' => [
+            'magazine' => 'magazine', 'category' => 'category', 'tag' => 'tag', 'archive' => 'music-archive',
+            'artist' => 'artist', 'album' => 'album', 'chart' => 'top-chart', 'requests' => 'song-requests',
+            'messages' => 'messages', 'history' => 'played-history', 'contact' => 'contact', 'search' => 'search',
+            'gallery' => 'gallery', 'newsletter' => 'newsletter', 'facts' => 'facts',
+        ],
+    ],
+
+    'translation_statuses' => [
+        'missing' => 'Nije prevedeno',
+        'in_progress' => 'U izradi',
+        'translated' => 'Prevedeno',
+        'published' => 'Objavljeno',
+    ],
+
+    'content_statuses' => [
+        'draft' => 'Nacrt',
+        'scheduled' => 'Zakazano',
+        'published' => 'Objavljeno',
+        'archived' => 'Arhivirano',
+    ],
+
+    // Modules that can be switched on/off from the admin panel.
+    'modules' => [
+        'magazine' => 'ExYu muzički magazin',
+        'music_archive' => 'Muzička arhiva',
+        'chart' => 'Top lista i glasanje',
+        'requests' => 'Muzičke želje',
+        'live_feed' => 'Live feed poruka',
+        'advertising' => 'Advertising Manager',
+        'newsletter' => 'Newsletter prijave',
+        'pwa' => 'PWA (instalacija aplikacije)',
+        'analytics' => 'Interna analitika poseta',
+    ],
+
+    'home_section_types' => [
+        'player' => 'Radio player (kasetofon)',
+        'now_playing' => 'Trenutno / sledeće / istorija emitovanja',
+        'requests' => 'Muzičke želje (forma)',
+        'live_feed' => 'Live feed poruka slušalaca',
+        'facts' => 'ExYu muzičke zanimljivosti',
+        'latest_articles' => 'Najnoviji članci',
+        'chart' => 'Top lista',
+        'ad' => 'Reklamni baner',
+        'contact' => 'Kontakt i društvene mreže',
+        'newsletter' => 'Newsletter prijava',
+        'text' => 'Slobodan tekst',
+        'gallery' => 'Galerija',
+        'cta' => 'Poziv na akciju (CTA)',
+    ],
+
+    'page_block_types' => [
+        'heading' => 'Naslov',
+        'text' => 'Tekst (rich text)',
+        'image' => 'Slika',
+        'gallery' => 'Galerija',
+        'quote' => 'Citat',
+        'button' => 'Dugme / CTA',
+        'embed' => 'Video / audio embed (YouTube, Vimeo, Spotify, SoundCloud, Mixcloud)',
+        'columns' => 'Dve kolone teksta',
+        'divider' => 'Razdelnik',
+        'articles' => 'Lista članaka',
+        'player' => 'Radio player',
+        'request_form' => 'Forma za muzičke želje',
+        'message_form' => 'Forma za poruke',
+        'chart' => 'Top lista',
+        'ad' => 'Reklamna pozicija',
+        'contact_form' => 'Kontakt forma',
+        'html' => 'Prilagođeni HTML (samo administratori)',
+    ],
+
+    'roles' => [
+        'super_admin' => ['label' => 'Super Admin', 'description' => 'Potpuna kontrola nad sistemom.'],
+        'administrator' => ['label' => 'Administrator', 'description' => 'Upravljanje sajtom i sadržajem.'],
+        'editor' => ['label' => 'Editor', 'description' => 'Upravljanje člancima, stranicama i medijima.'],
+        'moderator' => ['label' => 'Moderator', 'description' => 'Moderacija poruka i muzičkih želja.'],
+        'advertising_manager' => ['label' => 'Advertising Manager', 'description' => 'Upravljanje reklamnim kampanjama.'],
+        'seo_manager' => ['label' => 'SEO Manager', 'description' => 'SEO podešavanja, preusmerenja i 404 nadzor.'],
+    ],
+
+    'permissions' => [
+        'dashboard' => ['dashboard.view' => 'Pregled kontrolne table'],
+        'content' => [
+            'pages.manage' => 'Upravljanje stranicama',
+            'pages.publish' => 'Objavljivanje stranica',
+            'articles.manage' => 'Upravljanje svim člancima',
+            'articles.manage_own' => 'Upravljanje sopstvenim člancima',
+            'articles.publish' => 'Objavljivanje članaka',
+            'categories.manage' => 'Kategorije i tagovi',
+            'custom_fields.manage' => 'Prilagođena polja',
+            'facts.manage' => 'Muzičke zanimljivosti',
+        ],
+        'media' => [
+            'media.view' => 'Pregled medija',
+            'media.upload' => 'Upload medija',
+            'media.delete' => 'Brisanje medija',
+            'galleries.manage' => 'Upravljanje galerijama',
+        ],
+        'structure' => [
+            'menus.manage' => 'Navigacija i footer',
+            'homepage.manage' => 'Početna stranica (sekcije)',
+            'settings.manage' => 'Globalna podešavanja',
+            'translations.manage' => 'Prevodi interfejsa',
+            'modules.manage' => 'Moduli',
+        ],
+        'listeners' => [
+            'messages.moderate' => 'Moderacija poruka slušalaca',
+            'requests.moderate' => 'Moderacija muzičkih želja',
+            'contact.view' => 'Kontakt poruke',
+            'subscribers.manage' => 'Newsletter pretplatnici',
+        ],
+        'music' => [
+            'music.manage' => 'Muzička arhiva (izvođači, albumi, pesme)',
+            'playlists.manage' => 'Plejliste i automatizacija',
+            'charts.manage' => 'Top lista',
+            'stream.manage' => 'Streaming podešavanja',
+        ],
+        'ads' => [
+            'ads.manage' => 'Reklamne kampanje',
+            'ads.html' => 'HTML/skript reklame',
+            'ads.reports' => 'Izveštaji za oglašivače',
+        ],
+        'seo' => [
+            'seo.manage' => 'SEO metapodaci',
+            'redirects.manage' => 'Preusmerenja i 404',
+        ],
+        'system' => [
+            'users.manage' => 'Korisnici',
+            'roles.manage' => 'Uloge i dozvole',
+            'audit.view' => 'Audit log',
+            'security.view' => 'Bezbednosni log',
+            'security.manage' => 'Blokiranje IP adresa',
+            'backups.manage' => 'Backup i restore',
+            'system.update' => 'Ažuriranje sistema',
+            'api.tokens' => 'API tokeni',
+        ],
+    ],
+
+    'role_permissions' => [
+        'administrator' => ['*', '!roles.manage', '!system.update', '!ads.html'],
+        'editor' => ['dashboard.view', 'pages.manage', 'pages.publish', 'articles.manage', 'articles.manage_own', 'articles.publish', 'categories.manage', 'facts.manage', 'media.view', 'media.upload', 'galleries.manage', 'music.manage'],
+        'moderator' => ['dashboard.view', 'messages.moderate', 'requests.moderate', 'contact.view'],
+        'advertising_manager' => ['dashboard.view', 'ads.manage', 'ads.reports', 'media.view', 'media.upload'],
+        'seo_manager' => ['dashboard.view', 'seo.manage', 'redirects.manage', 'media.view'],
+    ],
+
+    'upload' => [
+        'max_kb' => (int) env('EXYU_UPLOAD_MAX_KB', 8192),
+        'image_mimes' => ['image/jpeg', 'image/png', 'image/webp', 'image/gif'],
+        'document_mimes' => ['application/pdf'],
+        'extensions' => ['jpg', 'jpeg', 'png', 'webp', 'gif', 'pdf'],
+        'max_dimension' => 2560,
+    ],
+
+    'cloudflare' => [
+        'enabled' => (bool) env('EXYU_CLOUDFLARE', false),
+        'ipv4' => ['173.245.48.0/20', '103.21.244.0/22', '103.22.200.0/22', '103.31.4.0/22', '141.101.64.0/18', '108.162.192.0/18', '190.93.240.0/20', '188.114.96.0/20', '197.234.240.0/22', '198.41.128.0/17', '162.158.0.0/15', '104.16.0.0/13', '104.24.0.0/14', '172.64.0.0/13', '131.0.72.0/22'],
+        'ipv6' => ['2400:cb00::/32', '2606:4700::/32', '2803:f800::/32', '2405:b500::/32', '2405:8100::/32', '2a06:98c0::/29', '2c0f:f248::/32'],
+    ],
+];

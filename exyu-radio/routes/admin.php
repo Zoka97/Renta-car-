@@ -1,0 +1,193 @@
+<?php
+
+use App\Http\Controllers\Admin;
+use Illuminate\Support\Facades\Route;
+
+Route::prefix('admin')->name('admin.')->group(function () {
+    // Authentication
+    Route::middleware('guest')->group(function () {
+        Route::get('login', [Admin\AuthController::class, 'showLogin'])->name('login');
+        Route::post('login', [Admin\AuthController::class, 'login'])->middleware('throttle:login')->name('login.post');
+        Route::get('forgot-password', [Admin\AuthController::class, 'showForgot'])->name('password.request');
+        Route::post('forgot-password', [Admin\AuthController::class, 'sendReset'])->middleware('throttle:5,10')->name('password.email');
+        Route::get('reset-password/{token}', [Admin\AuthController::class, 'showReset'])->name('password.reset');
+        Route::post('reset-password', [Admin\AuthController::class, 'reset'])->middleware('throttle:5,10')->name('password.update');
+    });
+    Route::middleware('auth')->group(function () {
+        Route::get('2fa', [Admin\AuthController::class, 'showChallenge'])->name('2fa.challenge');
+        Route::post('2fa', [Admin\AuthController::class, 'challenge'])->middleware('throttle:6,1')->name('2fa.verify');
+        Route::post('logout', [Admin\AuthController::class, 'logout'])->name('logout');
+    });
+
+    Route::middleware(['auth', 'admin'])->group(function () {
+        Route::get('/', [Admin\DashboardController::class, 'index'])->name('dashboard')->middleware('can:dashboard.view');
+
+        // Profile & 2FA
+        Route::get('profile', [Admin\ProfileController::class, 'edit'])->name('profile');
+        Route::put('profile', [Admin\ProfileController::class, 'update'])->name('profile.update');
+        Route::put('profile/password', [Admin\ProfileController::class, 'password'])->name('profile.password');
+        Route::get('profile/2fa', [Admin\ProfileController::class, 'twoFactor'])->name('profile.2fa');
+        Route::post('profile/2fa/enable', [Admin\ProfileController::class, 'enableTwoFactor'])->name('profile.2fa.enable');
+        Route::post('profile/2fa/confirm', [Admin\ProfileController::class, 'confirmTwoFactor'])->name('profile.2fa.confirm')->middleware('throttle:6,1');
+        Route::post('profile/2fa/disable', [Admin\ProfileController::class, 'disableTwoFactor'])->name('profile.2fa.disable');
+        Route::post('profile/2fa/recovery', [Admin\ProfileController::class, 'regenerateCodes'])->name('profile.2fa.recovery');
+        Route::post('notifications/read', [Admin\NotificationController::class, 'readAll'])->name('notifications.read');
+        Route::get('notifications/{id}', [Admin\NotificationController::class, 'open'])->name('notifications.open');
+
+        // Content
+        Route::middleware('can:pages.manage')->group(function () {
+            Route::resource('pages', Admin\PageController::class)->except('show');
+            Route::post('pages/{page}/autosave', [Admin\PageController::class, 'autosave'])->name('pages.autosave');
+            Route::get('pages/{page}/revisions', [Admin\PageController::class, 'revisions'])->name('pages.revisions');
+            Route::post('pages/{page}/revisions/{revision}', [Admin\PageController::class, 'restore'])->name('pages.restore');
+            Route::post('pages/{page}/duplicate', [Admin\PageController::class, 'duplicate'])->name('pages.duplicate');
+            Route::get('pages/{page}/preview/{locale}', [Admin\PageController::class, 'preview'])->name('pages.preview');
+        });
+        Route::group([], function () { // permission checked in ArticleController (manage or manage_own)
+            Route::resource('articles', Admin\ArticleController::class)->except('show');
+            Route::post('articles/{article}/autosave', [Admin\ArticleController::class, 'autosave'])->name('articles.autosave');
+            Route::get('articles/{article}/revisions', [Admin\ArticleController::class, 'revisions'])->name('articles.revisions');
+            Route::post('articles/{article}/revisions/{revision}', [Admin\ArticleController::class, 'restore'])->name('articles.restore');
+            Route::get('articles/{article}/preview/{locale}', [Admin\ArticleController::class, 'preview'])->name('articles.preview');
+        });
+        Route::middleware('can:categories.manage')->group(function () {
+            Route::resource('categories', Admin\CategoryController::class)->except('show');
+            Route::resource('tags', Admin\TagController::class)->except('show');
+        });
+        Route::resource('facts', Admin\FactController::class)->except('show')->middleware('can:facts.manage');
+        Route::resource('custom-fields', Admin\CustomFieldController::class)->except('show')->middleware('can:custom_fields.manage');
+
+        // Media
+        Route::middleware('can:media.view')->group(function () {
+            Route::get('media', [Admin\MediaController::class, 'index'])->name('media.index');
+            Route::get('media/picker', [Admin\MediaController::class, 'picker'])->name('media.picker');
+            Route::post('media', [Admin\MediaController::class, 'store'])->name('media.store')->middleware('can:media.upload');
+            Route::put('media/{media}', [Admin\MediaController::class, 'update'])->name('media.update')->middleware('can:media.upload');
+            Route::delete('media/{media}', [Admin\MediaController::class, 'destroy'])->name('media.destroy')->middleware('can:media.delete');
+        });
+        Route::resource('galleries', Admin\GalleryController::class)->except('show')->middleware('can:galleries.manage');
+
+        // Structure
+        Route::middleware('can:menus.manage')->group(function () {
+            Route::get('menus', [Admin\MenuController::class, 'index'])->name('menus.index');
+            Route::get('menus/{menu}', [Admin\MenuController::class, 'edit'])->name('menus.edit');
+            Route::put('menus/{menu}', [Admin\MenuController::class, 'update'])->name('menus.update');
+        });
+        Route::middleware('can:homepage.manage')->group(function () {
+            Route::get('homepage', [Admin\HomeSectionController::class, 'index'])->name('homepage.index');
+            Route::post('homepage/reorder', [Admin\HomeSectionController::class, 'reorder'])->name('homepage.reorder');
+            Route::post('homepage', [Admin\HomeSectionController::class, 'store'])->name('homepage.store');
+            Route::get('homepage/{section}/edit', [Admin\HomeSectionController::class, 'edit'])->name('homepage.edit');
+            Route::put('homepage/{section}', [Admin\HomeSectionController::class, 'update'])->name('homepage.update');
+            Route::post('homepage/{section}/toggle', [Admin\HomeSectionController::class, 'toggle'])->name('homepage.toggle');
+            Route::delete('homepage/{section}', [Admin\HomeSectionController::class, 'destroy'])->name('homepage.destroy');
+        });
+        Route::get('settings/{group?}', [Admin\SettingController::class, 'edit'])->name('settings.edit')->middleware('can:settings.manage');
+        Route::put('settings/{group}', [Admin\SettingController::class, 'update'])->name('settings.update')->middleware('can:settings.manage');
+        Route::post('settings-mail-test', [Admin\SettingController::class, 'testMail'])->name('settings.mail-test')->middleware('can:settings.manage');
+        Route::get('translations', [Admin\TranslationController::class, 'index'])->name('translations.index')->middleware('can:translations.manage');
+        Route::put('translations', [Admin\TranslationController::class, 'update'])->name('translations.update')->middleware('can:translations.manage');
+        Route::get('modules', [Admin\ModuleController::class, 'index'])->name('modules.index')->middleware('can:modules.manage');
+        Route::put('modules', [Admin\ModuleController::class, 'update'])->name('modules.update')->middleware('can:modules.manage');
+
+        // Listeners
+        Route::get('moderation/{type}', [Admin\ModerationController::class, 'index'])->name('moderation.index')->where('type', 'messages|requests');
+        Route::get('moderation-log', [Admin\ModerationController::class, 'log'])->name('moderation.log');
+        Route::middleware('can:contact.view')->group(function () {
+            Route::get('contact', [Admin\ContactMessageController::class, 'index'])->name('contact.index');
+            Route::get('contact/{message}', [Admin\ContactMessageController::class, 'show'])->name('contact.show');
+            Route::put('contact/{message}', [Admin\ContactMessageController::class, 'update'])->name('contact.update');
+            Route::delete('contact/{message}', [Admin\ContactMessageController::class, 'destroy'])->name('contact.destroy');
+        });
+        Route::middleware('can:subscribers.manage')->group(function () {
+            Route::get('subscribers', [Admin\SubscriberController::class, 'index'])->name('subscribers.index');
+            Route::get('subscribers/export', [Admin\SubscriberController::class, 'export'])->name('subscribers.export');
+            Route::delete('subscribers/{subscriber}', [Admin\SubscriberController::class, 'destroy'])->name('subscribers.destroy');
+        });
+        Route::middleware('can:settings.manage')->group(function () {
+            Route::get('privacy', [Admin\PrivacyController::class, 'index'])->name('privacy.index');
+            Route::post('privacy/erase', [Admin\PrivacyController::class, 'erase'])->name('privacy.erase');
+        });
+
+        // Music
+        Route::middleware('can:music.manage')->group(function () {
+            Route::resource('artists', Admin\ArtistController::class)->except('show');
+            Route::resource('albums', Admin\AlbumController::class)->except('show');
+            Route::resource('tracks', Admin\TrackController::class)->except('show');
+            Route::post('tracks-import', [Admin\TrackController::class, 'import'])->name('tracks.import');
+            Route::get('tracks-search', [Admin\TrackController::class, 'search'])->name('tracks.search');
+            Route::resource('genres', Admin\GenreController::class)->except('show');
+            Route::get('history', [Admin\TrackController::class, 'history'])->name('history.index');
+        });
+        Route::middleware('can:playlists.manage')->group(function () {
+            Route::resource('playlists', Admin\PlaylistController::class)->except('show');
+            Route::put('playlists/{playlist}/items', [Admin\PlaylistController::class, 'items'])->name('playlists.items');
+        });
+        Route::middleware('can:charts.manage')->group(function () {
+            Route::get('chart', [Admin\ChartController::class, 'index'])->name('chart.index');
+            Route::put('chart/votable', [Admin\ChartController::class, 'votable'])->name('chart.votable');
+            Route::post('chart/snapshot', [Admin\ChartController::class, 'snapshot'])->name('chart.snapshot');
+            Route::get('chart/snapshots/{snapshot}', [Admin\ChartController::class, 'show'])->name('chart.show');
+            Route::delete('chart/snapshots/{snapshot}', [Admin\ChartController::class, 'destroy'])->name('chart.destroy');
+        });
+        Route::middleware('can:stream.manage')->group(function () {
+            Route::get('stream', [Admin\StreamController::class, 'edit'])->name('stream.edit');
+            Route::put('stream', [Admin\StreamController::class, 'update'])->name('stream.update');
+            Route::post('stream/test', [Admin\StreamController::class, 'test'])->name('stream.test');
+            Route::post('stream/token', [Admin\StreamController::class, 'token'])->name('stream.token');
+        });
+
+        // Advertising
+        Route::middleware('can:ads.manage')->group(function () {
+            Route::resource('advertisements', Admin\AdvertisementController::class)->except('show');
+            Route::post('advertisements/{advertisement}/toggle', [Admin\AdvertisementController::class, 'toggle'])->name('advertisements.toggle');
+            Route::resource('advertisers', Admin\AdvertiserController::class)->except('show');
+            Route::resource('placements', Admin\PlacementController::class)->except('show');
+        });
+        Route::middleware('can:ads.reports')->group(function () {
+            Route::get('ad-reports', [Admin\AdReportController::class, 'index'])->name('ad-reports.index');
+            Route::get('ad-reports/export', [Admin\AdReportController::class, 'export'])->name('ad-reports.export');
+            Route::get('ad-reports/print', [Admin\AdReportController::class, 'print'])->name('ad-reports.print');
+        });
+
+        // SEO
+        Route::get('seo', [Admin\SeoController::class, 'index'])->name('seo.index')->middleware('can:seo.manage');
+        Route::middleware('can:redirects.manage')->group(function () {
+            Route::resource('redirects', Admin\RedirectController::class)->except('show');
+            Route::get('not-found', [Admin\NotFoundController::class, 'index'])->name('not-found.index');
+            Route::post('not-found/{log}/ignore', [Admin\NotFoundController::class, 'ignore'])->name('not-found.ignore');
+            Route::delete('not-found', [Admin\NotFoundController::class, 'clear'])->name('not-found.clear');
+        });
+
+        // System
+        Route::resource('users', Admin\UserController::class)->except('show')->middleware('can:users.manage');
+        Route::post('users/{user}/reset-2fa', [Admin\UserController::class, 'resetTwoFactor'])->name('users.reset-2fa')->middleware('can:users.manage');
+        Route::resource('roles', Admin\RoleController::class)->except('show')->middleware('can:roles.manage');
+        Route::get('audit', [Admin\AuditLogController::class, 'index'])->name('audit.index')->middleware('can:audit.view');
+        Route::get('audit/{log}', [Admin\AuditLogController::class, 'show'])->name('audit.show')->middleware('can:audit.view');
+        Route::get('security', [Admin\SecurityController::class, 'index'])->name('security.index')->middleware('can:security.view');
+        Route::post('security/block', [Admin\SecurityController::class, 'block'])->name('security.block')->middleware('can:security.manage');
+        Route::delete('security/block/{blocked}', [Admin\SecurityController::class, 'unblock'])->name('security.unblock')->middleware('can:security.manage');
+        Route::middleware('can:backups.manage')->group(function () {
+            Route::get('backups', [Admin\BackupController::class, 'index'])->name('backups.index');
+            Route::post('backups', [Admin\BackupController::class, 'store'])->name('backups.store');
+            Route::get('backups/{backup}/download', [Admin\BackupController::class, 'download'])->name('backups.download');
+            Route::post('backups/{backup}/offsite', [Admin\BackupController::class, 'offsite'])->name('backups.offsite');
+            Route::post('backups/{backup}/restore', [Admin\BackupController::class, 'restore'])->name('backups.restore');
+            Route::post('backups-upload', [Admin\BackupController::class, 'upload'])->name('backups.upload');
+            Route::delete('backups/{backup}', [Admin\BackupController::class, 'destroy'])->name('backups.destroy');
+            Route::post('backups-offsite-test', [Admin\BackupController::class, 'testOffsite'])->name('backups.offsite-test');
+        });
+        Route::middleware('can:system.update')->group(function () {
+            Route::get('system', [Admin\SystemController::class, 'index'])->name('system.index');
+            Route::post('system/migrate', [Admin\SystemController::class, 'migrate'])->name('system.migrate');
+            Route::post('system/cache', [Admin\SystemController::class, 'clearCache'])->name('system.cache');
+            Route::post('system/update', [Admin\SystemController::class, 'update'])->name('system.update');
+        });
+        Route::middleware('can:api.tokens')->group(function () {
+            Route::get('api-tokens', [Admin\ApiTokenController::class, 'index'])->name('api-tokens.index');
+            Route::post('api-tokens', [Admin\ApiTokenController::class, 'store'])->name('api-tokens.store');
+            Route::delete('api-tokens/{id}', [Admin\ApiTokenController::class, 'destroy'])->name('api-tokens.destroy');
+        });
+    });
+});

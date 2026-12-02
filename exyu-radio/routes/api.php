@@ -1,0 +1,30 @@
+<?php
+
+use App\Http\Controllers\Api;
+use Illuminate\Support\Facades\Route;
+
+/*
+| Public REST API v1 (read-only) + token protected endpoints (Laravel Sanctum).
+| Tokens are created in Admin → Sistem → API tokeni.
+*/
+Route::prefix('v1')->name('api.')->group(function () {
+    Route::middleware('throttle:nowplaying')->get('now-playing', [Api\RadioController::class, 'nowPlaying'])->name('now-playing');
+    Route::middleware('throttle:api')->group(function () {
+        Route::get('history', [Api\RadioController::class, 'history'])->name('history');
+        Route::get('articles', [Api\ContentController::class, 'articles'])->name('articles');
+        Route::get('articles/{id}', [Api\ContentController::class, 'article'])->name('article');
+        Route::get('chart', [Api\ContentController::class, 'chart'])->name('chart');
+        Route::get('messages', [Api\ContentController::class, 'messages'])->name('messages');
+        Route::get('tracks', [Api\ContentController::class, 'tracks'])->name('tracks');
+    });
+
+    // Radio automation software pushes "now playing / next" here (Bearer automation token).
+    Route::post('automation/now-playing', [Api\RadioController::class, 'automation'])->middleware('throttle:60,1')->name('automation');
+
+    // Authenticated (Sanctum personal access tokens with abilities).
+    Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
+        Route::get('me', [Api\ManageController::class, 'me']);
+        Route::get('moderation/pending', [Api\ManageController::class, 'pending']);
+        Route::post('moderation/{type}/{id}', [Api\ManageController::class, 'moderate'])->where('type', 'messages|requests');
+    });
+});
