@@ -1,4 +1,0 @@
-<IfModule mod_headers.c>
-    # Vite assets have content hashes in their names.
-    Header set Cache-Control "public, max-age=31536000, immutable"
-</IfModule>

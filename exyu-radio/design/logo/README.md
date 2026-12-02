@@ -16,4 +16,4 @@ node render.js out/logo-horizontal-dark.svg out/logo-horizontal-dark.png 1200 30
 ```
 
 `batch.js` renders many PNG files in one go: `node batch.js '[["out/a.svg","out/a.png",512,512]]'`.
-Copy the results into `public/brand/`. The site's logo and favicon can also be replaced without code in **Admin → Podešavanja → Logo i dizajn** (uploads through the media library).
+Copy the results into `public/brand/`. The site's logo and favicon can also be replaced without code in **Admin → Globalna podešavanja → Logo i dizajn** (uploads through the media library).

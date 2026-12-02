@@ -47,6 +47,41 @@ Artisan::command('exyu:create-admin {email?} {--name=} {--password=} {--role=sup
     return 0;
 })->purpose('Kreira administratorski nalog');
 
+Artisan::command('exyu:reset-2fa {email}', function () {
+    $user = User::where('email', mb_strtolower($this->argument('email')))->first();
+    if (! $user) {
+        $this->error('Korisnik ne postoji.');
+
+        return 1;
+    }
+    $user->forceFill(['two_factor_secret' => null, 'two_factor_recovery_codes' => null, 'two_factor_confirmed_at' => null])->save();
+    \App\Support\SecurityLogger::log('2fa_reset', 'warning', $user->id, $user->email, ['via' => 'cli']);
+    $this->info("2FA je isključena za {$user->email}. Pri sledećoj prijavi biće zatraženo novo podešavanje.");
+
+    return 0;
+})->purpose('Isključuje 2FA za nalog (oporavak kada je telefon izgubljen)');
+
+Artisan::command('exyu:reset-password {email}', function () {
+    $user = User::where('email', mb_strtolower($this->argument('email')))->first();
+    if (! $user) {
+        $this->error('Korisnik ne postoji.');
+
+        return 1;
+    }
+    $password = $this->secret('Nova lozinka (min. 12 znakova, velika/mala slova, broj)');
+    $v = Validator::make(['password' => $password], ['password' => ['required', \Illuminate\Validation\Rules\Password::min(12)->mixedCase()->numbers()]]);
+    if ($v->fails()) {
+        $this->error($v->errors()->first());
+
+        return 1;
+    }
+    $user->forceFill(['password' => $password, 'password_changed_at' => now(), 'is_active' => true])->save();
+    DB::table('sessions')->where('user_id', $user->id)->delete();
+    $this->info("Lozinka za {$user->email} je promenjena, nalog je aktivan.");
+
+    return 0;
+})->purpose('Postavlja novu lozinku za nalog');
+
 Artisan::command('exyu:sync-permissions', function () {
     $this->call('db:seed', ['--class' => \Database\Seeders\RolesAndPermissionsSeeder::class, '--force' => true]);
     $this->info('Uloge i dozvole su sinhronizovane sa config/exyu.php.');

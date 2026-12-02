@@ -1,0 +1,34 @@
+# Ograničenja i nedovršene funkcije
+
+Ovaj dokument navodi šta **nije** implementirano ili radi uz ograničenja. Sve ostalo opisano u dokumentaciji je funkcionalno, povezano sa bazom i pokriveno testovima (`php artisan test`).
+
+## Nije implementirano (predviđeno za kasnije faze)
+
+| Funkcija | Status |
+|---|---|
+| **Slanje newsletter kampanja** | Prikupljanje pretplatnika (double opt-in sa potvrdom emailom, odjava linkom) i CSV izvoz rade. Pisanje i slanje newsletter poruka iz CMS-a **nije implementirano** – za slanje koristite eksterni servis (Mailchimp, Brevo…) sa izvezenom listom. |
+| **Mobilna aplikacija** | Nije razvijena. Postoji API (v1) sa tokenima i PWA koja se instalira na Android/iOS. |
+| **Online prodavnica** | Nije razvijena (nema korpe, plaćanja ni proizvoda). |
+| **Mapa slušalaca po državama** | Nije razvijena. Podaci o državi postoje samo kada ih slušalac sam upiše u poruci/želji. |
+| **ExYu Radio zajednica** (korisnički nalozi slušalaca, komentari) | Nije razvijena. Slušaoci učestvuju anonimno (poruke, želje, glasanje). |
+| **Posebne muzičke liste za javnost** | Plejliste postoje samo kao interni automation modul; javni prikaz tematskih lista nije razvijen. |
+| **Automatsko preuzimanje ažuriranja** | Ažuriranje radi otpremanjem paketa (bez provere novih verzija preko interneta). |
+| **Automatski prevod sadržaja** | Prevodi se unose ručno; CMS prati status prevoda. |
+
+## Ograničenja
+
+| Oblast | Ograničenje |
+|---|---|
+| Streaming | Sajt ne emituje zvuk – potreban je spoljni Icecast/SHOUTcast server. Bez njega player prikazuje OFF AIR. |
+| Sledeća pesma | Prikazuje se samo uz aktivnu plejlistu (kada trenutna pesma postoji u arhivi i plejlisti) ili uz Automation API. |
+| Omot albuma | Prikazuje se kada se pesma iz metapodataka poklopi sa pesmom u arhivi (ili ako streaming server šalje sliku). |
+| Equalizer / VU metar | Na računaru, kada stream server šalje CORS zaglavlja, animacija prati stvarni zvuk. Na mobilnim uređajima i bez CORS-a to je vizuelna animacija dok zvuk svira (ne predstavlja stvarni spektar). |
+| Pozadinska reprodukcija | Zavisi od OS-a i pregledača (iOS Safari je ograničava). |
+| Aktivni slušaoci | Samo kada streaming server objavljuje broj slušalaca u metapodacima. |
+| Interna analitika | Broji preglede stranica (bez kolačića, heš IP); ne zamenjuje GA4. Botovi su filtrirani po User-Agent-u. |
+| Google AdSense | Reklama tipa „AdSense“ + publisher ID (podešavanja) + slot po poziciji. Odobrenje naloga, `ads.txt` i poštovanje uslova korišćenja su obaveza vlasnika sajta. Interni izveštaji broje prikaze AdSense pozicije, ali klikovi i zarada vide se samo u AdSense nalogu. |
+| Backup van hostinga | FTP/FTPS i SFTP (bez Amazon S3 / Google Drive); stare kopije na udaljenom serveru se ne brišu automatski. |
+| Vraćanje medija iz backupa | Vraćaju se samo slike i PDF (iz bezbednosnih razloga). |
+| Upload | Slike (JPG, PNG, WebP, GIF) i PDF; video i audio fajlovi se ne otpremaju u media library (koristite embed blok – YouTube, Vimeo, Spotify, SoundCloud, Mixcloud). |
+| Email | Zahteva SMTP podešavanje; bez njega obaveštenja ostaju samo u admin panelu (zvono), a reset lozinke ne radi. |
+| Jezici | Srpski (latinica) i engleski. Dodavanje trećeg jezika zahteva izmenu `config/exyu.php` i prevod interfejsa. |

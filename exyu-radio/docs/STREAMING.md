@@ -1,0 +1,56 @@
+# Streaming: povezivanje Icecast / SHOUTcast servera
+
+Streaming server je **odvojen od web hostinga** (cPanel hosting nije namenjen za audio stream). Koristite sopstveni VPS sa Icecast-om/SHOUTcast-om ili komercijalnog stream provajdera. Sajt se samo povezuje na njega.
+
+Dok stream nije podešen, sajt prikazuje **OFF AIR** i poruku iz *Globalna podešavanja → Player i emitovanje → Tekst kada stream nije povezan*. Nikada se ne prikazuje lažni LIVE status ni izmišljene pesme.
+
+## Podešavanje (Admin → Streaming)
+
+| Polje | Opis |
+|---|---|
+| Stream uključen | Glavni prekidač. |
+| Tip streama | Icecast 2, SHOUTcast v2, SHOUTcast v1 ili prilagođeni JSON endpoint |
+| Stream URL | Adresa audio strima, npr. `https://stream.exyuradio.com/live` (mora biti **HTTPS** jer je sajt na HTTPS-u – inače pregledači blokiraju zvuk) |
+| Rezervni stream | Koristi se automatski ako glavni ne radi |
+| Metadata URL | Prazno = automatski: Icecast `…/status-json.xsl`, SHOUTcast v2 `…/stats?sid=1&json=1`, SHOUTcast v1 `…/7.html` |
+| Format / bitrate | Prikazuje se kao kvalitet streama u playeru (MP3/AAC, kbps); bitrate se automatski čita iz metapodataka ako je dostupan |
+| Izvor za „Sledeća pesma“ | Ne prikazuj / Aktivna plejlista / Automation API |
+
+Dugme **„Testiraj sada“** otvara stream, proverava da li server vraća audio, čita metapodatke i upozorava na mešani sadržaj (HTTP stream na HTTPS sajtu).
+
+## Kako radi „Trenutno svira“
+
+1. Player na sajtu periodično poziva `GET /api/v1/now-playing` (interval: *Player i emitovanje → Osvežavanje*).
+2. Server čita metapodatke sa streaming servera (kešira ih nekoliko sekundi da ne opterećuje server).
+3. Naslov `Izvođač - Pesma` se razdvaja i upoređuje sa **muzičkom arhivom** (Admin → Pesme). Ako postoji poklapanje, prikazuju se omot albuma, album, godina i link na izvođača.
+4. Svaka nova pesma upisuje se u **istoriju emitovanja** (`track_history`) – javno na stranici „Istorija“ i u Admin → Istorija emitovanja.
+5. LIVE indikator je uključen samo kada streaming server stvarno odgovara da je izvor aktivan.
+
+Broj slušalaca se čita iz metapodataka (Icecast/SHOUTcast) i prikazuje u kontrolnoj tabli; javno samo ako je uključeno *Prikaži broj slušalaca javno*.
+
+## Sledeća pesma
+
+Streaming metapodaci ne sadrže sledeću pesmu, zato postoje dva izvora:
+
+**A) Plejlista (automation modul)** – Admin → Plejliste: napravite plejlistu, dodajte pesme iz arhive redosledom emitovanja, pa je u *Admin → Streaming* izaberite kao **Aktivnu plejlistu** (izvor „Aktivna plejlista“). Kada trenutna pesma odgovara nekoj stavci plejliste, kao sledeća se prikazuje naredna stavka.
+
+**B) Automation API** – softver za emitovanje (RadioDJ, PlayIt Live, mAirList, SAM Broadcaster, AzuraCast webhook…) šalje podatke pri svakoj promeni pesme:
+
+```
+POST https://vas-domen/api/v1/automation/now-playing
+Authorization: Bearer <AUTOMATION_TOKEN>
+Content-Type: application/json
+
+{"artist": "Bijelo Dugme", "title": "Đurđevdan", "next_artist": "Riblja Čorba", "next_title": "Lutka sa naslovne strane"}
+```
+
+Dozvoljeno je i `{"raw": "Izvođač - Pesma"}`, kao i slanje tokena poljem `token` (za softver koji ne podržava zaglavlja). Token se generiše dugmetom *Admin → Streaming → „Generiši novi token“* i prikazuje **samo jednom** (u bazi se čuva samo heš).
+
+Primer (curl): `curl -X POST -H "Authorization: Bearer TOKEN" -d "artist=Azra&title=Balkan" https://vas-domen/api/v1/automation/now-playing`
+
+## Player – ponašanje
+
+- Play/Pause, jačina zvuka, mute (pamti se u pregledaču), VU metri i equalizer animacija (vizuelni efekat, aktivan samo dok zvuk svira).
+- Automatsko ponovno povezivanje posle prekida (razmak između pokušaja raste od 2 do 30 sekundi), naizmenično sa rezervnim streamom.
+- Mini player ostaje aktivan tokom navigacije po sajtu (stranice se učitavaju bez prekidanja zvuka).
+- Media Session API: naziv pesme i kontrole na zaključanom ekranu telefona i slušanje u pozadini, gde OS i pregledač to dozvoljavaju (iOS Safari ograničava pozadinsku reprodukciju u nekim režimima).

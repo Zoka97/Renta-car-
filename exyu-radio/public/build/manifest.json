@@ -4,7 +4,7 @@
     "name": "livewire.esm"
   },
   "resources/css/admin.css": {
-    "file": "assets/admin-BJqH0Hvk.css",
+    "file": "assets/admin-C4poIpyA.css",
     "src": "resources/css/admin.css",
     "isEntry": true,
     "name": "admin",
@@ -13,7 +13,7 @@
     ]
   },
   "resources/css/app.css": {
-    "file": "assets/app-CGd884fd.css",
+    "file": "assets/app-DzkV6D7T.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
