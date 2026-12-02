@@ -16,7 +16,8 @@ class HomeSectionController extends Controller
 {
     /** Which extra settings each section type offers. */
     public const OPTIONS = [
-        'now_playing' => ['skip_current' => 'bool'],
+        'player' => ['live' => 'bool', 'cover' => 'bool', 'artist' => 'bool', 'next' => 'bool', 'vu' => 'bool', 'eq' => 'bool'],
+        'now_playing' => ['show_current' => 'bool', 'show_next' => 'bool', 'show_history' => 'bool', 'skip_current' => 'bool'],
         'live_feed' => ['count' => 'int'],
         'facts' => ['count' => 'int'],
         'latest_articles' => ['count' => 'int', 'category_id' => 'category'],

@@ -33,7 +33,7 @@ class AppServiceProvider extends ServiceProvider
         Paginator::defaultView('vendor.pagination.exyu');
         Paginator::defaultSimpleView('vendor.pagination.exyu');
 
-        if (str_starts_with((string) config('app.url'), 'https://') && $this->app->environment('production')) {
+        if (Installer::isInstalled() && str_starts_with((string) config('app.url'), 'https://') && $this->app->environment('production')) {
             URL::forceScheme('https');
         }
 

@@ -14,6 +14,6 @@
             </div>
             <p class="max-w-lg text-sm leading-7 text-muted lg:justify-self-end">{{ $section->t('subtitle') ?: tsetting('site.about_short') }}</p>
         </div>
-        <x-deck />
+        <x-deck :show="(array) $section->settings" />
     </div>
 </section>

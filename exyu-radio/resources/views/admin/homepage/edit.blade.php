@@ -5,11 +5,14 @@
         <div class="a-card grid gap-4 p-5 sm:grid-cols-2">
             <x-admin.field :f="['name' => 'title', 'label' => 'Naslov sekcije', 'translatable' => true]" :value="$section->title" />
             <x-admin.field :f="['name' => 'subtitle', 'label' => 'Podnaslov', 'translatable' => true]" :value="$section->subtitle" />
+            @php $boolLabels = ['live' => 'Prikaži LIVE indikator', 'cover' => 'Prikaži omot albuma', 'artist' => 'Prikaži naziv izvođača', 'next' => 'Prikaži sledeću pesmu', 'vu' => 'Prikaži VU metre', 'eq' => 'Prikaži audio equalizer',
+                'show_current' => 'Prikaži trenutnu pesmu', 'show_next' => 'Prikaži sledeću pesmu', 'show_history' => 'Prikaži istoriju emitovanja', 'skip_current' => 'Ne prikazuj trenutnu pesmu u istoriji (već je u playeru)']; @endphp
+            @if (array_search('bool', $options, true) !== false)<p class="a-label sm:col-span-2">Elementi sekcije</p>@endif
             @foreach ($options as $key => $kind)
-                @php $v = $section->settings[$key] ?? null; @endphp
+                @php $v = $section->settings[$key] ?? ($kind === 'bool' ? $key !== 'skip_current' : null); @endphp
                 @switch($kind)
                     @case('int')<x-admin.field :f="['name' => 'settings['.$key.']', 'label' => 'Broj stavki', 'type' => 'number', 'span' => '']" :value="$v" />@break
-                    @case('bool')<x-admin.field :f="['name' => 'settings['.$key.']', 'label' => 'Ne prikazuj trenutnu pesmu u istoriji (već je u playeru)', 'type' => 'checkbox']" :value="$v" />@break
+                    @case('bool')<x-admin.field :f="['name' => 'settings['.$key.']', 'label' => $boolLabels[$key] ?? $key, 'type' => 'checkbox']" :value="$v" />@break
                     @case('category')<x-admin.field :f="['name' => 'settings['.$key.']', 'label' => 'Samo iz kategorije', 'type' => 'select', 'options' => $categories, 'span' => '']" :value="$v" />@break
                     @case('gallery')<x-admin.field :f="['name' => 'settings['.$key.']', 'label' => 'Galerija', 'type' => 'select', 'options' => $galleries]" :value="$v" />@break
                     @case('placement')<x-admin.field :f="['name' => 'settings['.$key.']', 'label' => 'Reklamna pozicija', 'type' => 'select', 'options' => $placements, 'required' => true]" :value="$v" />@break

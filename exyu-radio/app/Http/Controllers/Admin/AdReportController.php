@@ -25,7 +25,7 @@ class AdReportController extends Controller
 
         $agg = AdEvent::select('advertisement_id', 'type', DB::raw('COUNT(*) c'))
             ->whereIn('advertisement_id', $ads->keys()->all() ?: [0])
-            ->whereBetween('occurred_on', [$from->toDateString(), $to->toDateString()])
+            ->whereBetween('occurred_on', [$from->toDateTimeString(), $to->toDateTimeString()])
             ->groupBy('advertisement_id', 'type')->get();
 
         $rows = $ads->map(function ($ad) use ($agg) {
@@ -37,7 +37,7 @@ class AdReportController extends Controller
 
         $daily = AdEvent::select('occurred_on', 'type', DB::raw('COUNT(*) c'))
             ->whereIn('advertisement_id', $ads->keys()->all() ?: [0])
-            ->whereBetween('occurred_on', [$from->toDateString(), $to->toDateString()])
+            ->whereBetween('occurred_on', [$from->toDateTimeString(), $to->toDateTimeString()])
             ->groupBy('occurred_on', 'type')->orderBy('occurred_on')->get()
             ->groupBy(fn ($r) => Carbon::parse($r->occurred_on)->toDateString())
             ->map(fn ($g) => ['i' => (int) $g->where('type', 'impression')->sum('c'), 'c' => (int) $g->where('type', 'click')->sum('c')]);

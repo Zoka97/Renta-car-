@@ -24,7 +24,7 @@ class BlockSanitizer
                 $str = fn ($k, $max = 500) => mb_substr(trim((string) ($d[$k] ?? '')), 0, $max);
                 $int = fn ($k, $min, $max, $def) => max($min, min($max, (int) ($d[$k] ?? $def) ?: $def));
                 $data = match ($type) {
-                    'heading' => ['text' => $str('text'), 'level' => in_array($d['level'] ?? 'h2', ['h2', 'h3', 'h4'], true) ? $d['level'] : 'h2', 'anchor' => exyu_slug($str('anchor', 80))],
+                    'heading' => ['text' => $str('text'), 'level' => in_array($d['level'] ?? 'h2', ['h2', 'h3', 'h4'], true) ? ($d['level'] ?? 'h2') : 'h2', 'anchor' => exyu_slug($str('anchor', 80))],
                     'text' => ['html' => $san->clean((string) ($d['html'] ?? ''))],
                     'columns' => ['left' => $san->clean((string) ($d['left'] ?? '')), 'right' => $san->clean((string) ($d['right'] ?? ''))],
                     'image' => ['media_id' => (int) ($d['media_id'] ?? 0) ?: null, 'caption' => $str('caption'), 'alt' => $str('alt', 255), 'link' => self::safeUrl($d['link'] ?? '')],

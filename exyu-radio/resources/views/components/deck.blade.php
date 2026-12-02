@@ -1,5 +1,6 @@
 {{-- Main retro cassette-deck player. All data comes from the radio store (real stream metadata only). --}}
-@props(['title' => null])
+@props(['title' => null, 'show' => []])
+@php $on = fn ($k) => (bool) ($show[$k] ?? true); @endphp
 <div x-data class="deck" :class="$store.radio.playing && 'is-playing'">
     <div class="relative z-10 mb-3 flex items-center justify-between px-1">
         <div class="flex items-center gap-3"><span class="screw"></span><span class="font-panel text-[10px] tracking-[.32em] text-[#3a3a3a]">{{ setting('site.name', 'EXYU RADIO') }} · STEREO CASSETTE DECK</span></div>
@@ -55,26 +56,26 @@
         <div class="flex flex-col gap-4">
             <div class="lcd p-4 sm:p-5">
                 <div class="flex items-center justify-between gap-3 font-panel text-[9px] tracking-[.25em]">
-                    <span class="flex items-center gap-2" :class="$store.radio.onAir ? 'lcd-amber' : 'opacity-50'">
+                    @if ($on('live'))<span class="flex items-center gap-2" :class="$store.radio.onAir ? 'lcd-amber' : 'opacity-50'">
                         <span class="led" :class="$store.radio.onAir && 'led-on'"></span>
                         <span x-text="$store.radio.onAir ? 'LIVE · ON AIR' : 'OFF AIR'">OFF AIR</span>
-                    </span>
+                    </span>@else<span></span>@endif
                     <span class="opacity-70" x-text="$store.radio.quality || ($store.radio.configured ? 'STREAM' : 'NO STREAM')">NO STREAM</span>
                 </div>
 
                 <div class="mt-4 flex gap-4">
-                    <div class="relative h-24 w-24 shrink-0 overflow-hidden rounded-lg border border-teal/20 bg-black sm:h-28 sm:w-28">
+                    @if ($on('cover'))<div class="relative h-24 w-24 shrink-0 overflow-hidden rounded-lg border border-teal/20 bg-black sm:h-28 sm:w-28">
                         <template x-if="$store.radio.np.current && $store.radio.np.current.cover"><img :src="$store.radio.np.current.cover" :alt="$store.radio.np.current.title" class="h-full w-full object-cover"></template>
                         <template x-if="!($store.radio.np.current && $store.radio.np.current.cover)">
                             <div class="flex h-full w-full items-center justify-center"><img src="{{ asset('brand/favicon.svg') }}" alt="" class="h-12 w-12 opacity-40"></div>
                         </template>
-                    </div>
+                    </div>@endif
                     <div class="min-w-0 flex-1">
                         <p class="font-panel text-[9px] tracking-[.25em] opacity-60">{{ __('Trenutno svira') }}</p>
                         <template x-if="$store.radio.np.current">
                             <div>
                                 <p class="mt-1 truncate font-display text-3xl leading-none sm:text-4xl" x-text="$store.radio.np.current.title"></p>
-                                <p class="mt-1 truncate text-base lcd-amber" x-text="$store.radio.np.current.artist || ''"></p>
+                                @if ($on('artist'))<p class="mt-1 truncate text-base lcd-amber" x-text="$store.radio.np.current.artist || ''"></p>@endif
                                 <p class="mt-1 truncate text-xs opacity-60" x-show="$store.radio.np.current.album || $store.radio.np.current.year"
                                    x-text="[$store.radio.np.current.album, $store.radio.np.current.year].filter(Boolean).join(' · ')"></p>
                             </div>
@@ -88,14 +89,15 @@
                     </div>
                 </div>
 
-                <div class="mt-4 flex items-center gap-3 border-t border-teal/15 pt-3 text-sm">
+                @if ($on('next'))<div class="mt-4 flex items-center gap-3 border-t border-teal/15 pt-3 text-sm">
                     <span class="font-panel text-[9px] tracking-[.25em] opacity-60">{{ __('Sledeće') }}</span>
                     <template x-if="$store.radio.np.next"><p class="truncate"><span x-text="$store.radio.np.next.title"></span> <span class="opacity-60">— <span x-text="$store.radio.np.next.artist || ''"></span></span></p></template>
                     <template x-if="!$store.radio.np.next"><p class="truncate opacity-50">{{ __('Nije najavljeno') }}</p></template>
-                </div>
+                </div>@endif
             </div>
 
-            <div class="grid grid-cols-[1fr_1fr] gap-3 sm:grid-cols-[1fr_1fr_1.4fr]">
+            @if ($on('vu') || $on('eq'))<div class="grid grid-cols-[1fr_1fr] gap-3 {{ $on('vu') && $on('eq') ? 'sm:grid-cols-[1fr_1fr_1.4fr]' : '' }}">
+                @if ($on('vu'))
                 @foreach (['L', 'R'] as $ch)
                     <div class="vu h-24" x-data="vuMeter" aria-hidden="true">
                         <svg viewBox="0 0 100 60" class="absolute inset-0 h-full w-full"><path d="M12 48 A42 42 0 0 1 88 48" fill="none" stroke="#3a2f20" stroke-width="1"/><path d="M70 22 A42 42 0 0 1 88 48" fill="none" stroke="#b3261e" stroke-width="3"/>
@@ -104,10 +106,11 @@
                         <div class="vu-needle" :style="`transform: rotate(${angle + {{ $ch === 'L' ? 0 : 3 }}}deg)`"></div><div class="vu-pivot"></div>
                     </div>
                 @endforeach
-                <div class="col-span-2 flex h-24 items-end gap-[3px] rounded-xl bg-black/70 p-3 shadow-[inset_0_2px_8px_rgba(0,0,0,.9)] sm:col-span-1" x-data="equalizer(20)" aria-hidden="true">
+                @endif
+                @if ($on('eq'))<div class="col-span-2 flex h-24 items-end gap-[3px] rounded-xl bg-black/70 p-3 shadow-[inset_0_2px_8px_rgba(0,0,0,.9)] sm:col-span-1" x-data="equalizer(20)" aria-hidden="true">
                     <template x-for="(h, i) in heights" :key="i"><div class="eq-bar" :style="`height:${h}%`"></div></template>
-                </div>
-            </div>
+                </div>@endif
+            </div>@endif
         </div>
     </div>
 </div>
