@@ -8,7 +8,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
-VERSION="$(php -r 'echo (require "config/exyu.php")["version"];')"
+VERSION="$(grep -m1 "'version'" config/exyu.php | sed -E "s/.*'version' => '([^']+)'.*/\1/")"
 MIN_VERSION="${1:-}"
 DIST="$ROOT/dist"
 STAGE="$(mktemp -d)"
