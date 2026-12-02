@@ -151,3 +151,19 @@ if (! function_exists('unique_slug')) {
         return $slug;
     }
 }
+
+if (! function_exists('secret_setting')) {
+    /** Settings of type "password" are stored encrypted (APP_KEY); returns the plain value or null. */
+    function secret_setting(string $key): ?string
+    {
+        $v = setting($key);
+        if (! $v || ! is_string($v)) {
+            return null;
+        }
+        try {
+            return \Illuminate\Support\Facades\Crypt::decryptString($v);
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+}

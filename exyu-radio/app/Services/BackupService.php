@@ -127,12 +127,7 @@ class BackupService
         if (! in_array($driver, ['ftp', 'sftp'], true)) {
             return null;
         }
-        $password = setting('backup.offsite_password');
-        try {
-            $password = $password ? Crypt::decryptString($password) : null;
-        } catch (\Throwable) {
-            $password = null;
-        }
+        $password = secret_setting('backup.offsite_password');
 
         return Storage::build(array_filter([
             'driver' => $driver,

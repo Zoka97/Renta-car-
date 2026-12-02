@@ -1,0 +1,38 @@
+<x-admin.layout :title="'Sekcija: '.$typeLabel">
+    <x-slot:actions><a href="{{ route('admin.homepage.index') }}" class="a-btn a-btn-ghost">← Sve sekcije</a></x-slot:actions>
+    <form method="POST" action="{{ route('admin.homepage.update', $section) }}" class="grid max-w-4xl gap-5">
+        @csrf @method('PUT')
+        <div class="a-card grid gap-4 p-5 sm:grid-cols-2">
+            <x-admin.field :f="['name' => 'title', 'label' => 'Naslov sekcije', 'translatable' => true]" :value="$section->title" />
+            <x-admin.field :f="['name' => 'subtitle', 'label' => 'Podnaslov', 'translatable' => true]" :value="$section->subtitle" />
+            @foreach ($options as $key => $kind)
+                @php $v = $section->settings[$key] ?? null; @endphp
+                @switch($kind)
+                    @case('int')<x-admin.field :f="['name' => 'settings['.$key.']', 'label' => 'Broj stavki', 'type' => 'number', 'span' => '']" :value="$v" />@break
+                    @case('bool')<x-admin.field :f="['name' => 'settings['.$key.']', 'label' => 'Ne prikazuj trenutnu pesmu u istoriji (već je u playeru)', 'type' => 'checkbox']" :value="$v" />@break
+                    @case('category')<x-admin.field :f="['name' => 'settings['.$key.']', 'label' => 'Samo iz kategorije', 'type' => 'select', 'options' => $categories, 'span' => '']" :value="$v" />@break
+                    @case('gallery')<x-admin.field :f="['name' => 'settings['.$key.']', 'label' => 'Galerija', 'type' => 'select', 'options' => $galleries]" :value="$v" />@break
+                    @case('placement')<x-admin.field :f="['name' => 'settings['.$key.']', 'label' => 'Reklamna pozicija', 'type' => 'select', 'options' => $placements, 'required' => true]" :value="$v" />@break
+                @endswitch
+            @endforeach
+            @if ($contentType === 'html')
+                <div class="sm:col-span-2" x-data="{ l: '{{ locales()[0] }}' }">
+                    <p class="a-label">Tekst</p>
+                    <div class="mb-1.5 flex gap-1">@foreach (locales() as $loc)<button type="button" class="tab !py-1 !text-[11px] uppercase" :aria-selected="l === '{{ $loc }}'" @click="l = '{{ $loc }}'">{{ $loc }}</button>@endforeach</div>
+                    @foreach (locales() as $loc)
+                        <div x-show="l === '{{ $loc }}'" @if (! $loop->first) x-cloak @endif x-data="richEditor(@js($section->content[$loc]['html'] ?? ''))"><div x-ref="editor"></div><textarea name="content[{{ $loc }}][html]" x-model="html" class="hidden"></textarea></div>
+                    @endforeach
+                </div>
+            @elseif ($contentType === 'button')
+                @foreach (locales() as $loc)
+                    <div><label class="a-label">Tekst dugmeta ({{ strtoupper($loc) }})</label><input name="content[{{ $loc }}][label]" value="{{ $section->content[$loc]['label'] ?? '' }}" class="a-input"></div>
+                    <div><label class="a-label">Link dugmeta ({{ strtoupper($loc) }})</label><input name="content[{{ $loc }}][url]" value="{{ $section->content[$loc]['url'] ?? '' }}" class="a-input" placeholder="/{{ $loc }}/…"></div>
+                @endforeach
+            @endif
+            <x-admin.field :f="['name' => 'is_active', 'label' => 'Sekcija je uključena (vidljiva na početnoj)', 'type' => 'checkbox']" :value="$section->is_active" />
+        </div>
+        @if ($section->type === 'player')<p class="text-sm text-muted">Player prikazuje stvarne podatke iz streama (<a class="text-accent" href="{{ route('admin.stream.edit') }}">Streaming</a>). Tekst pored playera dolazi iz Podešavanja → Opšte (kratak opis).</p>@endif
+        @if ($section->type === 'contact')<p class="text-sm text-muted">Kontakt podaci i društvene mreže: <a class="text-accent" href="{{ route('admin.settings.edit', 'contact') }}">Podešavanja → Kontakt</a>.</p>@endif
+        <div><button class="a-btn a-btn-primary">Sačuvaj sekciju</button></div>
+    </form>
+</x-admin.layout>

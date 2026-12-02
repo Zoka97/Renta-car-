@@ -77,12 +77,7 @@ class AppServiceProvider extends ServiceProvider
                 date_default_timezone_set($tz);
             }
             if (setting('mail.enabled')) {
-                $password = setting('mail.password');
-                try {
-                    $password = $password ? decrypt($password) : null;
-                } catch (\Throwable) {
-                    $password = null;
-                }
+                $password = secret_setting('mail.password');
                 config([
                     'mail.default' => 'smtp',
                     'mail.mailers.smtp.host' => setting('mail.host'),

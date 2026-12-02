@@ -1,0 +1,145 @@
+<?php
+
+namespace App\Livewire\Admin;
+
+use App\Models\ListenerMessage;
+use App\Models\MusicRequest;
+use Livewire\Attributes\Url;
+use Livewire\Component;
+use Livewire\WithPagination;
+
+/** Live moderation queue for listener messages and song requests (polls every 10 s, sound on new items). */
+class ModerationQueue extends Component
+{
+    use WithPagination;
+
+    public string $type = 'messages';
+
+    #[Url]
+    public string $status = 'pending';
+
+    #[Url]
+    public string $q = '';
+
+    #[Url]
+    public string $flagged = '';
+
+    #[Url]
+    public string $fulfilled = '';
+
+    public array $selected = [];
+
+    public int $lastPendingId = 0;
+
+    public bool $sound = true;
+
+    public function mount(string $type): void
+    {
+        abort_unless(in_array($type, ['messages', 'requests'], true), 404);
+        $this->type = $type;
+        $this->authorizeType();
+        $this->lastPendingId = (int) $this->model()::pending()->max('id');
+    }
+
+    private function authorizeType(): void
+    {
+        abort_unless(auth()->user()?->hasPermission($this->type === 'messages' ? 'messages.moderate' : 'requests.moderate'), 403);
+    }
+
+    private function model(): string
+    {
+        return $this->type === 'messages' ? ListenerMessage::class : MusicRequest::class;
+    }
+
+    public function updating($name): void
+    {
+        if (in_array($name, ['status', 'q', 'flagged', 'fulfilled'], true)) {
+            $this->resetPage();
+            $this->selected = [];
+        }
+    }
+
+    /** Called by wire:poll – plays a sound in the browser when new pending items arrive. */
+    public function checkNew(): void
+    {
+        $max = (int) $this->model()::pending()->max('id');
+        if ($max > $this->lastPendingId) {
+            $this->lastPendingId = $max;
+            $this->dispatch('moderation-new', count: $this->model()::pending()->count());
+        }
+    }
+
+    public function setStatus(int $id, string $status): void
+    {
+        $this->authorizeType();
+        abort_unless(array_key_exists($status, ListenerMessage::STATUSES), 422);
+        $item = $this->model()::findOrFail($id);
+        $item->moderate($status, auth()->user());
+        $this->selected = array_values(array_diff($this->selected, [(string) $id, $id]));
+    }
+
+    public function toggleFulfilled(int $id): void
+    {
+        $this->authorizeType();
+        abort_unless($this->type === 'requests', 404);
+        $r = MusicRequest::findOrFail($id);
+        $r->markFulfilled(auth()->user(), ! $r->is_fulfilled);
+    }
+
+    public function delete(int $id): void
+    {
+        $this->authorizeType();
+        $item = $this->model()::findOrFail($id);
+        $item->moderate('archived', auth()->user(), 'Obrisano', 'deleted');
+        $item->delete();
+    }
+
+    public function bulk(string $action): void
+    {
+        $this->authorizeType();
+        $ids = array_map('intval', $this->selected);
+        if (! $ids) {
+            return;
+        }
+        foreach ($this->model()::whereIn('id', $ids)->get() as $item) {
+            if ($action === 'delete') {
+                $item->moderate('archived', auth()->user(), 'Grupno brisanje', 'deleted');
+                $item->delete();
+            } elseif (array_key_exists($action, ListenerMessage::STATUSES)) {
+                $item->moderate($action, auth()->user(), 'Grupna akcija');
+            }
+        }
+        $this->selected = [];
+        session()->flash('success', count($ids).' stavki je obrađeno.');
+    }
+
+    public function selectPage(array $ids): void
+    {
+        $this->selected = count(array_diff($ids, $this->selected)) ? array_values(array_unique(array_merge($this->selected, $ids))) : array_values(array_diff($this->selected, $ids));
+    }
+
+    public function render()
+    {
+        $m = $this->model();
+        $items = $m::query()
+            ->when($this->status !== 'all', fn ($q) => $q->where('status', $this->status))
+            ->when($this->flagged === '1', fn ($q) => $q->where('is_flagged', true))
+            ->when($this->type === 'requests' && $this->fulfilled !== '', fn ($q) => $q->where('is_fulfilled', $this->fulfilled === '1'))
+            ->when(trim($this->q), function ($q) {
+                $t = '%'.trim($this->q).'%';
+                $q->where(function ($w) use ($t) {
+                    $w->where('name', 'like', $t)->orWhere('message', 'like', $t)->orWhere('city', 'like', $t)->orWhere('dedicated_to', 'like', $t);
+                    if ($this->type === 'requests') {
+                        $w->orWhere('artist_name', 'like', $t)->orWhere('track_title', 'like', $t);
+                    }
+                });
+            })
+            ->with('moderator')
+            ->orderByDesc('id')
+            ->paginate(25);
+
+        $counts = $m::query()->selectRaw('status, COUNT(*) c')->groupBy('status')->pluck('c', 'status')->all();
+
+        return view('livewire.admin.moderation-queue', ['items' => $items, 'counts' => $counts, 'statuses' => ListenerMessage::STATUSES]);
+    }
+}

@@ -17,7 +17,7 @@ class Captcha
     public function provider(): string
     {
         $p = setting('security.captcha_provider', 'math');
-        if (in_array($p, ['turnstile', 'hcaptcha'], true) && (! setting('security.captcha_site_key') || ! setting('security.captcha_secret'))) {
+        if (in_array($p, ['turnstile', 'hcaptcha'], true) && (! setting('security.captcha_site_key') || ! secret_setting('security.captcha_secret'))) {
             return 'math';
         }
 
@@ -88,7 +88,7 @@ class Captcha
         }
         try {
             $res = Http::asForm()->timeout(8)->post($url, [
-                'secret' => setting('security.captcha_secret'),
+                'secret' => secret_setting('security.captcha_secret'),
                 'response' => $token,
                 'remoteip' => request()->ip(),
             ]);
