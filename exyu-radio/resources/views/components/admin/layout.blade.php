@@ -57,7 +57,7 @@
                         @php $isActive = $activeItem === $item; $count = isset($item['badge']) ? ($badges[$item['badge']] ?? 0) : 0; @endphp
                         <a href="{{ $navigation->url($item) }}" class="nav-link {{ $isActive ? 'active' : '' }}" @if ($isActive) aria-current="page" @endif>
                             <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ $item['icon'] }}"/></svg>
-                            <span class="flex-1 truncate">{{ $item['label'] }}</span>
+                            <span class="flex-1 truncate">{{ __((string) ($item['label'])) }}</span>
                             @if (! empty($item['coming']))<span class="badge badge-gold !px-1.5 !py-0 !text-[.6rem]">{{ __('Soon') }}</span>@endif
                             @if ($count > 0)<span class="badge badge-orange !py-0">{{ $count > 99 ? '99+' : $count }}</span>@endif
                         </a>
@@ -79,7 +79,7 @@
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
                 </button>
                 <div class="min-w-0 flex-1">
-                    @if ($activeGroup)<p class="hidden text-[11px] text-muted sm:block">{{ $activeGroup }} @if ($activeItem) › {{ $activeItem['label'] }} @endif</p>@endif
+                    @if ($activeGroup)<p class="hidden text-[11px] text-muted sm:block">{{ $activeGroup }} @if ($activeItem) › {{ __((string) ($activeItem['label'])) }} @endif</p>@endif
                     <h1 class="truncate font-display text-lg text-cream sm:text-xl">{{ $title }}</h1>
                 </div>
                 <button type="button" @click="$dispatch('open-search')" class="hidden h-9 min-w-56 items-center gap-2 rounded-lg border border-line bg-panel px-3 text-sm text-muted hover:border-accent md:flex" aria-label="{{ __('Globalna pretraga') }}">
@@ -123,12 +123,12 @@
                         <p class="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted">{{ __('Prikaz') }}</p>
                         <div class="grid grid-cols-3 gap-1 px-2 pb-2 text-xs">
                             @foreach (['dark' => __('Tamni'), 'light' => __('Svetli'), 'system' => __('Sistem')] as $k => $l)
-                                <button type="button" class="rounded-md border border-line px-2 py-1.5" :class="$store.adminPrefs.theme === '{{ $k }}' ? 'border-accent text-accent' : ''" @click="$store.adminPrefs.set({ theme: '{{ $k }}' })">{{ $l }}</button>
+                                <button type="button" class="rounded-md border border-line px-2 py-1.5" :class="$store.adminPrefs.theme === '{{ $k }}' ? 'border-accent text-accent' : ''" @click="$store.adminPrefs.set({ theme: '{{ $k }}' })">{{ __((string) ($l)) }}</button>
                             @endforeach
                         </div>
                         <div class="grid grid-cols-2 gap-1 px-2 pb-2 text-xs">
                             @foreach (['comfortable' => __('Udobno'), 'compact' => __('Kompaktno')] as $k => $l)
-                                <button type="button" class="rounded-md border border-line px-2 py-1.5" :class="$store.adminPrefs.density === '{{ $k }}' ? 'border-accent text-accent' : ''" @click="$store.adminPrefs.set({ density: '{{ $k }}' })">{{ $l }}</button>
+                                <button type="button" class="rounded-md border border-line px-2 py-1.5" :class="$store.adminPrefs.density === '{{ $k }}' ? 'border-accent text-accent' : ''" @click="$store.adminPrefs.set({ density: '{{ $k }}' })">{{ __((string) ($l)) }}</button>
                             @endforeach
                         </div>
                         <div class="flex items-center gap-2 px-3 pb-2 text-xs">
@@ -146,7 +146,7 @@
             </div>
             @if ($tabs)
                 <nav class="flex gap-1 overflow-x-auto px-3 pb-2 sm:px-6" aria-label="{{ __('Odeljak') }}">
-                    @foreach ($tabs as $t)<a href="{{ $t['url'] }}" class="tab {{ $t['active'] ? 'active' : '' }}" @if ($t['active']) aria-current="page" @endif>{{ $t['label'] }}</a>@endforeach
+                    @foreach ($tabs as $t)<a href="{{ $t['url'] }}" class="tab {{ $t['active'] ? 'active' : '' }}" @if ($t['active']) aria-current="page" @endif>{{ __((string) ($t['label'])) }}</a>@endforeach
                 </nav>
             @endif
         </header>
@@ -175,7 +175,7 @@
 <nav class="fixed inset-x-0 bottom-0 z-30 grid border-t border-line bg-[var(--a-sidebar)] pb-[env(safe-area-inset-bottom)] lg:hidden" style="grid-template-columns: repeat({{ $mobileBar->count() + 1 }}, minmax(0, 1fr))" aria-label="{{ __('Brze stavke') }}">
     @foreach ($mobileBar as [$r, $p, $l, $perm, $icon, $count])
         <a href="{{ route($r, $p) }}" class="relative flex flex-col items-center gap-0.5 py-2 text-[10px] {{ request()->routeIs($r) ? 'text-accent' : 'text-muted' }}">
-            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="{{ $icon }}"/></svg>{{ $l }}
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="{{ $icon }}"/></svg>{{ __((string) ($l)) }}
             @if ($count)<span class="absolute right-[calc(50%-1.4rem)] top-1 grid h-4 min-w-4 place-items-center rounded-full bg-accent px-1 text-[9px] font-bold text-on-accent">{{ $count > 99 ? '99+' : $count }}</span>@endif
         </a>
     @endforeach

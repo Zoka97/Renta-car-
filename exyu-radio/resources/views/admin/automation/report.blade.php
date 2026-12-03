@@ -11,9 +11,9 @@
         <div class="mt-4 grid gap-4 lg:grid-cols-2">
             @foreach (['track' => __('Pesme ponovljene prerano'), 'artist' => __('Izvođači ponovljeni prerano')] as $k => $l)
                 <section class="a-card a-card-pad min-w-0">
-                    <h3 class="stat-label">{{ $l }}</h3>
+                    <h3 class="stat-label">{{ __((string) ($l)) }}</h3>
                     @if (! $v[$k])<p class="mt-3 text-sm text-green-400">{{ __('Bez prekršaja.') }}</p>@else
-                        <ul class="mt-3 max-h-96 space-y-1 overflow-y-auto text-sm">@foreach (array_slice($v[$k], 0, 200) as $x)<li class="flex gap-2"><span class="w-24 shrink-0 text-muted">{{ $x['at']->format('d.m. H:i') }}</span><span class="min-w-0 flex-1 truncate">{{ $x['label'] }}</span><span class="text-gold">{{ __('posle :gap min', ['gap' => $x['gap']]) }}</span></li>@endforeach</ul>
+                        <ul class="mt-3 max-h-96 space-y-1 overflow-y-auto text-sm">@foreach (array_slice($v[$k], 0, 200) as $x)<li class="flex gap-2"><span class="w-24 shrink-0 text-muted">{{ $x['at']->format('d.m. H:i') }}</span><span class="min-w-0 flex-1 truncate">{{ __((string) ($x['label'])) }}</span><span class="text-gold">{{ __('posle :gap min', ['gap' => $x['gap']]) }}</span></li>@endforeach</ul>
                     @endif
                 </section>
             @endforeach

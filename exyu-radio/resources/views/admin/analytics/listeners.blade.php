@@ -6,7 +6,7 @@
     $streamOk = $stream->isConfigured();
 @endphp
 <x-admin.layout :title="__('Analitika slušanosti')" :subtitle="__('Broj slušalaca se uzorkuje sa streaming servera svakog minuta. Prikazuju se samo stvarno izmereni podaci; periodi bez uzoraka ostaju prazni.')">
-    <x-slot:actions>@foreach ($periods as $d => $l)<a href="{{ route('admin.analytics.listeners', ['days' => $d]) }}" class="a-btn {{ $days === $d ? 'a-btn-primary' : 'a-btn-ghost' }} a-btn-sm">{{ $l }}</a>@endforeach</x-slot:actions>
+    <x-slot:actions>@foreach ($periods as $d => $l)<a href="{{ route('admin.analytics.listeners', ['days' => $d]) }}" class="a-btn {{ $days === $d ? 'a-btn-primary' : 'a-btn-ghost' }} a-btn-sm">{{ __((string) ($l)) }}</a>@endforeach</x-slot:actions>
 
     {{-- Data source status --}}
     <div class="grid gap-3 sm:grid-cols-3">
@@ -55,10 +55,10 @@
             <div class="mt-3 overflow-x-auto"><table class="min-w-[720px] text-[10px]">
                 <tr><td></td>@for ($hh = 0; $hh < 24; $hh++)<td class="px-0.5 text-center text-muted">{{ $hh }}</td>@endfor</tr>
                 @foreach ($dayNames as $d => $l)
-                    <tr><td class="pr-2 text-muted">{{ $l }}</td>
+                    <tr><td class="pr-2 text-muted">{{ __((string) ($l)) }}</td>
                         @for ($hh = 0; $hh < 24; $hh++)
                             @php $val = $heatmap[$d][$hh] ?? null; @endphp
-                            <td class="p-0.5"><div class="h-6 w-full min-w-6 rounded-sm text-center leading-6" style="{{ $val === null ? 'background: transparent; border: 1px dashed var(--a-line)' : 'background: color-mix(in srgb, var(--a-accent) '.round(10 + $val / $hmax * 85).'%, transparent)' }}" title="{{ $l }} {{ $hh }}:00 – {{ $val === null ? 'nema podataka' : $val }}">{{ $val === null ? '' : round($val) }}</div></td>
+                            <td class="p-0.5"><div class="h-6 w-full min-w-6 rounded-sm text-center leading-6" style="{{ $val === null ? 'background: transparent; border: 1px dashed var(--a-line)' : 'background: color-mix(in srgb, var(--a-accent) '.round(10 + $val / $hmax * 85).'%, transparent)' }}" title="{{ __((string) ($l)) }} {{ $hh }}:00 – {{ $val === null ? 'nema podataka' : $val }}">{{ $val === null ? '' : round($val) }}</div></td>
                         @endfor
                     </tr>
                 @endforeach
@@ -69,7 +69,7 @@
     <div class="mt-4 grid gap-4 lg:grid-cols-3">
         @foreach (['topTracks' => __('Najemitovanije pesme'), 'topArtists' => __('Najemitovaniji izvođači')] as $k => $l)
             <section class="a-card a-card-pad min-w-0">
-                <h3 class="stat-label">{{ $l }}</h3>
+                <h3 class="stat-label">{{ __((string) ($l)) }}</h3>
                 @if (! $$k)<p class="mt-3 text-sm text-muted">{{ __('Nema emitovanja u periodu.') }}</p>@else
                     <ol class="mt-3 space-y-1 text-sm">@foreach ($$k as $r)<li class="flex gap-2"><span class="min-w-0 flex-1 truncate">{{ $k === 'topTracks' ? $r->artist_name.' – '.$r->track_title : $r->artist_name }}</span><span class="text-muted">{{ $r->plays }}×</span><span class="w-14 text-right" title="{{ __('Prosečan broj slušalaca u trenutku emitovanja') }}">{{ $r->avg_listeners !== null ? '⌀ '.round($r->avg_listeners) : '—' }}</span></li>@endforeach</ol>
                 @endif
@@ -87,7 +87,7 @@
     <div class="mt-4 grid gap-4 lg:grid-cols-2">
         @foreach (['countries' => __('Države'), 'cities' => __('Gradovi')] as $k => $l)
             <section class="a-card a-card-pad min-w-0">
-                <h3 class="stat-label">{{ $l }} {{ __('(ukupno vreme slušanja)') }}</h3>
+                <h3 class="stat-label">{{ __((string) ($l)) }} {{ __('(ukupno vreme slušanja)') }}</h3>
                 @if (! $$k)
                     <p class="mt-3 text-sm text-muted">@if ($stream->hasIcecastAdmin() && $geoDb) {{ __('Još nema podataka za period.') }} @else {{ __('Not Connected – potrebni su Icecast admin pristup i lokalna GeoLite2-City baza (vidi ispod).') }} @endif</p>
                 @else

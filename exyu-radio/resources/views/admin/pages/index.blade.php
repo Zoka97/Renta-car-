@@ -3,7 +3,7 @@
     <div class="a-card">
         <form method="GET" class="flex flex-wrap items-center gap-2 border-b border-line p-3">
             <input type="search" name="q" value="{{ request('q') }}" placeholder="{{ __('Pretraga po naslovu…') }}" class="a-input max-w-xs">
-            <select name="status" class="a-input max-w-44" onchange="this.form.submit()"><option value="">{{ __('Svi statusi') }}</option>@foreach (config('exyu.content_statuses') as $k => $l)<option value="{{ $k }}" @selected(request('status') === $k)>{{ $l }}</option>@endforeach</select>
+            <select name="status" class="a-input max-w-44" onchange="this.form.submit()"><option value="">{{ __('Svi statusi') }}</option>@foreach (config('exyu.content_statuses') as $k => $l)<option value="{{ $k }}" @selected(request('status') === $k)>{{ __((string) ($l)) }}</option>@endforeach</select>
             <button class="a-btn a-btn-ghost a-btn-sm">{{ __('Traži') }}</button>
             <a href="{{ request('trashed') ? route('admin.pages.index') : route('admin.pages.index', ['trashed' => 1]) }}" class="ml-auto text-xs {{ request('trashed') ? 'text-accent' : 'text-muted' }}">{{ request('trashed') ? '← Sve stranice' : __('Korpa (').$trashedCount.')' }}</a>
         </form>

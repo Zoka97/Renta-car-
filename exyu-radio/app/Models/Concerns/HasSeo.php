@@ -14,7 +14,7 @@ trait HasSeo
 
     public function seoFor(?string $locale = null): ?SeoMetadata
     {
-        $locale ??= app()->getLocale();
+        $locale ??= content_locale();
 
         return $this->relationLoaded('seo')
             ? $this->seo->firstWhere('locale', $locale)

@@ -11,7 +11,7 @@
                     <td>{{ str_contains($l->moderatable_type, 'MusicRequest') ? __('Želja') : __('Poruka') }}</td>
                     <td class="text-muted">#{{ $l->moderatable_id }}</td>
                     <td>{{ $act[$l->action] ?? $l->action }}</td>
-                    <td class="text-xs">{{ $st[$l->from_status] ?? $l->from_status ?? '—' }} → {{ $st[$l->to_status] ?? $l->to_status }}</td>
+                    <td class="text-xs">{{ __((string) ($st[$l->from_status] ?? $l->from_status ?? '—')) }} → {{ __((string) ($st[$l->to_status] ?? $l->to_status)) }}</td>
                     <td class="text-xs text-muted">{{ $l->note }}</td>
                 </tr>
             @empty

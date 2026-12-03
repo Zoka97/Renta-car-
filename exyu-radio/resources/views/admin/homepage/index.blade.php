@@ -21,7 +21,7 @@
     </div>
     <form method="POST" action="{{ route('admin.homepage.store') }}" class="a-card mt-5 flex flex-wrap items-end gap-3 p-5">
         @csrf
-        <div class="flex-1"><label class="a-label">{{ __('Dodaj novu sekciju') }}</label><select name="type" class="a-input">@foreach ($types as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach</select></div>
+        <div class="flex-1"><label class="a-label">{{ __('Dodaj novu sekciju') }}</label><select name="type" class="a-input">@foreach ($types as $k => $l)<option value="{{ $k }}">{{ __((string) ($l)) }}</option>@endforeach</select></div>
         <button class="a-btn a-btn-primary">{{ __('Dodaj') }}</button>
     </form>
 </x-admin.layout>

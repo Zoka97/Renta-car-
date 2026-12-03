@@ -1,7 +1,7 @@
 <x-admin.layout :title="__('Bezbednost')">
     <div class="grid gap-3 sm:grid-cols-3 xl:grid-cols-6">
         @foreach ($checks as $label => $ok)
-            <div class="a-card p-3 text-sm"><span class="{{ $ok ? 'text-emerald-400' : 'text-amber-400' }}">{{ $ok ? '●' : '○' }}</span> {{ $label }}</div>
+            <div class="a-card p-3 text-sm"><span class="{{ $ok ? 'text-emerald-400' : 'text-amber-400' }}">{{ $ok ? '●' : '○' }}</span> {{ __((string) ($label)) }}</div>
         @endforeach
     </div>
     <div class="mt-6 grid gap-6 xl:grid-cols-2">
@@ -37,8 +37,8 @@
     <div class="a-card mt-6">
         <form method="GET" class="flex flex-wrap items-center gap-2 border-b border-line p-3">
             <h2 class="mr-auto font-display text-xl text-cream">{{ __('Bezbednosni log') }}</h2>
-            <select name="event" class="a-input max-w-56" onchange="this.form.submit()"><option value="">{{ __('Svi događaji') }}</option>@foreach ($events as $k => $l)<option value="{{ $k }}" @selected(request('event') === $k)>{{ $l }}</option>@endforeach</select>
-            <select name="level" class="a-input max-w-40" onchange="this.form.submit()"><option value="">{{ __('Svi nivoi') }}</option>@foreach (['info', 'warning', 'critical'] as $l)<option @selected(request('level') === $l)>{{ $l }}</option>@endforeach</select>
+            <select name="event" class="a-input max-w-56" onchange="this.form.submit()"><option value="">{{ __('Svi događaji') }}</option>@foreach ($events as $k => $l)<option value="{{ $k }}" @selected(request('event') === $k)>{{ __((string) ($l)) }}</option>@endforeach</select>
+            <select name="level" class="a-input max-w-40" onchange="this.form.submit()"><option value="">{{ __('Svi nivoi') }}</option>@foreach (['info', 'warning', 'critical'] as $l)<option @selected(request('level') === $l)>{{ __((string) ($l)) }}</option>@endforeach</select>
             <input name="ip" value="{{ request('ip') }}" placeholder="{{ __('IP') }}" class="a-input max-w-40">
         </form>
         <table class="a-table">

@@ -183,7 +183,7 @@ abstract class CrudController extends Controller
 
     protected function shared(): array
     {
-        return ['route' => $this->route, 'title' => $this->title, 'singular' => $this->singular];
+        return ['route' => $this->route, 'title' => __($this->title), 'singular' => __($this->singular)];
     }
 
     public function index(Request $request)
@@ -220,7 +220,7 @@ abstract class CrudController extends Controller
         $item->save();
         $this->afterSave($item, $request);
 
-        return redirect()->route("admin.{$this->route}.edit", $item)->with('success', __(':this je sačuvan(a).', ['this' => ucfirst($this->singular)]));
+        return redirect()->route("admin.{$this->route}.edit", $item)->with('success', __(':this je sačuvan(a).', ['this' => mb_strtoupper(mb_substr(__($this->singular), 0, 1)).mb_substr(__($this->singular), 1)]));
     }
 
     public function edit(string $id)
@@ -250,6 +250,6 @@ abstract class CrudController extends Controller
         }
         $item->delete();
 
-        return redirect()->route("admin.{$this->route}.index")->with('success', __(':this je obrisan(a).', ['this' => ucfirst($this->singular)]));
+        return redirect()->route("admin.{$this->route}.index")->with('success', __(':this je obrisan(a).', ['this' => mb_strtoupper(mb_substr(__($this->singular), 0, 1)).mb_substr(__($this->singular), 1)]));
     }
 }

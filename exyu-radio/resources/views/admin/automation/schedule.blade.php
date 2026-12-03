@@ -13,13 +13,13 @@
             </div>
             <div class="a-card overflow-x-auto">
                 <table class="w-full min-w-[900px] text-xs">
-                    <thead><tr><th class="p-2 text-left text-muted">{{ __('Sat') }}</th>@foreach ($days as $d => $l)<th class="p-2 text-left">{{ $l }} <button type="button" class="ml-1 text-accent" @click="$root.querySelectorAll('select[data-day=\'{{ $d }}\']').forEach(s => s.value = brush)">{{ __('Popuni') }}</button></th>@endforeach</tr></thead>
+                    <thead><tr><th class="p-2 text-left text-muted">{{ __('Sat') }}</th>@foreach ($days as $d => $l)<th class="p-2 text-left">{{ __((string) ($l)) }} <button type="button" class="ml-1 text-accent" @click="$root.querySelectorAll('select[data-day=\'{{ $d }}\']').forEach(s => s.value = brush)">{{ __('Popuni') }}</button></th>@endforeach</tr></thead>
                     <tbody>
                         @for ($h = 0; $h < 24; $h++)
                             <tr class="border-t border-line">
                                 <td class="whitespace-nowrap p-1.5 text-muted">{{ sprintf('%02d:00', $h) }} <button type="button" class="text-accent" @click="$root.querySelectorAll('select[data-hour=\'{{ $h }}\']').forEach(s => s.value = brush)" title="{{ __('Popuni ovaj sat u svim danima') }}">→</button></td>
                                 @foreach ($days as $d => $l)
-                                    <td class="p-1"><select name="grid[{{ $d }}][{{ $h }}]" data-cell data-day="{{ $d }}" data-hour="{{ $h }}" class="a-input !px-1.5 !py-1 !text-xs" aria-label="{{ $l }} {{ $h }}:00">
+                                    <td class="p-1"><select name="grid[{{ $d }}][{{ $h }}]" data-cell data-day="{{ $d }}" data-hour="{{ $h }}" class="a-input !px-1.5 !py-1 !text-xs" aria-label="{{ __((string) ($l)) }} {{ $h }}:00">
                                         <option value="">—</option>@foreach ($clocks as $c)<option value="{{ $c->id }}" @selected(($grid[$d.'-'.$h] ?? null) == $c->id)>{{ $c->name }}</option>@endforeach
                                     </select></td>
                                 @endforeach

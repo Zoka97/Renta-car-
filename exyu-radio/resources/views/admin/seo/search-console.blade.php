@@ -58,7 +58,7 @@
 
     @if ($summary)
         <div class="mb-4 mt-2 flex flex-wrap items-center gap-2">
-            @foreach ([7 => '7 dana', 28 => '28 dana', 90 => '90 dana'] as $k => $l)<a href="{{ route('admin.seo.gsc', ['days' => $k]) }}" class="a-btn {{ $days === $k ? 'a-btn-primary' : 'a-btn-ghost' }} a-btn-sm">{{ $l }}</a>@endforeach
+            @foreach ([7 => '7 dana', 28 => '28 dana', 90 => '90 dana'] as $k => $l)<a href="{{ route('admin.seo.gsc', ['days' => $k]) }}" class="a-btn {{ $days === $k ? 'a-btn-primary' : 'a-btn-ghost' }} a-btn-sm">{{ __((string) ($l)) }}</a>@endforeach
             <span class="text-xs text-muted">{{ __('do :value · dana sa podacima:', ['value' => now()->subDays(3)->format('d.m.Y')]) }} {{ $summary['days'] }}</span>
         </div>
         @if ($summary['days'] === 0)

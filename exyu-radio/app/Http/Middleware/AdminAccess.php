@@ -28,8 +28,6 @@ class AdminAccess
             && ! $request->routeIs('admin.profile*', 'admin.2fa.*', 'admin.logout')) {
             return redirect()->route('admin.profile.2fa')->with('warning', __('Dvofaktorska autentifikacija je obavezna za vašu ulogu. Uključite je da biste nastavili.'));
         }
-        app()->setLocale('sr');
-
         return $next($request);
     }
 }

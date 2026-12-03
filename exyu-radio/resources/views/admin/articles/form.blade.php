@@ -11,10 +11,10 @@
         <div class="a-card mb-4 flex flex-wrap items-center gap-3 p-4">
             <div class="min-w-0 flex-1">
                 <p class="stat-label">{{ __('Radni tok') }}</p>
-                <p class="mt-1 text-sm text-cream">{{ \App\Services\Workflow\ArticleWorkflow::stateLabel($article->review_status) }}</p>
+                <p class="mt-1 text-sm text-cream">{{ __((string) (\App\Services\Workflow\ArticleWorkflow::stateLabel($article->review_status))) }}</p>
                 @if ($workflowHistory->isNotEmpty())
                     <details class="mt-1 text-xs text-muted"><summary class="cursor-pointer">{{ __('Istorija koraka') }}</summary>
-                        <ul class="mt-1 space-y-0.5">@foreach ($workflowHistory as $t)<li>{{ $t->created_at?->format('d.m. H:i') }} · {{ $t->user?->name ?? __('Sistem') }}: {{ \App\Services\Workflow\ArticleWorkflow::stateLabel($t->from_step) }} → {{ \App\Services\Workflow\ArticleWorkflow::stateLabel($t->to_step) }}@if ($t->note) – „{{ $t->note }}“@endif</li>@endforeach</ul>
+                        <ul class="mt-1 space-y-0.5">@foreach ($workflowHistory as $t)<li>{{ $t->created_at?->format('d.m. H:i') }} · {{ $t->user?->name ?? __('Sistem') }}: {{ __((string) (\App\Services\Workflow\ArticleWorkflow::stateLabel($t->from_step))) }} → {{ __((string) (\App\Services\Workflow\ArticleWorkflow::stateLabel($t->to_step))) }}@if ($t->note) – „{{ $t->note }}“@endif</li>@endforeach</ul>
                     </details>
                 @endif
             </div>
@@ -22,7 +22,7 @@
                 <form method="POST" action="{{ route('admin.articles.workflow', $article) }}" class="flex items-center gap-2" @if ($action === 'request_changes') x-data="{ n: '' }" @endif>@csrf
                     <input type="hidden" name="action" value="{{ $action }}">
                     @if ($action === 'request_changes')<input name="note" maxlength="500" class="a-input !w-48 !py-1.5 text-xs" placeholder="{{ __('Šta treba doraditi?') }}">@endif
-                    <button class="a-btn {{ in_array($action, ['approve', 'submit', 'review']) ? 'a-btn-primary' : 'a-btn-ghost' }} a-btn-sm">{{ $label }}</button>
+                    <button class="a-btn {{ in_array($action, ['approve', 'submit', 'review']) ? 'a-btn-primary' : 'a-btn-ghost' }} a-btn-sm">{{ __((string) ($label)) }}</button>
                 </form>
             @endforeach
         </div>

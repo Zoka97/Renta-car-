@@ -36,7 +36,7 @@
     <div class="a-card mt-6">
         <h2 class="border-b border-line p-4 font-display text-xl text-cream">{{ __('Provera servera') }}</h2>
         <div class="grid gap-2 p-4 sm:grid-cols-2 xl:grid-cols-3">
-            @foreach ($checks as $c)<p class="text-sm"><span class="{{ $c['ok'] ? 'text-emerald-400' : (($c['optional'] ?? false) ? 'text-amber-400' : 'text-red-400') }}">{{ $c['ok'] ? '✓' : '✗' }}</span> {{ $c['label'] }}</p>@endforeach
+            @foreach ($checks as $c)<p class="text-sm"><span class="{{ $c['ok'] ? 'text-emerald-400' : (($c['optional'] ?? false) ? 'text-amber-400' : 'text-red-400') }}">{{ $c['ok'] ? '✓' : '✗' }}</span> {{ __((string) ($c['label'])) }}</p>@endforeach
         </div>
     </div>
     <div class="a-card mt-6">

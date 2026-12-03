@@ -9,8 +9,8 @@
     @endphp
 
     <div class="mb-5 flex flex-wrap items-center gap-3 text-sm">
-        <span class="badge {{ ['published' => 'badge-green', 'approved' => 'badge-blue', 'rejected' => 'badge-gray', 'needs_sources' => 'badge-red'][$draft->status] ?? 'badge-orange' }}">{{ \App\Models\AiDraft::STATUSES[$draft->status] ?? $draft->status }}</span>
-        <span>{{ \App\Models\AiDraft::TYPES[$draft->type] ?? $draft->type }}</span>
+        <span class="badge {{ ['published' => 'badge-green', 'approved' => 'badge-blue', 'rejected' => 'badge-gray', 'needs_sources' => 'badge-red'][$draft->status] ?? 'badge-orange' }}">{{ __((string) (\App\Models\AiDraft::STATUSES[$draft->status] ?? $draft->status)) }}</span>
+        <span>{{ __((string) (\App\Models\AiDraft::TYPES[$draft->type] ?? $draft->type)) }}</span>
         <span>{{ __('Pouzdanost:') }} <strong class="{{ $draft->confidence >= 85 ? 'text-green-400' : ($draft->confidence >= 65 ? 'text-orange-300' : 'text-red-400') }}">{{ $draft->confidence }}% ({{ $draft->confidenceLabel() }})</strong></span>
         @if ($draft->topic)<span class="text-muted">{{ __('Tema:') }} {{ $draft->topic->title }}</span>@endif
         @if ($draft->run)<a href="{{ route('admin.ai.runs.show', $draft->run) }}" class="text-accent">{{ __('Istorija razgovora sa modelom →') }}</a>@endif
@@ -33,7 +33,7 @@
                     @foreach ($fields as $f => [$label, $type])
                         @php $v = $draft->c($loc, $f); $id = "d_{$loc}_{$f}"; @endphp
                         <div>
-                            <label class="a-label" for="{{ $id }}">{{ $label }}</label>
+                            <label class="a-label" for="{{ $id }}">{{ __((string) ($label)) }}</label>
                             @if ($type === 'text')
                                 <input id="{{ $id }}" name="content[{{ $loc }}][{{ $f }}]" value="{{ $v }}" class="a-input" @disabled(! $open || ! $canReview)>
                             @elseif ($type === 'html')
@@ -106,7 +106,7 @@
                     <h2 class="mb-2 font-display text-lg text-cream">{{ __('Povezano u arhivi') }}</h2>
                     @foreach (['artists' => __('Izvođači'), 'albums' => __('Albumi'), 'tracks' => __('Pesme')] as $k => $l)
                         @if (! empty($draft->related[$k]))
-                            <p class="mt-2 font-bold">{{ $l }}</p>
+                            <p class="mt-2 font-bold">{{ __((string) ($l)) }}</p>
                             <ul>@foreach ($draft->related[$k] as $r)<li>{{ $r['name'] ?? (isset($r['artist']) ? $r['artist'].' – '.$r['title'] : ($r['title'] ?? '')) }} {!! $r['id'] ? '<span class="text-green-400">(u arhivi)</span>' : '<span class="text-muted">(nije u arhivi)</span>' !!}</li>@endforeach</ul>
                         @endif
                     @endforeach

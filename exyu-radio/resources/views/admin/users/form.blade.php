@@ -12,7 +12,7 @@
                 <div class="grid gap-2 sm:grid-cols-2">
                     @foreach ($roles as $r)
                         <label class="flex items-start gap-2 rounded-lg border border-line p-3 text-sm"><input type="checkbox" name="roles[]" value="{{ $r->id }}" @checked(in_array($r->id, old('roles', $user->exists ? $user->roles->pluck('id')->all() : [])))>
-                            <span><span class="font-semibold text-cream">{{ $r->label }}</span> @if ($r->requires_2fa)<span class="badge badge-orange">{{ __('2FA') }}</span>@endif<br><span class="text-xs text-muted">{{ $r->description }}</span></span></label>
+                            <span><span class="font-semibold text-cream">{{ __((string) ($r->label)) }}</span> @if ($r->requires_2fa)<span class="badge badge-orange">{{ __('2FA') }}</span>@endif<br><span class="text-xs text-muted">{{ $r->description }}</span></span></label>
                     @endforeach
                 </div>
             </div>

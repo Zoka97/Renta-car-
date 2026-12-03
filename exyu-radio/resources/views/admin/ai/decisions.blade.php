@@ -2,7 +2,7 @@
     @php $u = auth()->user(); @endphp
     <form class="mb-4 flex flex-wrap items-center gap-2" method="GET">
         <select name="type" class="a-input !w-auto"><option value="">{{ __('Poruke i želje') }}</option><option value="messages" @selected(request('type') === 'messages')>{{ __('Poruke') }}</option><option value="requests" @selected(request('type') === 'requests')>{{ __('Muzičke želje') }}</option></select>
-        <select name="decision" class="a-input !w-auto"><option value="">{{ __('Sve odluke') }}</option>@foreach (\App\Models\AiDecision::LABELS as $k => $l)<option value="{{ $k }}" @selected(request('decision') === $k)>{{ $l }}</option>@endforeach</select>
+        <select name="decision" class="a-input !w-auto"><option value="">{{ __('Sve odluke') }}</option>@foreach (\App\Models\AiDecision::LABELS as $k => $l)<option value="{{ $k }}" @selected(request('decision') === $k)>{{ __((string) ($l)) }}</option>@endforeach</select>
         <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="open" value="1" @checked(request()->boolean('open'))> {{ __('Samo one koje čekaju čoveka') }}</label>
         <button class="a-btn a-btn-ghost">{{ __('Filtriraj') }}</button>
     </form>
@@ -20,7 +20,7 @@
                         @else<strong>{{ __('Poruka:') }}</strong> {{ \Illuminate\Support\Str::limit($s->message, 120) }}<br><span class="text-muted">{{ $s->name }} · {{ $s->status }}</span>@endif
                     </td>
                     <td class="text-xs">{{ $d->category }}</td>
-                    <td><span class="badge {{ in_array($d->decision, ['approve', 'queue'], true) ? 'badge-green' : (in_array($d->decision, ['reject'], true) ? 'badge-red' : 'badge-orange') }}">{{ $d->label() }}</span>
+                    <td><span class="badge {{ in_array($d->decision, ['approve', 'queue'], true) ? 'badge-green' : (in_array($d->decision, ['reject'], true) ? 'badge-red' : 'badge-orange') }}">{{ __((string) ($d->label())) }}</span>
                         @if ($d->confidence !== null)<br><span class="text-xs text-muted">{{ round($d->confidence * 100) }}%</span>@endif
                         @unless ($d->applied)<br><span class="text-xs text-muted">{{ __('nije primenjeno automatski') }}</span>@endunless</td>
                     <td class="max-w-sm text-xs">{{ $d->reason }}</td>

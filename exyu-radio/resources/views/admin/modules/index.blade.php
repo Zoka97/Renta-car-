@@ -13,7 +13,7 @@
                         @elseif ($m['core'])<span class="badge">{{ __('Osnovni – uvek uključen') }}</span>
                         @else<span class="badge {{ $on ? 'badge-green' : '' }}">{{ $on ? __('Uključen') : __('Isključen') }}</span>@endif
                     </div>
-                    <p class="text-sm text-muted">{{ $m['description'] }}</p>
+                    <p class="text-sm text-muted">{{ __((string) ($m['description'])) }}</p>
                     @if ($m['requires'])<p class="text-xs text-muted">{{ __('Zavisi od:') }} {{ collect($m['requires'])->map(fn ($r) => $modules[$r]['name'] ?? $r)->implode(', ') }}</p>@endif
                     @foreach ($issues as $i)<p class="text-xs text-danger">⚠ {{ $i }}</p>@endforeach
                     @if ($m['status'] === 'ready' && ! $m['core'])

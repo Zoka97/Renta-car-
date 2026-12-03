@@ -31,8 +31,8 @@
     </div>
     <section class="a-card mt-4 overflow-x-auto">
         <div class="flex items-center p-4"><h2 class="stat-label flex-1">{{ __('Ko upravlja AI agentima') }}</h2>@if (auth()->user()->hasPermission('roles.manage'))<a href="{{ route('admin.permissions') }}" class="text-xs font-semibold text-accent">{{ __('Izmeni u Permissions →') }}</a>@endif</div>
-        <table class="a-table"><thead><tr><th>{{ __('Uloga') }}</th>@foreach ($perms as $p => $l)<th class="text-center">{{ $l }}<br><code class="normal-case text-[10px]">{{ $p }}</code></th>@endforeach</tr></thead><tbody>
-            @foreach ($matrix as $row)<tr><td>{{ $row['role']->label }}</td>@foreach ($row['has'] as $has)<td class="text-center">{!! $has ? '<span class="text-success">✓</span>' : '<span class="text-muted">—</span>' !!}</td>@endforeach</tr>@endforeach
+        <table class="a-table"><thead><tr><th>{{ __('Uloga') }}</th>@foreach ($perms as $p => $l)<th class="text-center">{{ __((string) ($l)) }}<br><code class="normal-case text-[10px]">{{ $p }}</code></th>@endforeach</tr></thead><tbody>
+            @foreach ($matrix as $row)<tr><td>{{ __((string) ($row['role']->label)) }}</td>@foreach ($row['has'] as $has)<td class="text-center">{!! $has ? '<span class="text-success">✓</span>' : '<span class="text-muted">—</span>' !!}</td>@endforeach</tr>@endforeach
         </tbody></table>
     </section>
 </x-admin.layout>

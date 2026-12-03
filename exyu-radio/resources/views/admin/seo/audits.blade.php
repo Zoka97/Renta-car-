@@ -10,9 +10,9 @@
         <div class="stat"><p class="a-label">{{ __('Automatski') }}</p><p class="text-sm">{{ __('Svake noći u 03:20 (cron), i posle primene SEO predloga.') }}</p></div>
     </div>
     <form method="GET" class="mt-5 flex flex-wrap gap-2">
-        <select name="band" class="a-input max-w-44"><option value="">{{ __('Sve ocene') }}</option>@foreach (['poor' => __('Slabo'), 'fair' => __('Srednje'), 'good' => __('Dobro')] as $k => $l)<option value="{{ $k }}" @selected(request('band') === $k)>{{ $l }}</option>@endforeach</select>
+        <select name="band" class="a-input max-w-44"><option value="">{{ __('Sve ocene') }}</option>@foreach (['poor' => __('Slabo'), 'fair' => __('Srednje'), 'good' => __('Dobro')] as $k => $l)<option value="{{ $k }}" @selected(request('band') === $k)>{{ __((string) ($l)) }}</option>@endforeach</select>
         <select name="type" class="a-input max-w-44"><option value="">{{ __('Članci i stranice') }}</option><option value="article" @selected(request('type') === 'article')>{{ __('Članci') }}</option><option value="page" @selected(request('type') === 'page')>{{ __('Stranice') }}</option></select>
-        <select name="locale" class="a-input max-w-32"><option value="">{{ __('Svi jezici') }}</option>@foreach (locales() as $l)<option value="{{ $l }}" @selected(request('locale') === $l)>{{ strtoupper($l) }}</option>@endforeach</select>
+        <select name="locale" class="a-input max-w-32"><option value="">{{ __('Svi jezici') }}</option>@foreach (locales() as $l)<option value="{{ __((string) ($l)) }}" @selected(request('locale') === $l)>{{ strtoupper($l) }}</option>@endforeach</select>
         @if (request('issue'))<input type="hidden" name="issue" value="{{ request('issue') }}"><a href="{{ route('admin.seo.audits', request()->except('issue', 'page')) }}" class="a-btn a-btn-ghost a-btn-sm self-center">{{ __('Primedba: :value ✕', ['value' => request('issue')]) }}</a>@endif
         <button class="a-btn a-btn-ghost">{{ __('Filtriraj') }}</button>
     </form>

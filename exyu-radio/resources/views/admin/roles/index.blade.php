@@ -6,7 +6,7 @@
             <tbody>
             @foreach ($roles as $r)
                 <tr>
-                    <td><span class="font-semibold text-cream">{{ $r->label }}</span> @if ($r->is_system)<span class="badge badge-gray">{{ __('sistemska') }}</span>@endif<br><span class="text-xs text-muted">{{ $r->description }}</span></td>
+                    <td><span class="font-semibold text-cream">{{ __((string) ($r->label)) }}</span> @if ($r->is_system)<span class="badge badge-gray">{{ __('sistemska') }}</span>@endif<br><span class="text-xs text-muted">{{ $r->description }}</span></td>
                     <td>{{ $r->name === 'super_admin' ? 'sve' : $r->permissions_count.' / '.$total }}</td>
                     <td>{{ $r->users_count }}</td>
                     <td>{!! $r->requires_2fa ? '<span class="badge badge-orange">obavezna</span>' : '—' !!}</td>

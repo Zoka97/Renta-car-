@@ -17,6 +17,7 @@ return [
 
     // Languages of the Control Center (independent of the public site). Add a language: lang/admin/<code>.json + an entry here.
     'admin_locales' => ['sr' => 'Srpski', 'en' => 'English'],
+    'i18n_log_missing' => (bool) env('EXYU_I18N_LOG_MISSING', false),
 
     // Translated URL segments per locale.
     'segments' => [

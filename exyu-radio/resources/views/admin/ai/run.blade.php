@@ -13,11 +13,11 @@
     </div>
     @if ($drafts->isNotEmpty())
         <div class="a-card mb-5 p-5"><h2 class="mb-2 font-display text-lg text-cream">{{ __('Napravljeni nacrti') }}</h2>
-            <ul class="text-sm">@foreach ($drafts as $d)<li><a class="text-accent" href="{{ route('admin.ai.drafts.show', $d) }}">#{{ $d->id }} {{ $d->title() }}</a> – {{ \App\Models\AiDraft::STATUSES[$d->status] ?? $d->status }}</li>@endforeach</ul></div>
+            <ul class="text-sm">@foreach ($drafts as $d)<li><a class="text-accent" href="{{ route('admin.ai.drafts.show', $d) }}">#{{ $d->id }} {{ $d->title() }}</a> – {{ __((string) (\App\Models\AiDraft::STATUSES[$d->status] ?? $d->status)) }}</li>@endforeach</ul></div>
     @endif
     @if ($decisions->isNotEmpty())
         <div class="a-card mb-5 p-5"><h2 class="mb-2 font-display text-lg text-cream">{{ __('Odluke') }}</h2>
-            <ul class="text-sm">@foreach ($decisions as $d)<li>{{ $d->label() }} – {{ $d->reason }}</li>@endforeach</ul></div>
+            <ul class="text-sm">@foreach ($decisions as $d)<li>{{ __((string) ($d->label())) }} – {{ $d->reason }}</li>@endforeach</ul></div>
     @endif
     <h2 class="mb-3 font-display text-xl text-cream">{{ __('Istorija razgovora sa modelom') }}</h2>
     @forelse ((array) $run->transcript as $i => $t)

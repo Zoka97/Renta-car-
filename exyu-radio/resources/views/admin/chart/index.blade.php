@@ -10,7 +10,7 @@
         @foreach (['weekly' => [__('Nedeljna lista'), $weekly, $weekKey], 'monthly' => [__('Mesečna lista'), $monthly, $monthKey]] as $type => [$label, $rows, $key])
             <div class="a-card">
                 <div class="flex items-center border-b border-line p-4">
-                    <h2 class="font-display text-xl text-cream">{{ $label }} · {{ $key }} {{ __('(uživo)') }}</h2>
+                    <h2 class="font-display text-xl text-cream">{{ __((string) ($label)) }} · {{ $key }} {{ __('(uživo)') }}</h2>
                     <form method="POST" action="{{ route('admin.chart.snapshot') }}" class="ml-auto" onsubmit="return confirm(@js(__('Arhivirati trenutne rezultate za :key? Postojeći arhivski zapis za isti period biće zamenjen.', ['key' => $key])))">@csrf<input type="hidden" name="type" value="{{ $type }}"><input type="hidden" name="key" value="{{ $key }}"><button class="a-btn a-btn-ghost a-btn-sm">{{ __('Arhiviraj sada') }}</button></form>
                 </div>
                 <table class="a-table"><tbody>

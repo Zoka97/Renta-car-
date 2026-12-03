@@ -6,7 +6,7 @@
     @if ($u->hasPermission('ai.review'))
         <form method="POST" action="{{ route('admin.ai.topics.store') }}" class="a-card mb-5 grid gap-3 p-4 sm:grid-cols-4">@csrf
             <div class="sm:col-span-2"><label class="a-label" for="t_title">{{ __('Nova tema (ručno)') }}</label><input id="t_title" name="title" value="{{ old('title') }}" required maxlength="255" class="a-input" placeholder="{{ __('npr. Kako je nastao album „Paket aranžman“') }}"></div>
-            <div><label class="a-label" for="t_cat">{{ __('Kategorija') }}</label><select id="t_cat" name="category" class="a-input"><option value="">—</option>@foreach ($categories as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach</select></div>
+            <div><label class="a-label" for="t_cat">{{ __('Kategorija') }}</label><select id="t_cat" name="category" class="a-input"><option value="">—</option>@foreach ($categories as $k => $l)<option value="{{ $k }}">{{ __((string) ($l)) }}</option>@endforeach</select></div>
             <div><label class="a-label" for="t_angle">{{ __('Ugao / napomena') }}</label><input id="t_angle" name="angle" maxlength="1000" class="a-input"></div>
             <div class="sm:col-span-4"><button class="a-btn a-btn-primary a-btn-sm">{{ __('Dodaj temu') }}</button></div>
         </form>
@@ -14,7 +14,7 @@
 
     <form class="mb-4 flex flex-wrap gap-2" method="GET">
         <input name="q" value="{{ request('q') }}" placeholder="{{ __('Pretraga') }}" class="a-input !w-56">
-        <select name="status" class="a-input !w-auto"><option value="">{{ __('Svi statusi') }}</option>@foreach (\App\Models\AiTopic::STATUSES as $k => $l)<option value="{{ $k }}" @selected(request('status') === $k)>{{ $l }}</option>@endforeach</select>
+        <select name="status" class="a-input !w-auto"><option value="">{{ __('Svi statusi') }}</option>@foreach (\App\Models\AiTopic::STATUSES as $k => $l)<option value="{{ $k }}" @selected(request('status') === $k)>{{ __((string) ($l)) }}</option>@endforeach</select>
         <button class="a-btn a-btn-ghost">{{ __('Filtriraj') }}</button>
     </form>
     <div class="a-card overflow-x-auto">
@@ -25,7 +25,7 @@
                 <tr>
                     <td>{{ $t->title }}@if($t->angle)<br><span class="text-xs text-muted">{{ \Illuminate\Support\Str::limit($t->angle, 160) }}</span>@endif</td>
                     <td class="text-xs">{{ $categories[$t->category] ?? $t->category }}</td>
-                    <td><span class="badge {{ ['used' => 'badge-green', 'drafted' => 'badge-blue', 'in_progress' => 'badge-orange', 'rejected' => 'badge-gray'][$t->status] ?? 'badge-gray' }}">{{ \App\Models\AiTopic::STATUSES[$t->status] ?? $t->status }}</span></td>
+                    <td><span class="badge {{ ['used' => 'badge-green', 'drafted' => 'badge-blue', 'in_progress' => 'badge-orange', 'rejected' => 'badge-gray'][$t->status] ?? 'badge-gray' }}">{{ __((string) (\App\Models\AiTopic::STATUSES[$t->status] ?? $t->status)) }}</span></td>
                     <td class="text-xs">{{ $t->origin === 'manual' ? 'ručno' : 'AI' }}</td>
                     <td class="text-xs">@if($t->drafts_count)<a class="text-accent" href="{{ route('admin.ai.drafts.index', ['status' => 'all']) }}">{{ $t->drafts_count }}</a>@else 0 @endif</td>
                     <td class="whitespace-nowrap">

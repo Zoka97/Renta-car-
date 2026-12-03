@@ -64,7 +64,7 @@ Content-Type: application/json
             <div class="sm:col-span-2">
                 <label class="a-label" for="request_driver">{{ __('Način povezivanja') }}</label>
                 <select id="request_driver" name="request_driver" x-model="d" class="a-input">
-                    @foreach (\App\Services\Requests\RequestScheduler::DRIVERS as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach
+                    @foreach (\App\Services\Requests\RequestScheduler::DRIVERS as $k => $l)<option value="{{ $k }}">{{ __((string) ($l)) }}</option>@endforeach
                 </select>
             </div>
             <div x-show="d === 'azuracast'" x-cloak class="sm:col-span-2 grid gap-4 sm:grid-cols-3">

@@ -45,7 +45,7 @@
                         <div class="flex h-3">@foreach (['background', 'surface', 'navy', 'accent', 'accent2', 'red', 'gold', 'cream'] as $c)<span class="flex-1" style="background: {{ $v($c) }}"></span>@endforeach</div>
                         <div class="flex flex-1 flex-col gap-2 p-4">
                             <h3 class="font-bold text-cream">{{ $p['name'] }} @if ($activePreset === $key)<span class="badge badge-green ml-1">{{ __('U upotrebi') }}</span>@endif</h3>
-                            <p class="text-xs text-muted">{{ $p['description'] ?? '' }}</p>
+                            <p class="text-xs text-muted">{{ __((string) ($p['description'] ?? '')) }}</p>
                             <div class="mt-auto flex flex-wrap gap-2 pt-2">
                                 <form method="POST" action="{{ route('admin.themes.presets.preview', [$theme, $key]) }}" target="_blank">@csrf<button class="a-btn a-btn-ghost a-btn-sm">{{ __('Pregledaj') }}</button></form>
                                 <form method="POST" action="{{ route('admin.themes.presets.apply', [$theme, $key]) }}">@csrf<button class="a-btn a-btn-primary a-btn-sm" @disabled($activePreset === $key)>{{ __('Primeni') }}</button></form>
@@ -91,7 +91,7 @@
                         @if ($def['type'] === 'color')
                             @php $val = old("settings.$key", $theme->value($key)); @endphp
                             <div>
-                                <label class="a-label" for="c_{{ $key }}">{{ $def['label'] ?? $key }}</label>
+                                <label class="a-label" for="c_{{ $key }}">{{ __((string) ($def['label'] ?? $key)) }}</label>
                                 <div class="flex items-center gap-2">
                                     <input id="c_{{ $key }}" type="color" name="settings[{{ $key }}]" value="{{ strtolower($val) }}" list="theme-palette" data-color-field
                                            class="h-10 w-14 cursor-pointer rounded border border-white/10 bg-transparent"
@@ -127,7 +127,7 @@
                 @foreach ($contrast as $c)
                     <div class="flex items-center gap-3 rounded border p-2 text-xs {{ $c['ok'] ? 'border-white/10' : 'border-red-400/60' }}">
                         <span class="grid h-9 w-14 shrink-0 place-items-center rounded font-bold" style="background: {{ $c['bg'] }}; color: {{ $c['fg'] }}">{{ __('Aa') }}</span>
-                        <span class="flex-1">{{ $c['label'] }}<br><span class="text-muted">{{ number_format($c['ratio'], 2, ',', '') }}{{ __(':1 (min :c:1)', ['c' => rtrim(rtrim(number_format($c['min'], 1, ',', ''), '0'), ',')]) }}</span></span>
+                        <span class="flex-1">{{ __((string) ($c['label'])) }}<br><span class="text-muted">{{ number_format($c['ratio'], 2, ',', '') }}{{ __(':1 (min :c:1)', ['c' => rtrim(rtrim(number_format($c['min'], 1, ',', ''), '0'), ',')]) }}</span></span>
                         <span class="badge {{ $c['ok'] ? 'badge-green' : 'badge-red' }}">{{ $c['ok'] ? 'OK' : __('Slabo') }}</span>
                     </div>
                 @endforeach

@@ -15,7 +15,7 @@
         <div class="space-y-5 xl:col-span-2">
             <form method="POST" action="{{ route('admin.licensing.update', $license) }}" class="a-card grid gap-3 p-5 sm:grid-cols-2">
                 @csrf @method('PUT')
-                <div class="flex items-center gap-2 sm:col-span-2"><span class="badge {{ \App\Models\License::stateBadge($state) }}">{{ \App\Models\License::stateLabel($state) }}</span>@if ($license->transfer_allowed)<span class="badge badge-gold">{{ __('prenos odobren') }}</span>@endif <span class="text-xs text-muted">{{ __('izdata') }} {{ $license->created_at->format('d.m.Y') }}</span></div>
+                <div class="flex items-center gap-2 sm:col-span-2"><span class="badge {{ \App\Models\License::stateBadge($state) }}">{{ __((string) (\App\Models\License::stateLabel($state))) }}</span>@if ($license->transfer_allowed)<span class="badge badge-gold">{{ __('prenos odobren') }}</span>@endif <span class="text-xs text-muted">{{ __('izdata') }} {{ $license->created_at->format('d.m.Y') }}</span></div>
                 <label><span class="a-label">{{ __('Kupac') }}</span><input name="customer" required class="a-input" value="{{ old('customer', $license->customer) }}"></label>
                 <label><span class="a-label">{{ __('Email') }}</span><input name="customer_email" type="email" class="a-input" value="{{ old('customer_email', $license->customer_email) }}"></label>
                 <label><span class="a-label">{{ __('Domen (prazno = bilo koji)') }}</span><input name="domain" class="a-input" value="{{ old('domain', $license->domain) }}"></label>

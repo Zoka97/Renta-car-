@@ -19,7 +19,7 @@
         </section>
         <section class="a-card a-card-pad">
             <h2 class="stat-label">{{ __('Dostupni blokovi') }}</h2>
-            <ul class="mt-3 grid gap-1 text-sm">@foreach ($blockTypes as $t => $l)<li class="flex items-center gap-2"><span class="dot text-accent"></span>{{ $l }}</li>@endforeach</ul>
+            <ul class="mt-3 grid gap-1 text-sm">@foreach ($blockTypes as $t => $l)<li class="flex items-center gap-2"><span class="dot text-accent"></span>{{ __((string) ($l)) }}</li>@endforeach</ul>
             @if ($canHome)<p class="mt-4 text-xs text-muted">{{ __('Sekcije početne strane uređujete u') }} <a href="{{ route('admin.homepage.index') }}" class="text-accent">{{ __('Homepage Layout') }}</a> {{ __('(prevlačenje redosleda, uključivanje, podešavanje).') }}</p>@endif
         </section>
     </div>

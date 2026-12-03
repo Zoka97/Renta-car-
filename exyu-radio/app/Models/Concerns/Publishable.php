@@ -15,7 +15,7 @@ trait Publishable
     /** Published + translation published for the locale (default locale is always shown). */
     public function scopeVisibleIn($query, ?string $locale = null)
     {
-        $locale ??= app()->getLocale();
+        $locale ??= content_locale();
         $query->published();
         if ($locale !== config('exyu.default_locale')) {
             $query->where($this->getTable().'.translation_status->'.$locale, 'published');

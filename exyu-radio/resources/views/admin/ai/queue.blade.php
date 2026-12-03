@@ -7,7 +7,7 @@
     <div class="a-card mb-5 p-5 text-sm">
         <div class="flex flex-wrap items-center gap-3">
             <span class="badge {{ ['connected' => 'badge-green', 'waiting' => 'badge-orange', 'error' => 'badge-red'][$h['state']] ?? 'badge-gray' }}">{{ ['not_connected' => __('Not Connected'), 'connected' => __('Povezano'), 'waiting' => __('Čeka automation softver'), 'error' => __('Greška')][$h['state']] ?? $h['state'] }}</span>
-            <strong class="text-cream">{{ $driver->label() }}</strong>
+            <strong class="text-cream">{{ __((string) ($driver->label())) }}</strong>
             <span class="text-muted">{{ $h['message'] }}</span>
         </div>
         <p class="mt-2 text-xs text-muted">
@@ -26,7 +26,7 @@
         <form class="flex flex-wrap gap-2" method="GET">
             <select name="status" class="a-input !w-auto">
                 <option value="open" @selected($status === 'open')>{{ __('Otvoreno') }}</option>
-                @foreach (\App\Models\RequestQueueItem::STATUSES as $k => $l)<option value="{{ $k }}" @selected($status === $k)>{{ $l }}</option>@endforeach
+                @foreach (\App\Models\RequestQueueItem::STATUSES as $k => $l)<option value="{{ $k }}" @selected($status === $k)>{{ __((string) ($l)) }}</option>@endforeach
                 <option value="all" @selected($status === 'all')>{{ __('Sve') }}</option>
             </select>
             <button class="a-btn a-btn-ghost">{{ __('Filtriraj') }}</button>
@@ -50,7 +50,7 @@
                     <td>{{ $i->track?->artist?->name }} – {{ $i->track?->title }}<br><span class="text-xs text-muted">{{ __('ID') }} {{ $i->track_id }}@if($i->track?->external_id) {{ __('· ext') }} {{ $i->track->external_id }}@endif</span></td>
                     <td class="text-xs">@if($i->request){{ $i->request->name }}@if($i->request->dedicated_to)<br>{{ __('za:') }} {{ $i->request->dedicated_to }}@endif @else <span class="text-muted">{{ __('ručno') }}</span>@endif</td>
                     <td class="text-xs">{{ $i->priority }}</td>
-                    <td><span class="badge {{ ['played' => 'badge-green', 'confirmed' => 'badge-green', 'sent' => 'badge-blue', 'ready' => 'badge-blue', 'failed' => 'badge-red', 'queued' => 'badge-orange'][$i->status] ?? 'badge-gray' }}">{{ \App\Models\RequestQueueItem::STATUSES[$i->status] ?? $i->status }}</span>
+                    <td><span class="badge {{ ['played' => 'badge-green', 'confirmed' => 'badge-green', 'sent' => 'badge-blue', 'ready' => 'badge-blue', 'failed' => 'badge-red', 'queued' => 'badge-orange'][$i->status] ?? 'badge-gray' }}">{{ __((string) (\App\Models\RequestQueueItem::STATUSES[$i->status] ?? $i->status)) }}</span>
                         @if ($i->not_before && $i->not_before->isFuture())<br><span class="text-xs text-muted">{{ __('ne pre') }} {{ $i->not_before->format('H:i') }}</span>@endif</td>
                     <td class="max-w-xs text-xs">{{ $i->attempts }}@if($i->last_error)<br><span class="text-red-300">{{ $i->last_error }}</span>@endif</td>
                     <td class="whitespace-nowrap text-xs">{{ $i->created_at->format('d.m. H:i') }}@if($i->sent_at)<br>{{ __('poslato') }} {{ $i->sent_at->format('H:i') }}@endif @if($i->played_at)<br>{{ __('emitovano') }} {{ $i->played_at->format('H:i') }}@endif</td>

@@ -11,7 +11,7 @@
             <form method="POST" action="{{ route('admin.contact.update', $m) }}" class="a-card space-y-3 p-5">
                 @csrf @method('PUT')
                 <label class="a-label">{{ __('Status') }}</label>
-                <select name="status" class="a-input">@foreach ($statuses as $k => $l)<option value="{{ $k }}" @selected($m->status === $k)>{{ $l }}</option>@endforeach</select>
+                <select name="status" class="a-input">@foreach ($statuses as $k => $l)<option value="{{ $k }}" @selected($m->status === $k)>{{ __((string) ($l)) }}</option>@endforeach</select>
                 <button class="a-btn a-btn-ghost w-full">{{ __('Sačuvaj status') }}</button>
             </form>
             <form method="POST" action="{{ route('admin.contact.destroy', $m) }}" onsubmit="return confirm(@js(__('Obrisati poruku?')))" class="a-card p-5">@csrf @method('DELETE')<button class="a-btn a-btn-danger w-full">{{ __('Obriši poruku') }}</button></form>

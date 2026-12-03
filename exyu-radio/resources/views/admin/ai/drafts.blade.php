@@ -3,10 +3,10 @@
     <form class="mb-4 flex flex-wrap gap-2" method="GET">
         <select name="status" class="a-input !w-auto">
             <option value="open" @selected($status === 'open')>{{ __('Čeka pregled') }}</option>
-            @foreach (\App\Models\AiDraft::STATUSES as $k => $l)<option value="{{ $k }}" @selected($status === $k)>{{ $l }}</option>@endforeach
+            @foreach (\App\Models\AiDraft::STATUSES as $k => $l)<option value="{{ $k }}" @selected($status === $k)>{{ __((string) ($l)) }}</option>@endforeach
             <option value="all" @selected($status === 'all')>{{ __('Svi') }}</option>
         </select>
-        <select name="type" class="a-input !w-auto"><option value="">{{ __('Svi tipovi') }}</option>@foreach (\App\Models\AiDraft::TYPES as $k => $l)<option value="{{ $k }}" @selected(request('type') === $k)>{{ $l }}</option>@endforeach</select>
+        <select name="type" class="a-input !w-auto"><option value="">{{ __('Svi tipovi') }}</option>@foreach (\App\Models\AiDraft::TYPES as $k => $l)<option value="{{ $k }}" @selected(request('type') === $k)>{{ __((string) ($l)) }}</option>@endforeach</select>
         <button class="a-btn a-btn-ghost">{{ __('Filtriraj') }}</button>
     </form>
     <div class="a-card overflow-x-auto">
@@ -17,8 +17,8 @@
                 <tr>
                     <td class="text-xs">{{ $d->id }}</td>
                     <td><a href="{{ route('admin.ai.drafts.show', $d) }}" class="text-accent">{{ $d->title() }}</a>@if($d->topic)<br><span class="text-xs text-muted">{{ __('Tema:') }} {{ $d->topic->title }}</span>@endif</td>
-                    <td class="text-xs">{{ \App\Models\AiDraft::TYPES[$d->type] ?? $d->type }}</td>
-                    <td><span class="badge {{ ['published' => 'badge-green', 'approved' => 'badge-blue', 'rejected' => 'badge-gray', 'needs_sources' => 'badge-red'][$d->status] ?? 'badge-orange' }}">{{ \App\Models\AiDraft::STATUSES[$d->status] ?? $d->status }}</span></td>
+                    <td class="text-xs">{{ __((string) (\App\Models\AiDraft::TYPES[$d->type] ?? $d->type)) }}</td>
+                    <td><span class="badge {{ ['published' => 'badge-green', 'approved' => 'badge-blue', 'rejected' => 'badge-gray', 'needs_sources' => 'badge-red'][$d->status] ?? 'badge-orange' }}">{{ __((string) (\App\Models\AiDraft::STATUSES[$d->status] ?? $d->status)) }}</span></td>
                     <td class="text-xs">{{ $d->confidence }}% ({{ $d->confidenceLabel() }})</td>
                     <td class="text-xs">{{ collect($d->sources ?? [])->where('used', true)->count() }} / {{ count($d->sources ?? []) }}</td>
                     <td class="whitespace-nowrap text-xs">{{ $d->created_at->format('d.m.Y H:i') }}</td>

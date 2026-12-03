@@ -16,7 +16,7 @@
                     <div class="a-card p-4" x-data>
                         <div class="mb-2 flex items-center"><p class="a-label !mb-0">{{ $group }}</p><button type="button" class="ml-auto text-[11px] text-accent" @click="$el.closest('.a-card').querySelectorAll('input[type=checkbox]').forEach(c => c.checked = true)">{{ __('sve') }}</button></div>
                         @foreach ($perms as $p)
-                            <label class="flex items-start gap-2 py-1 text-sm"><input type="checkbox" name="permissions[]" value="{{ $p->id }}" @checked(in_array($p->id, $selected)) class="mt-1"> <span>{{ $p->label }}<br><code class="text-[10px] text-muted">{{ $p->name }}</code></span></label>
+                            <label class="flex items-start gap-2 py-1 text-sm"><input type="checkbox" name="permissions[]" value="{{ $p->id }}" @checked(in_array($p->id, $selected)) class="mt-1"> <span>{{ __((string) ($p->label)) }}<br><code class="text-[10px] text-muted">{{ $p->name }}</code></span></label>
                         @endforeach
                     </div>
                 @endforeach

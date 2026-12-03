@@ -17,7 +17,7 @@
                     @foreach (locales() as $l)
                         @php $default = $files[$l][$key] ?? ($l === config('exyu.default_locale') ? $key : ''); $val = $db[$l][$key] ?? ''; @endphp
                         <td class="align-top">
-                            <textarea name="t[{{ $i }}][{{ $l }}]" rows="{{ mb_strlen($key) > 70 ? 3 : 1 }}" class="a-input !py-1.5 text-sm {{ $val !== '' ? 'border-accent/60' : '' }}" placeholder="{{ $default }}">{{ $val }}</textarea>
+                            <textarea name="t[{{ $i }}][{{ __((string) ($l)) }}]" rows="{{ mb_strlen($key) > 70 ? 3 : 1 }}" class="a-input !py-1.5 text-sm {{ $val !== '' ? 'border-accent/60' : '' }}" placeholder="{{ $default }}">{{ $val }}</textarea>
                             @if (! $default && $val === '')<span class="badge badge-red mt-1">{{ __('nema prevoda') }}</span>@endif
                         </td>
                     @endforeach

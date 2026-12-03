@@ -7,7 +7,7 @@
                 @if (($f['type'] ?? '') === 'translation_status')
                     <x-admin.translation-status :value="$item?->translation_status ?? []" />
                 @elseif (($f['type'] ?? '') === 'heading')
-                    <h2 class="font-display text-xl text-cream sm:col-span-2 mt-2 border-t border-line pt-4">{{ $f['label'] }}</h2>
+                    <h2 class="font-display text-xl text-cream sm:col-span-2 mt-2 border-t border-line pt-4">{{ __($f['label']) }}</h2>
                 @elseif (($f['type'] ?? '') === 'view')
                     @include($f['view'], ['item' => $item] + ($f['data'] ?? []))
                 @else

@@ -2,8 +2,8 @@
 @if ($a['method'] === 'POST')
     <form method="POST" action="{{ $a['url'] }}" @if (! empty($a['confirm'])) data-confirm="{{ $a['confirm'] }}" @endif>@csrf
         @foreach ($a['fields'] as $k => $v)<input type="hidden" name="{{ $k }}" value="{{ $v }}">@endforeach
-        <button class="{{ $class }}">{!! $icon !!}<span class="flex-1"><span class="block text-cream">{{ $a['label'] }}</span><span class="block text-[11px] text-muted">{{ $a['hint'] }}</span></span></button>
+        <button class="{{ $class }}">{!! $icon !!}<span class="flex-1"><span class="block text-cream">{{ __((string) ($a['label'])) }}</span><span class="block text-[11px] text-muted">{{ __((string) ($a['hint'])) }}</span></span></button>
     </form>
 @else
-    <a href="{{ $a['url'] }}" class="{{ $class }}">{!! $icon !!}<span class="flex-1"><span class="block text-cream">{{ $a['label'] }}</span><span class="block text-[11px] text-muted">{{ $a['hint'] }}</span></span></a>
+    <a href="{{ $a['url'] }}" class="{{ $class }}">{!! $icon !!}<span class="flex-1"><span class="block text-cream">{{ __((string) ($a['label'])) }}</span><span class="block text-[11px] text-muted">{{ __((string) ($a['hint'])) }}</span></span></a>
 @endif

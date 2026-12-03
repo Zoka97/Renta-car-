@@ -19,7 +19,7 @@
         <a href="{{ route('admin.ai.queue.index') }}" class="a-card p-4"><p class="text-xs text-muted">{{ __('Streaming veza za želje') }}</p>
             @php $st = $stream->request_driver === 'none' ? 'not_connected' : ($stream->request_driver_status ?: 'unknown'); @endphp
             <p class="mt-1"><span class="badge {{ ['connected' => 'badge-green', 'waiting' => 'badge-orange', 'error' => 'badge-red'][$st] ?? 'badge-gray' }}">{{ ['not_connected' => __('Not Connected'), 'connected' => __('Povezano'), 'waiting' => __('Čeka automation softver'), 'error' => __('Greška'), 'unknown' => __('Nije provereno')][$st] ?? $st }}</span></p>
-            <p class="mt-1 text-xs text-muted">{{ $driver->label() }}</p></a>
+            <p class="mt-1 text-xs text-muted">{{ __((string) ($driver->label())) }}</p></a>
     </div>
 
     <div class="mb-6 grid gap-5 lg:grid-cols-2">
@@ -95,7 +95,7 @@
                 <div>
                     <label class="a-label" for="ai_model">{{ __('Podrazumevani model') }}</label>
                     <select id="ai_model" name="default_model" class="a-input">
-                        @foreach ($models as $id => $m)<option value="{{ $id }}" @selected(setting('ai.default_model', config('exyu_ai.default_model')) === $id)>{{ $m['label'] }} – ${{ $m['input'] }}/${{ $m['output'] }} {{ __('po 1M tokena') }}</option>@endforeach
+                        @foreach ($models as $id => $m)<option value="{{ $id }}" @selected(setting('ai.default_model', config('exyu_ai.default_model')) === $id)>{{ __((string) ($m['label'])) }} – ${{ $m['input'] }}/${{ $m['output'] }} {{ __('po 1M tokena') }}</option>@endforeach
                     </select>
                 </div>
                 <div>

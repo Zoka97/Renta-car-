@@ -46,11 +46,11 @@
 
         <section class="a-card a-card-pad">
             <h2 class="stat-label">{{ __('Muzičke želje') }}</h2>
-            <p class="mt-2 text-sm">{{ __('Streaming sistem za želje:') }} <strong class="text-cream">{{ $driver->label() }}</strong></p>
+            <p class="mt-2 text-sm">{{ __('Streaming sistem za želje:') }} <strong class="text-cream">{{ __((string) ($driver->label())) }}</strong></p>
             @if ($pendingRequests !== null)<p class="mt-1 text-sm">{{ __('Na moderaciji:') }} <a href="{{ route('admin.moderation.index', 'requests') }}" class="font-semibold text-accent">{{ $pendingRequests }}</a></p>@endif
             <p class="mt-3 text-xs text-muted">{{ __('Otvoreni red (:count)', ['count' => $queue->count()]) }}</p>
             <ol class="mt-1 space-y-1 text-sm">
-                @forelse ($queue as $q)<li class="flex gap-2"><span class="flex-1 truncate">{{ $q->track?->label() ?? '—' }}</span><span class="badge">{{ \App\Models\RequestQueueItem::STATUSES[$q->status] ?? $q->status }}</span></li>
+                @forelse ($queue as $q)<li class="flex gap-2"><span class="flex-1 truncate">{{ $q->track?->label() ?? '—' }}</span><span class="badge">{{ __((string) (\App\Models\RequestQueueItem::STATUSES[$q->status] ?? $q->status)) }}</span></li>
                 @empty<li class="text-muted">{{ __('Red je prazan.') }}</li>@endforelse
             </ol>
             @if (module_enabled('ai') && $u->hasPermission('ai.view'))<a href="{{ route('admin.ai.queue.index') }}" class="mt-3 inline-block text-xs font-semibold text-accent">{{ __('Upravljaj redom →') }}</a>@endif

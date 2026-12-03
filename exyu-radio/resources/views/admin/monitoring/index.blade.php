@@ -24,9 +24,9 @@
                     $h = ($history[$key] ?? collect())->take(-48);
                 @endphp
                 <tr>
-                    <td class="font-medium">{{ $label }}</td>
-                    <td>@if ($c)<span class="badge {{ $c->badgeClass() }}">{{ \App\Models\MonitorCheck::STATUSES[$c->status] ?? $c->status }}</span>@else<span class="badge badge-gray">{{ __('Nije provereno') }}</span>@endif</td>
-                    <td class="max-w-lg text-sm">{{ $c?->message ?? '—' }}</td>
+                    <td class="font-medium">{{ __((string) ($label)) }}</td>
+                    <td>@if ($c)<span class="badge {{ $c->badgeClass() }}">{{ __((string) (\App\Models\MonitorCheck::STATUSES[$c->status] ?? $c->status)) }}</span>@else<span class="badge badge-gray">{{ __('Nije provereno') }}</span>@endif</td>
+                    <td class="max-w-lg text-sm">{{ $c ? stored_text($c->message) : '—' }}</td>
                     <td><div class="flex h-5 items-end gap-px" title="{{ __('Svaka crtica je jedna provera') }}">@forelse ($h as $p)<span class="inline-block h-full w-1 rounded-sm {{ ['ok' => 'bg-emerald-500', 'warning' => 'bg-orange-400', 'fail' => 'bg-red-500'][$p->status] ?? 'bg-gray-500' }}" title="{{ $p->checked_at->format('d.m. H:i') }}"></span>@empty<span class="text-xs text-muted">{{ __('nema podataka') }}</span>@endforelse</div></td>
                     <td class="whitespace-nowrap text-xs text-muted">{{ $c?->checked_at?->format('d.m. H:i') ?? '—' }}</td>
                 </tr>
@@ -40,7 +40,7 @@
             <thead><tr><th>{{ __('Vreme') }}</th><th>{{ __('Provera') }}</th><th>{{ __('Status') }}</th><th>{{ __('Poruka') }}</th></tr></thead>
             <tbody>
             @forelse ($incidents as $i)
-                <tr><td class="whitespace-nowrap text-xs">{{ $i->checked_at->format('d.m.Y H:i') }}</td><td>{{ $checks[$i->check] ?? $i->check }}</td><td><span class="badge {{ $i->badgeClass() }}">{{ \App\Models\MonitorCheck::STATUSES[$i->status] }}</span></td><td class="text-sm">{{ $i->message }}</td></tr>
+                <tr><td class="whitespace-nowrap text-xs">{{ $i->checked_at->format('d.m.Y H:i') }}</td><td>{{ __($checks[$i->check] ?? $i->check) }}</td><td><span class="badge {{ $i->badgeClass() }}">{{ __((string) (\App\Models\MonitorCheck::STATUSES[$i->status])) }}</span></td><td class="text-sm">{{ $i->message }}</td></tr>
             @empty
                 <tr><td colspan="4" class="py-6 text-center text-muted">{{ __('Nema zabeleženih problema.') }}</td></tr>
             @endforelse

@@ -17,7 +17,7 @@
                     <td><a class="hover:text-accent" href="{{ route('admin.articles.edit', $p['b']) }}">{{ $p['b']->t('title') }}</a><br><span class="text-xs text-muted">{{ $p['b']->published_at?->format('d.m.Y') }}</span></td>
                     <td class="text-right">{{ $p['title'] }}%</td><td class="text-right">{{ $p['text'] }}%</td>
                     <td class="max-w-sm text-sm">@if ($s)<span class="badge {{ $s->payload['same_topic'] ? 'badge-orange' : 'badge-green' }}">{{ ['keep_both' => __('Zadržati oba'), 'differentiate' => __('Različit ugao'), 'merge' => __('Spojiti'), 'redirect' => __('Preusmeriti')][$s->payload['recommendation']] }}</span>
-                        <span class="text-xs text-muted">{{ $s->payload['explanation'] }}</span>@if ($s->status !== 'pending')<span class="badge badge-gray ml-1">{{ \App\Models\SeoSuggestion::STATUSES[$s->status] }}</span>@endif
+                        <span class="text-xs text-muted">{{ $s->payload['explanation'] }}</span>@if ($s->status !== 'pending')<span class="badge badge-gray ml-1">{{ __((string) (\App\Models\SeoSuggestion::STATUSES[$s->status])) }}</span>@endif
                         @else<span class="text-xs text-muted">—</span>@endif</td>
                 </tr>
             @empty

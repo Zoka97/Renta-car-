@@ -48,7 +48,7 @@
             $lb = ['active' => ['badge-green', __('Aktivna')], 'issuer' => ['badge-green', __('Izdavač licenci')], 'offline' => ['badge-orange', __('Offline period')]][$d['status']] ?? ['badge-red', __('Nije važeća')];
         @endphp
         <p><span class="badge {{ $lb[0] }}">{{ $lb[1] }}</span></p>
-        <p class="mt-2 text-sm">{{ $d['message'] }}</p>
+        <p class="mt-2 text-sm">{{ stored_text($d['message']) }}</p>
         @if (! empty($d['payload']['customer']))<p class="mt-1 text-xs text-muted">{{ $d['payload']['customer'] }} · …{{ $d['payload']['hint'] }}</p>@endif
         <a href="{{ route('admin.license') }}" class="mt-3 inline-block text-xs text-accent hover:underline">{{ __('Detalji licence →') }}</a>
         @break

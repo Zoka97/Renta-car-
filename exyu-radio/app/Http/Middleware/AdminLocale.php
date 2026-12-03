@@ -28,6 +28,8 @@ class AdminLocale
         $locale = self::resolve($request);
         app()->setLocale($locale);
         \Carbon\Carbon::setLocale($locale);
+        // Content (articles, artists, menus…) is shown in the site's main language, whatever the admin language is.
+        app()->instance('exyu.content_locale', config('exyu.default_locale'));
 
         return $next($request);
     }

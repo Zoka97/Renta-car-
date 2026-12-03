@@ -194,3 +194,37 @@ if (! function_exists('theme_setting')) {
         }
     }
 }
+
+if (! function_exists('content_locale')) {
+    /** Language of content (translatable fields): the request locale on the site, the main site language in the admin. */
+    function content_locale(): string
+    {
+        return app()->bound('exyu.content_locale') ? app('exyu.content_locale') : app()->getLocale();
+    }
+}
+
+if (! function_exists('stored_text')) {
+    /** A text saved in the database (in Serbian), shown in the current admin language when a translation exists. */
+    function stored_text(?string $text): string
+    {
+        return \App\Support\StoredText::translate($text);
+    }
+}
+
+if (! function_exists('in_source_locale')) {
+    /** Runs $fn with Serbian (the source language) so texts saved to the database stay translatable on display. */
+    function in_source_locale(callable $fn): mixed
+    {
+        $locale = app()->getLocale();
+        $content = app()->bound('exyu.content_locale') ? app('exyu.content_locale') : null;
+        app()->setLocale('sr');
+        try {
+            return $fn();
+        } finally {
+            app()->setLocale($locale);
+            if ($content !== null) {
+                app()->instance('exyu.content_locale', $content);
+            }
+        }
+    }
+}

@@ -18,7 +18,7 @@
                 @if ($isReq && $m->message)<p class="mt-1 break-words text-sm text-muted">„{{ $m->message }}“</p>@endif
                 <div class="mt-3 flex flex-wrap gap-2">
                     @foreach (['approved' => [__('Odobri'), 'a-btn-primary'], 'rejected' => [__('Odbij'), 'a-btn-danger'], 'archived' => [__('Arhiviraj'), 'a-btn-ghost']] as $st => [$l, $cls])
-                        <form method="POST" action="{{ route('admin.moderation.quick', [$row['type'], $m->id]) }}" @if ($st === 'rejected') data-confirm="{{ __('Odbiti ovu :isreq?', ['isreq' => $isReq ? 'želju' : 'poruku']) }}" @endif>@csrf<input type="hidden" name="status" value="{{ $st }}"><button class="a-btn {{ $cls }} a-btn-sm min-w-24">{{ $l }}</button></form>
+                        <form method="POST" action="{{ route('admin.moderation.quick', [$row['type'], $m->id]) }}" @if ($st === 'rejected') data-confirm="{{ __('Odbiti ovu :isreq?', ['isreq' => $isReq ? 'želju' : 'poruku']) }}" @endif>@csrf<input type="hidden" name="status" value="{{ $st }}"><button class="a-btn {{ $cls }} a-btn-sm min-w-24">{{ __((string) ($l)) }}</button></form>
                     @endforeach
                 </div>
             </article>

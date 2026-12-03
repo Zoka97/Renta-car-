@@ -1,11 +1,11 @@
 <x-admin.layout :title="__('Newsletter pretplatnici')">
     <x-slot:actions><a href="{{ route('admin.subscribers.export', ['status' => 'confirmed']) }}" class="a-btn a-btn-primary">{{ __('Izvezi potvrđene (CSV)') }}</a></x-slot:actions>
     <p class="mb-4 text-sm text-muted">{{ __('Prijave koriste potvrdu emailom (double opt-in). Slanje newsletter kampanja') }} <strong>{{ __('nije deo ove verzije') }}</strong> {{ __('– izvezite potvrđene adrese u CSV i koristite servis za slanje (npr. Mailchimp, Brevo).') }}</p>
-    <div class="mb-4 flex gap-3 text-sm">@foreach ($statuses as $k => $l)<span class="badge badge-gray">{{ $l }}: {{ $counts[$k] ?? 0 }}</span>@endforeach</div>
+    <div class="mb-4 flex gap-3 text-sm">@foreach ($statuses as $k => $l)<span class="badge badge-gray">{{ __((string) ($l)) }}: {{ $counts[$k] ?? 0 }}</span>@endforeach</div>
     <div class="a-card">
         <form method="GET" class="flex flex-wrap items-center gap-2 border-b border-line p-3">
             <input type="search" name="q" value="{{ request('q') }}" placeholder="{{ __('Email ili ime…') }}" class="a-input max-w-xs">
-            <select name="status" class="a-input max-w-44" onchange="this.form.submit()"><option value="">{{ __('Svi') }}</option>@foreach ($statuses as $k => $l)<option value="{{ $k }}" @selected(request('status') === $k)>{{ $l }}</option>@endforeach</select>
+            <select name="status" class="a-input max-w-44" onchange="this.form.submit()"><option value="">{{ __('Svi') }}</option>@foreach ($statuses as $k => $l)<option value="{{ $k }}" @selected(request('status') === $k)>{{ __((string) ($l)) }}</option>@endforeach</select>
             <button class="a-btn a-btn-ghost a-btn-sm">{{ __('Traži') }}</button>
         </form>
         <table class="a-table">

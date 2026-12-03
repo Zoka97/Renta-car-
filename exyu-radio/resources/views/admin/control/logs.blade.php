@@ -1,7 +1,7 @@
 <x-admin.layout :title="__('Sistemski dnevnici')" :subtitle="__('Poslednje greške i upozorenja aplikacije (storage/logs) i neuspeli pozadinski zadaci. Lozinke i ključevi se ne upisuju u log.')">
     <form method="GET" class="mb-4 flex flex-wrap items-end gap-2">
         <div><label class="a-label" for="file">{{ __('Fajl') }}</label><select id="file" name="file" class="a-input">@forelse ($files as $f)<option @selected($f === $file)>{{ $f }}</option>@empty<option value="">{{ __('Nema log fajlova') }}</option>@endforelse</select></div>
-        <div><label class="a-label" for="level">{{ __('Nivo') }}</label><select id="level" name="level" class="a-input"><option value="">{{ __('Svi') }}</option>@foreach (['emergency', 'alert', 'critical', 'error', 'warning', 'notice', 'info', 'debug'] as $l)<option @selected(request('level') === $l)>{{ $l }}</option>@endforeach</select></div>
+        <div><label class="a-label" for="level">{{ __('Nivo') }}</label><select id="level" name="level" class="a-input"><option value="">{{ __('Svi') }}</option>@foreach (['emergency', 'alert', 'critical', 'error', 'warning', 'notice', 'info', 'debug'] as $l)<option @selected(request('level') === $l)>{{ __((string) ($l)) }}</option>@endforeach</select></div>
         <button class="a-btn a-btn-ghost">{{ __('Prikaži') }}</button>
     </form>
     <div class="a-card divide-y divide-[var(--a-line)]">

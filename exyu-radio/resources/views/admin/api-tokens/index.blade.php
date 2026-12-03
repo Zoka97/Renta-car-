@@ -9,7 +9,7 @@
             <div><label class="a-label">{{ __('Naziv (npr. „Telefon – moderacija“)') }}</label><input name="name" required class="a-input"></div>
             <div><label class="a-label">{{ __('Važi dana (prazno = dok se ne opozove)') }}</label><input type="number" name="days" min="1" max="730" class="a-input"></div>
             <div class="sm:col-span-2"><p class="a-label">{{ __('Ovlašćenja') }}</p>
-                @forelse ($abilities as $k => $l)<label class="mr-4 inline-flex items-center gap-2 text-sm"><input type="checkbox" name="abilities[]" value="{{ $k }}"> {{ $l }}</label>
+                @forelse ($abilities as $k => $l)<label class="mr-4 inline-flex items-center gap-2 text-sm"><input type="checkbox" name="abilities[]" value="{{ $k }}"> {{ __((string) ($l)) }}</label>
                 @empty<p class="text-xs text-muted">{{ __('Vaša uloga nema dozvole za API moderaciju – token će služiti samo za čitanje profila.') }}</p>@endforelse
             </div>
             <div><button class="a-btn a-btn-primary">{{ __('Kreiraj token') }}</button></div>

@@ -2,7 +2,7 @@
     @php $stepsDone = [$categories->isNotEmpty(), $clocks > 0, $scheduledHours > 0, $generated->isNotEmpty()]; @endphp
     <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         @foreach ([['1. Kategorije rotacije', $categories->count().' kategorija', 'admin.rotation-categories.index'], [__('2. Satni šabloni'), $clocks.__(' šablona'), 'admin.rotation-clocks.index'], ['3. Nedeljni raspored', $scheduledHours.' / 168 sati', 'admin.automation.schedule'], ['4. Generisani rasporedi', $generated->count().' aktuelnih', 'admin.automation.playlists']] as $i => [$l, $v, $r])
-            <a href="{{ route($r) }}" class="stat hover:border-accent"><p class="stat-label">{{ $l }}</p><p class="stat-value mt-1 text-xl">{{ $v }}</p><p class="mt-1 text-xs {{ $stepsDone[$i] ? 'text-green-400' : 'text-muted' }}">{{ $stepsDone[$i] ? __('✓ podešeno') : __('nije podešeno') }}</p></a>
+            <a href="{{ route($r) }}" class="stat hover:border-accent"><p class="stat-label">{{ __((string) ($l)) }}</p><p class="stat-value mt-1 text-xl">{{ $v }}</p><p class="mt-1 text-xs {{ $stepsDone[$i] ? 'text-green-400' : 'text-muted' }}">{{ $stepsDone[$i] ? __('✓ podešeno') : __('nije podešeno') }}</p></a>
         @endforeach
     </div>
 

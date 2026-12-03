@@ -8,21 +8,21 @@
         </label>
         <div class="a-card overflow-x-auto">
             <table class="a-table">
-                <thead><tr><th>{{ __('Uloga') }}</th>@foreach ($steps as $k => $s)<th class="text-center">{{ $s['label'] }}<br><span class="normal-case tracking-normal text-[10px]">{{ $s['perm'] }}</span></th>@endforeach</tr></thead>
+                <thead><tr><th>{{ __('Uloga') }}</th>@foreach ($steps as $k => $s)<th class="text-center">{{ __((string) ($s['label'])) }}<br><span class="normal-case tracking-normal text-[10px]">{{ $s['perm'] }}</span></th>@endforeach</tr></thead>
                 <tbody>
                     @foreach ($roles as $role)
                         @php $names = $role->permissions->pluck('name'); $locked = $role->name === 'super_admin'; @endphp
                         <tr>
-                            <td><span class="text-cream">{{ $role->label }}</span> @if ($locked)<span class="badge ml-1">{{ __('sve dozvole') }}</span>@elseif (! $role->is_system)<span class="badge badge-teal ml-1">{{ __('prilagođena') }}</span>@endif</td>
+                            <td><span class="text-cream">{{ __((string) ($role->label)) }}</span> @if ($locked)<span class="badge ml-1">{{ __('sve dozvole') }}</span>@elseif (! $role->is_system)<span class="badge badge-teal ml-1">{{ __('prilagođena') }}</span>@endif</td>
                             @foreach ($steps as $k => $s)
-                                <td class="text-center"><input type="checkbox" name="steps[{{ $k }}][]" value="{{ $role->id }}" @checked($locked || $names->contains($s['perm']) || ($k === 'create' && $names->contains('articles.manage'))) @disabled($locked) aria-label="{{ $role->label }} – {{ $s['label'] }}" class="h-4 w-4 accent-[var(--a-accent)]"></td>
+                                <td class="text-center"><input type="checkbox" name="steps[{{ $k }}][]" value="{{ $role->id }}" @checked($locked || $names->contains($s['perm']) || ($k === 'create' && $names->contains('articles.manage'))) @disabled($locked) aria-label="{{ __((string) ($role->label)) }} – {{ __((string) ($s['label'])) }}" class="h-4 w-4 accent-[var(--a-accent)]"></td>
                             @endforeach
                         </tr>
                     @endforeach
                 </tbody>
             </table>
         </div>
-        <div class="grid gap-3 text-xs text-muted sm:grid-cols-2 lg:grid-cols-4">@foreach ($steps as $s)<p><strong class="text-cream">{{ $s['label'] }}:</strong> {{ $s['help'] }}</p>@endforeach</div>
+        <div class="grid gap-3 text-xs text-muted sm:grid-cols-2 lg:grid-cols-4">@foreach ($steps as $s)<p><strong class="text-cream">{{ __((string) ($s['label'])) }}:</strong> {{ $s['help'] }}</p>@endforeach</div>
         <p class="text-xs text-muted">{{ __('Kolona „Kreira“ dodeljuje dozvolu za sopstvene članke; uloge sa dozvolom za sve članke (articles.manage) takođe kreiraju. Super Admin uvek ima sve korake.') }}</p>
         <button class="a-btn a-btn-primary">{{ __('Sačuvaj radni tok') }}</button>
     </form>

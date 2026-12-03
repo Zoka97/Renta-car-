@@ -6,7 +6,7 @@
 
     <div class="mb-4 flex flex-wrap items-center gap-1">
         @foreach (['pending' => __('Na čekanju'), 'approved' => __('Odobreno'), 'rejected' => __('Odbijeno'), 'archived' => __('Arhiva'), 'all' => __('Sve')] as $k => $l)
-            <button type="button" wire:click="$set('status', '{{ $k }}')" class="tab" aria-selected="{{ $status === $k ? 'true' : 'false' }}">{{ $l }} @if ($k !== 'all')<span class="ml-1 text-muted">{{ $counts[$k] ?? 0 }}</span>@endif</button>
+            <button type="button" wire:click="$set('status', '{{ $k }}')" class="tab" aria-selected="{{ $status === $k ? 'true' : 'false' }}">{{ __((string) ($l)) }} @if ($k !== 'all')<span class="ml-1 text-muted">{{ $counts[$k] ?? 0 }}</span>@endif</button>
         @endforeach
         <label class="ml-auto flex items-center gap-2 text-xs text-muted"><input type="checkbox" x-model="sound"> {{ __('Zvučno obaveštenje') }}</label>
         <button type="button" class="a-btn a-btn-ghost a-btn-sm" x-show="'Notification' in window && Notification.permission === 'default'" @click="Notification.requestPermission()">{{ __('Obaveštenja u pregledaču') }}</button>
@@ -43,7 +43,7 @@
                         @if ($type === 'requests')
                             <p class="font-semibold">{{ $it->artist_name }} – {{ $it->track_title }} @if ($it->track_id)<span class="badge badge-blue">{{ __('u arhivi') }}</span>@endif</p>
                         @else
-                            <span class="badge badge-gray">{{ \App\Models\ListenerMessage::TYPES[$it->type] ?? $it->type }}</span>
+                            <span class="badge badge-gray">{{ __((string) (\App\Models\ListenerMessage::TYPES[$it->type] ?? $it->type)) }}</span>
                         @endif
                         @if ($it->dedicated_to)<p class="text-xs text-teal">{{ __('Posveta:') }} {{ $it->dedicated_to }}</p>@endif
                         @if ($it->message)<p class="mt-1 whitespace-pre-line break-words text-sm">{{ $it->message }}</p>@endif

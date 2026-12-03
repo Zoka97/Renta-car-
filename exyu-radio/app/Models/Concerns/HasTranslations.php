@@ -25,7 +25,7 @@ trait HasTranslations
     /** Translated value for the given (or current) locale, with fallback to the default locale. */
     public function t(string $attr, ?string $locale = null, bool $fallback = true): mixed
     {
-        $locale ??= app()->getLocale();
+        $locale ??= content_locale();
         $values = $this->getAttribute($attr);
         if (! is_array($values)) {
             return $values;
@@ -77,7 +77,7 @@ trait HasTranslations
     /** Query helper: where JSON attribute for a locale equals a value. */
     public function scopeWhereTranslation($query, string $attr, string $value, ?string $locale = null)
     {
-        $locale ??= app()->getLocale();
+        $locale ??= content_locale();
 
         return $query->where("{$attr}->{$locale}", $value);
     }

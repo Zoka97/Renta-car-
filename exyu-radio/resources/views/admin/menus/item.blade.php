@@ -6,16 +6,16 @@
     </div>
     <div>
         <select class="a-input !py-1.5" x-model="{{ $it }}.type" @change="{{ $it }}.target = ''">
-            @foreach ($types as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach
+            @foreach ($types as $k => $l)<option value="{{ $k }}">{{ __((string) ($l)) }}</option>@endforeach
         </select>
         <label class="mt-2 flex items-center gap-2 text-xs text-muted"><input type="checkbox" x-model="{{ $it }}.new_tab"> {{ __('Otvori u novom tabu') }}</label>
         <label class="mt-1 flex items-center gap-2 text-xs text-muted"><input type="checkbox" x-model="{{ $it }}.is_active"> {{ __('Aktivna') }}</label>
     </div>
     <div>
-        <select class="a-input !py-1.5" x-show="{{ $it }}.type === 'route'" x-model="{{ $it }}.target">@foreach ($routes as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach</select>
-        <select class="a-input !py-1.5" x-show="{{ $it }}.type === 'page'" x-model="{{ $it }}.target"><option value="">{{ __('— stranica —') }}</option>@foreach ($pages as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach</select>
-        <select class="a-input !py-1.5" x-show="{{ $it }}.type === 'category'" x-model="{{ $it }}.target"><option value="">{{ __('— kategorija —') }}</option>@foreach ($categories as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach</select>
-        <select class="a-input !py-1.5" x-show="{{ $it }}.type === 'article'" x-model="{{ $it }}.target"><option value="">{{ __('— članak —') }}</option>@foreach ($articles as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach</select>
+        <select class="a-input !py-1.5" x-show="{{ $it }}.type === 'route'" x-model="{{ $it }}.target">@foreach ($routes as $k => $l)<option value="{{ $k }}">{{ __((string) ($l)) }}</option>@endforeach</select>
+        <select class="a-input !py-1.5" x-show="{{ $it }}.type === 'page'" x-model="{{ $it }}.target"><option value="">{{ __('— stranica —') }}</option>@foreach ($pages as $k => $l)<option value="{{ $k }}">{{ __((string) ($l)) }}</option>@endforeach</select>
+        <select class="a-input !py-1.5" x-show="{{ $it }}.type === 'category'" x-model="{{ $it }}.target"><option value="">{{ __('— kategorija —') }}</option>@foreach ($categories as $k => $l)<option value="{{ $k }}">{{ __((string) ($l)) }}</option>@endforeach</select>
+        <select class="a-input !py-1.5" x-show="{{ $it }}.type === 'article'" x-model="{{ $it }}.target"><option value="">{{ __('— članak —') }}</option>@foreach ($articles as $k => $l)<option value="{{ $k }}">{{ __((string) ($l)) }}</option>@endforeach</select>
         <div x-show="{{ $it }}.type === 'url'" class="space-y-2">
             @foreach (locales() as $loc)
                 <div class="flex items-center gap-2"><span class="w-6 text-[11px] font-bold uppercase text-muted">{{ $loc }}</span><input class="a-input !py-1.5" x-model="{{ $it }}.url.{{ $loc }}" placeholder="{{ __('https://… ili /:loc/…', ['loc' => $loc]) }}"></div>

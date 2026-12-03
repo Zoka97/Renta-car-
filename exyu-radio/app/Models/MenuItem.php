@@ -35,7 +35,7 @@ class MenuItem extends Model
 
     public function resolveUrl(?string $locale = null): ?string
     {
-        $locale ??= app()->getLocale();
+        $locale ??= content_locale();
         try {
             return match ($this->type) {
                 'route' => lroute($this->target ?: 'home', [], $locale),

@@ -4,7 +4,7 @@
     </x-slot:actions>
     <div class="mb-4 flex flex-wrap gap-2">
         <a href="{{ route('admin.seo.links') }}" class="a-btn {{ ! request('result') && ! request('ignored') ? 'a-btn-primary' : 'a-btn-ghost' }} a-btn-sm">{{ __('Svi (:sum)', ['sum' => $counts->sum()]) }}</a>
-        @foreach (\App\Models\LinkCheck::RESULTS as $k => $l)<a href="{{ route('admin.seo.links', ['result' => $k]) }}" class="a-btn {{ request('result') === $k ? 'a-btn-primary' : 'a-btn-ghost' }} a-btn-sm">{{ $l }} ({{ $counts[$k] ?? 0 }})</a>@endforeach
+        @foreach (\App\Models\LinkCheck::RESULTS as $k => $l)<a href="{{ route('admin.seo.links', ['result' => $k]) }}" class="a-btn {{ request('result') === $k ? 'a-btn-primary' : 'a-btn-ghost' }} a-btn-sm">{{ __((string) ($l)) }} ({{ $counts[$k] ?? 0 }})</a>@endforeach
         <a href="{{ route('admin.seo.links', ['ignored' => 1]) }}" class="a-btn {{ request('ignored') ? 'a-btn-primary' : 'a-btn-ghost' }} a-btn-sm">{{ __('Ignorisani') }}</a>
         <form method="GET" class="ml-auto flex gap-2">
             @foreach (request()->only('result', 'ignored') as $k => $v)<input type="hidden" name="{{ $k }}" value="{{ $v }}">@endforeach
@@ -19,7 +19,7 @@
             <tbody>
             @forelse ($links as $l)
                 <tr>
-                    <td class="whitespace-nowrap"><span class="badge {{ ['ok' => 'badge-green', 'broken' => 'badge-red', 'retry' => 'badge-orange', 'unverified' => 'badge-gray', 'pending' => 'badge-gray'][$l->result] }}">{{ \App\Models\LinkCheck::RESULTS[$l->result] }}</span>
+                    <td class="whitespace-nowrap"><span class="badge {{ ['ok' => 'badge-green', 'broken' => 'badge-red', 'retry' => 'badge-orange', 'unverified' => 'badge-gray', 'pending' => 'badge-gray'][$l->result] }}">{{ __((string) (\App\Models\LinkCheck::RESULTS[$l->result])) }}</span>
                         @if ($l->status_code)<span class="text-xs text-muted">{{ __('HTTP') }} {{ $l->status_code }}</span>@endif</td>
                     <td class="max-w-md break-all"><a href="{{ $l->url }}" target="_blank" rel="noopener noreferrer nofollow" class="text-accent">{{ \Illuminate\Support\Str::limit($l->url, 90) }}</a>
                         <span class="badge badge-gray ml-1">{{ $l->is_internal ? 'interni' : 'spoljni' }}</span>

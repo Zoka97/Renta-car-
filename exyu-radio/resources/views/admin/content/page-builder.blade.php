@@ -88,7 +88,7 @@
     <div class="relative mt-4">
         <button type="button" class="a-btn a-btn-ghost w-full border-dashed" @click="adding = !adding">{{ __('+ Dodaj blok') }}</button>
         <div x-cloak x-show="adding" @click.outside="adding = false" class="absolute inset-x-0 z-20 mt-2 grid gap-1 rounded-xl border border-line bg-panel p-2 shadow-2xl sm:grid-cols-3">
-            @foreach ($blockTypes as $type => $label)<button type="button" class="rounded-lg px-3 py-2 text-left text-sm hover:bg-white/5" @click="add('{{ $type }}')">{{ $label }}</button>@endforeach
+            @foreach ($blockTypes as $type => $label)<button type="button" class="rounded-lg px-3 py-2 text-left text-sm hover:bg-white/5" @click="add('{{ $type }}')">{{ __((string) ($label)) }}</button>@endforeach
         </div>
     </div>
 </div>

@@ -1,6 +1,6 @@
 <x-admin.layout :title="__('Komentari slušalaca')" :subtitle="__('Komentari na članke. Na sajtu se vide samo odobreni.')">
     <div class="mb-4 flex flex-wrap gap-2">
-        @foreach (\App\Models\Comment::STATUSES as $k => $l)<a href="{{ route('admin.comments.index', ['status' => $k]) }}" class="a-btn {{ $status === $k ? 'a-btn-primary' : 'a-btn-ghost' }} a-btn-sm">{{ $l }} ({{ $counts[$k] ?? 0 }})</a>@endforeach
+        @foreach (\App\Models\Comment::STATUSES as $k => $l)<a href="{{ route('admin.comments.index', ['status' => $k]) }}" class="a-btn {{ $status === $k ? 'a-btn-primary' : 'a-btn-ghost' }} a-btn-sm">{{ __((string) ($l)) }} ({{ $counts[$k] ?? 0 }})</a>@endforeach
         <form method="GET" class="ml-auto flex gap-2"><input type="hidden" name="status" value="{{ $status }}"><input type="search" name="q" value="{{ request('q') }}" placeholder="{{ __('Pretraga…') }}" class="a-input max-w-xs"></form>
     </div>
     <form method="POST" action="{{ route('admin.comments.moderate') }}" x-data="{ all: false }">

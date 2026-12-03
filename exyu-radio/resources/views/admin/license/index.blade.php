@@ -13,7 +13,7 @@
             <table class="a-table mt-4">
                 @if ($p)
                     <tr><td>{{ __('Vlasnik licence') }}</td><td>{{ $p['customer'] }}</td></tr>
-                    <tr><td>{{ __('Ključ') }}</td><td><code>EXYU-…-{{ $p['hint'] }}</code></td></tr>
+                    <tr><td>{{ __('Ključ') }}</td><td><code>EXYU-…-{{ __((string) ($p['hint'])) }}</code></td></tr>
                     <tr><td>{{ __('Važi') }}</td><td>{{ __('od :p', ['p' => \Illuminate\Support\Carbon::parse($p['starts'])->format('d.m.Y')]) }} {{ $p['expires'] ? 'do '.\Illuminate\Support\Carbon::parse($p['expires'])->format('d.m.Y') : '(neograničeno)' }}</td></tr>
                     <tr><td>{{ __('Domen') }}</td><td>{{ $p['domain'] }}{{ $p['bound'] ? ' (i poddomeni)' : ' (domen prve aktivacije)' }}</td></tr>
                     <tr><td>{{ __('Bez veze sa serverom radi do') }}</td><td>{{ \Illuminate\Support\Carbon::createFromTimestamp($p['valid_until'])->format('d.m.Y H:i') }}</td></tr>

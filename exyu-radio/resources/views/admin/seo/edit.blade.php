@@ -11,7 +11,7 @@
                     <h2 class="font-display text-xl text-cream">{{ __('SEO analiza') }}</h2>
                     <span class="badge {{ ['good' => 'badge-green', 'fair' => 'badge-orange', 'poor' => 'badge-red'][$band] }} text-base">{{ $a['score'] }}/100</span>
                     <span class="text-xs text-muted">{{ $a['word_count'] }} {{ __('reči · :internal_links int. linkova', ['internal_links' => $a['internal_links']]) }}</span>
-                    <div class="ml-auto flex gap-1">@foreach (locales() as $l)<a href="?locale={{ $l }}" class="a-btn {{ $tools['locale'] === $l ? 'a-btn-primary' : 'a-btn-ghost' }} a-btn-sm uppercase">{{ $l }}</a>@endforeach</div>
+                    <div class="ml-auto flex gap-1">@foreach (locales() as $l)<a href="?locale={{ __((string) ($l)) }}" class="a-btn {{ $tools['locale'] === $l ? 'a-btn-primary' : 'a-btn-ghost' }} a-btn-sm uppercase">{{ __((string) ($l)) }}</a>@endforeach</div>
                 </div>
                 @unless ($tools['published'])<p class="mb-2 text-xs text-orange-300">{{ __('Sadržaj nije objavljen – ocena je informativna i ne ulazi u izveštaje.') }}</p>@endunless
                 <ul class="space-y-1 text-sm">
@@ -27,7 +27,7 @@
                 <h2 class="mb-3 font-display text-xl text-cream">{{ __('Predlozi internih linkova') }}</h2>
                 @forelse ($tools['links'] as $l)
                     <div class="mb-2 border-b border-line pb-2 text-sm last:border-0" x-data="{ copied: false }">
-                        <span class="badge badge-gray">{{ $l['type'] }}</span> <strong class="text-cream">{{ $l['label'] }}</strong>
+                        <span class="badge badge-gray">{{ $l['type'] }}</span> <strong class="text-cream">{{ __((string) ($l['label'])) }}</strong>
                         <button type="button" class="ml-1 text-xs text-accent" @click="navigator.clipboard.writeText(@js($l['url'])); copied = true"><span x-text="copied ? 'kopirano ✓' : 'kopiraj link'"></span></button>
                         <br><span class="break-all text-xs text-muted">{{ $l['url'] }}</span>
                         @if ($l['context'])<br><span class="text-xs italic text-silver">{{ $l['context'] }}</span>@endif

@@ -35,7 +35,7 @@ class Monitor
             try {
                 $out[$key] = $this->{'check'.ucfirst($key)}();
             } catch (\Throwable $e) {
-                $out[$key] = $this->r('fail', 'Provera nije uspela: '.mb_substr($e->getMessage(), 0, 200));
+                $out[$key] = $this->r('fail', __('Provera nije uspela: :e', ['e' => mb_substr($e->getMessage(), 0, 200)]));
             }
         }
 
@@ -45,6 +45,11 @@ class Monitor
     /** Measures, stores and alerts. Returns the results. */
     public function run(): array
     {
+        return in_source_locale(fn () => $this->runInSourceLocale());
+    }
+
+    private function runInSourceLocale(): array
+    {
         $prev = $this->latest();
         $results = $this->measure();
         $now = now();
@@ -52,9 +57,9 @@ class Monitor
             MonitorCheck::create(['check' => $key, 'status' => $r['status'], 'message' => mb_substr($r['message'], 0, 300), 'value' => $r['value'], 'checked_at' => $now]);
             $before = $prev[$key]->status ?? null;
             if ($r['status'] === 'fail' && $before !== 'fail') {
-                NotificationCenter::send('monitor_alert', 'Monitoring: '.self::CHECKS[$key], $r['message'], route('admin.monitoring'), 'monitor:'.$key, 60);
+                NotificationCenter::send('monitor_alert', __('Monitoring: :key', ['key' => self::CHECKS[$key]]), $r['message'], route('admin.monitoring'), 'monitor:'.$key, 60);
             } elseif ($before === 'fail' && $r['status'] === 'ok') {
-                NotificationCenter::send('monitor_alert', 'Monitoring: '.self::CHECKS[$key].' – ponovo u redu', $r['message'], route('admin.monitoring'), 'monitor-ok:'.$key, 60);
+                NotificationCenter::send('monitor_alert', __('Monitoring: :key – ponovo u redu', ['key' => self::CHECKS[$key]]), $r['message'], route('admin.monitoring'), 'monitor-ok:'.$key, 60);
             }
         }
         if ($key = array_key_exists('cdn', $results) ? 'cdn' : null) {
@@ -91,20 +96,20 @@ class Monitor
     {
         $s = StreamSetting::current();
         if (! $s->isConfigured()) {
-            return $this->r('unknown', 'Stream nije podešen.');
+            return $this->r('unknown', __('Stream nije podešen.'));
         }
         if (! $s->last_checked_at) {
-            return $this->r('unknown', 'Stream još nije proveren (provera ide uz uzorkovanje slušalaca svakog minuta).');
+            return $this->r('unknown', __('Stream još nije proveren (provera ide uz uzorkovanje slušalaca svakog minuta).'));
         }
         $age = (int) $s->last_checked_at->diffInMinutes(now());
         if ($age > 15) {
-            return $this->r('warning', "Poslednja provera streama pre $age min – proverite cron.", $age);
+            return $this->r('warning', __('Poslednja provera streama pre :age min – proverite cron.', ['age' => $age]), $age);
         }
 
         return match ($s->status) {
-            'online' => $this->r('ok', 'Stream je aktivan (provereno pre '.$age.' min).', $age),
-            'offline' => $this->r('fail', 'Streaming server javlja da stream nije aktivan.', $age),
-            default => $this->r('fail', 'Greška pri čitanju streama: '.($s->last_error ?: 'nepoznata'), $age),
+            'online' => $this->r('ok', __('Stream je aktivan (provereno pre :age min).', ['age' => $age]), $age),
+            'offline' => $this->r('fail', __('Streaming server javlja da stream nije aktivan.'), $age),
+            default => $this->r('fail', __('Greška pri čitanju streama: :s', ['s' => ($s->last_error ?: 'nepoznata')]), $age),
         };
     }
 
@@ -112,14 +117,14 @@ class Monitor
     {
         $last = Cache::get('exyu:schedule_last_run');
         if (! $last) {
-            return $this->r('fail', 'Cron nikad nije pokrenut. Dodajte: * * * * * php '.base_path('artisan').' schedule:run');
+            return $this->r('fail', __('Cron nikad nije pokrenut. Dodajte: * * * * * php :value schedule:run', ['value' => base_path('artisan')]));
         }
         $min = (int) \Illuminate\Support\Carbon::parse($last)->diffInMinutes(now());
 
         return match (true) {
-            $min <= 3 => $this->r('ok', "Poslednje pokretanje pre $min min.", $min),
-            $min <= 15 => $this->r('warning', "Cron kasni: poslednje pokretanje pre $min min.", $min),
-            default => $this->r('fail', "Cron ne radi: poslednje pokretanje pre $min min.", $min),
+            $min <= 3 => $this->r('ok', __('Poslednje pokretanje pre :min min.', ['min' => $min]), $min),
+            $min <= 15 => $this->r('warning', __('Cron kasni: poslednje pokretanje pre :min min.', ['min' => $min]), $min),
+            default => $this->r('fail', __('Cron ne radi: poslednje pokretanje pre :min min.', ['min' => $min]), $min),
         };
     }
 
@@ -128,16 +133,16 @@ class Monitor
         $driver = config('queue.default');
         $failed = Schema::hasTable('failed_jobs') ? DB::table('failed_jobs')->where('failed_at', '>=', now()->subDay())->count() : 0;
         if ($driver === 'sync') {
-            return $this->r($failed ? 'warning' : 'ok', 'Poslovi se izvršavaju odmah (sync).'.($failed ? " Neuspelih poslova (24 h): $failed." : ''), $failed);
+            return $this->r($failed ? 'warning' : 'ok', __('Poslovi se izvršavaju odmah (sync).:failed', ['failed' => ($failed ? __(' Neuspelih poslova (24 h): :failed.', ['failed' => $failed]) : '')]), $failed);
         }
         if ($driver === 'database' && Schema::hasTable('jobs')) {
             $stuck = DB::table('jobs')->where('created_at', '<', now()->subMinutes(15)->getTimestamp())->count();
             if ($stuck) {
-                return $this->r('fail', "Poslova koji čekaju duže od 15 min: $stuck – queue worker ne radi (`php artisan queue:work --stop-when-empty` iz cron-a).", $stuck);
+                return $this->r('fail', __('Poslova koji čekaju duže od 15 min: :stuck – queue worker ne radi (`php artisan queue:work --stop-when-empty` iz cron-a).', ['stuck' => $stuck]), $stuck);
             }
         }
 
-        return $this->r($failed ? 'warning' : 'ok', 'Driver: '.$driver.'. '.($failed ? "Neuspelih poslova (24 h): $failed." : 'Nema zaglavljenih ni neuspelih poslova.'), $failed);
+        return $this->r($failed ? 'warning' : 'ok', __('Driver: :driver. :failed', ['driver' => $driver, 'failed' => ($failed ? __('Neuspelih poslova (24 h): :failed.', ['failed' => $failed]) : __('Nema zaglavljenih ni neuspelih poslova.'))]), $failed);
     }
 
     private function checkDisk(): array
@@ -145,15 +150,15 @@ class Monitor
         $free = @disk_free_space(base_path());
         $total = @disk_total_space(base_path());
         if (! $free || ! $total) {
-            return $this->r('unknown', 'Hosting ne dozvoljava čitanje slobodnog prostora.');
+            return $this->r('unknown', __('Hosting ne dozvoljava čitanje slobodnog prostora.'));
         }
         $pct = round($free / $total * 100, 1);
         $gb = number_format($free / 1073741824, 1, ',', '');
 
         return match (true) {
-            $pct < 5 || $free < 500 * 1048576 => $this->r('fail', "Skoro pun disk: slobodno $gb GB ($pct%).", $pct),
-            $pct < 10 || $free < 2 * 1073741824 => $this->r('warning', "Malo prostora: slobodno $gb GB ($pct%).", $pct),
-            default => $this->r('ok', "Slobodno $gb GB ($pct%).", $pct),
+            $pct < 5 || $free < 500 * 1048576 => $this->r('fail', __('Skoro pun disk: slobodno :gb GB (:pct%).', ['gb' => $gb, 'pct' => $pct]), $pct),
+            $pct < 10 || $free < 2 * 1073741824 => $this->r('warning', __('Malo prostora: slobodno :gb GB (:pct%).', ['gb' => $gb, 'pct' => $pct]), $pct),
+            default => $this->r('ok', __('Slobodno :gb GB (:pct%).', ['gb' => $gb, 'pct' => $pct]), $pct),
         };
     }
 
@@ -162,16 +167,16 @@ class Monitor
         $last = Backup::where('status', 'completed')->latest('id')->first();
         $freq = setting('backup.schedule', 'daily');
         if (! $last) {
-            return $this->r('warning', 'Još nema uspešnog backup-a.');
+            return $this->r('warning', __('Još nema uspešnog backup-a.'));
         }
         $days = round($last->created_at->diffInHours(now()) / 24, 1);
         $limit = $freq === 'weekly' ? 8 : 2;
         $failed = Backup::where('status', 'failed')->where('created_at', '>', $last->created_at)->exists();
 
         return match (true) {
-            $days > $limit * 2 => $this->r('fail', "Poslednji uspešan backup je star $days dana.", $days),
-            $days > $limit || $failed => $this->r('warning', "Poslednji uspešan backup je star $days dana".($failed ? ', a posle njega je bilo neuspelih.' : '.'), $days),
-            default => $this->r('ok', 'Poslednji backup: '.$last->created_at->format('d.m.Y H:i').($last->offsite_status === 'uploaded' ? ' (i van servera)' : '').'.', $days),
+            $days > $limit * 2 => $this->r('fail', __('Poslednji uspešan backup je star :days dana.', ['days' => $days]), $days),
+            $days > $limit || $failed => $this->r('warning', __('Poslednji uspešan backup je star :days dana:failed', ['days' => $days, 'failed' => ($failed ? __(', a posle njega je bilo neuspelih.') : '.')]), $days),
+            default => $this->r('ok', __('Poslednji backup: :last:last2.', ['last' => $last->created_at->format('d.m.Y H:i'), 'last2' => ($last->offsite_status === 'uploaded' ? __(' (i van servera)') : '')]), $days),
         };
     }
 
@@ -181,14 +186,14 @@ class Monitor
         DB::select('SELECT 1');
         $ms = round((microtime(true) - $t) * 1000, 1);
 
-        return $ms > 500 ? $this->r('warning', "Baza odgovara sporo ($ms ms).", $ms) : $this->r('ok', "Baza odgovara ($ms ms).", $ms);
+        return $ms > 500 ? $this->r('warning', __('Baza odgovara sporo (:ms ms).', ['ms' => $ms]), $ms) : $this->r('ok', __('Baza odgovara (:ms ms).', ['ms' => $ms]), $ms);
     }
 
     private function checkErrors(): array
     {
         $file = storage_path('logs/laravel.log');
         if (! is_file($file)) {
-            return $this->r('ok', 'Nema zabeleženih grešaka.', 0);
+            return $this->r('ok', __('Nema zabeleženih grešaka.'), 0);
         }
         $size = filesize($file);
         $fh = fopen($file, 'r');
@@ -201,9 +206,9 @@ class Monitor
         $n = count(array_filter($m[1], fn ($d) => \Illuminate\Support\Carbon::parse($d)->gte($since)));
 
         return match (true) {
-            $n >= 50 => $this->r('fail', "Grešaka u poslednja 24 h: $n.", $n),
-            $n > 0 => $this->r('warning', "Grešaka u poslednja 24 h: $n.", $n),
-            default => $this->r('ok', 'Nema grešaka u poslednja 24 h.', 0),
+            $n >= 50 => $this->r('fail', __('Grešaka u poslednja 24 h: :n.', ['n' => $n]), $n),
+            $n > 0 => $this->r('warning', __('Grešaka u poslednja 24 h: :n.', ['n' => $n]), $n),
+            default => $this->r('ok', __('Nema grešaka u poslednja 24 h.'), 0),
         };
     }
 
@@ -211,25 +216,25 @@ class Monitor
     {
         $url = (string) config('app.url');
         if (! str_starts_with($url, 'https://')) {
-            return $this->r(app()->environment('production') ? 'warning' : 'unknown', 'Sajt nije podešen na HTTPS (APP_URL).');
+            return $this->r(app()->environment('production') ? 'warning' : 'unknown', __('Sajt nije podešen na HTTPS (APP_URL).'));
         }
         $host = parse_url($url, PHP_URL_HOST);
         $ctx = stream_context_create(['ssl' => ['capture_peer_cert' => true, 'verify_peer' => false, 'verify_peer_name' => false, 'SNI_enabled' => true, 'peer_name' => $host]]);
         $c = @stream_socket_client("ssl://$host:443", $no, $err, 8, STREAM_CLIENT_CONNECT, $ctx);
         if (! $c) {
-            return $this->r('warning', "SSL veza nije uspostavljena ($err).");
+            return $this->r('warning', __('SSL veza nije uspostavljena (:err).', ['err' => $err]));
         }
         $cert = openssl_x509_parse(stream_context_get_params($c)['options']['ssl']['peer_certificate'] ?? '');
         fclose($c);
         if (! $cert) {
-            return $this->r('warning', 'Sertifikat nije pročitan.');
+            return $this->r('warning', __('Sertifikat nije pročitan.'));
         }
         $days = (int) floor(($cert['validTo_time_t'] - time()) / 86400);
 
         return match (true) {
-            $days < 3 => $this->r('fail', "SSL sertifikat ističe za $days dana!", $days),
-            $days < 14 => $this->r('warning', "SSL sertifikat ističe za $days dana.", $days),
-            default => $this->r('ok', "SSL sertifikat važi još $days dana.", $days),
+            $days < 3 => $this->r('fail', __('SSL sertifikat ističe za :days dana!', ['days' => $days]), $days),
+            $days < 14 => $this->r('warning', __('SSL sertifikat ističe za :days dana.', ['days' => $days]), $days),
+            default => $this->r('ok', __('SSL sertifikat važi još :days dana.', ['days' => $days]), $days),
         };
     }
 
@@ -237,24 +242,24 @@ class Monitor
     {
         $m = config('mail.default');
         if (in_array($m, ['log', 'array'], true)) {
-            return $this->r('warning', 'Email se ne šalje (mailer: '.$m.') – potvrde naloga, reset lozinke i newsletter ne rade. Podesite SMTP.');
+            return $this->r('warning', __('Email se ne šalje (mailer: :m) – potvrde naloga, reset lozinke i newsletter ne rade. Podesite SMTP.', ['m' => $m]));
         }
 
-        return $this->r('ok', 'Mailer: '.$m.(Cache::get('exyu:last_mail_error') ? ' (poslednja greška: '.Cache::get('exyu:last_mail_error').')' : '').'.');
+        return $this->r('ok', __('Mailer: :m:value.', ['m' => $m, 'value' => (Cache::get('exyu:last_mail_error') ? __(' (poslednja greška: :value)', ['value' => Cache::get('exyu:last_mail_error')]) : '')]));
     }
 
     private function checkMigrations(): array
     {
         $pending = app(Updater::class)->pendingMigrations();
 
-        return $pending ? $this->r('fail', 'Neizvršenih migracija: '.count($pending).' – Sistem › Izvrši migracije.', count($pending)) : $this->r('ok', 'Baza je ažurna.', 0);
+        return $pending ? $this->r('fail', __('Neizvršenih migracija: :pending – Sistem › Izvrši migracije.', ['pending' => count($pending)]), count($pending)) : $this->r('ok', __('Baza je ažurna.'), 0);
     }
 
     private function checkCdn(): array
     {
         $cdn = app(CdnManager::class);
         if (! $cdn->enabled()) {
-            return $this->r('unknown', 'CDN nije uključen.');
+            return $this->r('unknown', __('CDN nije uključen.'));
         }
         [$ok, $msg] = $cdn->verify();
 

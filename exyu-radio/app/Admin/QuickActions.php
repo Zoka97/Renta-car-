@@ -35,6 +35,12 @@ class QuickActions
                 return null;
             }
 
+            foreach (['label', 'hint', 'confirm'] as $k) {
+                if (isset($a[$k])) {
+                    $a[$k] = __($a[$k]);
+                }
+            }
+
             return $a + ['method' => 'GET', 'url' => route($a['route'], $a['params'] ?? []), 'fields' => []];
         }, self::all())));
     }

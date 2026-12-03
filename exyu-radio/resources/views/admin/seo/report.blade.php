@@ -23,7 +23,7 @@
             <div class="whitespace-pre-line text-sm leading-relaxed">{{ $report->ai_summary }}</div>
             <p class="mt-2 text-xs text-muted">{{ __('Napisao AI SEO agent iz podataka ovog izveštaja') }} @if ($report->ai_run_id) · <a class="text-accent" href="{{ route('admin.ai.runs.show', $report->ai_run_id) }}">{{ __('zapis poziva') }}</a>@endif{{ __('. Proverite pre nego što delujete.') }}</p>
         @else
-            <p class="text-sm text-muted">{{ __('Nema AI rezimea.') }} @if ($canRunAi){{ __('Može se zatražiti od AI SEO agenta (koristi AI kredite).@else AI SEO agent nije dostupan (modul ili dozvole).@endif') }}</p>
+            <p class="text-sm text-muted">{{ __('Nema AI rezimea.') }} @if ($canRunAi){{ __('Može se zatražiti od AI SEO agenta (koristi AI kredite).') }}@else {{ __('AI SEO agent nije dostupan (modul ili dozvole).') }}@endif</p>
             @if ($canRunAi)<form method="POST" action="{{ route('admin.seo.reports.ai', $report) }}" class="mt-2">@csrf<button class="a-btn a-btn-ghost a-btn-sm">{{ __('Napiši AI rezime') }}</button></form>@endif
         @endif
     </div>

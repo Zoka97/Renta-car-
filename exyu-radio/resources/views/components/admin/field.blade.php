@@ -7,7 +7,7 @@
 @php
     $name = $f['name'];
     $type = $f['type'] ?? 'text';
-    $label = $f['label'] ?? $name;
+    $label = __($f['label'] ?? $name);
     $tr = $f['translatable'] ?? false;
     $locales = locales();
     $old = old($name, $value);
@@ -15,7 +15,7 @@
 @endphp
 <div class="{{ $f['span'] ?? 'sm:col-span-2' }}">
     @if (! in_array($type, ['checkbox']))
-        <label class="a-label" for="{{ $id }}{{ $tr ? '_'.$locales[0] : '' }}">{{ $label }} @if(!empty($f['required']))<span class="text-accent">*</span>@endif</label>
+        <label class="a-label" for="{{ $id }}{{ $tr ? '_'.$locales[0] : '' }}">{{ __((string) ($label)) }} @if(!empty($f['required']))<span class="text-accent">*</span>@endif</label>
     @endif
 
     @if ($tr)
@@ -31,7 +31,7 @@
                     @elseif ($type === 'richtext')
                         <div x-data="richEditor(@js($v))"><div x-ref="editor"></div><textarea name="{{ $name }}[{{ $loc }}]" x-model="html" class="hidden"></textarea></div>
                     @else
-                        <input id="{{ $id }}_{{ $loc }}" type="text" name="{{ $name }}[{{ $loc }}]" value="{{ $v }}" class="a-input" placeholder="{{ $f['placeholder'] ?? '' }}"
+                        <input id="{{ $id }}_{{ $loc }}" type="text" name="{{ $name }}[{{ $loc }}]" value="{{ $v }}" class="a-input" placeholder="{{ __($f['placeholder'] ?? '') }}"
                             @if(!empty($f['slugFrom'])) data-slug-target="{{ $f['slugFrom'] }}" @endif
                             @if(!empty($f['slugSource'])) @input="const t = document.querySelector('[name=\'{{ $f['slugSource'] }}[{{ $loc }}]\']'); if (t && !t.dataset.touched) t.value = exyuSlug($event.target.value)" @endif
                             @if(!empty($f['isSlug'])) @input="$event.target.dataset.touched = 1" @endif>
@@ -42,7 +42,7 @@
     @else
         @switch($type)
             @case('textarea')
-                <textarea id="{{ $id }}" name="{{ $name }}" rows="{{ $f['rows'] ?? 4 }}" class="a-input {{ !empty($f['mono']) ? 'font-mono text-xs' : '' }}" placeholder="{{ $f['placeholder'] ?? '' }}">{{ $old }}</textarea>
+                <textarea id="{{ $id }}" name="{{ $name }}" rows="{{ $f['rows'] ?? 4 }}" class="a-input {{ !empty($f['mono']) ? 'font-mono text-xs' : '' }}" placeholder="{{ __($f['placeholder'] ?? '') }}">{{ $old }}</textarea>
                 @break
             @case('richtext')
                 <div x-data="richEditor(@js($old))"><div x-ref="editor"></div><textarea name="{{ $name }}" x-model="html" class="hidden"></textarea></div>
@@ -51,7 +51,7 @@
                 <select id="{{ $id }}" name="{{ $name }}{{ !empty($f['multiple']) ? '[]' : '' }}" class="a-input" @if(!empty($f['multiple'])) multiple size="{{ min(10, max(4, count($f['options']))) }}" @endif>
                     @if (empty($f['multiple']) && ! array_key_exists('', $f['options'] ?? []) && empty($f['required']))<option value="">—</option>@endif
                     @foreach ($f['options'] ?? [] as $k => $optLabel)
-                        <option value="{{ $k }}" @selected(! empty($f['multiple']) ? in_array((string) $k, array_map('strval', (array) $old), true) : (string) $old === (string) $k)>{{ $optLabel }}</option>
+                        <option value="{{ $k }}" @selected(! empty($f['multiple']) ? in_array((string) $k, array_map('strval', (array) $old), true) : (string) $old === (string) $k)>{{ __((string) $optLabel) }}</option>
                     @endforeach
                 </select>
                 @break
@@ -59,7 +59,7 @@
                 <label class="flex items-center gap-3 pt-6 text-sm">
                     <input type="hidden" name="{{ $name }}" value="0">
                     <input id="{{ $id }}" type="checkbox" name="{{ $name }}" value="1" @checked((bool) $old) class="h-4 w-4 accent-[var(--a-accent)]">
-                    {{ $label }}
+                    {{ __((string) ($label)) }}
                 </label>
                 @break
             @case('media')
@@ -104,10 +104,10 @@
                 <input id="{{ $id }}" type="date" name="{{ $name }}" value="{{ $old ? \Illuminate\Support\Carbon::parse($old)->format('Y-m-d') : '' }}" class="a-input">
                 @break
             @default
-                <input id="{{ $id }}" type="{{ in_array($type, ['number', 'email', 'url']) ? $type : 'text' }}" name="{{ $name }}" value="{{ $old }}" class="a-input" placeholder="{{ $f['placeholder'] ?? '' }}" @if(isset($f['min'])) min="{{ $f['min'] }}" @endif @if(isset($f['max'])) max="{{ $f['max'] }}" @endif @if($type==='number') step="{{ $f['step'] ?? 1 }}" @endif>
+                <input id="{{ $id }}" type="{{ in_array($type, ['number', 'email', 'url']) ? $type : 'text' }}" name="{{ $name }}" value="{{ $old }}" class="a-input" placeholder="{{ __($f['placeholder'] ?? '') }}" @if(isset($f['min'])) min="{{ $f['min'] }}" @endif @if(isset($f['max'])) max="{{ $f['max'] }}" @endif @if($type==='number') step="{{ $f['step'] ?? 1 }}" @endif>
         @endswitch
     @endif
-    @if (!empty($f['help']))<p class="a-help">{{ $f['help'] }}</p>@endif
+    @if (!empty($f['help']))<p class="a-help">{{ __($f['help']) }}</p>@endif
     @error($name)<p class="a-error">{{ $message }}</p>@enderror
     @foreach ($locales as $loc)@error($name.'.'.$loc)<p class="a-error">{{ strtoupper($loc) }}: {{ $message }}</p>@enderror @endforeach
 </div>

@@ -38,6 +38,18 @@ class AppServiceProvider extends ServiceProvider
         // Control Center texts (source language: Serbian) – lang/admin/<locale>.json
         $this->app['translator']->addJsonPath(lang_path('admin'));
         \Livewire\Livewire::addPersistentMiddleware([\App\Http\Middleware\AdminLocale::class]);
+        // Content language follows every locale change; the admin then pins it to the main site language (AdminLocale).
+        Event::listen(\Illuminate\Foundation\Events\LocaleUpdated::class, fn ($e) => app()->instance('exyu.content_locale', $e->locale));
+        if (config('exyu.i18n_log_missing')) {
+            // Development aid: collects texts without a translation (EXYU_I18N_LOG_MISSING=true).
+            \Illuminate\Support\Facades\Lang::handleMissingKeysUsing(function ($key, $replace, $locale) {
+                if ($locale !== 'sr' && is_string($key) && $key !== '') {
+                    @file_put_contents(storage_path("logs/i18n-missing-$locale.log"), str_replace("\n", '\\n', $key)."\n", FILE_APPEND);
+                }
+
+                return $key;
+            });
+        }
 
         Paginator::defaultView('vendor.pagination.exyu');
         Paginator::defaultSimpleView('vendor.pagination.exyu');

@@ -7,7 +7,7 @@
         <h2 class="stat-label mb-3">{{ __('Enciklopedija') }}</h2>
         <div class="grid gap-3 sm:grid-cols-3 xl:grid-cols-7">
             @foreach ([['labels', __('Izdavačke kuće'), 'admin.labels.index'], ['festivals', __('Festivali'), 'admin.festivals.index'], ['editions', __('Izdanja festivala'), 'admin.festival-editions.index'], ['performances', __('Nastupi'), 'admin.festival-performances.index'], ['members', __('Članstva u bendovima'), 'admin.artist-members.index'], ['events', __('Istorijski događaji'), 'admin.historical-events.index'], ['places', __('Mesta'), 'admin.places.index']] as [$k, $l, $r])
-                <a href="{{ route($r) }}" class="stat hover:border-accent"><p class="stat-label">{{ $l }}</p><p class="stat-value mt-1">{{ number_format($counts[$k], 0, ',', '.') }}</p></a>
+                <a href="{{ route($r) }}" class="stat hover:border-accent"><p class="stat-label">{{ __((string) ($l)) }}</p><p class="stat-value mt-1">{{ number_format($counts[$k], 0, ',', '.') }}</p></a>
             @endforeach
         </div>
         <div class="mt-4 grid gap-4 lg:grid-cols-2">

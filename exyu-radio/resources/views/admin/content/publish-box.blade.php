@@ -3,7 +3,7 @@
     <div>
         <label class="a-label">{{ __('Status') }}</label>
         <select name="status" class="a-input" x-model="status">
-            @foreach (config('exyu.content_statuses') as $k => $l)<option value="{{ $k }}" @selected(old('status', $item->status) === $k)>{{ $l }}</option>@endforeach
+            @foreach (config('exyu.content_statuses') as $k => $l)<option value="{{ $k }}" @selected(old('status', $item->status) === $k)>{{ __((string) ($l)) }}</option>@endforeach
         </select>
     </div>
     <div>

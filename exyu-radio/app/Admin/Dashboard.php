@@ -46,7 +46,7 @@ class Dashboard
         'visits' => ['title' => 'Posete sajtu (30 dana)', 'perm' => 'dashboard.view', 'module' => 'analytics', 'width' => 2],
         'listening' => ['title' => 'Statistika slušanja (7 dana)', 'perm' => 'dashboard.view', 'module' => 'radio', 'width' => 1],
         'ads' => ['title' => 'Oglašavanje (30 dana)', 'perm' => ['ads.manage', 'ads.reports'], 'module' => 'advertising', 'width' => 1],
-        'quick' => ['title' => 'Quick Actions', 'perm' => null, 'module' => null, 'width' => 1],
+        'quick' => ['title' => 'Brze akcije', 'perm' => null, 'module' => null, 'width' => 1],
         'activity' => ['title' => 'Najnovije aktivnosti', 'perm' => 'dashboard.view', 'module' => null, 'width' => 2],
         'top_content' => ['title' => 'Najposećeniji sadržaj', 'perm' => 'dashboard.view', 'module' => 'analytics', 'width' => 1],
     ];
@@ -59,7 +59,7 @@ class Dashboard
         $order = (array) $this->user->adminPref('dashboard.order', []);
         $keys = array_values(array_unique(array_merge(array_intersect($order, array_keys($all)), array_keys($all))));
 
-        return array_combine($keys, array_map(fn ($k) => $all[$k] + ['key' => $k], $keys));
+        return array_combine($keys, array_map(fn ($k) => ['title' => __($all[$k]['title'])] + $all[$k] + ['key' => $k], $keys));
     }
 
     public function hidden(): array

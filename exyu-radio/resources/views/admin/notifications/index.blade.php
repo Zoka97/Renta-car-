@@ -2,8 +2,8 @@
     <div class="mb-4 flex flex-wrap items-end gap-2">
         <form method="GET" class="flex flex-wrap items-end gap-2">
             <div><label class="a-label" for="show">{{ __('Prikaz') }}</label><select id="show" name="show" class="a-input"><option value="">{{ __('Sva') }}</option><option value="unread" @selected(request('show') === 'unread')>{{ __('Nepročitana') }}</option></select></div>
-            <div><label class="a-label" for="priority">{{ __('Prioritet') }}</label><select id="priority" name="priority" class="a-input"><option value="">{{ __('Svi') }}</option>@foreach (\App\Services\NotificationCenter::PRIORITIES as $k => $l)<option value="{{ $k }}" @selected(request('priority') === $k)>{{ $l }}</option>@endforeach</select></div>
-            <div><label class="a-label" for="event">{{ __('Vrsta') }}</label><select id="event" name="event" class="a-input"><option value="">{{ __('Sve') }}</option>@foreach (\App\Services\NotificationCenter::EVENTS as $k => $e)<option value="{{ $k }}" @selected(request('event') === $k)>{{ $e['label'] }}</option>@endforeach</select></div>
+            <div><label class="a-label" for="priority">{{ __('Prioritet') }}</label><select id="priority" name="priority" class="a-input"><option value="">{{ __('Svi') }}</option>@foreach (\App\Services\NotificationCenter::PRIORITIES as $k => $l)<option value="{{ $k }}" @selected(request('priority') === $k)>{{ __((string) ($l)) }}</option>@endforeach</select></div>
+            <div><label class="a-label" for="event">{{ __('Vrsta') }}</label><select id="event" name="event" class="a-input"><option value="">{{ __('Sve') }}</option>@foreach (\App\Services\NotificationCenter::EVENTS as $k => $e)<option value="{{ $k }}" @selected(request('event') === $k)>{{ __((string) ($e['label'])) }}</option>@endforeach</select></div>
             <button class="a-btn a-btn-ghost">{{ __('Filtriraj') }}</button>
         </form>
         <div class="ml-auto flex gap-2">

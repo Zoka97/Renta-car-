@@ -1,6 +1,6 @@
 <x-admin.layout :title="__('AI troškovi i potrošnja')" :subtitle="__('Troškovi i potrošnja izračunati iz stvarno zabeleženih poziva AI modelu (cene po milionu tokena iz config/exyu_ai.php).')">
     <form method="GET" class="mb-4 flex flex-wrap items-center gap-2">
-        @foreach ([7 => '7 dana', 30 => '30 dana', 90 => '90 dana', 365 => '12 meseci'] as $d => $l)<a href="?days={{ $d }}" class="tab {{ $days === $d ? 'active' : '' }}">{{ $l }}</a>@endforeach
+        @foreach ([7 => '7 dana', 30 => '30 dana', 90 => '90 dana', 365 => '12 meseci'] as $d => $l)<a href="?days={{ $d }}" class="tab {{ $days === $d ? 'active' : '' }}">{{ __((string) ($l)) }}</a>@endforeach
     </form>
     <div class="grid gap-4 sm:grid-cols-3">
         <div class="stat"><p class="stat-label">{{ __('Ovaj mesec') }}</p><p class="stat-value mt-1">${{ number_format($month, 2) }}</p><p class="text-xs text-muted">{{ $budget > 0 ? __('globalni budžet $').number_format($budget, 2).' ('.round($month / $budget * 100).'%)' : __('globalni budžet nije postavljen') }}</p></div>

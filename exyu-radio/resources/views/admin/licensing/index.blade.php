@@ -12,7 +12,7 @@
     @else
         <div class="grid gap-4 sm:grid-cols-3 xl:grid-cols-6">
             @foreach (['all' => __('Sve'), 'active' => __('Aktivne'), 'expired' => __('Istekle'), 'suspended' => __('Deaktivirane'), 'revoked' => __('Opozvane')] as $k => $l)
-                <a href="{{ route('admin.licensing.index', $k === 'all' ? [] : ['state' => $k]) }}" class="stat hover:border-accent {{ request('state', 'all') === $k ? 'border-accent' : '' }}"><p class="a-label">{{ $l }}</p><p class="stat-value">{{ $counts[$k] ?? 0 }}</p></a>
+                <a href="{{ route('admin.licensing.index', $k === 'all' ? [] : ['state' => $k]) }}" class="stat hover:border-accent {{ request('state', 'all') === $k ? 'border-accent' : '' }}"><p class="a-label">{{ __((string) ($l)) }}</p><p class="stat-value">{{ $counts[$k] ?? 0 }}</p></a>
             @endforeach
             <a href="{{ route('admin.licensing.events') }}" class="stat hover:border-accent"><p class="a-label">{{ __('Istorija') }}</p><p class="text-sm">{{ __('Aktivacije i pokušaji →') }}</p></a>
         </div>
