@@ -20,8 +20,8 @@ class PwaController extends Controller
             'scope' => '/',
             'display' => 'standalone',
             'orientation' => 'portrait',
-            'background_color' => setting('theme.background', '#0F0F10'),
-            'theme_color' => setting('theme.background', '#0F0F10'),
+            'background_color' => theme()->value('background', '#0F0F10'),
+            'theme_color' => theme()->value('background', '#0F0F10'),
             'lang' => $locale,
             'categories' => ['music', 'entertainment'],
             'icons' => [

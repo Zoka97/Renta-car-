@@ -1,6 +1,6 @@
 {{-- Main retro cassette-deck player. All data comes from the radio store (real stream metadata only). --}}
 @props(['title' => null, 'show' => []])
-@php $on = fn ($k) => (bool) ($show[$k] ?? true); @endphp
+@php $on = fn ($k) => (bool) ($show[$k] ?? true); $style = $show['style'] ?? theme_setting('player_style', 'cassette'); @endphp
 <div x-data class="deck" :class="$store.radio.playing && 'is-playing'">
     <div class="relative z-10 mb-3 flex items-center justify-between px-1">
         <div class="flex items-center gap-3"><span class="screw"></span><span class="font-panel text-[10px] tracking-[.32em] text-[#3a3a3a]">{{ setting('site.name', 'EXYU RADIO') }} · STEREO CASSETTE DECK</span></div>
@@ -13,6 +13,13 @@
         {{-- Cassette compartment --}}
         <div class="flex flex-col gap-4">
             <div class="rounded-2xl bg-black/50 p-3 shadow-[inset_0_2px_10px_rgba(0,0,0,.9)]">
+                @if ($style === 'vinyl')
+                <div class="turntable">
+                    <div class="turntable-platter"><div class="vinyl-disc"><div class="vinyl-label"><span x-text="$store.radio.np.current ? ($store.radio.np.current.artist || $store.radio.np.current.title) : '{{ setting('site.name', 'EXYU RADIO') }}'">{{ setting('site.name', 'EXYU RADIO') }}</span></div></div></div>
+                    <div class="tonearm"><div class="tonearm-head"></div></div>
+                    <span class="turntable-badge">33⅓ RPM</span>
+                </div>
+                @else
                 <div class="cassette">
                     <div class="cassette-label">
                         <div class="stripe1"></div><div class="stripe2"></div>
@@ -27,6 +34,7 @@
                     </div>
                     <div class="cassette-bottom"></div>
                 </div>
+            @endif
             </div>
 
             {{-- Transport keys --}}

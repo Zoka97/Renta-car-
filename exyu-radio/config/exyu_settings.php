@@ -27,12 +27,7 @@ return [
             'brand.logo_horizontal_light' => ['label' => 'Horizontalni logo (svetla pozadina)', 'type' => 'media'],
             'brand.logo_square' => ['label' => 'Kvadratni logo', 'type' => 'media'],
             'brand.favicon' => ['label' => 'Favicon (PNG 64×64 ili veći)', 'type' => 'media'],
-            'theme.accent' => ['label' => 'Akcentna boja (narandžasta)', 'type' => 'color', 'default' => '#FF6B1A'],
-            'theme.accent2' => ['label' => 'Sekundarni akcenat (tirkizna)', 'type' => 'color', 'default' => '#2EC4B6'],
-            'theme.cream' => ['label' => 'Vintage krem', 'type' => 'color', 'default' => '#F2E8D5'],
-            'theme.background' => ['label' => 'Pozadina (mat crna)', 'type' => 'color', 'default' => '#0F0F10'],
-            'theme.surface' => ['label' => 'Površine (tamnosiva)', 'type' => 'color', 'default' => '#1B1B1D'],
-            'theme.noise' => ['label' => 'Diskretna analogna tekstura', 'type' => 'bool', 'default' => true],
+            // Colours, fonts, player look and backgrounds are configured per theme in Admin → Izgled i teme.
             'theme.custom_css' => ['label' => 'Dodatni CSS', 'type' => 'textarea', 'default' => '', 'help' => 'Napredno: dodatna pravila stila bez menjanja koda.'],
         ],
     ],

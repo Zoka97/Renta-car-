@@ -23,6 +23,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(Settings::class);
+        $this->app->singleton(\App\Services\Themes\ThemeManager::class);
         $this->app->scoped(SeoManager::class);
 
         $this->app->extend('translation.loader', fn ($loader, $app) => new DatabaseTranslationLoader($app['files'], [$app->langPath(), base_path('vendor/laravel/framework/src/Illuminate/Translation/lang')]));

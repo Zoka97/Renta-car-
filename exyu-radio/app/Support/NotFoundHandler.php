@@ -37,6 +37,11 @@ class NotFoundHandler
             report($e);
         }
 
+        try {
+            app(\App\Services\Themes\ThemeManager::class)->applyViews();
+        } catch (\Throwable) {
+        }
+
         // Render localized 404 page.
         $seg = $request->segment(1);
         if (array_key_exists((string) $seg, config('exyu.locales'))) {

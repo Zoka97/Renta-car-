@@ -1,0 +1,48 @@
+{
+    "slug": "retro-pop-rock",
+    "name": "Retro Pop & Rock",
+    "version": "1.0.0",
+    "author": "EXYU RADIO",
+    "description": "Plakatska tipografija, neonski natpisi, raster i analogni šum – inspirisano jugoslovenskom pop i rok scenom 70-ih, 80-ih i 90-ih, kasetofonima, vokmenima, pločama i starim muzičkim časopisima.",
+    "builtin": true,
+    "requires": { "core": ">=1.0.0" },
+    "screenshot": "img/screenshot.svg",
+    "body_class": "rt",
+    "stylesheets": ["fonts.css", "theme.css"],
+    "settings": {
+        "accent": { "label": "Narandžasta (glavni akcenat)", "type": "color", "default": "#F26B1D", "css": "--c-accent" },
+        "red": { "label": "Crvena", "type": "color", "default": "#E2342B", "css": "--c-red" },
+        "yellow": { "label": "Žuta", "type": "color", "default": "#F7C331", "css": "--c-accent2" },
+        "cream": { "label": "Krem (papir starih časopisa)", "type": "color", "default": "#F3E5C4", "css": "--c-cream" },
+        "navy": { "label": "Tamnoplava", "type": "color", "default": "#14213D", "css": "--c-navy" },
+        "background": { "label": "Pozadina (crna)", "type": "color", "default": "#0B0B0D", "css": "--c-bg" },
+        "surface": { "label": "Površine / kartice", "type": "color", "default": "#16192A", "css": "--c-surface" },
+        "font_display": {
+            "label": "Plakatski font naslova", "type": "select", "default": "shrikhand", "css": "--f-display",
+            "options": { "shrikhand": "Shrikhand (70-e, zaobljen)", "bungee": "Bungee (koncertni plakat)", "righteous": "Righteous (disko)", "bebas": "Bebas Neue (kondenzovan)" },
+            "values": { "shrikhand": "'Shrikhand', 'Cooper Black', Georgia, serif", "bungee": "'Bungee', 'Impact', sans-serif", "righteous": "'Righteous', 'Arial Rounded MT Bold', sans-serif", "bebas": "'Bebas Neue', 'Impact', sans-serif" }
+        },
+        "font_neon": {
+            "label": "Neonski font (logo natpis, istaknute reči)", "type": "select", "default": "monoton", "css": "--f-neon",
+            "options": { "monoton": "Monoton (neonske cevi)", "righteous": "Righteous", "bungee": "Bungee" },
+            "values": { "monoton": "'Monoton', 'Bungee', sans-serif", "righteous": "'Righteous', sans-serif", "bungee": "'Bungee', sans-serif" }
+        },
+        "font_body": {
+            "label": "Font teksta", "type": "select", "default": "grotesk", "css": "--f-sans",
+            "options": { "grotesk": "Space Grotesk", "inter": "Inter" },
+            "values": { "grotesk": "'Space Grotesk', 'Inter', system-ui, sans-serif", "inter": "'Inter', system-ui, sans-serif" }
+        },
+        "logo": { "label": "Logo u zaglavlju (prazno = logo iz Brending podešavanja)", "type": "media" },
+        "hero_logo": { "label": "Veliki logo na početnoj (prazno = neonski natpis od imena stanice)", "type": "media" },
+        "background_image": { "label": "Pozadinska slika sajta (opciono)", "type": "media", "css": "--site-bg-image" },
+        "hero_image": { "label": "Ilustracija / fotografija u hero sekciji (opciono)", "type": "media", "css": "--rt-hero-image" },
+        "player_style": {
+            "label": "Izgled plejera", "type": "select", "default": "cassette", "body_class_prefix": "player-",
+            "options": { "cassette": "Kasetofon (kaseta sa kalemovima)", "vinyl": "Gramofon (ploča)" }
+        },
+        "neon": { "label": "Neonski sjaj natpisa", "type": "bool", "default": true, "body_class": "rt-neon" },
+        "halftone": { "label": "Raster tačkice (štampa starih časopisa)", "type": "bool", "default": true, "body_class": "rt-halftone" },
+        "noise": { "label": "Analogni šum / zrno", "type": "bool", "default": true, "body_class": "has-noise" },
+        "tilt": { "label": "Blago iskošene plakatske kartice", "type": "bool", "default": true, "body_class": "rt-tilt" }
+    }
+}

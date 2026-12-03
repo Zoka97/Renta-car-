@@ -44,6 +44,17 @@
             ['admin.redirects.index', 'Redirect Manager', 'redirects.manage', 'M5 12h14M13 6l6 6-6 6'],
             ['admin.not-found.index', '404 nadzor', 'redirects.manage', 'M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z'],
         ],
+        'Izgled' => [
+            ['admin.themes.index', 'Izgled i teme', 'themes.manage', 'M12 3a9 9 0 1 0 0 18c1 0 1.5-.8 1.5-1.6 0-.5-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-4.1-4-7.6-9-7.6zM7.5 12a1 1 0 1 1 0-2 1 1 0 0 1 0 2zM10 8a1 1 0 1 1 0-2 1 1 0 0 1 0 2zM14 8a1 1 0 1 1 0-2 1 1 0 0 1 0 2z'],
+        ],
+        'AI agenti' => [
+            ['admin.ai.index', 'Kontrolna tabla agenata', 'ai.view', 'M12 2a4 4 0 0 1 4 4v1h1a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-6a3 3 0 0 1 3-3h1V6a4 4 0 0 1 4-4zM9 13h.01M15 13h.01'],
+            ['admin.ai.drafts.index', 'AI nacrti sadržaja', 'ai.review', 'M4 4h16v16H4zM8 8h8M8 12h8M8 16h5'],
+            ['admin.ai.topics.index', 'Registar tema', 'ai.review', 'M4 6h16M4 12h16M4 18h10'],
+            ['admin.ai.decisions.index', 'Odluke moderacije', ['ai.moderation', 'ai.manage'], 'M9 12l2 2 4-4M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z'],
+            ['admin.ai.queue.index', 'Red muzičkih želja', ['ai.moderation', 'requests.moderate'], 'M4 6h12M4 12h12M4 18h8M18 14v6l4-3z'],
+            ['admin.ai.runs.index', 'Aktivnost i greške', 'ai.view', 'M5 3h14v18H5zM9 7h6M9 11h6M9 15h4'],
+        ],
         'Podešavanja' => [
             ['admin.settings.edit', 'Globalna podešavanja', 'settings.manage', 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1A2 2 0 1 1 4.3 17l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.8l-.1-.1A2 2 0 1 1 7 4.3l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1A2 2 0 1 1 19.7 7l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z'],
             ['admin.menus.index', 'Navigacija i footer', 'menus.manage', 'M4 6h16M4 12h16M4 18h16'],

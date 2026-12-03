@@ -121,6 +121,14 @@ return [
             'settings.manage' => 'Globalna podešavanja',
             'translations.manage' => 'Prevodi interfejsa',
             'modules.manage' => 'Moduli',
+            'themes.manage' => 'Izgled i teme (aktiviranje, podešavanje)',
+            'themes.install' => 'Instalacija / uklanjanje tema (ZIP paketi)',
+        ],
+        'ai' => [
+            'ai.view' => 'AI agenti – pregled aktivnosti',
+            'ai.manage' => 'AI agenti – podešavanja, limiti, API ključ, kill switch',
+            'ai.review' => 'AI sadržaj – pregled, izmena, odobravanje nacrta',
+            'ai.moderation' => 'AI moderacija – poništavanje odluka i red muzičkih želja',
         ],
         'listeners' => [
             'messages.moderate' => 'Moderacija poruka slušalaca',
@@ -156,9 +164,9 @@ return [
     ],
 
     'role_permissions' => [
-        'administrator' => ['*', '!roles.manage', '!system.update', '!ads.html'],
-        'editor' => ['dashboard.view', 'pages.manage', 'pages.publish', 'articles.manage', 'articles.manage_own', 'articles.publish', 'categories.manage', 'facts.manage', 'media.view', 'media.upload', 'galleries.manage', 'music.manage'],
-        'moderator' => ['dashboard.view', 'messages.moderate', 'requests.moderate', 'contact.view'],
+        'administrator' => ['*', '!roles.manage', '!system.update', '!ads.html', '!themes.install'],
+        'editor' => ['dashboard.view', 'pages.manage', 'pages.publish', 'articles.manage', 'articles.manage_own', 'articles.publish', 'categories.manage', 'facts.manage', 'media.view', 'media.upload', 'galleries.manage', 'music.manage', 'ai.view', 'ai.review'],
+        'moderator' => ['dashboard.view', 'messages.moderate', 'requests.moderate', 'contact.view', 'ai.view', 'ai.moderation'],
         'advertising_manager' => ['dashboard.view', 'ads.manage', 'ads.reports', 'media.view', 'media.upload'],
         'seo_manager' => ['dashboard.view', 'seo.manage', 'redirects.manage', 'media.view'],
     ],

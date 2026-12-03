@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\AdminAccess;
+use App\Http\Middleware\ApplyTheme;
 use App\Http\Middleware\BlockIps;
 use App\Http\Middleware\CloudflareRealIp;
 use App\Http\Middleware\EnsureInstalled;
@@ -36,7 +37,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->prepend(CloudflareRealIp::class);
         $middleware->append(SecurityHeaders::class);
-        $middleware->web(prepend: [EnsureInstalled::class], append: [BlockIps::class]);
+        $middleware->web(prepend: [EnsureInstalled::class], append: [BlockIps::class, ApplyTheme::class]);
         $middleware->api(prepend: [BlockIps::class]);
         $middleware->trustProxies(at: env('TRUSTED_PROXIES', '127.0.0.1'));
         $middleware->alias([

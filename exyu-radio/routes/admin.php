@@ -175,6 +175,23 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('security', [Admin\SecurityController::class, 'index'])->name('security.index')->middleware('can:security.view');
         Route::post('security/block', [Admin\SecurityController::class, 'block'])->name('security.block')->middleware('can:security.manage');
         Route::delete('security/block/{blocked}', [Admin\SecurityController::class, 'unblock'])->name('security.unblock')->middleware('can:security.manage');
+        // Appearance & themes
+        Route::middleware('can:themes.manage')->group(function () {
+            Route::get('themes', [Admin\ThemeController::class, 'index'])->name('themes.index');
+            Route::get('themes/{theme}/preview', [Admin\ThemeController::class, 'preview'])->name('themes.preview');
+            Route::post('themes-preview/stop', [Admin\ThemeController::class, 'stopPreview'])->name('themes.preview.stop');
+            Route::post('themes/{theme}/activate', [Admin\ThemeController::class, 'activate'])->name('themes.activate');
+            Route::post('themes/{theme}/deactivate', [Admin\ThemeController::class, 'deactivate'])->name('themes.deactivate');
+            Route::post('themes-revert', [Admin\ThemeController::class, 'revert'])->name('themes.revert');
+            Route::get('themes/{theme}/settings', [Admin\ThemeController::class, 'settings'])->name('themes.settings');
+            Route::put('themes/{theme}/settings', [Admin\ThemeController::class, 'saveSettings'])->name('themes.settings.update');
+            Route::post('themes/{theme}/settings/reset', [Admin\ThemeController::class, 'resetSettings'])->name('themes.settings.reset');
+        });
+        Route::middleware('can:themes.install')->group(function () {
+            Route::post('themes-install', [Admin\ThemeController::class, 'install'])->name('themes.install');
+            Route::delete('themes/{theme}', [Admin\ThemeController::class, 'destroy'])->name('themes.destroy');
+        });
+
         Route::middleware('can:backups.manage')->group(function () {
             Route::get('backups', [Admin\BackupController::class, 'index'])->name('backups.index');
             Route::post('backups', [Admin\BackupController::class, 'store'])->name('backups.store');

@@ -167,3 +167,22 @@ if (! function_exists('secret_setting')) {
         }
     }
 }
+
+if (! function_exists('theme')) {
+    /** Theme used for the current request (active theme or an admin preview). */
+    function theme(): \App\Models\Theme
+    {
+        return app(\App\Services\Themes\ThemeManager::class)->current();
+    }
+}
+
+if (! function_exists('theme_setting')) {
+    function theme_setting(string $key, mixed $default = null): mixed
+    {
+        try {
+            return app(\App\Services\Themes\ThemeManager::class)->setting($key, $default);
+        } catch (\Throwable) {
+            return $default;
+        }
+    }
+}

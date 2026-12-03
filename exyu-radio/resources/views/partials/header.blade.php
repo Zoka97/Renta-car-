@@ -6,7 +6,7 @@
 <header x-data="{ open: false, scrolled: false }" @scroll.window="scrolled = window.scrollY > 10" :class="scrolled ? 'bg-bg/90 backdrop-blur-md border-line' : 'bg-transparent border-transparent'" class="sticky top-0 z-50 border-b transition-colors">
     <div class="container-x flex h-[72px] items-center gap-6">
         <a href="{{ lroute('home') }}" wire:navigate class="flex shrink-0 items-center" aria-label="{{ setting('site.name', 'EXYU RADIO') }} – {{ __('Početna') }}">
-            <img src="{{ brand_asset('brand.logo_horizontal', 'brand/logo-horizontal-dark.svg') }}" alt="{{ setting('site.name', 'EXYU RADIO') }}" class="h-10 w-auto sm:h-11" width="220" height="64">
+            <img src="{{ (theme_setting('logo') ? media_url((int) theme_setting('logo')) : null) ?? brand_asset('brand.logo_horizontal', 'brand/logo-horizontal-dark.svg') }}" alt="{{ setting('site.name', 'EXYU RADIO') }}" class="h-10 w-auto sm:h-11" width="220" height="64">
         </a>
 
         <nav class="ml-4 hidden flex-1 items-center gap-1 lg:flex" aria-label="{{ __('Glavna navigacija') }}">

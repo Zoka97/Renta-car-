@@ -3,6 +3,8 @@
     $locale = app()->getLocale();
     $siteName = setting('site.name', 'EXYU RADIO');
     $np = app(\App\Services\StreamService::class)->nowPlaying();
+    $themes = app(\App\Services\Themes\ThemeManager::class);
+    $currentTheme = $themes->current();
     $exyuConfig = [
         'locale' => $locale,
         'siteName' => $siteName,
@@ -54,7 +56,7 @@
     <link rel="apple-touch-icon" href="{{ asset('brand/app-icon-180.png') }}">
     @if (module_enabled('pwa'))
         <link rel="manifest" href="{{ route('pwa.manifest') }}">
-        <meta name="theme-color" content="{{ setting('theme.background', '#0F0F10') }}">
+        <meta name="theme-color" content="{{ $currentTheme->value('background', '#0F0F10') }}">
         <meta name="apple-mobile-web-app-capable" content="yes">
         <meta name="mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -65,7 +67,8 @@
     @endif
     <link rel="alternate" type="application/rss+xml" title="{{ $siteName }}" href="{{ url('/sitemap.xml') }}">
 
-    <style>:root{--c-accent:{{ setting('theme.accent', '#FF6B1A') }};--c-accent2:{{ setting('theme.accent2', '#2EC4B6') }};--c-cream:{{ setting('theme.cream', '#F2E8D5') }};--c-bg:{{ setting('theme.background', '#0F0F10') }};--c-surface:{{ setting('theme.surface', '#1B1B1D') }};}</style>
+    @foreach ($themes->stylesheets() as $css)<link rel="stylesheet" href="{{ $css }}">@endforeach
+    @if ($vars = $themes->cssVariables())<style>{!! $vars !!}</style>@endif
     @if (setting('theme.custom_css'))<style>{!! str_replace('</', '<\/', (string) setting('theme.custom_css')) !!}</style>@endif
 
     <script>
@@ -97,7 +100,8 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
 </head>
-<body class="min-h-screen {{ setting('theme.noise', true) ? 'has-noise' : '' }}">
+<body class="min-h-screen {{ $themes->bodyClasses() }}">
+    @if ($themes->previewing())@include('partials.theme-preview-bar', ['previewTheme' => $themes->previewing()])@endif
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] btn btn-accent">{{ __('Preskoči na sadržaj') }}</a>
 
     @if (tsetting('site.maintenance_message'))
