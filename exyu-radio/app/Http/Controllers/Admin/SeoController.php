@@ -63,6 +63,11 @@ class SeoController extends Controller
             'indexing' => (bool) setting('seo.allow_indexing', true),
             'ga' => (bool) setting('analytics.ga4_id'),
             'gsc' => (bool) setting('seo.google_verification'),
+            'scores' => \App\Models\SeoAudit::get(['auditable_type', 'auditable_id', 'locale', 'score'])->mapWithKeys(fn ($a) => [$a->auditable_type.'-'.$a->auditable_id.'-'.$a->locale => $a->score]),
+            'advanced' => module_enabled('seo_advanced') ? [
+                'avg' => \App\Models\SeoAudit::avg('score'), 'broken' => \App\Models\LinkCheck::where('result', 'broken')->where('is_ignored', false)->count(),
+                'gsc' => app(\App\Services\Seo\SearchConsole::class)->status(), 'pending' => module_enabled('ai_seo') ? \App\Models\SeoSuggestion::pending()->count() : null,
+            ] : null,
         ]);
     }
 
@@ -71,11 +76,23 @@ class SeoController extends Controller
         return self::TYPES[$type]::findOrFail($id);
     }
 
-    public function edit(string $type, int $id)
+    public function edit(Request $request, string $type, int $id)
     {
         $m = $this->model($type, $id);
+        $loc = in_array($request->query('locale'), locales(), true) ? $request->query('locale') : config('exyu.default_locale');
+        $tools = null;
+        if ($type !== 'category' && module_enabled('seo_advanced')) {
+            $tools = [
+                'locale' => $loc,
+                'audit' => app(\App\Services\Seo\SeoAnalyzer::class)->analyze($m, $loc),
+                'links' => app(\App\Services\Seo\InternalLinkSuggester::class)->suggest($m, $loc),
+                'suggestion' => \App\Models\SeoSuggestion::where('kind', 'meta')->where('subject_type', $m->getMorphClass())->where('subject_id', $m->id)->where('locale', $loc)->pending()->latest('id')->first(),
+                'canRunAi' => app(SeoToolsController::class)->canRunAi(),
+                'published' => $m->status === 'published',
+            ];
+        }
 
-        return view('admin.seo.edit', ['type' => $type, 'item' => $m, 'seo' => $this->seoValues($m),
+        return view('admin.seo.edit', ['type' => $type, 'item' => $m, 'seo' => $this->seoValues($m), 'tools' => $tools,
             'title' => $type === 'category' ? $m->t('name') : $m->t('title')]);
     }
 
@@ -85,6 +102,11 @@ class SeoController extends Controller
         $request->validate(array_filter($this->baseRules(), fn ($k) => str_starts_with($k, 'seo'), ARRAY_FILTER_USE_KEY));
         $this->saveSeoFrom($m, $request);
         \Illuminate\Support\Facades\Cache::forget('exyu.sitemap');
+        if ($type !== 'category' && module_enabled('seo_advanced') && $m->status === 'published') {
+            foreach (\App\Services\Seo\ContentSource::locales($m) as $loc) {
+                app(\App\Services\Seo\SeoAnalyzer::class)->audit($m->fresh(), $loc);
+            }
+        }
 
         return back()->with('success', 'SEO podaci su sačuvani.');
     }

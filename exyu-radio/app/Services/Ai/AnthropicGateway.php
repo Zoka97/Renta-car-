@@ -58,7 +58,15 @@ class AnthropicGateway implements AiGateway
             $outputConfig['format'] = ['type' => 'json_schema', 'schema' => $r->jsonSchema];
         }
 
-        $messages = [['role' => 'user', 'content' => $r->prompt]];
+        $content = $r->prompt;
+        if ($r->images) {
+            $content = [];
+            foreach ($r->images as $img) {
+                $content[] = ['type' => 'image', 'source' => ['type' => 'base64', 'media_type' => $img['media_type'], 'data' => $img['data']]];
+            }
+            $content[] = ['type' => 'text', 'text' => $r->prompt];
+        }
+        $messages = [['role' => 'user', 'content' => $content]];
         $in = $out = $searches = 0;
         $text = '';
         $sources = [];

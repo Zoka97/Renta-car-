@@ -1,0 +1,43 @@
+<x-admin.layout title="SEO analiza" subtitle="Automatska ocena objavljenog sadržaja po jeziku (0–100). Svaka primedba je merljiva provera – bez procena.">
+    <x-slot:actions>
+        <form method="POST" action="{{ route('admin.seo.audits.run') }}">@csrf<button class="a-btn a-btn-primary">Pokreni analizu sada</button></form>
+    </x-slot:actions>
+    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+        <div class="stat"><p class="a-label">Prosečna ocena</p><p class="stat-value">{{ $stats['count'] ? number_format($stats['avg'], 1, ',', '') : '—' }}</p><p class="text-xs text-muted">{{ $stats['count'] }} stavki · {{ $stats['last'] ? 'analiza '.\Illuminate\Support\Carbon::parse($stats['last'])->format('d.m.Y H:i') : 'još nije rađena' }}</p></div>
+        <a href="{{ route('admin.seo.audits', ['band' => 'poor']) }}" class="stat hover:border-accent"><p class="a-label">Slabo (&lt; 50)</p><p class="stat-value text-red-400">{{ $stats['poor'] }}</p></a>
+        <a href="{{ route('admin.seo.audits', ['band' => 'fair']) }}" class="stat hover:border-accent"><p class="a-label">Srednje (50–79)</p><p class="stat-value text-orange-300">{{ $stats['fair'] }}</p></a>
+        <a href="{{ route('admin.seo.audits', ['band' => 'good']) }}" class="stat hover:border-accent"><p class="a-label">Dobro (80+)</p><p class="stat-value text-emerald-400">{{ $stats['good'] }}</p></a>
+        <div class="stat"><p class="a-label">Automatski</p><p class="text-sm">Svake noći u 03:20 (cron), i posle primene SEO predloga.</p></div>
+    </div>
+    <form method="GET" class="mt-5 flex flex-wrap gap-2">
+        <select name="band" class="a-input max-w-44"><option value="">Sve ocene</option>@foreach (['poor' => 'Slabo', 'fair' => 'Srednje', 'good' => 'Dobro'] as $k => $l)<option value="{{ $k }}" @selected(request('band') === $k)>{{ $l }}</option>@endforeach</select>
+        <select name="type" class="a-input max-w-44"><option value="">Članci i stranice</option><option value="article" @selected(request('type') === 'article')>Članci</option><option value="page" @selected(request('type') === 'page')>Stranice</option></select>
+        <select name="locale" class="a-input max-w-32"><option value="">Svi jezici</option>@foreach (locales() as $l)<option value="{{ $l }}" @selected(request('locale') === $l)>{{ strtoupper($l) }}</option>@endforeach</select>
+        @if (request('issue'))<input type="hidden" name="issue" value="{{ request('issue') }}"><a href="{{ route('admin.seo.audits', request()->except('issue', 'page')) }}" class="a-btn a-btn-ghost a-btn-sm self-center">Primedba: {{ request('issue') }} ✕</a>@endif
+        <button class="a-btn a-btn-ghost">Filtriraj</button>
+    </form>
+    <div class="a-card mt-4 overflow-x-auto">
+        <table class="a-table">
+            <thead><tr><th>Ocena</th><th>Naslov</th><th>Jezik</th><th class="text-right">Reči</th><th class="text-right">Int. linkovi</th><th>Primedbe</th><th></th></tr></thead>
+            <tbody>
+            @forelse ($audits as $a)
+                @continue(! $a->auditable)
+                @php
+                    $type = \App\Services\Seo\ContentSource::typeOf($a->auditable);
+                @endphp
+                <tr>
+                    <td><span class="badge {{ $a->badgeClass() }}">{{ $a->score }}</span></td>
+                    <td><span class="text-xs text-muted">{{ $type === 'article' ? 'Članak' : 'Stranica' }}</span><br>{{ \App\Services\Seo\ContentSource::title($a->auditable, $a->locale) }}</td>
+                    <td class="uppercase">{{ $a->locale }}</td>
+                    <td class="text-right">{{ $a->word_count }}</td><td class="text-right">{{ $a->internal_links }}</td>
+                    <td class="max-w-md">@forelse ($a->issues as $i)<a href="{{ route('admin.seo.audits', array_merge(request()->except('page'), ['issue' => $i['code']])) }}" title="{{ $i['message'] }}" class="badge {{ ['error' => 'badge-red', 'warning' => 'badge-orange', 'info' => 'badge-gray'][$i['level']] }} mb-1 mr-1">{{ \Illuminate\Support\Str::limit($i['message'], 48) }}</a>@empty<span class="badge badge-green">Bez primedbi</span>@endforelse</td>
+                    <td class="whitespace-nowrap text-right"><a href="{{ route('admin.seo.edit', [$type, $a->auditable_id]) }}?locale={{ $a->locale }}" class="a-btn a-btn-ghost a-btn-sm">Detalji i SEO</a></td>
+                </tr>
+            @empty
+                <tr><td colspan="7" class="py-8 text-center text-muted">Nema rezultata. Kliknite „Pokreni analizu sada“ ako analiza još nije rađena.</td></tr>
+            @endforelse
+            </tbody>
+        </table>
+    </div>
+    <div class="mt-4">{{ $audits->links() }}</div>
+</x-admin.layout>

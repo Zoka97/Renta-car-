@@ -94,6 +94,7 @@ return [
             'seo.robots_extra' => ['label' => 'Dodatna robots.txt pravila', 'type' => 'textarea', 'default' => ''],
             'seo.google_verification' => ['label' => 'Google Search Console verifikacioni kod (content vrednost)', 'type' => 'text', 'default' => ''],
             'seo.bing_verification' => ['label' => 'Bing verifikacioni kod', 'type' => 'text', 'default' => ''],
+            'seo.weekly_report' => ['label' => 'Nedeljni SEO izveštaj (ponedeljkom ujutru, obaveštenje uredništvu)', 'type' => 'bool', 'default' => true],
             'analytics.ga4_id' => ['label' => 'Google Analytics 4 Measurement ID (G-XXXX)', 'type' => 'text', 'default' => ''],
             'analytics.respect_dnt' => ['label' => 'Interna analitika poštuje "Do Not Track"', 'type' => 'bool', 'default' => true],
         ],

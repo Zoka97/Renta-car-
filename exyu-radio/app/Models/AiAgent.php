@@ -10,6 +10,8 @@ class AiAgent extends Model
 
     public const MODERATOR = 'moderator';
 
+    public const SEO = 'seo';
+
     public const MODES = [
         'manual' => 'Ručno – AI samo predlaže, čovek odlučuje',
         'semi' => 'Poluautomatski – jednostavni i sigurni slučajevi automatski, nejasni idu moderatoru',
@@ -59,6 +61,18 @@ class AiAgent extends Model
                     'hours_from' => 0,
                     'hours_to' => 24,
                     'request_expiry_hours' => 6,
+                ],
+            ],
+            self::SEO => [
+                'name' => 'AI SEO & Website Manager',
+                'config' => [
+                    'frequency' => 'off',          // off, weekly (Monday morning, with the weekly SEO report)
+                    'weekly_summary' => true,      // AI summary and priorities in the weekly report
+                    'meta_per_run' => 5,           // SEO title/description suggestions for the weakest content
+                    'alt_per_run' => 10,           // ALT suggestions for images without ALT (the image is sent to the model)
+                    'topics_per_run' => 5,         // topic ideas from content gaps → topic registry
+                    'review_duplicates' => true,   // AI opinion on possible duplicate articles
+                    'auto_fill_empty_meta' => false, // automatic mode only: fill EMPTY SEO title/description; never overwrite
                 ],
             ],
         ];

@@ -122,6 +122,11 @@ class AiController extends Controller
             $cfg['auto_publish_types'] = array_values(array_intersect($cfg['auto_publish_types'], ['fact'])); // articles never
             $cfg['min_confidence'] = min(100, $cfg['min_confidence']);
             $cfg['max_searches'] = max(1, min(20, $cfg['max_searches']));
+        } elseif ($agent->key === AiAgent::SEO) {
+            $cfg['frequency'] = in_array($cfg['frequency'], ['off', 'weekly'], true) ? $cfg['frequency'] : 'off';
+            foreach (['meta_per_run', 'alt_per_run', 'topics_per_run'] as $k) {
+                $cfg[$k] = min(50, $cfg[$k]);
+            }
         } else {
             $cfg['hours_from'] = min(23, $cfg['hours_from']);
             $cfg['hours_to'] = max(1, min(24, $cfg['hours_to']));

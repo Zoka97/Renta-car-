@@ -34,6 +34,8 @@ class NotificationCenter
         'system_error' => ['label' => 'Greška sistema', 'perm' => 'system.update', 'priority' => 'high', 'channels' => ['database']],
         'backup_failed' => ['label' => 'Neuspela backup operacija', 'perm' => 'backups.manage', 'priority' => 'critical', 'channels' => ['database', 'mail']],
         'ai_task_done' => ['label' => 'AI zadatak završen (novi nacrt)', 'perm' => 'ai.review', 'priority' => 'low', 'channels' => ['database']],
+        'seo_report' => ['label' => 'Nedeljni SEO izveštaj', 'perm' => 'seo.manage', 'priority' => 'low', 'channels' => ['database', 'mail']],
+        'seo_broken_links' => ['label' => 'SEO: pronađeni novi neispravni linkovi', 'perm' => 'seo.manage', 'priority' => 'normal', 'channels' => ['database']],
         'ai_alert' => ['label' => 'AI: greška ili potrošen budžet', 'perm' => 'ai.manage', 'priority' => 'high', 'channels' => ['database']],
     ];
 

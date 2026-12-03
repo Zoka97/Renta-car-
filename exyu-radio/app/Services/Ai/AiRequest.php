@@ -13,5 +13,6 @@ final class AiRequest
         public ?int $webSearches = null,      // server-side web search with max N uses (source verification)
         public ?array $jsonSchema = null,     // structured output schema
         public string $effort = 'medium',
+        public array $images = [],            // [['media_type' => 'image/webp', 'data' => base64]] – read-only input (ALT suggestions)
     ) {}
 }

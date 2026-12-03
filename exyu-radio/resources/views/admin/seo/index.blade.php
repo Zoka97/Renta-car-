@@ -5,6 +5,14 @@
         @can('redirects.manage')<a href="{{ route('admin.not-found.index') }}" class="stat hover:border-accent"><p class="a-label">404 adrese (nerešene)</p><p class="stat-value">{{ $notFound }}</p></a>
         <a href="{{ route('admin.redirects.index') }}" class="stat hover:border-accent"><p class="a-label">Aktivna preusmerenja</p><p class="stat-value">{{ $redirects }}</p></a>@endcan
     </div>
+    @if ($advanced)
+        <div class="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <a href="{{ route('admin.seo.audits') }}" class="stat hover:border-accent"><p class="a-label">Prosečna SEO ocena</p><p class="stat-value">{{ $advanced['avg'] !== null ? number_format($advanced['avg'], 1, ',', '') : '—' }}</p></a>
+            <a href="{{ route('admin.seo.links', ['result' => 'broken']) }}" class="stat hover:border-accent"><p class="a-label">Neispravni linkovi</p><p class="stat-value {{ $advanced['broken'] ? 'text-red-400' : '' }}">{{ $advanced['broken'] }}</p></a>
+            <a href="{{ route('admin.seo.gsc') }}" class="stat hover:border-accent"><p class="a-label">Search Console</p><p class="mt-1"><span class="badge {{ $advanced['gsc'] === 'connected' ? 'badge-green' : ($advanced['gsc'] === 'error' ? 'badge-red' : 'badge-gray') }}">{{ ['connected' => 'Povezano', 'error' => 'Greška', 'no_property' => 'Izaberite svojstvo'][$advanced['gsc']] ?? 'Not Connected' }}</span></p></a>
+            @if ($advanced['pending'] !== null)<a href="{{ route('admin.seo.assistant') }}" class="stat hover:border-accent"><p class="a-label">AI SEO predlozi na čekanju</p><p class="stat-value">{{ $advanced['pending'] }}</p></a>@endif
+        </div>
+    @endif
     <div class="a-card mt-5 grid gap-2 p-5 text-sm sm:grid-cols-2">
         <p>XML sitemap: <a class="text-accent" target="_blank" href="{{ url('/sitemap.xml') }}">{{ url('/sitemap.xml') }}</a></p>
         <p>robots.txt: <a class="text-accent" target="_blank" href="{{ url('/robots.txt') }}">{{ url('/robots.txt') }}</a></p>
@@ -18,17 +26,23 @@
             <a href="{{ request('show') === 'all' ? route('admin.seo.index') : route('admin.seo.index', ['show' => 'all']) }}" class="ml-auto text-xs text-accent">{{ request('show') === 'all' ? 'Samo sa nedostacima' : 'Prikaži sve' }}</a>
         </div>
         <table class="a-table">
-            <thead><tr><th>Tip</th><th>Naslov</th><th>Jezik</th><th>Nedostaje</th><th></th></tr></thead>
+            <thead><tr><th>Tip</th><th>Naslov</th><th>Jezik</th>@if ($advanced)<th>Ocena</th>@endif<th>Nedostaje</th><th></th></tr></thead>
             <tbody>
             @forelse ($items as $i)
                 <tr>
                     <td class="text-xs text-muted">{{ ['page' => 'Stranica', 'article' => 'Članak', 'category' => 'Kategorija'][$i->type] }}</td>
                     <td>{{ $i->title }}</td><td class="uppercase">{{ $i->locale }}</td>
+                    @if ($advanced)
+                        @php
+                            $sc = $scores[$i->model->getMorphClass().'-'.$i->model->id.'-'.$i->locale] ?? null;
+                        @endphp
+                        <td>@if ($sc !== null)<span class="badge {{ $sc >= 80 ? 'badge-green' : ($sc >= 50 ? 'badge-orange' : 'badge-red') }}">{{ $sc }}</span>@else<span class="text-xs text-muted">—</span>@endif</td>
+                    @endif
                     <td>@forelse ($i->issues as $x)<span class="badge badge-orange mr-1">{{ $x }}</span>@empty<span class="badge badge-green">OK</span>@endforelse</td>
-                    <td class="text-right"><a href="{{ route('admin.seo.edit', [$i->type, $i->model->id]) }}" class="a-btn a-btn-ghost a-btn-sm">Uredi SEO</a></td>
+                    <td class="text-right"><a href="{{ route('admin.seo.edit', [$i->type, $i->model->id]) }}?locale={{ $i->locale }}" class="a-btn a-btn-ghost a-btn-sm">Uredi SEO</a></td>
                 </tr>
             @empty
-                <tr><td colspan="5" class="py-8 text-center text-muted">Sav objavljeni sadržaj ima popunjene SEO podatke. 👍</td></tr>
+                <tr><td colspan="6" class="py-8 text-center text-muted">Sav objavljeni sadržaj ima popunjene SEO podatke. 👍</td></tr>
             @endforelse
             </tbody>
         </table>

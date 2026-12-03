@@ -57,6 +57,15 @@
                     @endif
                     <a href="{{ route('admin.ai.runs.index', ['agent' => $a->key]) }}" class="a-btn a-btn-ghost a-btn-sm">Aktivnost</a>
                 </div>
+                @if ($a->key === 'seo')
+                    <div class="mt-4 border-t border-white/10 pt-4 text-sm">
+                        @if (module_enabled('ai_seo') && module_enabled('seo_advanced'))
+                            <a href="{{ route('admin.seo.assistant') }}" class="a-btn a-btn-ghost a-btn-sm">SEO Assistant – predlozi i ručno pokretanje →</a>
+                        @else
+                            <span class="text-xs text-muted">Modul „AI SEO & Website Manager“ (ili „Advanced SEO“) je isključen u Modulima.</span>
+                        @endif
+                    </div>
+                @endif
                 @if ($a->key === 'historian' && $canManage)
                     <div class="mt-4 border-t border-white/10 pt-4">
                         <p class="mb-2 text-xs text-muted">Ručno pokretanje (koristi AI i web pretragu; rezultat ide u nacrte na odobrenje):</p>
@@ -75,7 +84,7 @@
         <form method="POST" action="{{ route('admin.ai.settings') }}" class="a-card mb-6 p-5">@csrf @method('PUT')
             <h2 class="mb-4 font-display text-xl text-cream">Globalna AI podešavanja</h2>
             <div class="grid gap-4 sm:grid-cols-2">
-                <label class="flex items-center gap-3 text-sm"><input type="hidden" name="enabled" value="0"><input type="checkbox" name="enabled" value="1" @checked(setting('ai.enabled'))> AI je uključen (glavni prekidač za oba agenta)</label>
+                <label class="flex items-center gap-3 text-sm"><input type="hidden" name="enabled" value="0"><input type="checkbox" name="enabled" value="1" @checked(setting('ai.enabled'))> AI je uključen (glavni prekidač za sve agente)</label>
                 <label class="flex items-center gap-3 text-sm"><input type="hidden" name="notify_email" value="0"><input type="checkbox" name="notify_email" value="1" @checked(setting('ai.notify_email'))> Obaveštenja i e-poštom (pored obaveštenja u adminu)</label>
                 <div>
                     <label class="a-label" for="ai_key">Anthropic API ključ</label>

@@ -255,6 +255,35 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::get('seo/{type}/{id}', [Admin\SeoController::class, 'edit'])->name('seo.edit')->where('type', 'page|article|category');
             Route::put('seo/{type}/{id}', [Admin\SeoController::class, 'update'])->name('seo.update')->where('type', 'page|article|category');
         });
+        // Advanced SEO (phase 5)
+        Route::middleware(['can:seo.manage', 'module:seo_advanced'])->prefix('seo-tools')->name('seo.')->controller(Admin\SeoToolsController::class)->group(function () {
+            Route::get('audits', 'audits')->name('audits');
+            Route::post('audits', 'runAudits')->name('audits.run')->middleware('throttle:6,1');
+            Route::get('links', 'links')->name('links');
+            Route::post('links/scan', 'scanLinks')->name('links.scan')->middleware('throttle:4,1');
+            Route::post('links/{link}/recheck', 'recheck')->name('links.recheck')->middleware('throttle:30,1');
+            Route::post('links/{link}/ignore', 'ignoreLink')->name('links.ignore');
+            Route::get('duplicates', 'duplicates')->name('duplicates');
+            Route::get('alt', 'alt')->name('alt');
+            Route::post('alt/{media}', 'saveAlt')->name('alt.save');
+            Route::get('reports', 'reports')->name('reports');
+            Route::post('reports', 'makeReport')->name('reports.store')->middleware('throttle:6,1');
+            Route::get('reports/{report}', 'showReport')->name('reports.show');
+            Route::post('reports/{report}/ai', 'summarizeReport')->name('reports.ai')->middleware(['module:ai_seo', 'throttle:6,1']);
+            Route::get('search-console', 'searchConsole')->name('gsc');
+            Route::put('search-console/client', 'saveGscClient')->name('gsc.client');
+            Route::post('search-console/connect', 'connectGsc')->name('gsc.connect');
+            Route::get('search-console/callback', 'gscCallback')->name('gsc.callback');
+            Route::post('search-console/property', 'gscProperty')->name('gsc.property');
+            Route::post('search-console/sync', 'gscSync')->name('gsc.sync')->middleware('throttle:4,1');
+            Route::post('search-console/disconnect', 'gscDisconnect')->name('gsc.disconnect');
+            Route::delete('search-console/data', 'gscPurge')->name('gsc.purge');
+            Route::post('assistant/{suggestion}', 'decide')->name('assistant.decide')->middleware('module:ai_seo');
+        });
+        Route::middleware(['module:seo_advanced', 'module:ai_seo', 'perm:seo.manage|ai.view'])->prefix('seo-tools')->name('seo.')->controller(Admin\SeoToolsController::class)->group(function () {
+            Route::get('assistant', 'assistant')->name('assistant');
+            Route::post('assistant-run', 'runAi')->name('assistant.run')->middleware(['perm:seo.manage|ai.manage', 'throttle:10,1']);
+        });
         Route::middleware('can:redirects.manage')->group(function () {
             Route::resource('redirects', Admin\RedirectController::class)->except('show');
             Route::get('not-found', [Admin\NotFoundController::class, 'index'])->name('not-found.index');

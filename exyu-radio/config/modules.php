@@ -88,17 +88,15 @@ return [
         'name' => 'Listener Community', 'group' => 'listeners', 'status' => 'ready',
         'description' => 'Nalozi slušalaca, profili, omiljene pesme, posvete, komentari, Top 20/50 i slanje newsletter kampanja.',
     ],
-    // Planned modules (see docs/ARCHITECTURE-2.0.md). They cannot be enabled until implemented.
     'seo_advanced' => [
-        'name' => 'Advanced SEO', 'group' => 'content', 'status' => 'coming_soon', 'phase' => 5,
-        'description' => 'SEO analiza članaka, interno povezivanje, ALT predlozi i Google Search Console.',
-        'available' => [['admin.seo.index', 'SEO pregled'], ['admin.redirects.index', 'Preusmerenja'], ['admin.not-found.index', '404 nadzor']],
+        'name' => 'Advanced SEO', 'group' => 'content', 'status' => 'ready',
+        'description' => 'SEO ocena sadržaja, predlozi internih linkova, provera linkova, duplikati, ALT tekstovi, Google Search Console i nedeljni SEO izveštaj.',
     ],
     'ai_seo' => [
-        'name' => 'AI SEO & Website Manager', 'group' => 'ai', 'status' => 'coming_soon', 'phase' => 5, 'requires' => ['ai'],
-        'description' => 'Treći AI agent: duplirani članci, predlozi tema, SEO preporuke, neispravni linkovi i nedeljni izveštaji.',
-        'available' => [['admin.seo.index', 'SEO pregled'], ['admin.ai.index', 'AI agenti']],
+        'name' => 'AI SEO & Website Manager', 'group' => 'ai', 'status' => 'ready', 'requires' => ['ai', 'seo_advanced'],
+        'description' => 'Treći AI agent: predlozi SEO naslova i opisa, ALT tekstovi iz slike, teme iz praznina u sadržaju, procena duplikata i rezime nedeljnog izveštaja. Sve ide na odobrenje.',
     ],
+    // Planned modules (see docs/ARCHITECTURE-2.0.md). They cannot be enabled until implemented.
     'monitoring' => [
         'name' => 'Monitoring i infrastruktura', 'group' => 'system', 'status' => 'coming_soon', 'phase' => 6,
         'description' => 'Nadzor streama, cron-a, reda, diska i backup-a, CDN, keš strategija i testno okruženje.',

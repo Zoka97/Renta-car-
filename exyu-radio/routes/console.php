@@ -146,6 +146,10 @@ if (Installer::isInstalled()) {
     Schedule::command('auth:clear-resets')->daily();
     Schedule::command('auth:clear-resets listeners')->daily();
     Schedule::command('exyu:newsletter')->everyMinute()->withoutOverlapping(10);
+    Schedule::command('exyu:seo-audit')->dailyAt('03:20')->withoutOverlapping(60);
+    Schedule::command('exyu:seo-links')->dailyAt('03:45')->withoutOverlapping(60);
+    Schedule::command('exyu:gsc-sync')->dailyAt('05:15')->withoutOverlapping(30);
+    Schedule::command('exyu:seo-weekly')->weeklyOn(1, '07:10')->withoutOverlapping(60);
     // Heartbeat so Admin → System can show whether the cron job runs.
     Schedule::call(fn () => cache()->forever('exyu:schedule_last_run', now()->toIso8601String()))->everyMinute()->name('exyu-heartbeat');
 }
@@ -277,3 +281,56 @@ Artisan::command('exyu:newsletter', function () {
         $this->info("Poslato emailova: $n");
     }
 })->purpose('Šalje sledeću seriju newsletter kampanja (zakazuje se svakog minuta)');
+
+// ---------------- Advanced SEO & AI SEO agent (phase 5) ----------------
+Artisan::command('exyu:seo-audit', function () {
+    if (! module_enabled('seo_advanced')) {
+        return;
+    }
+    $this->info('SEO analiza: '.app(\App\Services\Seo\SeoAnalyzer::class)->auditAll().' stavki.');
+})->purpose('SEO ocena svih objavljenih članaka i stranica (po jezicima)');
+
+Artisan::command('exyu:seo-links {--limit=150}', function () {
+    if (! module_enabled('seo_advanced')) {
+        return;
+    }
+    $c = app(\App\Services\Seo\LinkChecker::class);
+    $before = \App\Models\LinkCheck::where('result', 'broken')->pluck('id')->all();
+    [$found, $new, $removed] = $c->collect();
+    $s = $c->checkDue((int) $this->option('limit'));
+    $this->info("Linkova: $found (novih $new, uklonjenih $removed), provereno {$s['checked']}, neispravnih {$s['broken']}.");
+    $fresh = \App\Models\LinkCheck::where('result', 'broken')->where('is_ignored', false)->whereNotIn('id', $before ?: [0])->count();
+    if ($fresh) {
+        \App\Services\NotificationCenter::send('seo_broken_links', 'Novi neispravni linkovi', "Pronađeno novih neispravnih linkova u sadržaju: $fresh.", route('admin.seo.links', ['result' => 'broken']), 'seo-broken-links', 720);
+    }
+})->purpose('Prikuplja linkove iz sadržaja i proverava ih (neispravan tek posle dve uzastopne greške)');
+
+Artisan::command('exyu:gsc-sync', function () {
+    $gsc = app(\App\Services\Seo\SearchConsole::class);
+    if (! module_enabled('seo_advanced') || ! $gsc->connected() || ! $gsc->property()) {
+        $this->line('Search Console nije povezan.');
+
+        return;
+    }
+    try {
+        $this->info('Uvezeno dana: '.$gsc->sync(10));
+    } catch (\Throwable $e) {
+        $this->error($e->getMessage());
+    }
+})->purpose('Uvoz Google Search Console podataka (završeni dani)');
+
+Artisan::command('exyu:seo-weekly', function () {
+    if (! module_enabled('seo_advanced') || ! setting('seo.weekly_report', true)) {
+        return;
+    }
+    $report = app(\App\Services\Seo\SeoReportBuilder::class)->build();
+    $this->info('SEO izveštaj #'.$report->id);
+    if (module_enabled('ai_seo') && module_enabled('ai')) {
+        $this->info(app(\App\Services\Ai\SeoManagerAgent::class)->runWeekly($report));
+        $report->refresh();
+    }
+    $d = $report->data;
+    \App\Services\NotificationCenter::send('seo_report', 'Nedeljni SEO izveštaj',
+        'Prosečna SEO ocena: '.($d['audits']['avg'] ?? '—').', neispravnih linkova: '.$d['links']['broken'].', mogućih duplikata: '.$d['duplicates']['articles']
+        .($d['gsc'] ? ', klikova iz Google pretrage: '.$d['gsc']['current']['clicks'] : '').'.', route('admin.seo.reports.show', $report));
+})->purpose('Nedeljni SEO izveštaj (+ AI rezime i predlozi ako je AI SEO agent uključen)');

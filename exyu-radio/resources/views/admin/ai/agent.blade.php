@@ -15,6 +15,8 @@
                     @endforeach
                     @if ($agent->key === 'historian')
                         <p class="mt-2 text-xs text-muted">Dugački članci se u svakom režimu čuvaju kao „Čeka odobrenje“. Automatski se mogu objaviti samo kratke zanimljivosti, i to samo ako ih ispod izričito dozvolite.</p>
+                    @elseif ($agent->key === 'seo')
+                        <p class="mt-2 text-xs text-muted">SEO agent u svakom režimu samo predlaže. Jedini izuzetak: u automatskom režimu, ako to ispod izričito dozvolite, sme da popuni <strong>prazan</strong> SEO naslov i opis – nikada ne menja postojeće.</p>
                     @else
                         <p class="mt-2 text-xs text-muted">Pretnje se uvek prosleđuju moderatoru. Pesma koja nije u bazi ili nema prava za emitovanje nikada ne ulazi u red – to proverava kod, ne AI.</p>
                     @endif
@@ -50,6 +52,20 @@
                     <p class="mt-1 text-xs text-muted">Dugački članci i objave za društvene mreže se nikada ne objavljuju automatski.</p>
                 </fieldset>
                 @foreach ((array) $c('languages') as $l)<input type="hidden" name="config[languages][]" value="{{ $l }}">@endforeach
+            @elseif ($agent->key === 'seo')
+                <div class="grid gap-4 sm:grid-cols-3">
+                    <div><label class="a-label" for="sfreq">Automatski rad</label>
+                        <select id="sfreq" name="config[frequency]" class="a-input">@foreach (['off' => 'Isključeno (samo ručno)', 'weekly' => 'Nedeljno, uz SEO izveštaj (ponedeljkom)'] as $k => $l)<option value="{{ $k }}" @selected($c('frequency') === $k)>{{ $l }}</option>@endforeach</select></div>
+                    @foreach ([$num('meta_per_run', 'SEO naslov/opis predloga nedeljno'), $num('alt_per_run', 'ALT predloga nedeljno'), $num('topics_per_run', 'Predloga tema nedeljno')] as $f)
+                        <div><label class="a-label" for="c_{{ $f['k'] }}">{{ $f['label'] }}</label><input id="c_{{ $f['k'] }}" type="number" min="0" max="50" name="config[{{ $f['k'] }}]" value="{{ $c($f['k']) }}" class="a-input"></div>
+                    @endforeach
+                </div>
+                <div class="mt-4 grid gap-2 sm:grid-cols-2">
+                    @foreach (['weekly_summary' => 'AI rezime i prioriteti u nedeljnom izveštaju', 'review_duplicates' => 'AI procena mogućih duplikata', 'auto_fill_empty_meta' => 'Samo u automatskom režimu: popuni PRAZAN SEO naslov i opis (postojeći se nikad ne menjaju)'] as $k => $l)
+                        <label class="flex items-center gap-2 text-sm"><input type="hidden" name="config[{{ $k }}]" value="0"><input type="checkbox" name="config[{{ $k }}]" value="1" @checked($c($k))> {{ $l }}</label>
+                    @endforeach
+                </div>
+                <p class="mt-3 text-xs text-muted">ALT predlozi šalju sliku modelu (umanjenu verziju). Model ne prepoznaje osobe po licu – imena navodi samo kada ih sajt već navodi uz sliku.</p>
             @else
                 <div class="grid gap-3 sm:grid-cols-2">
                     @foreach (['moderate_messages' => 'Moderiši poruke slušalaca', 'process_requests' => 'Obrađuj muzičke želje', 'use_ai_for_messages' => 'Koristi AI za klasifikaciju poruka (inače samo pravila)', 'use_ai_for_ambiguous' => 'Koristi AI kada pretraga pesme nije jednoznačna'] as $k => $l)
