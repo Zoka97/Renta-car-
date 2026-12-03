@@ -1,5 +1,5 @@
 @php $u = auth()->user(); $cur = $np['current'] ?? null; @endphp
-<x-admin.layout title="Radio Control" subtitle="Pregled lanca emitovanja: stream → trenutna pesma → red želja → istorija. CMS ne emituje zvuk; emitovanjem upravlja streaming/automation softver.">
+<x-admin.layout title="Radio kontrolni centar" subtitle="Pregled lanca emitovanja: stream → trenutna pesma → red želja → istorija. CMS ne emituje zvuk; emitovanjem upravlja streaming/automation softver.">
     <div class="grid gap-4 lg:grid-cols-3">
         <section class="a-card a-card-pad">
             <h2 class="stat-label">Stream</h2>

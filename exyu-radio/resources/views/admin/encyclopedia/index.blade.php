@@ -1,4 +1,4 @@
-<x-admin.layout title="Music Encyclopedia" subtitle="ExYu muzička enciklopedija i retro funkcije – sve iz podataka koje unose urednici.">
+<x-admin.layout title="Muzička enciklopedija" subtitle="ExYu muzička enciklopedija i retro funkcije – sve iz podataka koje unose urednici.">
     @if (! $enc && ! $retro)
         <div class="a-card a-card-pad text-sm text-muted">Moduli „ExYu Music Encyclopedia“ i „Retro Music Features“ su isključeni ili nemate dozvolu za njih. @if (auth()->user()->hasPermission('modules.manage'))<a href="{{ route('admin.modules.index') }}" class="text-accent">Moduli →</a>@endif</div>
     @endif

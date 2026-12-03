@@ -1,4 +1,4 @@
-<x-admin.layout title="Moderation Queue" subtitle="Sve što čeka odluku moderatora, najpre označeno, pa najstarije. Odobravanje i odbijanje jednim dodirom – i na telefonu.">
+<x-admin.layout title="Red za moderaciju" subtitle="Sve što čeka odluku moderatora, najpre označeno, pa najstarije. Odobravanje i odbijanje jednim dodirom – i na telefonu.">
     <div class="mb-4 flex flex-wrap gap-2 text-sm">
         @if ($counts['messages'] !== null)<a href="{{ route('admin.moderation.index', 'messages') }}" class="a-btn a-btn-ghost">Poruke na čekanju <span class="badge badge-orange">{{ $counts['messages'] }}</span></a>@endif
         @if ($counts['requests'] !== null)<a href="{{ route('admin.moderation.index', 'requests') }}" class="a-btn a-btn-ghost">Želje na čekanju <span class="badge badge-orange">{{ $counts['requests'] }}</span></a>@endif

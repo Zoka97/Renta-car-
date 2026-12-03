@@ -1,4 +1,4 @@
-<x-admin.layout title="Monitoring" subtitle="Stvarne provere rada sistema – svakih 5 minuta preko crona. Provera koja nije podešena prikazuje se kao „Not Connected“, nikad kao „U redu“.">
+<x-admin.layout title="Nadzor sistema" subtitle="Stvarne provere rada sistema – svakih 5 minuta preko crona. Provera koja nije podešena prikazuje se kao „Not Connected“, nikad kao „U redu“.">
     <x-slot:actions>
         <form method="POST" action="{{ route('admin.monitoring.run') }}">@csrf<button class="a-btn a-btn-primary">Proveri sada</button></form>
     </x-slot:actions>

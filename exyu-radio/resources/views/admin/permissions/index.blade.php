@@ -1,4 +1,4 @@
-<x-admin.layout title="Permissions" subtitle="Matrica uloga i dozvola. Prilagođene uloge pravite u Users & Roles → Uloge; ovde svakoj ulozi dodeljujete dozvole. Svaka izmena se beleži u audit log.">
+<x-admin.layout title="Dozvole" subtitle="Matrica uloga i dozvola. Prilagođene uloge pravite u Users & Roles → Uloge; ovde svakoj ulozi dodeljujete dozvole. Svaka izmena se beleži u audit log.">
     <form method="POST" action="{{ route('admin.permissions.update') }}" data-confirm="Sačuvati izmene dozvola za sve uloge?">
         @csrf @method('PUT')
         <div class="a-card max-h-[70vh] overflow-auto">

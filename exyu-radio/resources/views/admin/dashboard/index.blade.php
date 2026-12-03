@@ -1,4 +1,4 @@
-<x-admin.layout title="Overview" :subtitle="'Dobro došli, '.auth()->user()->name.'. Svi podaci su stvarni – kada sistem nije povezan, to piše na kartici.'">
+<x-admin.layout title="Kontrolna tabla" :subtitle="'Dobro došli, '.auth()->user()->name.'. Svi podaci su stvarni – kada sistem nije povezan, to piše na kartici.'">
     <div x-data="dashboardLayout(@js(route('admin.dashboard.layout')), @js(array_keys($widgets)), @js($hidden))">
         <div class="mb-4 flex flex-wrap items-center gap-2">
             <div class="retro-rule w-24"></div>

@@ -1,4 +1,4 @@
-<x-admin.layout title="Magazine – urednički tok">
+<x-admin.layout title="ExYu Magazine – urednički tok">
     <x-slot:actions>
         @if ($aiDrafts)<a href="{{ route('admin.ai.drafts.index') }}" class="a-btn a-btn-ghost">AI nacrti za pregled <span class="badge badge-orange">{{ $aiDrafts }}</span></a>@endif
         @if (auth()->user()->hasPermission('notifications.manage'))<a href="{{ route('admin.workflows.edit') }}" class="a-btn a-btn-ghost">Podesi radni tok</a>@endif

@@ -3,7 +3,9 @@
 use App\Http\Controllers\Admin;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('admin')->name('admin.')->group(function () {
+Route::prefix('admin')->name('admin.')->middleware('admin.locale')->group(function () {
+    // Language of the Control Center (also on the login screen)
+    Route::post('language', [Admin\AdminLanguageController::class, 'update'])->middleware('throttle:20,1')->name('language');
     // Authentication
     Route::middleware('guest')->group(function () {
         Route::get('login', [Admin\AuthController::class, 'showLogin'])->name('login');

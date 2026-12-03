@@ -1,4 +1,4 @@
-<x-admin.layout title="Modules" subtitle="Svaki modul se uključuje i isključuje nezavisno. Isključen modul nestaje iz menija, pretrage, kontrolne table i sa sajta, a njegovi podaci ostaju sačuvani. Sistem ne dozvoljava isključivanje modula od kog zavisi drugi uključen modul.">
+<x-admin.layout title="Moduli" subtitle="Svaki modul se uključuje i isključuje nezavisno. Isključen modul nestaje iz menija, pretrage, kontrolne table i sa sajta, a njegovi podaci ostaju sačuvani. Sistem ne dozvoljava isključivanje modula od kog zavisi drugi uključen modul.">
     @foreach ($groups as $g => $gl)
         @php $list = $modules->where('group', $g); @endphp
         @continue($list->isEmpty())

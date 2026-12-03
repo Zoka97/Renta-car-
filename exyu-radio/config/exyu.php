@@ -15,6 +15,9 @@ return [
     ],
     'default_locale' => 'sr',
 
+    // Languages of the Control Center (independent of the public site). Add a language: lang/admin/<code>.json + an entry here.
+    'admin_locales' => ['sr' => 'Srpski', 'en' => 'English'],
+
     // Translated URL segments per locale.
     'segments' => [
         'sr' => [

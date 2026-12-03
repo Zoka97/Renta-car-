@@ -49,7 +49,8 @@ class Navigation
         foreach (config('admin_nav', []) as $group => $items) {
             $vis = array_values(array_filter($items, fn ($i) => $this->visible($i)));
             if ($vis) {
-                $out[$group] = $vis;
+                // Labels are written in Serbian (source language) and shown in the admin language.
+                $out[__($group)] = array_map(fn ($i) => ['label' => __($i['label'])] + (isset($i['tabs']) ? ['tabs' => array_map(fn ($t) => array_replace($t, [1 => __($t[1])]), $i['tabs'])] : []) + $i, $vis);
             }
         }
 

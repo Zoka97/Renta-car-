@@ -1,4 +1,4 @@
-<x-admin.layout title="Radio Automation" subtitle="Rotacija po kategorijama, satni šabloni, nedeljni raspored i generisanje plejlista iz vaše muzičke arhive.">
+<x-admin.layout title="Automatizacija 24/7" subtitle="Rotacija po kategorijama, satni šabloni, nedeljni raspored i generisanje plejlista iz vaše muzičke arhive.">
     @php $stepsDone = [$categories->isNotEmpty(), $clocks > 0, $scheduledHours > 0, $generated->isNotEmpty()]; @endphp
     <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         @foreach ([['1. Kategorije rotacije', $categories->count().' kategorija', 'admin.rotation-categories.index'], ['2. Satni šabloni', $clocks.' šablona', 'admin.rotation-clocks.index'], ['3. Nedeljni raspored', $scheduledHours.' / 168 sati', 'admin.automation.schedule'], ['4. Generisani rasporedi', $generated->count().' aktuelnih', 'admin.automation.playlists']] as $i => [$l, $v, $r])

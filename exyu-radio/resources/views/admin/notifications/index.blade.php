@@ -1,4 +1,4 @@
-<x-admin.layout title="Notification Center">
+<x-admin.layout title="Centar obaveštenja">
     <div class="mb-4 flex flex-wrap items-end gap-2">
         <form method="GET" class="flex flex-wrap items-end gap-2">
             <div><label class="a-label" for="show">Prikaz</label><select id="show" name="show" class="a-input"><option value="">Sva</option><option value="unread" @selected(request('show') === 'unread')>Nepročitana</option></select></div>

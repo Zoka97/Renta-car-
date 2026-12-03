@@ -35,6 +35,10 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Control Center texts (source language: Serbian) – lang/admin/<locale>.json
+        $this->app['translator']->addJsonPath(lang_path('admin'));
+        \Livewire\Livewire::addPersistentMiddleware([\App\Http\Middleware\AdminLocale::class]);
+
         Paginator::defaultView('vendor.pagination.exyu');
         Paginator::defaultSimpleView('vendor.pagination.exyu');
 

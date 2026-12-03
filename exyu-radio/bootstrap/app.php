@@ -42,6 +42,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trustProxies(at: env('TRUSTED_PROXIES', '127.0.0.1'));
         $middleware->alias([
             'admin' => AdminAccess::class,
+            'admin.locale' => \App\Http\Middleware\AdminLocale::class,
             'license' => \App\Http\Middleware\RequireLicense::class,
             'owner' => \App\Http\Middleware\OwnerOnly::class,
             'locale' => SetLocale::class,

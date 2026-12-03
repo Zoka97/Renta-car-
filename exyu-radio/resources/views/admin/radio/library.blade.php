@@ -1,4 +1,4 @@
-<x-admin.layout title="Music Library">
+<x-admin.layout title="Muzička biblioteka">
     <x-slot:actions>
         <a href="{{ route('admin.tracks.index', ['import' => 1]) }}" class="a-btn a-btn-ghost">Uvoz CSV</a>
         <a href="{{ route('admin.tracks.create') }}" class="a-btn a-btn-primary">+ Nova pesma</a>

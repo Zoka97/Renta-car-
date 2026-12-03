@@ -1,4 +1,4 @@
-<x-admin.layout title="Page Builder" subtitle="Vizuelni drag & drop editor stranica: blokovi se dodaju, prevlače i uređuju posebno za svaki jezik, uz autosave, revizije i pregled pre objave.">
+<x-admin.layout title="Graditelj stranica" subtitle="Vizuelni drag & drop editor stranica: blokovi se dodaju, prevlače i uređuju posebno za svaki jezik, uz autosave, revizije i pregled pre objave.">
     <div class="grid gap-4 lg:grid-cols-3">
         <section class="a-card a-card-pad lg:col-span-2">
             <div class="flex flex-wrap items-center gap-2">

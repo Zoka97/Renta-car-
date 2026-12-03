@@ -38,7 +38,7 @@ class GlobalSearch
         $needle = mb_strtolower($q);
         $match = fn (string ...$texts) => $needle === '' || collect($texts)->contains(fn ($t) => str_contains(mb_strtolower($t), $needle));
         $add('Stranice administracije', collect($nav->items())->filter(fn ($i) => $match($i['label'], $i['group']))->take($needle === '' ? 6 : 8)
-            ->map(fn ($i) => ['title' => $i['label'], 'meta' => ucfirst(mb_strtolower($i['group'])), 'url' => $i['url'], 'badge' => ! empty($i['coming']) ? 'Coming Soon' : null]));
+            ->map(fn ($i) => ['title' => $i['label'], 'meta' => $i['group'], 'url' => $i['url'], 'badge' => ! empty($i['coming']) ? 'Coming Soon' : null]));
         $add('Quick Actions', collect(QuickActions::for($this->user))->where('method', 'GET')->filter(fn ($a) => $match($a['label'], $a['hint']))->take($needle === '' ? 4 : 6)
             ->map(fn ($a) => ['title' => $a['label'], 'meta' => $a['hint'], 'url' => $a['url']]));
 

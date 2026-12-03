@@ -1,4 +1,4 @@
-<x-admin.layout title="Media Library">
+<x-admin.layout title="Medijska biblioteka">
     <div x-data="{ sel: null, drag: false, busy: false, err: null,
             async up(files) { this.busy = true; this.err = null;
                 for (const f of files) { const fd = new FormData(); fd.append('file', f); fd.append('folder', $refs.folder.value);

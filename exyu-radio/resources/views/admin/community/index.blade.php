@@ -1,4 +1,4 @@
-<x-admin.layout title="Listener Community" subtitle="Nalozi slušalaca, omiljene pesme, komentari i newsletter – samo stvarni podaci.">
+<x-admin.layout title="Zajednica slušalaca" subtitle="Nalozi slušalaca, omiljene pesme, komentari i newsletter – samo stvarni podaci.">
     <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
         <a href="{{ route('admin.listeners.index') }}" class="stat hover:border-accent"><p class="stat-label">Nalozi slušalaca</p><p class="stat-value mt-1">{{ $listeners['total'] }}</p><p class="text-xs text-muted">{{ $listeners['verified'] }} potvrđenih · {{ $listeners['new30'] }} novih za 30 dana</p></a>
         <a href="{{ route('admin.comments.index') }}" class="stat hover:border-accent"><p class="stat-label">Komentari na čekanju</p><p class="stat-value mt-1 {{ ($comments['pending'] ?? 0) ? 'text-gold' : '' }}">{{ $comments['pending'] ?? 0 }}</p><p class="text-xs text-muted">{{ $comments['approved'] ?? 0 }} objavljenih</p></a>

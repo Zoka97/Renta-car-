@@ -1,4 +1,4 @@
-<x-admin.layout title="Integrations & API" subtitle="Stvarno stanje svake spoljne veze. Ništa se ne prikazuje kao povezano dok nije podešeno i provereno.">
+<x-admin.layout title="Integracije i API" subtitle="Stvarno stanje svake spoljne veze. Ništa se ne prikazuje kao povezano dok nije podešeno i provereno.">
     @php $st = ['ok' => ['badge-green', 'Povezano'], 'waiting' => ['badge-gold', 'Čeka proveru'], 'error' => ['badge-red', 'Greška'], 'off' => ['badge-gold', 'Not Connected'], 'soon' => ['', 'Coming Soon']]; $u = auth()->user(); @endphp
     <div class="a-card divide-y divide-[var(--a-line)]">
         @foreach ($rows as $r)

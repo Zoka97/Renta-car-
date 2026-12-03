@@ -1,4 +1,4 @@
-<x-admin.layout title="System Logs" subtitle="Poslednje greške i upozorenja aplikacije (storage/logs) i neuspeli pozadinski zadaci. Lozinke i ključevi se ne upisuju u log.">
+<x-admin.layout title="Sistemski dnevnici" subtitle="Poslednje greške i upozorenja aplikacije (storage/logs) i neuspeli pozadinski zadaci. Lozinke i ključevi se ne upisuju u log.">
     <form method="GET" class="mb-4 flex flex-wrap items-end gap-2">
         <div><label class="a-label" for="file">Fajl</label><select id="file" name="file" class="a-input">@forelse ($files as $f)<option @selected($f === $file)>{{ $f }}</option>@empty<option value="">Nema log fajlova</option>@endforelse</select></div>
         <div><label class="a-label" for="level">Nivo</label><select id="level" name="level" class="a-input"><option value="">Svi</option>@foreach (['emergency', 'alert', 'critical', 'error', 'warning', 'notice', 'info', 'debug'] as $l)<option @selected(request('level') === $l)>{{ $l }}</option>@endforeach</select></div>

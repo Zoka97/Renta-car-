@@ -1,4 +1,4 @@
-<x-admin.layout title="AI Costs & Usage" subtitle="Troškovi i potrošnja izračunati iz stvarno zabeleženih poziva AI modelu (cene po milionu tokena iz config/exyu_ai.php).">
+<x-admin.layout title="AI troškovi i potrošnja" subtitle="Troškovi i potrošnja izračunati iz stvarno zabeleženih poziva AI modelu (cene po milionu tokena iz config/exyu_ai.php).">
     <form method="GET" class="mb-4 flex flex-wrap items-center gap-2">
         @foreach ([7 => '7 dana', 30 => '30 dana', 90 => '90 dana', 365 => '12 meseci'] as $d => $l)<a href="?days={{ $d }}" class="tab {{ $days === $d ? 'active' : '' }}">{{ $l }}</a>@endforeach
     </form>

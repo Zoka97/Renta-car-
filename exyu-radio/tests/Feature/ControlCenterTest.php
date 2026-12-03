@@ -35,7 +35,7 @@ class ControlCenterTest extends TestCase
             $res = $this->get($url);
             $this->assertSame(200, $res->status(), "$url → ".$res->status());
         }
-        $this->assertCount(8, $nav->groups(), 'All eight sidebar groups are visible to the super admin.');
+        $this->assertCount(20, $nav->groups(), 'All twenty sidebar sections are visible to the super admin.');
     }
 
     public function test_navigation_respects_permissions_and_modules(): void
@@ -43,9 +43,9 @@ class ControlCenterTest extends TestCase
         $mod = $this->actingAsAdmin('moderator');
         $groups = Navigation::for($mod)->groups();
         $labels = collect($groups)->flatten(1)->pluck('label');
-        $this->assertTrue($labels->contains('Moderation Queue'));
-        $this->assertFalse($labels->contains('Permissions'));
-        $this->assertFalse($labels->contains('Advertisers'));
+        $this->assertTrue($labels->contains('Red za moderaciju'));
+        $this->assertFalse($labels->contains('Dozvole'));
+        $this->assertFalse($labels->contains('Oglašivači'));
         $this->get(route('admin.permissions'))->assertForbidden();
         $this->get(route('admin.moderation.queue'))->assertOk();
 
@@ -53,7 +53,7 @@ class ControlCenterTest extends TestCase
         $admin = $this->actingAsAdmin();
         $this->post(route('admin.modules.toggle', 'advertising'), ['enabled' => 0])->assertRedirect();
         $this->assertFalse(module_enabled('advertising'));
-        $this->assertFalse(collect(Navigation::for($admin->fresh())->items())->pluck('label')->contains('Advertisers'));
+        $this->assertFalse(collect(Navigation::for($admin->fresh())->items())->pluck('label')->contains('Oglašivači'));
         $this->get(route('admin.advertisements.index'))->assertStatus(403)->assertSee('Modul je isključen');
         $this->post(route('admin.modules.toggle', 'advertising'), ['enabled' => 1]);
         $this->get(route('admin.advertisements.index'))->assertOk();

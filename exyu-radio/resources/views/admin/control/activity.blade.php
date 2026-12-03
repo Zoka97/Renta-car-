@@ -1,4 +1,4 @@
-<x-admin.layout title="Recent Activity" :subtitle="$all ? 'Sve zabeležene izmene (audit log) – ko, kada i šta.' : 'Vaše zabeležene izmene. Izmene drugih korisnika vidi uloga sa dozvolom „Audit log“.'">
+<x-admin.layout title="Nedavne aktivnosti" :subtitle="$all ? 'Sve zabeležene izmene (audit log) – ko, kada i šta.' : 'Vaše zabeležene izmene. Izmene drugih korisnika vidi uloga sa dozvolom „Audit log“.'">
     <div class="grid gap-6 xl:grid-cols-[1fr_20rem]">
         <div class="a-card overflow-x-auto">
             <table class="a-table">

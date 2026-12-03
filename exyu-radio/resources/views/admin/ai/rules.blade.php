@@ -1,4 +1,4 @@
-<x-admin.layout title="AI Rules & Permissions">
+<x-admin.layout title="AI pravila i dozvole">
     <section class="a-card a-card-pad">
         <h2 class="stat-label">Pravila koja važe za sve agente (ugrađena u kod, ne mogu se isključiti)</h2>
         <ul class="mt-3 list-disc space-y-1 pl-5 text-sm">

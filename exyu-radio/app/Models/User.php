@@ -14,7 +14,7 @@ class User extends Authenticatable
 {
     use Auditable, HasApiTokens, HasFactory, Notifiable;
 
-    protected $fillable = ['name', 'email', 'password', 'is_active', 'bio', 'avatar_media_id', 'locale'];
+    protected $fillable = ['name', 'email', 'password', 'is_active', 'bio', 'avatar_media_id', 'locale', 'admin_locale'];
 
     protected $hidden = ['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'];
 

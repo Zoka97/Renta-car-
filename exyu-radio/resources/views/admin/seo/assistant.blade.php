@@ -1,4 +1,4 @@
-<x-admin.layout title="AI SEO & Website Manager" subtitle="Treći AI agent. Samo predlaže: ništa se na sajtu ne menja dok predlog ne primenite.">
+<x-admin.layout title="AI SEO i upravljanje sajtom" subtitle="Treći AI agent. Samo predlaže: ništa se na sajtu ne menja dok predlog ne primenite.">
     @php
         $canDecide = auth()->user()->hasPermission('seo.manage');
         $recs = ['keep_both' => 'Zadržati oba', 'differentiate' => 'Različit ugao', 'merge' => 'Spojiti', 'redirect' => 'Preusmeriti'];

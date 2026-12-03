@@ -1,4 +1,4 @@
-<x-admin.layout title="Quick Actions" subtitle="Najčešći zadaci na jednom mestu. Prikazane su samo akcije koje vaša uloga sme da izvrši.">
+<x-admin.layout title="Brze akcije" subtitle="Najčešći zadaci na jednom mestu. Prikazane su samo akcije koje vaša uloga sme da izvrši.">
     <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         @forelse ($actions as $a)
             @include('admin.partials.quick-action', ['a' => $a, 'class' => 'a-card flex w-full items-center gap-3 p-4 text-left hover:border-accent'])

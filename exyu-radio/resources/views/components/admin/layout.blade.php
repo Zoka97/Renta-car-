@@ -18,7 +18,7 @@
     ])->filter(fn ($b) => $navigation->can($b[3]))->take(4);
 @endphp
 <!DOCTYPE html>
-<html lang="sr" class="h-full {{ $prefs['theme'] === 'light' ? 'a-light' : '' }} {{ $prefs['density'] === 'compact' ? 'a-compact' : '' }}" style="--a-scale: {{ max(.85, min(1.25, $prefs['scale'])) }}" data-theme-pref="{{ $prefs['theme'] }}">
+<html lang="{{ app()->getLocale() }}" class="h-full {{ $prefs['theme'] === 'light' ? 'a-light' : '' }} {{ $prefs['density'] === 'compact' ? 'a-compact' : '' }}" style="--a-scale: {{ max(.85, min(1.25, $prefs['scale'])) }}" data-theme-pref="{{ $prefs['theme'] }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -79,7 +79,7 @@
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
                 </button>
                 <div class="min-w-0 flex-1">
-                    @if ($activeGroup)<p class="hidden text-[11px] text-muted sm:block">{{ ucfirst(mb_strtolower($activeGroup)) }} @if ($activeItem) › {{ $activeItem['label'] }} @endif</p>@endif
+                    @if ($activeGroup)<p class="hidden text-[11px] text-muted sm:block">{{ $activeGroup }} @if ($activeItem) › {{ $activeItem['label'] }} @endif</p>@endif
                     <h1 class="truncate font-display text-lg text-cream sm:text-xl">{{ $title }}</h1>
                 </div>
                 <button type="button" @click="$dispatch('open-search')" class="hidden h-9 min-w-56 items-center gap-2 rounded-lg border border-line bg-panel px-3 text-sm text-muted hover:border-accent md:flex" aria-label="Globalna pretraga">
@@ -137,6 +137,8 @@
                             <span class="w-10 text-center" x-text="Math.round($store.adminPrefs.scale * 100) + '%'"></span>
                             <button type="button" class="a-btn a-btn-ghost a-btn-sm" @click="$store.adminPrefs.set({ scale: Math.min(1.25, +($store.adminPrefs.scale + .05).toFixed(2)) })" aria-label="Veći tekst">A+</button>
                         </div>
+                        <p class="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted">Jezik administracije</p>
+                        @include('admin.partials.language-switch', ['class' => 'grid grid-cols-2 gap-1 px-2 pb-2'])
                         <div class="my-1 border-t border-line"></div>
                         <form method="POST" action="{{ route('admin.logout') }}">@csrf<button class="w-full rounded-lg px-3 py-2 text-left text-sm text-danger hover:bg-panel-2">Odjava</button></form>
                     </div>

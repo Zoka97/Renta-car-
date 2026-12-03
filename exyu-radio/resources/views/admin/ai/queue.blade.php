@@ -1,4 +1,4 @@
-<x-admin.layout title="Red muzičkih želja (Music Request Scheduler)">
+<x-admin.layout title="Red muzičkih želja">
     @php
         $u = auth()->user();
         $h = $driver->health();

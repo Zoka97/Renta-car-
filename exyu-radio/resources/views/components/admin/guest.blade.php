@@ -1,6 +1,6 @@
 @props(['title' => 'Prijava'])
 <!DOCTYPE html>
-<html lang="sr" class="h-full">
+<html lang="{{ app()->getLocale() }}" class="h-full">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -18,7 +18,8 @@
             @if ($errors->any())<div class="mb-4 rounded-lg border border-red-700/50 bg-red-900/30 px-3 py-2 text-sm text-red-200">{{ $errors->first() }}</div>@endif
             {{ $slot }}
         </div>
-        <p class="mt-6 text-center text-xs text-muted"><a href="{{ url('/') }}" class="hover:text-white">← Nazad na sajt</a></p>
+        @include('admin.partials.language-switch', ['class' => 'mt-5 flex justify-center gap-1'])
+        <p class="mt-4 text-center text-xs text-muted"><a href="{{ url('/') }}" class="hover:text-white">← Nazad na sajt</a></p>
     </main>
 </body>
 </html>
