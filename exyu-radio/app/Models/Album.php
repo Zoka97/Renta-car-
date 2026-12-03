@@ -12,7 +12,7 @@ class Album extends Model
 {
     use Auditable, HasTranslations;
 
-    protected $fillable = ['artist_id', 'title', 'slug', 'release_year', 'label', 'genre_id', 'cover_media_id', 'description'];
+    protected $fillable = ['artist_id', 'title', 'slug', 'release_year', 'label', 'label_id', 'catalog_no', 'format', 'genre_id', 'cover_media_id', 'description'];
 
     protected array $translatable = ['description'];
 
@@ -24,6 +24,17 @@ class Album extends Model
     public function genre(): BelongsTo
     {
         return $this->belongsTo(Genre::class);
+    }
+
+    public function recordLabel(): BelongsTo
+    {
+        return $this->belongsTo(Label::class, 'label_id');
+    }
+
+    /** Label name: linked label first, then the free-text label. */
+    public function labelName(): ?string
+    {
+        return $this->recordLabel?->name ?? $this->label;
     }
 
     public function cover(): BelongsTo

@@ -63,22 +63,20 @@ return [
         'name' => 'PWA (instalacija aplikacije)', 'group' => 'system', 'status' => 'ready',
         'description' => 'Instalacija sajta kao aplikacije (Android/iPhone), offline stranica.',
     ],
+    'encyclopedia' => [
+        'name' => 'ExYu Music Encyclopedia', 'group' => 'content', 'status' => 'ready', 'requires' => ['music_archive'],
+        'description' => 'Članovi bendova, diskografije sa izdavačkim kućama, festivali (izdanja i nastupi), istorijski događaji sa izvorima, mesta i muzička mapa, vremenska linija.',
+    ],
+    'retro_features' => [
+        'name' => 'Retro Music Features', 'group' => 'content', 'status' => 'ready', 'requires' => ['music_archive'],
+        'description' => 'Pesma dana, Na današnji dan, stranice po decenijama, kvizovi i arhiva omota i plakata.',
+    ],
     'ai' => [
         'name' => 'AI agenti', 'group' => 'ai', 'status' => 'ready',
         'description' => 'AI istoričar (nacrti sadržaja) i AI moderator/menadžer želja, sa limitima, budžetom i kill switch-em. Isključivanjem modula nijedan agent ne radi.',
     ],
 
     // Planned modules (see docs/ARCHITECTURE-2.0.md). They cannot be enabled until implemented.
-    'encyclopedia' => [
-        'name' => 'ExYu Music Encyclopedia', 'group' => 'content', 'status' => 'coming_soon', 'phase' => 2, 'requires' => ['music_archive'],
-        'description' => 'Članovi bendova, diskografije, izdavačke kuće, festivali i istorijski događaji.',
-        'available' => [['admin.artists.index', 'Izvođači i bendovi'], ['admin.albums.index', 'Albumi'], ['admin.genres.index', 'Žanrovi']],
-    ],
-    'retro_features' => [
-        'name' => 'Retro Music Features', 'group' => 'content', 'status' => 'coming_soon', 'phase' => 2, 'requires' => ['music_archive'],
-        'description' => 'Pesma dana, Na današnji dan, vremenska linija, kvizovi, arhiva omota i plakata, muzička mapa, stranice po decenijama.',
-        'available' => [['admin.facts.index', 'Zanimljivosti'], ['admin.chart.index', 'Top lista']],
-    ],
     'automation' => [
         'name' => 'Radio Automation', 'group' => 'radio', 'status' => 'coming_soon', 'phase' => 3,
         'description' => 'Pravila rotacije po decenijama i žanrovima, kontrola ponavljanja, satni raspored, generisanje i rezervne plejliste.',

@@ -1,11 +1,14 @@
 import { Livewire, Alpine } from '../../vendor/livewire/livewire/dist/livewire.esm';
 import { radioStore } from './radio';
+import musicMap from './music-map';
 
 const cfg = window.EXYU || {};
 
 Alpine.store('radio', radioStore(cfg));
 
 /* Equalizer bars bound to the radio store analyser data. */
+Alpine.data('musicMap', musicMap);
+
 Alpine.data('equalizer', (bars = 24) => ({
     bars,
     heights: Array(bars).fill(4),

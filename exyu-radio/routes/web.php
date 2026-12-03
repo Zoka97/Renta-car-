@@ -65,6 +65,24 @@ foreach (array_keys(config('exyu.locales')) as $locale) {
             Route::get($s('archive').'/'.$s('album').'/{slug}', [Site\MusicController::class, 'album'])->name('album');
         });
 
+        Route::middleware('module:encyclopedia')->group(function () use ($s) {
+            Route::get($s('encyclopedia'), [Site\EncyclopediaController::class, 'index'])->name('encyclopedia');
+            Route::get($s('encyclopedia').'/'.$s('label').'/{slug}', [Site\EncyclopediaController::class, 'label'])->name('label');
+            Route::get($s('encyclopedia').'/'.$s('festival').'/{slug}', [Site\EncyclopediaController::class, 'festival'])->name('festival');
+            Route::get($s('timeline'), [Site\EncyclopediaController::class, 'timeline'])->name('timeline');
+            Route::get($s('map'), [Site\EncyclopediaController::class, 'map'])->name('map');
+        });
+
+        Route::middleware('module:retro_features')->group(function () use ($s) {
+            Route::get($s('song_of_day'), [Site\RetroController::class, 'songOfDay'])->name('song_of_day');
+            Route::get($s('on_this_day'), [Site\RetroController::class, 'onThisDay'])->name('on_this_day');
+            Route::get($s('decade').'/{decade}', [Site\RetroController::class, 'decade'])->name('decade')->whereNumber('decade');
+            Route::get($s('quizzes'), [Site\RetroController::class, 'quizzes'])->name('quizzes');
+            Route::get($s('quizzes').'/{slug}', [Site\RetroController::class, 'quiz'])->name('quiz');
+            Route::post($s('quizzes').'/{slug}', [Site\RetroController::class, 'submitQuiz'])->name('quiz.submit')->middleware('throttle:20,1');
+            Route::get($s('retro_archive'), [Site\RetroController::class, 'archive'])->name('retro_archive');
+        });
+
         Route::get($s('chart'), [Site\ChartController::class, 'index'])->name('chart')->middleware('module:chart');
         Route::get($s('chart').'/{type}/{period}', [Site\ChartController::class, 'archive'])->name('chart.archive')->middleware('module:chart')->where('type', 'weekly|monthly');
         Route::get($s('requests'), [Site\ListenerController::class, 'requests'])->name('requests')->middleware('module:requests');

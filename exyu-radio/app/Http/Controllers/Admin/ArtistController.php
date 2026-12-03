@@ -29,6 +29,9 @@ class ArtistController extends CrudController
         return [
             ['name' => 'name', 'label' => 'Ime izvođača / grupe', 'required' => true, 'rules' => 'required|string|max:191'],
             ['name' => 'slug', 'label' => 'URL (slug) – prazno = automatski', 'rules' => 'nullable|string|max:191'],
+            ['name' => 'kind', 'label' => 'Vrsta', 'type' => 'select', 'required' => true, 'options' => ['band' => 'Grupa / bend', 'solo' => 'Solo izvođač / muzičar'], 'rules' => 'required|in:band,solo', 'default' => 'band', 'span' => ''],
+            ['name' => 'origin_place_id', 'label' => 'Mesto nastanka (muzička mapa)', 'type' => 'select', 'options' => \App\Models\Place::options(), 'rules' => 'nullable|exists:places,id', 'span' => '',
+                'help' => 'Mesta sa koordinatama se unose u Music Encyclopedia › Mesta.'],
             ['name' => 'country', 'label' => 'Država', 'rules' => 'nullable|string|max:100', 'span' => ''],
             ['name' => 'city', 'label' => 'Grad', 'rules' => 'nullable|string|max:100', 'span' => ''],
             ['name' => 'active_from', 'label' => 'Aktivni od (godina)', 'type' => 'number', 'rules' => 'nullable|integer|min:1900|max:2100', 'span' => ''],

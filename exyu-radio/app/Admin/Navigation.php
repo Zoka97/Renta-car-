@@ -139,7 +139,7 @@ class Navigation
         foreach ($item['tabs'] as $t) {
             [$route, $label, $perm] = $t;
             $p = $t[3] ?? [];
-            if (! Route::has($route) || ! $this->can($perm)) {
+            if (! Route::has($route) || ! $this->can($perm) || (! empty($t[4]) && ! module_enabled($t[4]))) {
                 continue;
             }
             $sub = ['route' => $route, 'params' => $p, 'tabs' => []];

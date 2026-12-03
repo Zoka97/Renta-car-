@@ -16,6 +16,9 @@ Route::prefix('v1')->name('api.')->group(function () {
         Route::get('chart', [Api\ContentController::class, 'chart'])->name('chart');
         Route::get('messages', [Api\ContentController::class, 'messages'])->name('messages');
         Route::get('tracks', [Api\ContentController::class, 'tracks'])->name('tracks');
+        Route::get('song-of-the-day', [Api\HistoryController::class, 'songOfDay'])->name('song-of-day')->middleware('module:retro_features');
+        Route::get('on-this-day', [Api\HistoryController::class, 'onThisDay'])->name('on-this-day')->middleware('module:retro_features');
+        Route::get('events', [Api\HistoryController::class, 'events'])->name('events')->middleware('module:encyclopedia');
     });
 
     // Radio automation software pushes "now playing / next" here (Bearer automation token).

@@ -55,6 +55,18 @@ class GlobalSearch
             $add('Albumi', Album::with('artist')->where('title', 'like', $like)->limit(self::LIMIT)->get()
                 ->map(fn ($a) => ['title' => $a->title, 'meta' => $a->artist?->name, 'url' => route('admin.albums.edit', $a)]));
         }
+        if ($this->user->hasPermission('encyclopedia.manage') && module_enabled('encyclopedia')) {
+            $add('Enciklopedija', collect()
+                ->merge(\App\Models\Label::where('name', 'like', $like)->limit(3)->get()->map(fn ($x) => ['title' => $x->name, 'meta' => 'Izdavačka kuća', 'url' => route('admin.labels.edit', $x)]))
+                ->merge(\App\Models\Festival::where('name', 'like', $like)->limit(3)->get()->map(fn ($x) => ['title' => $x->name, 'meta' => 'Festival', 'url' => route('admin.festivals.edit', $x)]))
+                ->merge(\App\Models\HistoricalEvent::whereTranslationLike('title', $q)->limit(self::LIMIT)->get()->map(fn ($x) => ['title' => $x->t('title'), 'meta' => 'Događaj · '.$x->dateLabel(), 'url' => route('admin.historical-events.edit', $x)]))
+                ->merge(\App\Models\Place::where('name', 'like', $like)->limit(3)->get()->map(fn ($x) => ['title' => $x->label(), 'meta' => 'Mesto', 'url' => route('admin.places.edit', $x)]))
+                ->take(self::LIMIT));
+        }
+        if ($this->user->hasPermission('retro.manage') && module_enabled('retro_features')) {
+            $add('Kvizovi', \App\Models\Quiz::whereTranslationLike('title', $q)->limit(self::LIMIT)->get()
+                ->map(fn ($x) => ['title' => $x->t('title'), 'meta' => $x->is_published ? 'Objavljen' : 'Nacrt', 'url' => route('admin.quizzes.edit', $x)]));
+        }
         if ($this->user->hasPermission('articles.manage') || $this->user->hasPermission('articles.manage_own')) {
             $add('Članci', Article::whereTranslationLike('title', $q)
                 ->when(! $this->user->hasPermission('articles.manage'), fn ($w) => $w->where('author_id', $this->user->id))

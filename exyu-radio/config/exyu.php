@@ -16,12 +16,18 @@ return [
             'artist' => 'izvodjac', 'album' => 'album', 'chart' => 'top-lista', 'requests' => 'muzicke-zelje',
             'messages' => 'poruke', 'history' => 'istorija-emitovanja', 'contact' => 'kontakt', 'search' => 'pretraga',
             'gallery' => 'galerija', 'newsletter' => 'newsletter', 'facts' => 'zanimljivosti',
+            'encyclopedia' => 'enciklopedija', 'label' => 'izdavac', 'festival' => 'festival', 'timeline' => 'vremenska-linija',
+            'on_this_day' => 'na-danasnji-dan', 'decade' => 'decenija', 'song_of_day' => 'pesma-dana', 'quizzes' => 'kvizovi',
+            'retro_archive' => 'retro-arhiva', 'map' => 'muzicka-mapa',
         ],
         'en' => [
             'magazine' => 'magazine', 'category' => 'category', 'tag' => 'tag', 'archive' => 'music-archive',
             'artist' => 'artist', 'album' => 'album', 'chart' => 'top-chart', 'requests' => 'song-requests',
             'messages' => 'messages', 'history' => 'played-history', 'contact' => 'contact', 'search' => 'search',
             'gallery' => 'gallery', 'newsletter' => 'newsletter', 'facts' => 'facts',
+            'encyclopedia' => 'encyclopedia', 'label' => 'label', 'festival' => 'festival', 'timeline' => 'timeline',
+            'on_this_day' => 'on-this-day', 'decade' => 'decade', 'song_of_day' => 'song-of-the-day', 'quizzes' => 'quizzes',
+            'retro_archive' => 'retro-archive', 'map' => 'music-map',
         ],
     ],
 
@@ -58,6 +64,9 @@ return [
         'text' => 'Slobodan tekst',
         'gallery' => 'Galerija',
         'cta' => 'Poziv na akciju (CTA)',
+        'song_of_day' => 'Pesma dana',
+        'on_this_day' => 'Na današnji dan',
+        'decades' => 'Decenije',
     ],
 
     'page_block_types' => [
@@ -102,6 +111,8 @@ return [
             'categories.manage' => 'Kategorije i tagovi',
             'custom_fields.manage' => 'Prilagođena polja',
             'facts.manage' => 'Muzičke zanimljivosti',
+            'encyclopedia.manage' => 'Muzička enciklopedija (izdavači, festivali, članovi, događaji, mesta)',
+            'retro.manage' => 'Retro funkcije (pesma dana, kvizovi, retro arhiva)',
         ],
         'media' => [
             'media.view' => 'Pregled medija',
@@ -160,7 +171,7 @@ return [
 
     'role_permissions' => [
         'administrator' => ['*', '!roles.manage', '!system.update', '!ads.html', '!themes.install'],
-        'editor' => ['dashboard.view', 'pages.manage', 'pages.publish', 'articles.manage', 'articles.manage_own', 'articles.publish', 'articles.review', 'articles.approve', 'categories.manage', 'facts.manage', 'media.view', 'media.upload', 'galleries.manage', 'music.manage', 'ai.view', 'ai.review'],
+        'editor' => ['dashboard.view', 'pages.manage', 'pages.publish', 'articles.manage', 'articles.manage_own', 'articles.publish', 'articles.review', 'articles.approve', 'categories.manage', 'facts.manage', 'media.view', 'media.upload', 'galleries.manage', 'music.manage', 'encyclopedia.manage', 'retro.manage', 'ai.view', 'ai.review'],
         'moderator' => ['dashboard.view', 'messages.moderate', 'requests.moderate', 'contact.view', 'ai.view', 'ai.moderation'],
         'advertising_manager' => ['dashboard.view', 'ads.manage', 'ads.reports', 'media.view', 'media.upload'],
         'seo_manager' => ['dashboard.view', 'seo.manage', 'redirects.manage', 'media.view'],

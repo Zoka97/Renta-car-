@@ -159,4 +159,14 @@ return [
             'cms.articles_per_page' => ['label' => 'Članaka po strani (magazin)', 'type' => 'number', 'default' => 12],
         ],
     ],
+    'retro' => [
+        'label' => 'Enciklopedija i retro',
+        'fields' => [
+            'retro.song_of_day_auto' => ['label' => 'Automatski izaberi pesmu dana iz biblioteke kada urednik nije izabrao', 'type' => 'bool', 'default' => false,
+                'help' => 'Bira se nasumična pesma sa potvrđenim pravom emitovanja koja nije bila pesma dana u poslednjih 365 dana. Na sajtu je označena kao automatski izbor.'],
+            'map.tile_url' => ['label' => 'Server za podloge muzičke mape (URL šablon)', 'type' => 'text', 'default' => 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                'help' => 'Podloge se učitavaju tek kada posetilac klikne „Prikaži mapu“ (spoljni server dobija IP adresu posetioca). Prazno = mapa bez podloge, samo spisak mesta.'],
+            'map.attribution' => ['label' => 'Oznaka autora podloge mape', 'type' => 'text', 'default' => '© OpenStreetMap contributors'],
+        ],
+    ],
 ];

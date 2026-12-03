@@ -45,7 +45,13 @@ class MusicController extends Controller
 
     public function artist(string $slug, SeoManager $seo)
     {
-        $artist = Artist::where('slug', $slug)->with(['albums.cover', 'tracks.album', 'image', 'seo'])->firstOrFail();
+        $artist = Artist::where('slug', $slug)->with(['albums.cover', 'albums.recordLabel', 'tracks.album', 'image', 'seo'])->firstOrFail();
+        if (module_enabled('encyclopedia')) {
+            $artist->load(['originPlace', 'members.member', 'memberships.band', 'performances.edition.festival', 'performances.track', 'events']);
+        }
+        if (module_enabled('retro_features')) {
+            $artist->load(['archiveItems.media']);
+        }
         $seo->fromModel($artist, $artist->name, $artist->t('bio') ?: __('Pesme i albumi izvođača :name u ExYu Radio muzičkoj arhivi.', ['name' => $artist->name]))
             ->breadcrumb(__('Početna'), lroute('home'))->breadcrumb(__('Muzička arhiva'), lroute('archive'))->breadcrumb($artist->name)
             ->alternates(collect(locales())->mapWithKeys(fn ($l) => [$l => $artist->url($l)])->all());
@@ -60,7 +66,7 @@ class MusicController extends Controller
 
     public function album(string $slug, SeoManager $seo)
     {
-        $album = Album::where('slug', $slug)->with(['artist', 'tracks', 'cover', 'genre'])->firstOrFail();
+        $album = Album::where('slug', $slug)->with(['artist', 'tracks', 'cover', 'genre', 'recordLabel'])->firstOrFail();
         $seo->title($album->title.' – '.$album->artist->name)->description($album->t('description') ?: __('Album :title (:year) – :artist.', ['title' => $album->title, 'year' => $album->release_year, 'artist' => $album->artist->name]))
             ->breadcrumb(__('Početna'), lroute('home'))->breadcrumb(__('Muzička arhiva'), lroute('archive'))->breadcrumb($album->artist->name, $album->artist->url())->breadcrumb($album->title)
             ->alternates(collect(locales())->mapWithKeys(fn ($l) => [$l => $album->url($l)])->all());
@@ -68,7 +74,7 @@ class MusicController extends Controller
             $seo->image($album->cover->url());
         }
         $seo->addSchema(array_filter(['@context' => 'https://schema.org', '@type' => 'MusicAlbum', 'name' => $album->title, 'byArtist' => ['@type' => 'MusicGroup', 'name' => $album->artist->name],
-            'datePublished' => $album->release_year ? (string) $album->release_year : null, 'numTracks' => $album->tracks->count(), 'image' => $album->cover?->url()]));
+            'datePublished' => $album->release_year ? (string) $album->release_year : null, 'recordLabel' => $album->labelName() ? ['@type' => 'Organization', 'name' => $album->labelName()] : null, 'numTracks' => $album->tracks->count(), 'image' => $album->cover?->url()]));
 
         return view('site.album', compact('album'));
     }

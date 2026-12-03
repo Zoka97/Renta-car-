@@ -138,6 +138,7 @@ if (Installer::isInstalled()) {
     Schedule::command('exyu:chart-snapshots')->hourly();
     Schedule::command('exyu:privacy-purge')->dailyAt('04:15');
     Schedule::command('exyu:publish-scheduled')->everyFiveMinutes();
+    Schedule::command('exyu:song-of-day')->dailyAt('00:05');
     Schedule::command('auth:clear-resets')->daily();
     // Heartbeat so Admin → System can show whether the cron job runs.
     Schedule::call(fn () => cache()->forever('exyu:schedule_last_run', now()->toIso8601String()))->everyMinute()->name('exyu-heartbeat');
@@ -193,3 +194,15 @@ Artisan::command('exyu:themes-publish', function () {
     }
     $this->info('Teme registrovane i javni fajlovi objavljeni: '.implode(', ', $slugs));
 })->purpose('Registers themes from /themes and (re)publishes their assets to public/themes (run after every update).');
+
+Artisan::command('exyu:song-of-day', function () {
+    if (! module_enabled('retro_features') || ! setting('retro.song_of_day_auto', false)) {
+        $this->line('Automatski izbor pesme dana je isključen.');
+
+        return 0;
+    }
+    $song = app(\App\Services\Retro\SongOfDayPicker::class)->pick();
+    $this->line($song ? 'Pesma dana: '.$song->track?->title : 'U biblioteci nema pesama sa potvrđenim pravom emitovanja.');
+
+    return 0;
+})->purpose('Automatski izbor pesme dana (ako je uključen i urednik nije izabrao)');

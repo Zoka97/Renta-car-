@@ -6,7 +6,8 @@
                 <p class="section-kicker mb-3">{{ __('Album') }}</p>
                 <h1 class="section-title !text-[clamp(2.6rem,6vw,4.5rem)]">{{ $album->title }}</h1>
                 <p class="mt-2"><a href="{{ $album->artist->url() }}" wire:navigate class="text-lg text-accent hover:underline">{{ $album->artist->name }}</a></p>
-                <p class="mt-1 text-sm text-muted">{{ collect([$album->release_year, $album->label, $album->genre?->t('name')])->filter()->implode(' · ') }}</p>
+                <p class="mt-1 text-sm text-muted">{{ collect([$album->release_year, $album->genre?->t('name'), $album->format, $album->catalog_no])->filter()->implode(' · ') }}
+                    @if ($album->recordLabel && module_enabled('encyclopedia')) · <a href="{{ $album->recordLabel->url() }}" wire:navigate class="text-accent hover:underline">{{ $album->recordLabel->name }}</a>@elseif ($album->labelName()) · {{ $album->labelName() }}@endif</p>
                 @if ($album->t('description'))<div class="prose-exyu mt-6">{!! nl2br(e($album->t('description'))) !!}</div>@endif
                 @if ($album->tracks->isNotEmpty())
                     <ol class="card mt-8 divide-y divide-line">

@@ -51,6 +51,25 @@ class SeoController extends Controller
                 Album::select('id', 'slug', 'updated_at')->get()->each(fn ($a) => $add(collect(locales())->mapWithKeys(fn ($l) => [$l => $a->url($l)])->all(), $a->updated_at, 'monthly', '0.4'));
             }
 
+            $byLocale = fn (string $route, array $params = []) => collect(locales())->mapWithKeys(fn ($l) => [$l => lroute($route, $params, $l)])->all();
+            if (module_enabled('encyclopedia')) {
+                $add($byLocale('encyclopedia'), null, 'weekly', '0.6');
+                $add($byLocale('timeline'), null, 'weekly', '0.5');
+                $add($byLocale('map'), null, 'monthly', '0.4');
+                \App\Models\Label::select('id', 'slug', 'updated_at')->get()->each(fn ($x) => $add(collect(locales())->mapWithKeys(fn ($l) => [$l => $x->url($l)])->all(), $x->updated_at, 'monthly', '0.4'));
+                \App\Models\Festival::select('id', 'slug', 'updated_at')->get()->each(fn ($x) => $add(collect(locales())->mapWithKeys(fn ($l) => [$l => $x->url($l)])->all(), $x->updated_at, 'monthly', '0.5'));
+            }
+            if (module_enabled('retro_features')) {
+                $add($byLocale('song_of_day'), null, 'daily', '0.6');
+                $add($byLocale('on_this_day'), null, 'daily', '0.5');
+                $add($byLocale('quizzes'), null, 'weekly', '0.4');
+                $add($byLocale('retro_archive'), null, 'weekly', '0.4');
+                foreach (\App\Http\Controllers\Site\EncyclopediaController::decadesWithData() as $d) {
+                    $add($byLocale('decade', ['decade' => $d]), null, 'weekly', '0.6');
+                }
+                \App\Models\Quiz::where('is_published', true)->has('questions')->get()->each(fn ($x) => $add(collect(locales())->mapWithKeys(fn ($l) => [$l => $x->url($l)])->all(), $x->updated_at, 'monthly', '0.3'));
+            }
+
             return view('site.sitemap', ['urls' => $urls])->render();
         });
 

@@ -156,6 +156,25 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::resource('genres', Admin\GenreController::class)->except('show');
             Route::get('history', [Admin\TrackController::class, 'history'])->name('history.index');
         });
+        // Music Encyclopedia (phase 2)
+        Route::get('encyclopedia', [Admin\EncyclopediaController::class, 'index'])->name('encyclopedia')->middleware('perm:encyclopedia.manage|retro.manage');
+        Route::middleware(['can:encyclopedia.manage', 'module:encyclopedia'])->group(function () {
+            Route::resource('labels', Admin\LabelController::class)->except('show');
+            Route::resource('festivals', Admin\FestivalController::class)->except('show');
+            Route::resource('festival-editions', Admin\FestivalEditionController::class)->except('show');
+            Route::resource('festival-performances', Admin\FestivalPerformanceController::class)->except('show');
+            Route::resource('artist-members', Admin\ArtistMemberController::class)->except('show');
+            Route::resource('historical-events', Admin\HistoricalEventController::class)->except('show');
+            Route::resource('places', Admin\PlaceController::class)->except('show');
+        });
+        // Retro Music Features (phase 2)
+        Route::middleware(['can:retro.manage', 'module:retro_features'])->group(function () {
+            Route::resource('songs-of-day', Admin\SongOfDayController::class)->except('show')->parameters(['songs-of-day' => 'song']);
+            Route::post('songs-of-day-auto', [Admin\EncyclopediaController::class, 'autoSong'])->name('songs-of-day.auto');
+            Route::resource('archive-items', Admin\ArchiveItemController::class)->except('show');
+            Route::resource('quizzes', Admin\QuizController::class)->except('show');
+            Route::resource('quiz-questions', Admin\QuizQuestionController::class)->except('show');
+        });
         Route::middleware('can:playlists.manage')->group(function () {
             Route::resource('playlists', Admin\PlaylistController::class)->except('show');
             Route::put('playlists/{playlist}/items', [Admin\PlaylistController::class, 'items'])->name('playlists.items');
