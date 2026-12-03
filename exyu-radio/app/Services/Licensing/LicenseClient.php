@@ -107,38 +107,38 @@ class LicenseClient
     {
         $r = fn (string $status, string $message, ?array $payload = null, bool $ok = false) => compact('status', 'ok', 'message', 'payload');
         if ($this->isIssuer()) {
-            return $r('issuer', 'Ova instalacija je izdavač licenci (Licensing Manager) i ne treba joj licenca.', null, true);
+            return $r('issuer', __('Ova instalacija je izdavač licenci (Licensing Manager) i ne treba joj licenca.'), null, true);
         }
         if (! $this->publicKey()) {
-            return $r('unconfigured', 'Ovaj paket nema podešen licencni server.'.($this->canBecomeIssuer() ? ' Vlasnik može pokrenuti Licensing Manager na ovoj instalaciji.' : ''));
+            return $r('unconfigured', __('Ovaj paket nema podešen licencni server.:this', ['this' => ($this->canBecomeIssuer() ? __(' Vlasnik može pokrenuti Licensing Manager na ovoj instalaciji.') : '')]));
         }
         $token = (string) setting('license.token');
         if (! $token || ! $this->key()) {
-            return $r('missing', 'Licenca nije aktivirana. Unesite licencni ključ.');
+            return $r('missing', __('Licenca nije aktivirana. Unesite licencni ključ.'));
         }
         $p = $this->verify($token);
         if (! $p) {
-            return $r('invalid', 'Zapis licence nije ispravan (potpis se ne slaže). Ponovo aktivirajte licencu.');
+            return $r('invalid', __('Zapis licence nije ispravan (potpis se ne slaže). Ponovo aktivirajte licencu.'));
         }
         if (($p['install'] ?? null) !== $this->installationId()) {
-            return $r('invalid', 'Licenca je izdata za drugu instalaciju. Ponovo aktivirajte licencu.', $p);
+            return $r('invalid', __('Licenca je izdata za drugu instalaciju. Ponovo aktivirajte licencu.'), $p);
         }
         $domain = $this->domain();
         if (! $domain || ! Issuer::domainMatches((string) $p['domain'], $domain)) {
-            return $r('wrong_domain', 'Licenca važi za domen '.$p['domain'].', a sajt radi na '.($domain ?: '?').'.', $p);
+            return $r('wrong_domain', __('Licenca važi za domen :domain, a sajt radi na :domain2.', ['domain' => $p['domain'], 'domain2' => ($domain ?: '?')]), $p);
         }
         if ($p['status'] !== 'active') {
             $msg = ['revoked' => 'Licenca je opozvana.', 'suspended' => 'Licenca je deaktivirana od strane izdavača.', 'expired' => 'Licenca je istekla.',
                 'pending' => 'Licenca još ne važi.', 'wrong_domain' => 'Licenca ne važi za ovaj domen.', 'other_installation' => 'Licenca je aktivirana na drugoj instalaciji.',
                 'released' => 'Ova instalacija je oslobođena. Ponovo unesite ključ.'][$p['status']] ?? 'Licenca nije važeća.';
 
-            return $r($p['status'], $msg, $p);
+            return $r($p['status'], __($msg), $p);
         }
         if ($p['expires'] && now()->startOfDay()->gt(\Illuminate\Support\Carbon::parse($p['expires']))) {
-            return $r('expired', 'Licenca je istekla '.\Illuminate\Support\Carbon::parse($p['expires'])->format('d.m.Y').'.', $p);
+            return $r('expired', __('Licenca je istekla :p.', ['p' => \Illuminate\Support\Carbon::parse($p['expires'])->format('d.m.Y')]), $p);
         }
         if (now()->getTimestamp() > (int) $p['valid_until']) {
-            return $r('offline_expired', 'Licencni server nije bio dostupan duže od '.config('licensing.grace_days', 14).' dana. Proverite vezu i kliknite „Proveri sada“.', $p);
+            return $r('offline_expired', __('Licencni server nije bio dostupan duže od :value dana. Proverite vezu i kliknite „Proveri sada“.', ['value' => config('licensing.grace_days', 14)]), $p);
         }
         $contacted = (int) setting('license.contacted_at');
         if ($contacted && now()->getTimestamp() - $contacted > 2 * 86400) {
@@ -147,7 +147,7 @@ class LicenseClient
             return $r('offline', "Licencni server nije dostupan. Sistem radi još $left dana bez provere.", $p, true);
         }
 
-        return $r('active', 'Licenca je važeća'.($p['expires'] ? ' do '.\Illuminate\Support\Carbon::parse($p['expires'])->format('d.m.Y') : ' (neograničeno)').'.', $p, true);
+        return $r('active', __('Licenca je važeća:p.', ['p' => ($p['expires'] ? __(' do :p', ['p' => \Illuminate\Support\Carbon::parse($p['expires'])->format('d.m.Y')]) : __(' (neograničeno)'))]), $p, true);
     }
 
     public function verify(string $token): ?array
@@ -177,7 +177,7 @@ class LicenseClient
     {
         $key = LicenseKey::normalize($key);
         if (! LicenseKey::isValid($key)) {
-            return [false, 'Ključ nije ispravan (proverite da li je prepisan tačno, npr. EXYU-2027-XXXX-XXXX-XXXX).'];
+            return [false, __('Ključ nije ispravan (proverite da li je prepisan tačno, npr. EXYU-2027-XXXX-XXXX-XXXX).')];
         }
 
         return $this->call('activate', $key, true);
@@ -193,7 +193,8 @@ class LicenseClient
         $result = $this->call('check', $this->key(), false);
         $after = $this->state();
         if ($after['status'] !== $before && in_array($after['status'], ['revoked', 'suspended', 'expired', 'offline', 'offline_expired', 'wrong_domain', 'other_installation', 'released', 'missing'], true)) {
-            NotificationCenter::send('license_alert', 'Licenca: '.$after['message'], $after['message'], route('admin.license'), 'license:'.$after['status'], 720);
+            $msg = in_source_locale(fn () => $this->compute()['message']);
+            NotificationCenter::send('license_alert', sr_text('Licenca: :message', ['message' => $msg]), $msg, route('admin.license'), 'license:'.$after['status'], 720);
         }
 
         return $result;
@@ -211,25 +212,25 @@ class LicenseClient
     private function call(string $action, string $key, bool $storeKey): array
     {
         if ($this->isIssuer()) {
-            return [true, 'Ova instalacija je izdavač licenci.'];
+            return [true, __('Ova instalacija je izdavač licenci.')];
         }
         $server = $this->server();
         if (! $server) {
-            return [false, 'Licencni server nije podešen u ovom paketu.'];
+            return [false, __('Licencni server nije podešen u ovom paketu.')];
         }
         if (! str_starts_with($server, 'https://') && ! app()->environment('local', 'testing')) {
-            return [false, 'Licencni server mora koristiti HTTPS.'];
+            return [false, __('Licencni server mora koristiti HTTPS.')];
         }
         try {
             $res = $this->http()->post($server.'/api/license/'.$action, $this->body($key));
         } catch (\Throwable $e) {
-            $this->settings->set('license.last_error', 'Licencni server nije dostupan: '.Str::limit($e->getMessage(), 150), 'license');
+            $this->settings->set('license.last_error', sr_text('Licencni server nije dostupan: :e', ['e' => Str::limit($e->getMessage(), 150)]), 'license');
             $this->forget();
 
-            return [false, 'Licencni server nije dostupan. '.($storeKey ? 'Pokušajte ponovo kasnije.' : 'Sistem nastavlja da radi tokom offline perioda.')];
+            return [false, __('Licencni server nije dostupan. :storekey', ['storekey' => ($storeKey ? __('Pokušajte ponovo kasnije.') : __('Sistem nastavlja da radi tokom offline perioda.'))])];
         }
         $data = (array) $res->json();
-        $msg = (string) ($data['message'] ?? ('Odgovor servera: HTTP '.$res->status()));
+        $msg = (string) ($data['message'] ?? (__('Odgovor servera: HTTP :status', ['status' => $res->status()])));
         $token = $data['token'] ?? null;
         if ($token && $this->verify($token)) {
             $values = ['license.token' => $token, 'license.contacted_at' => now()->getTimestamp(), 'license.last_error' => null];
@@ -238,7 +239,7 @@ class LicenseClient
             }
             $this->settings->setMany($values, 'license');
         } elseif ($token) {
-            $msg = 'Odgovor licencnog servera nije potpisan ispravnim ključem – odbijen.';
+            $msg = __('Odgovor licencnog servera nije potpisan ispravnim ključem – odbijen.');
         } elseif (in_array($res->status(), [404, 422], true) && ! $storeKey) {
             // The licence no longer exists on the server.
             $this->settings->setMany(['license.token' => null, 'license.contacted_at' => now()->getTimestamp(), 'license.last_error' => $msg], 'license');

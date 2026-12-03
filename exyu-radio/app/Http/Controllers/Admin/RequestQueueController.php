@@ -39,7 +39,7 @@ class RequestQueueController extends Controller
         } catch (\RuntimeException $e) {
             return back()->with('error', $e->getMessage());
         }
-        Audit::log('request_queue_added', $item, 'Ručno dodato u red: '.$track->title);
+        Audit::log('request_queue_added', $item, sr_text('Ručno dodato u red: :title', ['title' => $track->title]));
 
         return back()->with('success', __('Pesma je dodata u red.'));
     }
@@ -71,7 +71,7 @@ class RequestQueueController extends Controller
                 $scheduler->updateRequest($item, 'played');
                 break;
         }
-        Audit::log('request_queue_'.$action, $item, 'Red za emitovanje #'.$item->id.': '.$action.' ('.$old.' → '.$item->status.')');
+        Audit::log('request_queue_'.$action, $item, sr_text('Red za emitovanje #:id: :action (:old → :status)', ['id' => $item->id, 'action' => $action, 'old' => $old, 'status' => $item->status]));
 
         return back()->with('success', __('Stavka reda je ažurirana.'));
     }

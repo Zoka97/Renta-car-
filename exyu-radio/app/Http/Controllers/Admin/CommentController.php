@@ -32,7 +32,7 @@ class CommentController extends Controller
         } else {
             $q->update(['status' => $data['action'] === 'approve' ? 'approved' : 'rejected', 'moderated_by' => $request->user()->id, 'moderated_at' => now()]);
         }
-        Audit::log('comments.'.$data['action'], null, $n.' komentara');
+        Audit::log('comments.'.$data['action'], null, sr_text(':n komentara', ['n' => $n]));
 
         return back()->with('success', match ($data['action']) { 'approve' => "Odobreno: $n.", 'reject' => "Odbijeno: $n.", default => "Obrisano: $n." });
     }

@@ -95,7 +95,7 @@ class CdnManager
             return [false, $msg];
         }
         $this->settings->setMany(['cdn.url' => rtrim($url, '/'), 'cdn.enabled' => true, 'cdn.healthy' => true, 'cdn.last_error' => null, 'cdn.verified_at' => now()->toDateTimeString()], 'cdn');
-        Audit::log('cdn_enabled', null, 'CDN uključen: '.$url);
+        Audit::log('cdn_enabled', null, sr_text('CDN uključen: :url', ['url' => $url]));
 
         return [true, $msg];
     }
@@ -103,7 +103,7 @@ class CdnManager
     public function disable(): void
     {
         $this->settings->setMany(['cdn.enabled' => false, 'cdn.healthy' => false], 'cdn');
-        Audit::log('cdn_disabled', null, 'CDN isključen');
+        Audit::log('cdn_disabled', null, sr_text('CDN isključen'));
     }
 
     /** Called by the monitor: automatic fallback to local files when the CDN check fails. */
@@ -118,7 +118,7 @@ class CdnManager
             }
         } elseif (setting('cdn.healthy')) {
             $this->settings->setMany(['cdn.healthy' => false, 'cdn.last_error' => $result['message']], 'cdn');
-            NotificationCenter::send('monitor_alert', 'CDN ne radi – sajt koristi lokalne fajlove', $result['message'], route('admin.performance'), 'cdn-fallback', 60);
+            NotificationCenter::send('monitor_alert', sr_text('CDN ne radi – sajt koristi lokalne fajlove'), $result['message'], route('admin.performance'), 'cdn-fallback', 60);
         }
     }
 }

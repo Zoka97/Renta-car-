@@ -225,7 +225,7 @@ TXT;
             $draft->topic?->update(['status' => 'used', 'article_id' => $article->id, 'used_at' => now()]);
         }
         $draft->forceFill(['reviewed_by' => $user->id, 'reviewed_at' => now()])->save();
-        Audit::log('ai_draft_approved', $draft, 'AI nacrt #'.$draft->id.' odobren'.($publish ? ' i objavljen' : ''));
+        Audit::log('ai_draft_approved', $draft, sr_text('AI nacrt #:id odobren:publish', ['id' => $draft->id, 'publish' => ($publish ? sr_text(' i objavljen') : '')]));
 
         return $draft;
     }
@@ -234,7 +234,7 @@ TXT;
     {
         $draft->forceFill(['status' => 'rejected', 'reviewed_by' => $user->id, 'reviewed_at' => now(), 'review_note' => $note ? Str::limit($note, 490) : null])->save();
         $draft->topic?->update(['status' => 'rejected']);
-        Audit::log('ai_draft_rejected', $draft, 'AI nacrt #'.$draft->id.' odbijen');
+        Audit::log('ai_draft_rejected', $draft, sr_text('AI nacrt #:id odbijen', ['id' => $draft->id]));
     }
 
     private function createArticle(AiDraft $draft, User $user, bool $publish): Article
@@ -292,7 +292,7 @@ TXT;
         }
         $fact = $this->publishFact($draft);
         $draft->forceFill(['status' => 'published', 'published_type' => $fact->getMorphClass(), 'published_id' => $fact->id, 'review_note' => 'Automatski objavljeno (unapred odobren tip sadržaja).'])->save();
-        Audit::log('ai_auto_published', $draft, 'AI zanimljivost #'.$draft->id.' automatski objavljena');
+        Audit::log('ai_auto_published', $draft, sr_text('AI zanimljivost #:id automatski objavljena', ['id' => $draft->id]));
     }
 
     // ------------------------------------------------------------------ verification

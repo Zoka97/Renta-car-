@@ -48,7 +48,7 @@ class SeoToolsController extends Controller
     {
         @set_time_limit(300);
         $n = $analyzer->auditAll();
-        Audit::log('seo_audit_run', null, "SEO analiza: $n stavki");
+        Audit::log('seo_audit_run', null, sr_text('SEO analiza: :n stavki', ['n' => $n]));
 
         return back()->with('success', __('SEO analiza je završena (:n stavki po jezicima).', ['n' => $n]));
     }
@@ -121,7 +121,7 @@ class SeoToolsController extends Controller
         }
         $media->save();
         SeoSuggestion::where('kind', 'alt')->where('subject_id', $media->id)->pending()->update(['status' => 'dismissed', 'decided_by' => $request->user()->id, 'decided_at' => now()]);
-        Audit::log('media_alt_updated', $media, 'ALT tekst (SEO)');
+        Audit::log('media_alt_updated', $media, sr_text('ALT tekst (SEO)'));
 
         return back()->with('success', __('ALT tekst je sačuvan.'));
     }
@@ -141,7 +141,7 @@ class SeoToolsController extends Controller
     public function makeReport(Request $request, SeoReportBuilder $builder)
     {
         $report = $builder->build(null, $request->user());
-        Audit::log('seo_report_created', $report, 'Ručno napravljen SEO izveštaj');
+        Audit::log('seo_report_created', $report, sr_text('Ručno napravljen SEO izveštaj'));
 
         return redirect()->route('admin.seo.reports.show', $report)->with('success', __('Izveštaj je napravljen iz trenutnih podataka.'));
     }
@@ -180,7 +180,7 @@ class SeoToolsController extends Controller
     {
         $data = $request->validate(['client_id' => 'required|string|max:200|regex:/^[\w.\-]+$/', 'client_secret' => [$gsc->configured() ? 'nullable' : 'required', 'string', 'max:200']]);
         $gsc->saveClient($data['client_id'], $data['client_secret'] ?? null);
-        Audit::log('gsc_client_saved', null, 'Search Console OAuth klijent sačuvan');
+        Audit::log('gsc_client_saved', null, sr_text('Search Console OAuth klijent sačuvan'));
 
         return back()->with('success', __('OAuth podaci su sačuvani. Sada kliknite „Poveži Google nalog“.'));
     }
@@ -208,7 +208,7 @@ class SeoToolsController extends Controller
         } catch (\Throwable $e) {
             return redirect()->route('admin.seo.gsc')->with('error', $e->getMessage());
         }
-        Audit::log('gsc_connected', null, 'Google Search Console povezan');
+        Audit::log('gsc_connected', null, sr_text('Google Search Console povezan'));
 
         return redirect()->route('admin.seo.gsc')->with('success', __('Google nalog je povezan. Izaberite svojstvo (sajt).'));
     }
@@ -218,7 +218,7 @@ class SeoToolsController extends Controller
         $site = (string) $request->validate(['property' => 'required|string|max:300'])['property'];
         abort_unless(collect($gsc->sites())->contains('siteUrl', $site), 422, __('Svojstvo nije dostupno ovom Google nalogu.'));
         $gsc->setProperty($site);
-        Audit::log('gsc_property', null, 'Search Console svojstvo: '.$site);
+        Audit::log('gsc_property', null, sr_text('Search Console svojstvo: :site', ['site' => $site]));
 
         return back()->with('success', __('Svojstvo je izabrano. Podaci se uvoze svake noći; možete pokrenuti i uvoz odmah.'));
     }
@@ -238,7 +238,7 @@ class SeoToolsController extends Controller
     public function gscDisconnect(SearchConsole $gsc)
     {
         $gsc->disconnect();
-        Audit::log('gsc_disconnected', null, 'Google Search Console odvezan (uvezeni podaci ostaju)');
+        Audit::log('gsc_disconnected', null, sr_text('Google Search Console odvezan (uvezeni podaci ostaju)'));
 
         return back()->with('success', __('Google nalog je odvezan. Već uvezeni podaci ostaju; možete ih obrisati ispod.'));
     }
@@ -246,7 +246,7 @@ class SeoToolsController extends Controller
     public function gscPurge()
     {
         \App\Models\SearchConsoleStat::query()->delete();
-        Audit::log('gsc_data_deleted', null, 'Obrisani uvezeni Search Console podaci');
+        Audit::log('gsc_data_deleted', null, sr_text('Obrisani uvezeni Search Console podaci'));
 
         return back()->with('success', __('Uvezeni Search Console podaci su obrisani.'));
     }

@@ -16,7 +16,7 @@
                 @unless ($tools['published'])<p class="mb-2 text-xs text-orange-300">{{ __('Sadržaj nije objavljen – ocena je informativna i ne ulazi u izveštaje.') }}</p>@endunless
                 <ul class="space-y-1 text-sm">
                     @forelse ($a['issues'] as $i)
-                        <li><span class="badge {{ ['error' => 'badge-red', 'warning' => 'badge-orange', 'info' => 'badge-gray'][$i['level']] }}">{{ $i['level'] === 'error' ? 'greška' : ($i['level'] === 'warning' ? 'upozorenje' : 'savet') }}</span> {{ $i['message'] }}</li>
+                        <li><span class="badge {{ ['error' => 'badge-red', 'warning' => 'badge-orange', 'info' => 'badge-gray'][$i['level']] }}">{{ __($i['level'] === 'error' ? __('greška') : ($i['level'] === 'warning' ? __('upozorenje') : __('savet'))) }}</span> {{ stored_text($i['message']) }}</li>
                     @empty
                         <li class="text-emerald-400">{{ __('Nema primedbi.') }}</li>
                     @endforelse
@@ -61,7 +61,7 @@
                         <div class="mt-3 flex gap-2"><button name="action" value="apply" class="a-btn a-btn-primary a-btn-sm">{{ __('Primeni predlog') }}</button><button name="action" value="dismiss" class="a-btn a-btn-ghost a-btn-sm">{{ __('Odbaci') }}</button></div>
                     </form>
                 @else
-                    <p class="mt-2 text-sm text-muted">{{ $tools['canRunAi'] ? __('Nema predloga na čekanju. AI predlog koristi AI kredite i ide na vaše odobrenje.') : 'AI SEO agent nije dostupan.' }}</p>
+                    <p class="mt-2 text-sm text-muted">{{ $tools['canRunAi'] ? __('Nema predloga na čekanju. AI predlog koristi AI kredite i ide na vaše odobrenje.') : __('AI SEO agent nije dostupan.') }}</p>
                 @endif
             </div>
         @endif

@@ -32,6 +32,7 @@
     </script>
     @vite(['resources/css/admin.css', 'resources/js/admin.js'])
     @livewireStyles
+    <script>window.exyuAdminT = @js(collect(['Dužina SEO naslova: :n (preporuka 30–65)', 'Dužina meta opisa: :n (preporuka 70–160)', 'Ključna reč u naslovu', 'Ključna reč u meta opisu', 'Ključna reč u URL-u', 'Ključna reč na početku teksta', 'Fokus ključna reč nije zadata', 'Dužina teksta: :n reči (preporuka 300+)', 'Opis nije zadat – biće korišćen početak teksta.'])->mapWithKeys(fn ($k) => [$k => __($k)]));</script>
 </head>
 <body class="h-full" x-data="{ side: false }" @keydown.window.prevent.ctrl.k="$dispatch('open-search')" @keydown.window.prevent.meta.k="$dispatch('open-search')">
 <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[100] focus:rounded focus:bg-accent focus:px-3 focus:py-2 focus:text-on-accent">{{ __('Preskoči na sadržaj') }}</a>
@@ -90,7 +91,7 @@
 
                 @include('admin.partials.quick-actions-menu')
 
-                <button type="button" class="a-icon-btn" x-data @click="$store.adminPrefs.toggleTheme()" :aria-label="document.documentElement.classList.contains('a-light') ? 'Tamni režim' : 'Svetli režim'" title="{{ __('Svetli / tamni režim') }}">
+                <button type="button" class="a-icon-btn" x-data @click="$store.adminPrefs.toggleTheme()" :aria-label="document.documentElement.classList.contains('a-light') ? @js(__('Tamni režim')) : @js(__('Svetli režim'))" title="{{ __('Svetli / tamni režim') }}">
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
                 </button>
 

@@ -45,7 +45,7 @@ class NewsletterSender
         $subs = $c->audience()->where('id', '>', $c->last_subscriber_id)->orderBy('id')->limit($size)->get();
         if ($subs->isEmpty()) {
             $c->forceFill(['status' => 'sent', 'sent_at' => now()])->save();
-            NotificationCenter::send('newsletter_done', 'Newsletter je poslat', '„'.$c->subject.'“: poslato '.$c->sent_count.', neuspešno '.$c->failed_count.'.', route('admin.newsletter.show', $c), 'nl-'.$c->id, 1);
+            NotificationCenter::send('newsletter_done', sr_text('Newsletter je poslat'), sr_text('„:subject“: poslato :sent_count, neuspešno :failed_count.', ['subject' => $c->subject, 'sent_count' => $c->sent_count, 'failed_count' => $c->failed_count]), route('admin.newsletter.show', $c), 'nl-'.$c->id, 1);
 
             return 0;
         }
@@ -65,7 +65,7 @@ class NewsletterSender
                     $c->last_subscriber_id = $s->id;
                     $c->status = 'failed';
                     $c->save();
-                    NotificationCenter::send('newsletter_done', 'Slanje newslettera je prekinuto', '„'.$c->subject.'“: '.$c->last_error, route('admin.newsletter.show', $c), 'nl-fail-'.$c->id, 60);
+                    NotificationCenter::send('newsletter_done', sr_text('Slanje newslettera je prekinuto'), '„'.$c->subject.'“: '.$c->last_error, route('admin.newsletter.show', $c), 'nl-fail-'.$c->id, 60);
 
                     return $sent;
                 }

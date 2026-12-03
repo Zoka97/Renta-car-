@@ -59,12 +59,12 @@
     <div class="mt-5 grid gap-5 lg:grid-cols-2">
         <div class="a-card p-5">
             <h2 class="mb-3 font-display text-xl text-cream">{{ __('Najčešće SEO primedbe') }}</h2>
-            <table class="a-table text-sm"><tbody>@forelse ($d['audits']['issues'] as $i)<tr><td><span class="badge {{ ['error' => 'badge-red', 'warning' => 'badge-orange', 'info' => 'badge-gray'][$i['level']] }}">{{ $i['level'] === 'error' ? 'greška' : ($i['level'] === 'warning' ? 'upozorenje' : 'savet') }}</span></td><td>{{ $i['message'] }}</td><td class="text-right">{{ $i['count'] }}</td></tr>@empty<tr><td class="text-muted">{{ __('Nema primedbi.') }}</td></tr>@endforelse</tbody></table>
+            <table class="a-table text-sm"><tbody>@forelse ($d['audits']['issues'] as $i)<tr><td><span class="badge {{ ['error' => 'badge-red', 'warning' => 'badge-orange', 'info' => 'badge-gray'][$i['level']] }}">{{ __($i['level'] === 'error' ? __('greška') : ($i['level'] === 'warning' ? __('upozorenje') : __('savet'))) }}</span></td><td>{{ stored_text($i['message']) }}</td><td class="text-right">{{ $i['count'] }}</td></tr>@empty<tr><td class="text-muted">{{ __('Nema primedbi.') }}</td></tr>@endforelse</tbody></table>
         </div>
         <div class="a-card p-5">
             <h2 class="mb-3 font-display text-xl text-cream">{{ __('Najslabije ocenjeno') }}</h2>
             <table class="a-table text-sm"><tbody>@forelse ($d['audits']['worst'] as $w)<tr><td><span class="badge {{ $w['score'] < 50 ? 'badge-red' : ($w['score'] < 80 ? 'badge-orange' : 'badge-green') }}">{{ $w['score'] }}</span></td>
-                <td><a class="hover:text-accent" href="{{ route('admin.seo.edit', [$w['type'], $w['id']]) }}?locale={{ $w['locale'] }}">{{ $w['title'] }}</a> <span class="text-xs uppercase text-muted">{{ $w['locale'] }}</span><br><span class="text-xs text-muted">{{ implode(' · ', $w['issues']) }}</span></td></tr>@empty<tr><td class="text-muted">{{ __('Analiza još nije rađena.') }}</td></tr>@endforelse</tbody></table>
+                <td><a class="hover:text-accent" href="{{ route('admin.seo.edit', [$w['type'], $w['id']]) }}?locale={{ $w['locale'] }}">{{ $w['title'] }}</a> <span class="text-xs uppercase text-muted">{{ $w['locale'] }}</span><br><span class="text-xs text-muted">{{ implode(' · ', array_map(fn ($x) => stored_text($x), $w['issues'])) }}</span></td></tr>@empty<tr><td class="text-muted">{{ __('Analiza još nije rađena.') }}</td></tr>@endforelse</tbody></table>
         </div>
         <div class="a-card p-5">
             <h2 class="mb-3 font-display text-xl text-cream">{{ __('Neispravni linkovi') }}</h2>

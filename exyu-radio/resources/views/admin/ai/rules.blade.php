@@ -13,16 +13,16 @@
         @foreach ($agents as $a)
             <section class="a-card a-card-pad">
                 <div class="flex items-start gap-2">
-                    <h2 class="flex-1 font-semibold text-cream">{{ $a->name }}</h2>
+                    <h2 class="flex-1 font-semibold text-cream">{{ stored_text($a->name) }}</h2>
                     <span class="badge {{ $a->killed_at ? 'badge-red' : ($a->is_enabled ? 'badge-green' : '') }}">{{ $a->killed_at ? __('Zaustavljen') : ($a->is_enabled ? __('Uključen') : __('Isključen')) }}</span>
                 </div>
                 <dl class="mt-3 grid grid-cols-[10rem_1fr] gap-y-1 text-sm">
-                    <dt class="text-muted">{{ __('Režim') }}</dt><dd>{{ \App\Models\AiAgent::MODES[$a->mode] ?? $a->mode }}</dd>
+                    <dt class="text-muted">{{ __('Režim') }}</dt><dd>{{ __(\App\Models\AiAgent::MODES[$a->mode] ?? $a->mode) }}</dd>
                     <dt class="text-muted">{{ __('Model') }}</dt><dd>{{ $a->model ? config('exyu_ai.models.'.$a->model.'.label', $a->model) : 'podrazumevani' }}</dd>
                     <dt class="text-muted">{{ __('Dnevni limit') }}</dt><dd>{{ $a->daily_request_limit }} {{ __('zahteva') }}</dd>
                     <dt class="text-muted">{{ __('Mesečni budžet') }}</dt><dd>${{ number_format($a->monthly_budget_usd, 2) }}</dd>
                     @foreach ((array) $a->config as $k => $v)
-                        <dt class="truncate text-muted" title="{{ $k }}">{{ $k }}</dt><dd class="break-words">{{ is_bool($v) ? ($v ? 'da' : 'ne') : (is_array($v) ? (implode(', ', $v) ?: '—') : $v) }}</dd>
+                        <dt class="truncate text-muted" title="{{ $k }}">{{ $k }}</dt><dd class="break-words">{{ is_bool($v) ? ($v ? __('da') : __('ne')) : (is_array($v) ? (implode(', ', $v) ?: '—') : $v) }}</dd>
                     @endforeach
                 </dl>
                 @if (auth()->user()->hasPermission('ai.manage'))<a href="{{ route('admin.ai.agents.edit', $a) }}" class="a-btn a-btn-ghost a-btn-sm mt-4">{{ __('Izmeni pravila agenta') }}</a>@endif

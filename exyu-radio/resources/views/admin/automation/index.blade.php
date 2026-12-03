@@ -20,7 +20,7 @@
                     <button class="a-btn a-btn-primary">{{ __('Generiši') }}</button>
                     <label class="flex items-center gap-2 text-sm sm:col-span-4"><input type="checkbox" name="replace" value="1" x-model="replace" class="h-4 w-4 accent-[var(--a-accent)]"> {{ __('Zameni postojeći generisani raspored u tom periodu') }}</label>
                 </form>
-                <p class="mt-2 text-xs text-muted">{{ __('Automatsko generisanje za sledeći dan (22:40):') }} <strong>{{ $auto ? 'uključeno' : 'isključeno' }}</strong> {{ __('– Podešavanja › Radio automation i analitika.') }}</p>
+                <p class="mt-2 text-xs text-muted">{{ __('Automatsko generisanje za sledeći dan (22:40):') }} <strong>{{ $auto ? __('uključeno') : __('isključeno') }}</strong> {{ __('– Podešavanja › Radio automation i analitika.') }}</p>
             @endif
             <h3 class="stat-label mt-6">{{ __('Pravila ponavljanja') }}</h3>
             <p class="mt-2 text-sm">{{ __('Ista pesma najranije posle') }} <strong>{{ $separation['track'] }} {{ __('min') }}</strong>{{ __(', isti izvođač posle') }} <strong>{{ $separation['artist'] }} {{ __('min') }}</strong>{{ __(', isti album posle') }} <strong>{{ $separation['album'] }} {{ __('min') }}</strong>.
@@ -37,7 +37,7 @@
             @else
                 <p class="mt-3 text-sm text-muted">{{ __('Nema generisanog rasporeda ni rezervne plejliste.') }}</p>
             @endif
-            <p class="mt-3 text-xs text-muted">{{ __('Izvor „sledeće pesme“ u Streaming podešavanjima:') }} <strong>{{ \App\Models\StreamSetting::NEXT_SOURCES[$stream->next_track_source] ?? $stream->next_track_source }}</strong>.
+            <p class="mt-3 text-xs text-muted">{{ __('Izvor „sledeće pesme“ u Streaming podešavanjima:') }} <strong>{{ __(\App\Models\StreamSetting::NEXT_SOURCES[$stream->next_track_source] ?? $stream->next_track_source) }}</strong>.
                 @if ($stream->next_track_source !== 'schedule') {{ __('Da bi sajt prikazivao sledeću pesmu iz generisanog rasporeda, izaberite „Generisani raspored“ u') }} <a class="text-accent" href="{{ route('admin.stream.edit') }}">{{ __('Streaming podešavanjima') }}</a>. @endif
                 {{ __('Softver za emitovanje može čitati raspored preko') }} <code>GET /api/v1/automation/schedule</code>.</p>
             <h3 class="stat-label mt-5">{{ __('Rezervne plejliste') }}</h3>

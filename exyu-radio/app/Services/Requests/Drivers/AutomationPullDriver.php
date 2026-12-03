@@ -25,14 +25,14 @@ class AutomationPullDriver implements RequestDriver
     public function health(): array
     {
         if (! StreamSetting::current()->automation_token_hash) {
-            return ['state' => 'not_connected', 'message' => 'Automation token nije generisan (Streaming podešavanja).'];
+            return ['state' => 'not_connected', 'message' => __('Automation token nije generisan (Streaming podešavanja).')];
         }
         $last = cache('exyu:automation_last_pull');
         if (! $last || \Illuminate\Support\Carbon::parse($last)->diffInMinutes(now(), true) > 10) {
-            return ['state' => 'waiting', 'message' => 'Čeka se da automation softver preuzme red'.($last ? ' (poslednje preuzimanje: '.\Illuminate\Support\Carbon::parse($last)->format('d.m.Y H:i').')' : ' – još nije se povezao').'.'];
+            return ['state' => 'waiting', 'message' => __('Čeka se da automation softver preuzme red:last.', ['last' => ($last ? __(' (poslednje preuzimanje: :last)', ['last' => \Illuminate\Support\Carbon::parse($last)->format('d.m.Y H:i')]) : __(' – još nije se povezao'))])];
         }
 
-        return ['state' => 'connected', 'message' => 'Automation softver redovno preuzima red.'];
+        return ['state' => 'connected', 'message' => __('Automation softver redovno preuzima red.')];
     }
 
     public function submit(RequestQueueItem $item): array

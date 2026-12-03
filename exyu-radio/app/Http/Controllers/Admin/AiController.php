@@ -69,7 +69,7 @@ class AiController extends Controller
         } elseif (filled($data['api_key'] ?? null)) {
             $settings->set('ai.api_key', Crypt::encryptString(trim($data['api_key'])), 'ai');
         }
-        Audit::log('ai_settings_updated', null, 'AI podešavanja: '.($request->boolean('enabled') ? 'uključeno' : 'isključeno').', model '.$data['default_model'].(filled($data['api_key'] ?? null) ? ', novi API ključ' : ''));
+        Audit::log('ai_settings_updated', null, sr_text('AI podešavanja: :request, model :default_model:data', ['request' => ($request->boolean('enabled') ? sr_text('uključeno') : sr_text('isključeno')), 'default_model' => $data['default_model'], 'data' => (filled($data['api_key'] ?? null) ? sr_text(', novi API ključ') : '')]));
 
         return back()->with('success', __('AI podešavanja su sačuvana.'));
     }
@@ -141,7 +141,7 @@ class AiController extends Controller
             'daily_request_limit' => (int) $request->input('daily_request_limit'), 'monthly_budget_usd' => (float) $request->input('monthly_budget_usd'),
             'config' => $cfg, 'notifications' => $notif,
         ])->save();
-        Audit::log('ai_agent_updated', $agent, 'Agent '.$agent->key.': režim '.$agent->mode, $old, $agent->only(array_keys($old)));
+        Audit::log('ai_agent_updated', $agent, sr_text('Agent :key: režim :mode', ['key' => $agent->key, 'mode' => $agent->mode]), $old, $agent->only(array_keys($old)));
 
         return back()->with('success', __('Podešavanja agenta su sačuvana.'));
     }
@@ -150,7 +150,7 @@ class AiController extends Controller
     {
         $on = $request->boolean('enabled');
         $agent->forceFill(['is_enabled' => $on, 'killed_at' => $on ? null : $agent->killed_at, 'killed_by' => $on ? null : $agent->killed_by])->save();
-        Audit::log($on ? 'ai_agent_enabled' : 'ai_agent_disabled', $agent, 'Agent '.$agent->key.($on ? ' uključen' : ' isključen'));
+        Audit::log($on ? 'ai_agent_enabled' : 'ai_agent_disabled', $agent, sr_text('Agent :key:on', ['key' => $agent->key, 'on' => ($on ? sr_text(' uključen') : sr_text(' isključen'))]));
 
         return back()->with('success', __('Agent je :on.', ['on' => ($on ? __('uključen') : __('isključen'))]));
     }
@@ -159,10 +159,10 @@ class AiController extends Controller
     public function kill(Request $request, AiAgent $agent)
     {
         $agent->forceFill(['is_enabled' => false, 'killed_at' => now(), 'killed_by' => $request->user()->id])->save();
-        Audit::log('ai_agent_killed', $agent, 'KILL SWITCH: agent '.$agent->key.' zaustavljen');
+        Audit::log('ai_agent_killed', $agent, sr_text('KILL SWITCH: agent :key zaustavljen', ['key' => $agent->key]));
         \App\Support\SecurityLogger::log('ai_agent_killed', 'warning', $request->user()->id, meta: ['agent' => $agent->key]);
 
-        return back()->with('warning', __('Agent „:name“ je odmah zaustavljen.', ['name' => $agent->name]));
+        return back()->with('warning', __('Agent „:name“ je odmah zaustavljen.', ['name' => stored_text($agent->name)]));
     }
 
     /** AI Costs & Usage – from the logged runs only (ai_runs). */

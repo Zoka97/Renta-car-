@@ -12,7 +12,7 @@
             <input type="search" name="q" value="{{ request('q') }}" placeholder="{{ __('Adresa…') }}" class="a-input max-w-xs">
         </form>
     </div>
-    <p class="mb-3 text-xs text-muted">{{ __('Poslednja provera: :lastcheck · cron svake noći u 03:45 proverava do 150 linkova (ispravni se ponovo proveravaju posle 7 dana).', ['lastcheck' => $lastCheck ? \Illuminate\Support\Carbon::parse($lastCheck)->format('d.m.Y H:i') : 'nikad']) }}</p>
+    <p class="mb-3 text-xs text-muted">{{ __('Poslednja provera: :lastcheck · cron svake noći u 03:45 proverava do 150 linkova (ispravni se ponovo proveravaju posle 7 dana).', ['lastcheck' => $lastCheck ? \Illuminate\Support\Carbon::parse($lastCheck)->format('d.m.Y H:i') : __('nikad')]) }}</p>
     <div class="a-card overflow-x-auto">
         <table class="a-table">
             <thead><tr><th>{{ __('Status') }}</th><th>{{ __('Adresa') }}</th><th>{{ __('Gde se nalazi') }}</th><th>{{ __('Provereno') }}</th><th></th></tr></thead>

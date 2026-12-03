@@ -64,7 +64,7 @@ class AiAgent extends Model
                 ],
             ],
             self::SEO => [
-                'name' => 'AI SEO & Website Manager',
+                'name' => 'AI SEO i menadžer sajta',
                 'config' => [
                     'frequency' => 'off',          // off, weekly (Monday morning, with the weekly SEO report)
                     'weekly_summary' => true,      // AI summary and priorities in the weekly report

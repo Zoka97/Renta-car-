@@ -9,8 +9,8 @@
             @elseif (! $agent->is_enabled)<span class="badge badge-gray">{{ __('Isključen') }}</span>
             @elseif ($blocked)<span class="badge badge-orange">{{ __('Ne radi') }}</span>
             @else<span class="badge badge-green">{{ __('Aktivan') }}</span>@endif
-            <span class="text-sm">{{ \App\Models\AiAgent::MODES[$agent->mode] ?? $agent->mode }}</span>
-            <span class="text-xs text-muted">{{ __('Ovog meseca: $:monthcost / $:agent · automatski rad:', ['monthcost' => number_format($monthCost, 2), 'agent' => number_format((float) $agent->monthly_budget_usd, 2)]) }} {{ $agent->cfg('frequency') === 'weekly' ? __('nedeljno (ponedeljkom, uz izveštaj)') : 'isključen' }}</span>
+            <span class="text-sm">{{ __(\App\Models\AiAgent::MODES[$agent->mode] ?? $agent->mode) }}</span>
+            <span class="text-xs text-muted">{{ __('Ovog meseca: $:monthcost / $:agent · automatski rad:', ['monthcost' => number_format($monthCost, 2), 'agent' => number_format((float) $agent->monthly_budget_usd, 2)]) }} {{ $agent->cfg('frequency') === 'weekly' ? __('nedeljno (ponedeljkom, uz izveštaj)') : __('isključen') }}</span>
             <div class="ml-auto flex flex-wrap gap-2">
                 @if (! $agent->killed_at)<form method="POST" action="{{ route('admin.ai.agents.kill', $agent) }}" onsubmit="return confirm(@js(__('Odmah zaustaviti agenta?')))">@csrf<button class="a-btn a-btn-danger a-btn-sm">{{ __('■ Kill switch') }}</button></form>@endif
                 @can('ai.manage')<a href="{{ route('admin.ai.agents.edit', $agent) }}" class="a-btn a-btn-ghost a-btn-sm">{{ __('Pravila, režim i limiti') }}</a>

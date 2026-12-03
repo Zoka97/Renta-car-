@@ -228,3 +228,11 @@ if (! function_exists('in_source_locale')) {
         }
     }
 }
+
+if (! function_exists('sr_text')) {
+    /** A text that is saved to the database: always in Serbian (the source language), translated on display with stored_text(). */
+    function sr_text(string $key, array $replace = []): string
+    {
+        return __($key, $replace, 'sr');
+    }
+}

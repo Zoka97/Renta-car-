@@ -1,6 +1,6 @@
 <x-admin.layout :title="__('Pravila obaveštenja')" :subtitle="__('Za svaki događaj: da li se šalje, prioritet, način dostave i ko ga prima. Bez izabranih uloga obaveštenje dobijaju svi aktivni korisnici koji imaju odgovarajuću dozvolu.')">
     @unless ($mailReady)
-        <p class="mb-4 rounded-xl border border-line bg-panel p-3 text-sm text-muted"><span class="badge badge-gold">{{ __('Email: Not Connected') }}</span> {{ __('Slanje email-a nije podešeno (Podešavanja → Email). Do tada se obaveštenja isporučuju samo u administraciji.') }}</p>
+        <p class="mb-4 rounded-xl border border-line bg-panel p-3 text-sm text-muted"><span class="badge badge-gold">{{ __('Email: nije povezan') }}</span> {{ __('Slanje email-a nije podešeno (Podešavanja → Email). Do tada se obaveštenja isporučuju samo u administraciji.') }}</p>
     @endunless
     <form method="POST" action="{{ route('admin.notifications.rules.save') }}" class="space-y-3">
         @csrf @method('PUT')

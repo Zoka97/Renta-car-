@@ -11,8 +11,8 @@
             <span class="text-muted">{{ $h['message'] }}</span>
         </div>
         <p class="mt-2 text-xs text-muted">
-            {{ __('Poslednja provera: :stream', ['stream' => $stream->request_driver_checked_at?->format('d.m.Y H:i') ?? 'nikad']) }}
-            @if ($stream->request_driver === 'automation_pull') {{ __('· Poslednje preuzimanje od automation softvera:') }} {{ $lastPull ? \Illuminate\Support\Carbon::parse($lastPull)->format('d.m.Y H:i:s') : 'nikad' }}@endif
+            {{ __('Poslednja provera: :stream', ['stream' => $stream->request_driver_checked_at?->format('d.m.Y H:i') ?? __('nikad')]) }}
+            @if ($stream->request_driver === 'automation_pull') {{ __('· Poslednje preuzimanje od automation softvera:') }} {{ $lastPull ? \Illuminate\Support\Carbon::parse($lastPull)->format('d.m.Y H:i:s') : __('nikad') }}@endif
             {{ __('· Slanje je :withinhours.', ['withinhours' => $withinHours ? 'u dozvoljenom terminu' : 'van dozvoljenog termina (pauzirano)']) }}
         </p>
         <p class="mt-2 text-xs text-muted">{{ __('Pesme u red stavlja moderator ili AI agent (samo iz baze i samo sa odobrenim pravima). Slanje streaming sistemu radi isključivo raspoređivač, preko autentifikovanog API-ja. Način povezivanja se podešava u') }}

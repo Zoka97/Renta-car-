@@ -51,7 +51,7 @@ class AiContentController extends Controller
             }
         }
         $draft->forceFill(['content' => $content])->save();
-        Audit::log('ai_draft_edited', $draft, 'AI nacrt #'.$draft->id.' izmenjen');
+        Audit::log('ai_draft_edited', $draft, sr_text('AI nacrt #:id izmenjen', ['id' => $draft->id]));
 
         return back()->with('success', __('Izmene nacrta su sačuvane.'));
     }
@@ -98,7 +98,7 @@ class AiContentController extends Controller
             return back()->withInput()->with('error', __('Ova tema (ili vrlo slična) već postoji u registru tema.'));
         }
         $topic = AiTopic::create($data + ['topic_key' => AiTopic::keyFor($data['title']), 'origin' => 'manual', 'status' => 'suggested']);
-        Audit::log('ai_topic_created', $topic, 'Ručno dodata tema: '.$topic->title);
+        Audit::log('ai_topic_created', $topic, sr_text('Ručno dodata tema: :title', ['title' => $topic->title]));
 
         return back()->with('success', __('Tema je dodata u registar.'));
     }
@@ -106,7 +106,7 @@ class AiContentController extends Controller
     public function rejectTopic(AiTopic $topic)
     {
         $topic->update(['status' => 'rejected']);
-        Audit::log('ai_topic_rejected', $topic, 'Tema odbačena: '.$topic->title);
+        Audit::log('ai_topic_rejected', $topic, sr_text('Tema odbačena: :title', ['title' => $topic->title]));
 
         return back()->with('success', __('Tema je odbačena (ostaje u registru da se ne bi ponavljala).'));
     }
@@ -125,7 +125,7 @@ class AiContentController extends Controller
             abort_if(in_array($topic->status, ['in_progress', 'rejected', 'used'], true), 422, __('Tema nije dostupna za pisanje.'));
             $topic->update(['status' => 'in_progress']);
         }
-        Audit::log('ai_task_started', $agent, 'Ručno pokrenut zadatak istoričara: '.$data['task']);
+        Audit::log('ai_task_started', $agent, sr_text('Ručno pokrenut zadatak istoričara: :task', ['task' => $data['task']]));
         dispatch(function () use ($data, $user) {
             @set_time_limit(600);
             $h = app(HistorianAgent::class);

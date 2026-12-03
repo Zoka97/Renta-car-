@@ -14,7 +14,7 @@
 
     <div class="a-card">
         <div class="flex flex-wrap items-center gap-2 border-b border-line p-3">
-            <input type="search" wire:model.live.debounce.400ms="q" placeholder="{{ __('Pretraga: ime, grad, tekst:type…', ['type' => $type === 'requests' ? ', izvođač, pesma' : '']) }}" class="a-input max-w-sm">
+            <input type="search" wire:model.live.debounce.400ms="q" placeholder="{{ __('Pretraga: ime, grad, tekst:type…', ['type' => $type === 'requests' ? __(', izvođač, pesma') : '']) }}" class="a-input max-w-sm">
             <select wire:model.live="flagged" class="a-input max-w-48"><option value="">{{ __('Sve poruke') }}</option><option value="1">{{ __('Samo označene (filter)') }}</option></select>
             @if ($type === 'requests')<select wire:model.live="fulfilled" class="a-input max-w-48"><option value="">{{ __('Ispunjene i neispunjene') }}</option><option value="0">{{ __('Neispunjene') }}</option><option value="1">{{ __('Ispunjene') }}</option></select>@endif
             <span wire:loading class="text-xs text-accent">{{ __('Učitavanje…') }}</span>

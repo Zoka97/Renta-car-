@@ -137,7 +137,7 @@ class MonitoringStagingTest extends TestCase
         $this->get(route('admin.monitoring'))->assertOk()->assertSee('Cron (planer zadataka)')->assertSee(url('/up'));
         $this->post(route('admin.monitoring.run'))->assertRedirect();
         $this->assertGreaterThan(0, MonitorCheck::count());
-        $this->get(route('admin.monitoring'))->assertOk()->assertSee('Not Connected');
+        $this->get(route('admin.monitoring'))->assertOk()->assertSee('Nije povezan');
         $this->get(route('admin.performance'))->assertOk()->assertSee('Keš konfiguracije');
         \Illuminate\Support\Facades\Cache::forever('exyu:schedule_last_run', now()->toIso8601String());
         $this->post(route('admin.performance.clear'))->assertSessionHas('success');

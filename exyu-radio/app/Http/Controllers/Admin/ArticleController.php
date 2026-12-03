@@ -251,7 +251,7 @@ class ArticleController extends Controller implements HasMiddleware
             $done++;
         }
         \Illuminate\Support\Facades\Cache::forget('exyu.sitemap');
-        \App\Support\Audit::log('articles_bulk_'.$data['action'], null, 'Masovna radnja nad člancima: '.$data['action'].' ('.$done.')');
+        \App\Support\Audit::log('articles_bulk_'.$data['action'], null, sr_text('Masovna radnja nad člancima: :action (:done)', ['action' => $data['action'], 'done' => $done]));
 
         return back()->with($skipped ? 'warning' : 'success', "Izvršeno: $done".($skipped ? ", preskočeno: $skipped (nema dozvole ili članak još nije odobren)." : '.'));
     }

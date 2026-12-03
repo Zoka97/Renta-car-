@@ -367,6 +367,6 @@ TXT;
             $subject->moderate($action === 'approve' ? 'approved' : ($action === 'restore' ? (string) $d->previous_status : 'rejected'), $user, 'Ručno: poništena AI odluka', 'override');
         }
         $d->forceFill(['override_decision' => $action, 'overridden_by' => $user->id, 'overridden_at' => now(), 'override_note' => $note ? Str::limit($note, 490, '') : null])->save();
-        Audit::log('ai_decision_overridden', $d, 'AI odluka #'.$d->id.' poništena: '.$action);
+        Audit::log('ai_decision_overridden', $d, sr_text('AI odluka #:id poništena: :action', ['id' => $d->id, 'action' => $action]));
     }
 }

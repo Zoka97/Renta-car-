@@ -60,7 +60,7 @@ class CommunityController extends Controller
         $c = Comment::create(['commentable_type' => $article->getMorphClass(), 'commentable_id' => $article->id, 'listener_id' => $l->id, 'parent_id' => $parent?->id,
             'body' => $body, 'status' => $status, 'is_flagged' => (bool) $bad, 'flag_reason' => $bad ? 'Neprikladna reč: '.$bad : null, 'ip_hash' => ip_hash(null, 'comment')]);
         if ($status === 'pending') {
-            NotificationCenter::send('comment_new', 'Novi komentar čeka odobrenje', $l->name.': '.mb_substr($body, 0, 120), route('admin.comments.index'), 'comment-new', 10);
+            NotificationCenter::send('comment_new', sr_text('Novi komentar čeka odobrenje'), $l->name.': '.mb_substr($body, 0, 120), route('admin.comments.index'), 'comment-new', 10);
         }
 
         return redirect($article->url().'#comments')->with('success', $status === 'approved' ? __('Komentar je objavljen.') : __('Hvala! Komentar će biti objavljen nakon pregleda.'));

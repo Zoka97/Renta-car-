@@ -8,7 +8,7 @@
             <ul class="mt-3 divide-y divide-[var(--a-line)]">
                 @forelse ($recent as $p)
                     <li class="flex flex-wrap items-center gap-3 py-2 text-sm">
-                        <span class="min-w-0 flex-1"><span class="block truncate text-cream">{{ $p->t('title') ?: '(bez naslova)' }}</span><span class="text-[11px] text-muted">{{ count($p->blocks[config('exyu.default_locale')] ?? []) }} {{ __('blokova · izmenjeno') }} {{ $p->updated_at?->diffForHumans() }}</span></span>
+                        <span class="min-w-0 flex-1"><span class="block truncate text-cream">{{ $p->t('title') ?: __('(bez naslova)') }}</span><span class="text-[11px] text-muted">{{ count($p->blocks[config('exyu.default_locale')] ?? []) }} {{ __('blokova · izmenjeno') }} {{ $p->updated_at?->diffForHumans() }}</span></span>
                         <span class="badge {{ $p->status === 'published' ? 'badge-green' : '' }}">{{ config('exyu.content_statuses')[$p->status] ?? $p->status }}</span>
                         <a href="{{ route('admin.pages.edit', $p) }}" class="a-btn a-btn-ghost a-btn-sm">{{ __('Otvori u builder-u') }}</a>
                     </li>

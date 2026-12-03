@@ -47,7 +47,7 @@ class PlaceController extends CrudController
     protected function column(Model $item, string $key): mixed
     {
         if ($key === 'coords') {
-            return $item->hasCoordinates() ? e(round($item->lat, 4).', '.round($item->lng, 4)) : '<span class="badge badge-gray">nema</span>';
+            return $item->hasCoordinates() ? e(round($item->lat, 4).', '.round($item->lng, 4)) : '<span class="badge badge-gray">'.e(__('nema')).'</span>';
         }
 
         return parent::column($item, $key);

@@ -93,7 +93,7 @@
                 <h2 class="mb-2 font-display text-lg text-cream">{{ __('Provera tvrdnji') }}</h2>
                 <ul class="space-y-2 text-xs">
                     @forelse ($draft->claims ?? [] as $c)
-                        <li><span class="{{ $c['verified'] ? 'text-green-400' : 'text-red-400' }}">{{ $c['verified'] ? __('✔ potvrđeno') : '✘ bez izvora' }}</span> {{ $c['text'] }}
+                        <li><span class="{{ $c['verified'] ? 'text-green-400' : 'text-red-400' }}">{{ $c['verified'] ? __('✔ potvrđeno') : __('✘ bez izvora') }}</span> {{ $c['text'] }}
                             @foreach ($c['sources'] ?? [] as $u)<br><span class="break-all text-muted">↳ {{ $u }}</span>@endforeach</li>
                     @empty
                         <li class="text-muted">{{ __('Nema navedenih tvrdnji.') }}</li>

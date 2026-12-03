@@ -12,7 +12,7 @@
                 <div class="grid gap-2 sm:grid-cols-2">
                     @foreach ($roles as $r)
                         <label class="flex items-start gap-2 rounded-lg border border-line p-3 text-sm"><input type="checkbox" name="roles[]" value="{{ $r->id }}" @checked(in_array($r->id, old('roles', $user->exists ? $user->roles->pluck('id')->all() : [])))>
-                            <span><span class="font-semibold text-cream">{{ __((string) ($r->label)) }}</span> @if ($r->requires_2fa)<span class="badge badge-orange">{{ __('2FA') }}</span>@endif<br><span class="text-xs text-muted">{{ $r->description }}</span></span></label>
+                            <span><span class="font-semibold text-cream">{{ __((string) ($r->label)) }}</span> @if ($r->requires_2fa)<span class="badge badge-orange">{{ __('2FA') }}</span>@endif<br><span class="text-xs text-muted">{{ stored_text($r->description) }}</span></span></label>
                     @endforeach
                 </div>
             </div>
@@ -25,7 +25,7 @@
                 <div class="a-card p-5 text-sm">
                     <p class="a-label">{{ __('Bezbednost') }}</p>
                     <p>{{ __('2FA:') }} {{ $user->hasTwoFactorEnabled() ? __('uključen od ').$user->two_factor_confirmed_at->format('d.m.Y') : __('nije uključen') }}</p>
-                    <p class="text-xs text-muted">{{ __('Poslednja prijava:') }} {{ $user->last_login_at?->format('d.m.Y H:i') ?? 'nikad' }}</p>
+                    <p class="text-xs text-muted">{{ __('Poslednja prijava:') }} {{ $user->last_login_at?->format('d.m.Y H:i') ?? __('nikad') }}</p>
                     @if ($user->hasTwoFactorEnabled() && ! $user->is_owner)
                         <form method="POST" action="{{ route('admin.users.reset-2fa', $user) }}" class="mt-3" onsubmit="return confirm(@js(__('Resetovati 2FA (npr. izgubljen telefon)?')))">@csrf<button class="a-btn a-btn-ghost a-btn-sm">{{ __('Resetuj 2FA') }}</button></form>
                     @endif

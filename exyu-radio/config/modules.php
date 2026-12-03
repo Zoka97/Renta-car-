@@ -16,7 +16,7 @@
 
 return [
     'cms' => [
-        'name' => 'Advanced CMS', 'group' => 'content', 'core' => true, 'status' => 'ready',
+        'name' => 'Napredni CMS', 'group' => 'content', 'core' => true, 'status' => 'ready',
         'description' => 'Stranice sa page builder-om, sekcije početne, meniji, media library, galerije, prilagođena polja, revizije i zakazivanje.',
     ],
     'radio' => [
@@ -52,7 +52,7 @@ return [
         'description' => 'Prijava na newsletter (double opt-in), izvoz liste (CSV) i slanje kampanja u serijama sa linkom za odjavu.',
     ],
     'advertising' => [
-        'name' => 'Advertising Manager', 'group' => 'business', 'status' => 'ready',
+        'name' => 'Upravljanje oglašavanjem', 'group' => 'business', 'status' => 'ready',
         'description' => 'Oglašivači, kampanje, pozicije, prikazi i klikovi, periodi i izveštaji. Isključeno = nijedna reklama se ne prikazuje.',
     ],
     'analytics' => [
@@ -64,11 +64,11 @@ return [
         'description' => 'Instalacija sajta kao aplikacije (Android/iPhone), offline stranica.',
     ],
     'encyclopedia' => [
-        'name' => 'ExYu Music Encyclopedia', 'group' => 'content', 'status' => 'ready', 'requires' => ['music_archive'],
+        'name' => 'ExYu muzička enciklopedija', 'group' => 'content', 'status' => 'ready', 'requires' => ['music_archive'],
         'description' => 'Članovi bendova, diskografije sa izdavačkim kućama, festivali (izdanja i nastupi), istorijski događaji sa izvorima, mesta i muzička mapa, vremenska linija.',
     ],
     'retro_features' => [
-        'name' => 'Retro Music Features', 'group' => 'content', 'status' => 'ready', 'requires' => ['music_archive'],
+        'name' => 'Retro muzičke funkcije', 'group' => 'content', 'status' => 'ready', 'requires' => ['music_archive'],
         'description' => 'Pesma dana, Na današnji dan, stranice po decenijama, kvizovi i arhiva omota i plakata.',
     ],
     'ai' => [
@@ -77,7 +77,7 @@ return [
     ],
 
     'automation' => [
-        'name' => 'Radio Automation', 'group' => 'radio', 'status' => 'ready', 'requires' => ['music_archive'],
+        'name' => 'Radio automatizacija', 'group' => 'radio', 'status' => 'ready', 'requires' => ['music_archive'],
         'description' => 'Pravila rotacije po decenijama i žanrovima, kontrola ponavljanja, satni raspored, generisanje i rezervne plejliste.',
     ],
     'listener_analytics' => [
@@ -85,15 +85,15 @@ return [
         'description' => 'Istorija broja slušalaca iz streaming servera, najslušanije pesme i izvođači, države i gradovi (GeoIP).',
     ],
     'community' => [
-        'name' => 'Listener Community', 'group' => 'listeners', 'status' => 'ready',
+        'name' => 'Zajednica slušalaca', 'group' => 'listeners', 'status' => 'ready',
         'description' => 'Nalozi slušalaca, profili, omiljene pesme, posvete, komentari, Top 20/50 i slanje newsletter kampanja.',
     ],
     'seo_advanced' => [
-        'name' => 'Advanced SEO', 'group' => 'content', 'status' => 'ready',
+        'name' => 'Napredni SEO', 'group' => 'content', 'status' => 'ready',
         'description' => 'SEO ocena sadržaja, predlozi internih linkova, provera linkova, duplikati, ALT tekstovi, Google Search Console i nedeljni SEO izveštaj.',
     ],
     'ai_seo' => [
-        'name' => 'AI SEO & Website Manager', 'group' => 'ai', 'status' => 'ready', 'requires' => ['ai', 'seo_advanced'],
+        'name' => 'AI SEO i menadžer sajta', 'group' => 'ai', 'status' => 'ready', 'requires' => ['ai', 'seo_advanced'],
         'description' => 'Treći AI agent: predlozi SEO naslova i opisa, ALT tekstovi iz slike, teme iz praznina u sadržaju, procena duplikata i rezime nedeljnog izveštaja. Sve ide na odobrenje.',
     ],
     'monitoring' => [

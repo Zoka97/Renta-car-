@@ -49,20 +49,20 @@ class AzuraCastDriver implements RequestDriver
     public function health(): array
     {
         if (! $this->base() || ! $this->s->request_station || ! $this->apiKey()) {
-            return ['state' => 'not_connected', 'message' => 'Unesite URL AzuraCast servera, ID stanice i API ključ.'];
+            return ['state' => 'not_connected', 'message' => __('Unesite URL AzuraCast servera, ID stanice i API ključ.')];
         }
         if (! str_starts_with($this->base(), 'https://') && ! preg_match('#^http://(localhost|127\.0\.0\.1)(:\d+)?#', $this->base())) {
-            return ['state' => 'error', 'message' => 'Zbog zaštite API ključa dozvoljen je samo HTTPS.'];
+            return ['state' => 'error', 'message' => __('Zbog zaštite API ključa dozvoljen je samo HTTPS.')];
         }
         try {
             $r = $this->http()->get($this->base().'/api/station/'.rawurlencode($this->s->request_station));
             if ($r->successful()) {
-                return ['state' => 'connected', 'message' => 'Povezano: '.(string) data_get($r->json(), 'name', 'stanica')];
+                return ['state' => 'connected', 'message' => __('Povezano: :r', ['r' => (string) data_get($r->json(), 'name', 'stanica')])];
             }
 
-            return ['state' => 'error', 'message' => 'AzuraCast je odgovorio HTTP '.$r->status().'.'];
+            return ['state' => 'error', 'message' => __('AzuraCast je odgovorio HTTP :status.', ['status' => $r->status()])];
         } catch (\Throwable $e) {
-            return ['state' => 'error', 'message' => 'Nema veze: '.$e->getMessage()];
+            return ['state' => 'error', 'message' => __('Nema veze: :getmessage', ['getmessage' => $e->getMessage()])];
         }
     }
 

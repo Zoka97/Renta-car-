@@ -32,7 +32,7 @@ class PermissionController extends Controller
                 $role->permissions()->sync($want);
                 $added = Permission::whereIn('id', array_diff($want, $had))->pluck('name')->all();
                 $removed = Permission::whereIn('id', array_diff($had, $want))->pluck('name')->all();
-                Audit::log('role_permissions_updated', $role, 'Dozvole uloge „'.$role->label.'“ izmenjene (matrica)', ['removed' => $removed], ['added' => $added]);
+                Audit::log('role_permissions_updated', $role, sr_text('Dozvole uloge „:label“ izmenjene (matrica)', ['label' => $role->label]), ['removed' => $removed], ['added' => $added]);
                 $changed[] = $role->label;
             }
         }

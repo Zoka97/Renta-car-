@@ -71,7 +71,7 @@ class MonitoringController extends Controller
                 \Illuminate\Support\Facades\Facade::clearResolvedInstances();
             }
         }
-        Audit::log('system_optimized', null, 'Optimizacija: '.implode(', ', $done).($errors ? ' | greške: '.implode('; ', $errors) : ''));
+        Audit::log('system_optimized', null, sr_text('Optimizacija: :done:errors', ['done' => implode(', ', $done), 'errors' => ($errors ? sr_text(' | greške: :errors', ['errors' => implode('; ', $errors)]) : '')]));
 
         return back()->with($errors ? 'warning' : 'success', 'Keširano: '.implode(', ', $done).'.'.($errors ? ' Nije uspelo: '.implode('; ', $errors) : ''));
     }
@@ -79,7 +79,7 @@ class MonitoringController extends Controller
     public function clear(Updater $updater)
     {
         $updater->clearCaches();
-        Audit::log('system_cache_cleared', null, 'Keš i optimizacija obrisani');
+        Audit::log('system_cache_cleared', null, sr_text('Keš i optimizacija obrisani'));
 
         return back()->with('success', __('Keš i optimizacija su obrisani (sajt radi i bez njih, samo sporije).'));
     }

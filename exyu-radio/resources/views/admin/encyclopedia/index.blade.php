@@ -1,6 +1,6 @@
 <x-admin.layout :title="__('Muzička enciklopedija')" :subtitle="__('ExYu muzička enciklopedija i retro funkcije – sve iz podataka koje unose urednici.')">
     @if (! $enc && ! $retro)
-        <div class="a-card a-card-pad text-sm text-muted">{{ __('Moduli „ExYu Music Encyclopedia“ i „Retro Music Features“ su isključeni ili nemate dozvolu za njih.') }} @if (auth()->user()->hasPermission('modules.manage'))<a href="{{ route('admin.modules.index') }}" class="text-accent">{{ __('Moduli →') }}</a>@endif</div>
+        <div class="a-card a-card-pad text-sm text-muted">{{ __('Moduli „ExYu muzička enciklopedija“ i „Retro muzičke funkcije“ su isključeni ili nemate dozvolu za njih.') }} @if (auth()->user()->hasPermission('modules.manage'))<a href="{{ route('admin.modules.index') }}" class="text-accent">{{ __('Moduli →') }}</a>@endif</div>
     @endif
 
     @if ($enc)
@@ -15,7 +15,7 @@
                 <h3 class="stat-label">{{ __('Šta nedostaje') }}</h3>
                 <ul class="mt-3 space-y-2 text-sm">
                     @foreach ($gaps as $g)
-                        <li><a href="{{ $g[2] }}" class="flex justify-between gap-3 hover:text-accent"><span>{{ $g[0] }}</span><span class="{{ ($g[1] && empty($g[3])) ? 'text-gold' : 'text-muted' }}">{{ $g[1] }}</span></a></li>
+                        <li><a href="{{ $g[2] }}" class="flex justify-between gap-3 hover:text-accent"><span>{{ __($g[0]) }}</span><span class="{{ ($g[1] && empty($g[3])) ? 'text-gold' : 'text-muted' }}">{{ $g[1] }}</span></a></li>
                     @endforeach
                 </ul>
             </section>
@@ -46,7 +46,7 @@
                     <p class="mt-3 text-lg font-semibold">{{ $today->track?->title }} <span class="text-muted">– {{ $today->track?->artist?->name }}</span></p>
                     <p class="text-xs text-muted">{{ $today->is_auto ? __('Automatski izbor iz biblioteke') : __('Izabrao urednik') }} · <a href="{{ route('admin.songs-of-day.edit', $today) }}" class="text-accent">{{ __('izmeni') }}</a></p>
                 @else
-                    <p class="mt-3 text-sm text-muted">{{ __('Za danas nije izabrana pesma – sekcija „Pesma dana“ se na sajtu ne prikazuje dok se ne izabere. Automatski izbor:') }} <strong>{{ $auto ? __('uključen (00:05)') : 'isključen' }}</strong> {{ __('(Podešavanja › Enciklopedija i retro).') }}</p>
+                    <p class="mt-3 text-sm text-muted">{{ __('Za danas nije izabrana pesma – sekcija „Pesma dana“ se na sajtu ne prikazuje dok se ne izabere. Automatski izbor:') }} <strong>{{ $auto ? __('uključen (00:05)') : __('isključen') }}</strong> {{ __('(Podešavanja › Enciklopedija i retro).') }}</p>
                 @endif
                 @if ($upcoming->isNotEmpty())
                     <h4 class="stat-label mt-4">{{ __('Zakazano') }}</h4>

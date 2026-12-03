@@ -13,7 +13,7 @@
     </div>
     @if ($item->exists)
         <p class="text-xs text-muted">
-            {{ __('Trenutno:') }} <span class="badge {{ $item->isLive() ? 'badge-green' : 'badge-gray' }}">{{ $item->isLive() ? 'JAVNO VIDLJIVO' : 'NIJE JAVNO' }}</span><br>
+            {{ __('Trenutno:') }} <span class="badge {{ $item->isLive() ? 'badge-green' : 'badge-gray' }}">{{ $item->isLive() ? 'JAVNO VIDLJIVO' : __('NIJE JAVNO') }}</span><br>
             {{ __('Verzija :version · izmenjeno :item', ['version' => $item->version, 'item' => $item->updated_at?->format('d.m.Y H:i')]) }}
         </p>
     @endif

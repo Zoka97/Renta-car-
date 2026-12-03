@@ -44,7 +44,7 @@
                         </div>
                         <div class="flex h-3">@foreach (['background', 'surface', 'navy', 'accent', 'accent2', 'red', 'gold', 'cream'] as $c)<span class="flex-1" style="background: {{ $v($c) }}"></span>@endforeach</div>
                         <div class="flex flex-1 flex-col gap-2 p-4">
-                            <h3 class="font-bold text-cream">{{ $p['name'] }} @if ($activePreset === $key)<span class="badge badge-green ml-1">{{ __('U upotrebi') }}</span>@endif</h3>
+                            <h3 class="font-bold text-cream">{{ __($p['name']) }} @if ($activePreset === $key)<span class="badge badge-green ml-1">{{ __('U upotrebi') }}</span>@endif</h3>
                             <p class="text-xs text-muted">{{ __((string) ($p['description'] ?? '')) }}</p>
                             <div class="mt-auto flex flex-wrap gap-2 pt-2">
                                 <form method="POST" action="{{ route('admin.themes.presets.preview', [$theme, $key]) }}" target="_blank">@csrf<button class="a-btn a-btn-ghost a-btn-sm">{{ __('Pregledaj') }}</button></form>

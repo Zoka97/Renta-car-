@@ -26,7 +26,7 @@
                     <td>{{ $t->title }}@if($t->angle)<br><span class="text-xs text-muted">{{ \Illuminate\Support\Str::limit($t->angle, 160) }}</span>@endif</td>
                     <td class="text-xs">{{ $categories[$t->category] ?? $t->category }}</td>
                     <td><span class="badge {{ ['used' => 'badge-green', 'drafted' => 'badge-blue', 'in_progress' => 'badge-orange', 'rejected' => 'badge-gray'][$t->status] ?? 'badge-gray' }}">{{ __((string) (\App\Models\AiTopic::STATUSES[$t->status] ?? $t->status)) }}</span></td>
-                    <td class="text-xs">{{ $t->origin === 'manual' ? 'ručno' : 'AI' }}</td>
+                    <td class="text-xs">{{ $t->origin === 'manual' ? __('ručno') : 'AI' }}</td>
                     <td class="text-xs">@if($t->drafts_count)<a class="text-accent" href="{{ route('admin.ai.drafts.index', ['status' => 'all']) }}">{{ $t->drafts_count }}</a>@else 0 @endif</td>
                     <td class="whitespace-nowrap">
                         @if ($t->status === 'suggested')

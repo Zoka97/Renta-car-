@@ -74,11 +74,11 @@ class ModuleRegistry
         $m = $this->get($key);
 
         return match (true) {
-            ! $m => 'Nepoznat modul.',
-            $m['core'] => 'Osnovni modul je uvek uključen.',
-            $m['status'] !== 'ready' => 'Modul još nije implementiran (Coming Soon, faza '.$m['phase'].').',
-            $on && ($missing = collect($m['requires'])->reject(fn ($d) => $this->enabled($d)))->isNotEmpty() => 'Prvo uključite: '.$missing->map(fn ($d) => $this->get($d)['name'] ?? $d)->implode(', ').'.',
-            ! $on && ($deps = $this->dependents($key))->isNotEmpty() => 'Od ovog modula zavise: '.$deps->pluck('name')->implode(', ').'. Prvo njih isključite.',
+            ! $m => __('Nepoznat modul.'),
+            $m['core'] => __('Osnovni modul je uvek uključen.'),
+            $m['status'] !== 'ready' => __('Modul još nije implementiran (uskoro, faza :phase).', ['phase' => $m['phase']]),
+            $on && ($missing = collect($m['requires'])->reject(fn ($d) => $this->enabled($d)))->isNotEmpty() => __('Prvo uključite: :list.', ['list' => $missing->map(fn ($d) => __($this->get($d)['name'] ?? $d))->implode(', ')]),
+            ! $on && ($deps = $this->dependents($key))->isNotEmpty() => __('Od ovog modula zavise: :list. Prvo njih isključite.', ['list' => $deps->pluck('name')->map(fn ($n) => __($n))->implode(', ')]),
             default => null,
         };
     }
@@ -90,12 +90,12 @@ class ModuleRegistry
         $issues = [];
         foreach ($m['tables'] ?? [] as $t) {
             if (! \Illuminate\Support\Facades\Schema::hasTable($t)) {
-                $issues[] = "Nedostaje tabela $t (pokrenite migracije).";
+                $issues[] = __('Nedostaje tabela :t (pokrenite migracije).', ['t' => $t]);
             }
         }
         foreach ($m['requires'] ?? [] as $d) {
             if (! $this->enabled($d)) {
-                $issues[] = 'Zavisnost isključena: '.($this->get($d)['name'] ?? $d);
+                $issues[] = __('Zavisnost isključena: :name', ['name' => __($this->get($d)['name'] ?? $d)]);
             }
         }
 

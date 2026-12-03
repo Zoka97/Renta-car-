@@ -33,7 +33,7 @@
                     <thead><tr><th>{{ __('Domen') }}</th><th>{{ __('ID instalacije') }}</th><th>{{ __('Verzija') }}</th><th>{{ __('Aktivirana') }}</th><th>{{ __('Poslednja provera') }}</th><th>{{ __('Status') }}</th></tr></thead>
                     <tbody>
                     @forelse ($license->activations as $a)
-                        <tr><td>{{ $a->domain }}</td><td><code class="text-xs">{{ \Illuminate\Support\Str::limit($a->installation_id, 18) }}</code></td><td>{{ $a->version ?: '—' }}</td><td class="text-xs">{{ $a->activated_at->format('d.m.Y H:i') }}</td><td class="text-xs">{{ $a->last_check_at?->format('d.m.Y H:i') ?? '—' }}</td><td><span class="badge {{ $a->status === 'active' ? 'badge-green' : 'badge-gray' }}">{{ $a->status === 'active' ? 'aktivna' : __('oslobođena ').$a->released_at?->format('d.m.Y') }}</span></td></tr>
+                        <tr><td>{{ $a->domain }}</td><td><code class="text-xs">{{ \Illuminate\Support\Str::limit($a->installation_id, 18) }}</code></td><td>{{ $a->version ?: '—' }}</td><td class="text-xs">{{ $a->activated_at->format('d.m.Y H:i') }}</td><td class="text-xs">{{ $a->last_check_at?->format('d.m.Y H:i') ?? '—' }}</td><td><span class="badge {{ $a->status === 'active' ? 'badge-green' : 'badge-gray' }}">{{ $a->status === 'active' ? __('aktivna') : __('oslobođena ').$a->released_at?->format('d.m.Y') }}</span></td></tr>
                     @empty
                         <tr><td colspan="6" class="py-6 text-center text-muted">{{ __('Licenca još nije aktivirana.') }}</td></tr>
                     @endforelse

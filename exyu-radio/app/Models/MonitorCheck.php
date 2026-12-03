@@ -8,7 +8,7 @@ class MonitorCheck extends Model
 {
     public $timestamps = false;
 
-    public const STATUSES = ['ok' => 'U redu', 'warning' => 'Upozorenje', 'fail' => 'Greška', 'unknown' => 'Not Connected'];
+    public const STATUSES = ['ok' => 'U redu', 'warning' => 'Upozorenje', 'fail' => 'Greška', 'unknown' => 'Nije povezan'];
 
     protected $fillable = ['check', 'status', 'message', 'value', 'checked_at'];
 

@@ -58,7 +58,7 @@
                     <tr><td class="pr-2 text-muted">{{ __((string) ($l)) }}</td>
                         @for ($hh = 0; $hh < 24; $hh++)
                             @php $val = $heatmap[$d][$hh] ?? null; @endphp
-                            <td class="p-0.5"><div class="h-6 w-full min-w-6 rounded-sm text-center leading-6" style="{{ $val === null ? 'background: transparent; border: 1px dashed var(--a-line)' : 'background: color-mix(in srgb, var(--a-accent) '.round(10 + $val / $hmax * 85).'%, transparent)' }}" title="{{ __((string) ($l)) }} {{ $hh }}:00 – {{ $val === null ? 'nema podataka' : $val }}">{{ $val === null ? '' : round($val) }}</div></td>
+                            <td class="p-0.5"><div class="h-6 w-full min-w-6 rounded-sm text-center leading-6" style="{{ $val === null ? 'background: transparent; border: 1px dashed var(--a-line)' : 'background: color-mix(in srgb, var(--a-accent) '.round(10 + $val / $hmax * 85).'%, transparent)' }}" title="{{ __((string) ($l)) }} {{ $hh }}:00 – {{ $val === null ? __('nema podataka') : $val }}">{{ $val === null ? '' : round($val) }}</div></td>
                         @endfor
                     </tr>
                 @endforeach
@@ -89,7 +89,7 @@
             <section class="a-card a-card-pad min-w-0">
                 <h3 class="stat-label">{{ __((string) ($l)) }} {{ __('(ukupno vreme slušanja)') }}</h3>
                 @if (! $$k)
-                    <p class="mt-3 text-sm text-muted">@if ($stream->hasIcecastAdmin() && $geoDb) {{ __('Još nema podataka za period.') }} @else {{ __('Not Connected – potrebni su Icecast admin pristup i lokalna GeoLite2-City baza (vidi ispod).') }} @endif</p>
+                    <p class="mt-3 text-sm text-muted">@if ($stream->hasIcecastAdmin() && $geoDb) {{ __('Još nema podataka za period.') }} @else {{ __('Nije povezan – potrebni su Icecast admin pristup i lokalna GeoLite2-City baza (vidi ispod).') }} @endif</p>
                 @else
                     <ol class="mt-3 space-y-1 text-sm">@foreach ($$k as $r)<li class="flex gap-2"><span class="w-8 text-muted">{{ $r->country_code ?: '??' }}</span><span class="min-w-0 flex-1 truncate">{{ $k === 'cities' ? $r->city : ($r->country_code && class_exists(\Locale::class) ? \Locale::getDisplayRegion('-'.$r->country_code, 'sr_Latn') : ($r->country_code ?: __('Nepoznato'))) }}</span><span class="text-muted">{{ $r->sessions }} {{ __('konekcija') }}</span><span class="w-16 text-right">{{ $dur($r->secs) }}</span></li>@endforeach</ol>
                 @endif
@@ -106,7 +106,7 @@
                 <div><label class="a-label" for="ic_url">{{ __('Adresa Icecast servera') }}</label><input id="ic_url" name="icecast_admin_url" value="{{ old('icecast_admin_url', $stream->icecast_admin_url) }}" class="a-input" placeholder="{{ __('https://stream.example.com:8000') }}">@error('icecast_admin_url')<p class="a-error">{{ $message }}</p>@enderror</div>
                 <div><label class="a-label" for="ic_mount">{{ __('Mount') }}</label><input id="ic_mount" name="icecast_mount" value="{{ old('icecast_mount', $stream->icecast_mount) }}" class="a-input" placeholder="{{ __('/live') }}">@error('icecast_mount')<p class="a-error">{{ $message }}</p>@enderror</div>
                 <div><label class="a-label" for="ic_user">{{ __('Admin korisnik') }}</label><input id="ic_user" name="icecast_admin_user" value="{{ old('icecast_admin_user', $stream->icecast_admin_user) }}" class="a-input" autocomplete="off"></div>
-                <div><label class="a-label" for="ic_pass">{{ __('Admin lozinka') }}</label><input id="ic_pass" type="password" name="icecast_admin_password" class="a-input" autocomplete="new-password" placeholder="{{ $stream->icecast_admin_password ? '•••••••• (sačuvana – ostavite prazno da zadržite)' : '' }}">
+                <div><label class="a-label" for="ic_pass">{{ __('Admin lozinka') }}</label><input id="ic_pass" type="password" name="icecast_admin_password" class="a-input" autocomplete="new-password" placeholder="{{ $stream->icecast_admin_password ? __('•••••••• (sačuvana – ostavite prazno da zadržite)') : '' }}">
                     @if ($stream->icecast_admin_password)<label class="mt-1 flex items-center gap-2 text-xs"><input type="checkbox" name="clear_password" value="1"> {{ __('Obriši sačuvanu lozinku') }}</label>@endif</div>
                 <div class="flex gap-2 sm:col-span-2"><button class="a-btn a-btn-primary">{{ __('Sačuvaj') }}</button><button form="ic-test" class="a-btn a-btn-ghost">{{ __('Testiraj vezu') }}</button></div>
             </form>

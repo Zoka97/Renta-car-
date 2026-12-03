@@ -14,13 +14,13 @@
                 @if ($p)
                     <tr><td>{{ __('Vlasnik licence') }}</td><td>{{ $p['customer'] }}</td></tr>
                     <tr><td>{{ __('Ključ') }}</td><td><code>EXYU-…-{{ __((string) ($p['hint'])) }}</code></td></tr>
-                    <tr><td>{{ __('Važi') }}</td><td>{{ __('od :p', ['p' => \Illuminate\Support\Carbon::parse($p['starts'])->format('d.m.Y')]) }} {{ $p['expires'] ? 'do '.\Illuminate\Support\Carbon::parse($p['expires'])->format('d.m.Y') : '(neograničeno)' }}</td></tr>
-                    <tr><td>{{ __('Domen') }}</td><td>{{ $p['domain'] }}{{ $p['bound'] ? ' (i poddomeni)' : ' (domen prve aktivacije)' }}</td></tr>
+                    <tr><td>{{ __('Važi') }}</td><td>{{ __('od :p', ['p' => \Illuminate\Support\Carbon::parse($p['starts'])->format('d.m.Y')]) }} {{ $p['expires'] ? __('do ').\Illuminate\Support\Carbon::parse($p['expires'])->format('d.m.Y') : __('(neograničeno)') }}</td></tr>
+                    <tr><td>{{ __('Domen') }}</td><td>{{ $p['domain'] }}{{ $p['bound'] ? __(' (i poddomeni)') : ' (domen prve aktivacije)' }}</td></tr>
                     <tr><td>{{ __('Bez veze sa serverom radi do') }}</td><td>{{ \Illuminate\Support\Carbon::createFromTimestamp($p['valid_until'])->format('d.m.Y H:i') }}</td></tr>
                 @endif
                 <tr><td>{{ __('Domen ove instalacije') }}</td><td>{{ $domain ?: __('— (APP_URL nije podešen)') }}</td></tr>
                 <tr><td>{{ __('ID instalacije') }}</td><td><code class="text-xs">{{ $installation }}</code></td></tr>
-                <tr><td>{{ __('Licencni server') }}</td><td>{{ $client->isIssuer() ? 'ova instalacija' : ($client->server() ?: __('Not Connected')) }}</td></tr>
+                <tr><td>{{ __('Licencni server') }}</td><td>{{ $client->isIssuer() ? __('ova instalacija') : ($client->server() ?: __('Not Connected')) }}</td></tr>
                 <tr><td>{{ __('Poslednja veza sa serverom') }}</td><td>{{ $contacted ? $contacted->format('d.m.Y H:i') : '—' }}</td></tr>
                 @if ($lastError)<tr><td>{{ __('Poslednja greška') }}</td><td class="text-red-400">{{ $lastError }}</td></tr>@endif
             </table>

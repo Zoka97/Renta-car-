@@ -86,7 +86,7 @@ class Issuer
             'starts_at' => $data['starts_at'] ?? now()->toDateString(), 'expires_at' => $data['expires_at'] ?? null,
             'notes' => $data['notes'] ?? null, 'created_by' => $by?->id,
         ]);
-        $this->event($license, 'generated', true, null, null, null, 'Trajanje: '.($license->expires_at ? 'do '.$license->expires_at->format('d.m.Y') : 'neograničeno'), $by);
+        $this->event($license, 'generated', true, null, null, null, sr_text('Trajanje: :license', ['license' => ($license->expires_at ? sr_text('do :license', ['license' => $license->expires_at->format('d.m.Y')]) : sr_text('neograničeno'))]), $by);
 
         return [$license, $key];
     }
@@ -115,7 +115,7 @@ class Issuer
     {
         $limiter = 'license-fail|'.$ip;
         if (RateLimiter::tooManyAttempts($limiter, self::MAX_FAILURES_PER_HOUR)) {
-            $this->event(null, 'rate_limited', false, $in['installation_id'] ?? null, $in['domain'] ?? null, $ip, 'Privremena blokada posle neuspelih pokušaja');
+            $this->event(null, 'rate_limited', false, $in['installation_id'] ?? null, $in['domain'] ?? null, $ip, sr_text('Privremena blokada posle neuspelih pokušaja'));
 
             return [429, ['ok' => false, 'message' => 'Previše neuspelih pokušaja. Pokušajte ponovo za sat vremena.']];
         }
@@ -159,7 +159,7 @@ class Issuer
         if ($action === 'release') {
             if ($current && $current->installation_id === $install) {
                 $current->update(['status' => 'released', 'released_at' => now()]);
-                $this->event($license, 'released', true, $install, $domain, $ip, 'Oslobodila sama instalacija');
+                $this->event($license, 'released', true, $install, $domain, $ip, sr_text('Oslobodila sama instalacija'));
             }
 
             return [200, ['ok' => true, 'message' => 'Instalacija je oslobođena.']];
@@ -168,7 +168,7 @@ class Issuer
             if ($action === 'activate' && $license->transfer_allowed) {
                 $current->update(['status' => 'released', 'released_at' => now()]);
                 $license->transfer_allowed = false;
-                $this->event($license, 'transferred', true, $install, $domain, $ip, 'Sa '.$current->domain.' na '.$domain);
+                $this->event($license, 'transferred', true, $install, $domain, $ip, sr_text('Sa :domain na :domain2', ['domain' => $current->domain, 'domain2' => $domain]));
                 $current = null;
             } else {
                 return $fail($license, $denied, 'Licenca je već aktivirana na drugoj instalaciji ('.$current->domain.'). Za prenos se obratite izdavaocu licence.', 409, 'other_installation');
@@ -179,7 +179,7 @@ class Issuer
                 return $fail($license, $denied, 'Ova instalacija nije aktivirana (ili je oslobođena). Ponovo unesite ključ.', 403, 'released');
             }
             $current = $license->activations()->create(['installation_id' => $install, 'domain' => $domain, 'status' => 'active', 'activated_at' => now()]);
-            $this->event($license, 'activated', true, $install, $domain, $ip, 'Verzija '.mb_substr((string) ($in['version'] ?? '?'), 0, 20));
+            $this->event($license, 'activated', true, $install, $domain, $ip, sr_text('Verzija :in', ['in' => mb_substr((string) ($in['version'] ?? '?'), 0, 20)]));
         } else {
             $this->event($license, 'checked', true, $install, $domain, $ip);
         }

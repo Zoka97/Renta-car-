@@ -15,7 +15,7 @@
                     <td class="whitespace-nowrap text-xs">{{ $l->created_at?->format('d.m.Y H:i:s') }}</td>
                     <td>{{ $l->user?->name ?? __('Sistem') }}</td>
                     <td><span class="badge {{ $l->event === 'deleted' ? 'badge-red' : ($l->event === 'created' ? 'badge-green' : 'badge-blue') }}">{{ $l->event }}</span></td>
-                    <td class="text-sm">{{ $l->description }} @if ($l->auditable_type)<span class="text-xs text-muted">({{ class_basename($l->auditable_type) }} #{{ $l->auditable_id }})</span>@endif</td>
+                    <td class="text-sm">{{ stored_text($l->description) }} @if ($l->auditable_type)<span class="text-xs text-muted">({{ class_basename($l->auditable_type) }} #{{ $l->auditable_id }})</span>@endif</td>
                     <td class="text-xs text-muted">{{ $l->ip }}</td>
                     <td class="text-right"><a href="{{ route('admin.audit.show', $l) }}" class="a-btn a-btn-ghost a-btn-sm">{{ __('Detalji') }}</a></td>
                 </tr>

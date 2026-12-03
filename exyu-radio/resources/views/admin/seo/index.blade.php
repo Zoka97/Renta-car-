@@ -16,8 +16,8 @@
     <div class="a-card mt-5 grid gap-2 p-5 text-sm sm:grid-cols-2">
         <p>{{ __('XML sitemap:') }} <a class="text-accent" target="_blank" href="{{ url('/sitemap.xml') }}">{{ url('/sitemap.xml') }}</a></p>
         <p>{{ __('robots.txt:') }} <a class="text-accent" target="_blank" href="{{ url('/robots.txt') }}">{{ url('/robots.txt') }}</a></p>
-        <p>{{ __('Google Analytics 4:') }} {!! $ga ? '<span class="badge badge-green">podešen</span>' : '<span class="badge badge-gray">nije podešen</span>' !!}</p>
-        <p>{{ __('Search Console verifikacija:') }} {!! $gsc ? '<span class="badge badge-green">podešena</span>' : '<span class="badge badge-gray">nije podešena</span>' !!}</p>
+        <p>{{ __('Google Analytics 4:') }} {!! $ga ? '<span class="badge badge-green">'.e(__('podešen')).'</span>' : '<span class="badge badge-gray">'.e(__('nije podešen')).'</span>' !!}</p>
+        <p>{{ __('Search Console verifikacija:') }} {!! $gsc ? '<span class="badge badge-green">'.e(__('podešena')).'</span>' : '<span class="badge badge-gray">'.e(__('nije podešena')).'</span>' !!}</p>
         <p class="text-xs text-muted sm:col-span-2">{{ __('Schema.org (RadioStation, Organization, Article, BreadcrumbList), hreflang i canonical generišu se automatski.') }}</p>
     </div>
     <div class="a-card mt-5">
@@ -38,7 +38,7 @@
                         @endphp
                         <td>@if ($sc !== null)<span class="badge {{ $sc >= 80 ? 'badge-green' : ($sc >= 50 ? 'badge-orange' : 'badge-red') }}">{{ $sc }}</span>@else<span class="text-xs text-muted">—</span>@endif</td>
                     @endif
-                    <td>@forelse ($i->issues as $x)<span class="badge badge-orange mr-1">{{ $x }}</span>@empty<span class="badge badge-green">{{ __('OK') }}</span>@endforelse</td>
+                    <td>@forelse ($i->issues as $x)<span class="badge badge-orange mr-1">{{ __($x) }}</span>@empty<span class="badge badge-green">{{ __('OK') }}</span>@endforelse</td>
                     <td class="text-right"><a href="{{ route('admin.seo.edit', [$i->type, $i->model->id]) }}?locale={{ $i->locale }}" class="a-btn a-btn-ghost a-btn-sm">{{ __('Uredi SEO') }}</a></td>
                 </tr>
             @empty

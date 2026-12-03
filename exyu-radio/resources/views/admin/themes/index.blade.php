@@ -38,12 +38,12 @@
                         @elseif (! $t->filesPresent())<span class="badge badge-red">{{ __('Fajlovi nedostaju') }}</span>
                         @else<span class="badge badge-gray">{{ __('Neaktivna') }}</span>@endif
                     </div>
-                    <p class="text-sm text-muted">{{ $t->description }}</p>
-                    <p class="text-xs text-muted">{{ __('Izgled plejera:') }} {{ implode(', ', (array) data_get($t->manifest, 'settings.player_style.options', ['cassette' => __('Kasetofon')])) }}</p>
+                    <p class="text-sm text-muted">{{ stored_text($t->description) }}</p>
+                    <p class="text-xs text-muted">{{ __('Izgled plejera:') }} {{ implode(', ', array_map(fn ($o) => stored_text($o), (array) data_get($t->manifest, 'settings.player_style.options', ['cassette' => 'Kasetofon']))) }}</p>
                     <div class="mt-auto flex flex-wrap gap-2 pt-2">
                         @if ($t->filesPresent())
                             <a href="{{ route('admin.themes.preview', $t) }}" class="a-btn a-btn-ghost a-btn-sm" target="_blank" rel="noopener">{{ __('Pregled') }}</a>
-                            <a href="{{ route('admin.themes.settings', $t) }}" class="a-btn a-btn-ghost a-btn-sm">{{ $t->presets() ? "Palete boja i podešavanja" : "Podešavanja" }}</a>
+                            <a href="{{ route('admin.themes.settings', $t) }}" class="a-btn a-btn-ghost a-btn-sm">{{ $t->presets() ? __('Palete boja i podešavanja') : __('Podešavanja') }}</a>
                             @if ($t->is_active)
                                 @unless ($t->slug === \App\Services\Themes\ThemeManager::DEFAULT)
                                     <form method="POST" action="{{ route('admin.themes.deactivate', $t) }}">@csrf<button class="a-btn a-btn-ghost a-btn-sm">{{ __('Deaktiviraj') }}</button></form>
@@ -88,7 +88,7 @@
                     <tr>
                         <td class="text-xs">{{ $e->created_at?->format('d.m.Y H:i') }}</td>
                         <td class="text-xs">{{ $e->theme_slug }}</td>
-                        <td class="text-xs">{{ ['installed' => 'instalirana', 'updated' => 'ažurirana', 'activated' => 'aktivirana', 'deactivated' => 'deaktivirana', 'reverted' => 'vraćena', 'removed' => 'uklonjena', 'settings' => 'podešavanja'][$e->action] ?? $e->action }}@if($e->from_slug) <span class="text-muted">{{ __('(umesto :from_slug)', ['from_slug' => $e->from_slug]) }}</span>@endif</td>
+                        <td class="text-xs">{{ ['installed' => 'instalirana', 'updated' => __('ažurirana'), 'activated' => __('aktivirana'), 'deactivated' => 'deaktivirana', 'reverted' => __('vraćena'), 'removed' => 'uklonjena', 'settings' => __('podešavanja')][$e->action] ?? $e->action }}@if($e->from_slug) <span class="text-muted">{{ __('(umesto :from_slug)', ['from_slug' => $e->from_slug]) }}</span>@endif</td>
                         <td class="text-xs">{{ $e->user?->name ?? 'sistem' }}</td>
                     </tr>
                 @empty

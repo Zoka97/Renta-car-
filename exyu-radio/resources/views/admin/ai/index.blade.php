@@ -12,7 +12,7 @@
 
     <div class="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         <div class="a-card p-4"><p class="text-xs text-muted">{{ __('Potrošnja ovog meseca') }}</p><p class="text-2xl font-bold text-cream">${{ number_format($monthTotal, 2) }}</p>
-            <p class="text-xs text-muted">{{ __('globalni limit:') }} {{ (float) setting('ai.monthly_budget_usd', 0) > 0 ? '$'.number_format((float) setting('ai.monthly_budget_usd'), 2) : 'nije postavljen' }}</p></div>
+            <p class="text-xs text-muted">{{ __('globalni limit:') }} {{ (float) setting('ai.monthly_budget_usd', 0) > 0 ? '$'.number_format((float) setting('ai.monthly_budget_usd'), 2) : __('nije postavljen') }}</p></div>
         <a href="{{ route('admin.ai.drafts.index') }}" class="a-card p-4"><p class="text-xs text-muted">{{ __('Nacrti čekaju odobrenje') }}</p><p class="text-2xl font-bold text-cream">{{ $pendingDrafts }}</p></a>
         <a href="{{ route('admin.ai.decisions.index', ['open' => 1]) }}" class="a-card p-4"><p class="text-xs text-muted">{{ __('Prosleđeno moderatoru (7 dana)') }}</p><p class="text-2xl font-bold text-cream">{{ $escalations }}</p></a>
         <a href="{{ route('admin.ai.queue.index') }}" class="a-card p-4"><p class="text-xs text-muted">{{ __('Otvoren red želja') }}</p><p class="text-2xl font-bold text-cream">{{ $queueOpen }}</p></a>
@@ -28,8 +28,8 @@
             <div class="a-card p-5">
                 <div class="flex items-start justify-between gap-3">
                     <div>
-                        <h2 class="font-display text-2xl text-cream">{{ $a->name }}</h2>
-                        <p class="text-xs text-muted">{{ \App\Models\AiAgent::MODES[$a->mode] ?? $a->mode }}</p>
+                        <h2 class="font-display text-2xl text-cream">{{ stored_text($a->name) }}</h2>
+                        <p class="text-xs text-muted">{{ __(\App\Models\AiAgent::MODES[$a->mode] ?? $a->mode) }}</p>
                     </div>
                     @if ($a->killed_at)<span class="badge badge-red">{{ __('Zaustavljen (kill switch)') }}</span>
                     @elseif (! $a->is_enabled)<span class="badge badge-gray">{{ __('Isključen') }}</span>
@@ -62,7 +62,7 @@
                         @if (module_enabled('ai_seo') && module_enabled('seo_advanced'))
                             <a href="{{ route('admin.seo.assistant') }}" class="a-btn a-btn-ghost a-btn-sm">{{ __('SEO Assistant – predlozi i ručno pokretanje →') }}</a>
                         @else
-                            <span class="text-xs text-muted">{{ __('Modul „AI SEO & Website Manager“ (ili „Advanced SEO“) je isključen u Modulima.') }}</span>
+                            <span class="text-xs text-muted">{{ __('Modul „AI SEO i menadžer sajta“ (ili „Napredni SEO“) je isključen u Modulima.') }}</span>
                         @endif
                     </div>
                 @endif
@@ -88,7 +88,7 @@
                 <label class="flex items-center gap-3 text-sm"><input type="hidden" name="notify_email" value="0"><input type="checkbox" name="notify_email" value="1" @checked(setting('ai.notify_email'))> {{ __('Obaveštenja i e-poštom (pored obaveštenja u adminu)') }}</label>
                 <div>
                     <label class="a-label" for="ai_key">{{ __('Anthropic API ključ') }}</label>
-                    <input id="ai_key" type="password" name="api_key" class="a-input" autocomplete="off" placeholder="{{ $configured ? '•••••••• (sačuvan, šifrovan – unesite novi da zamenite)' : 'sk-ant-…' }}">
+                    <input id="ai_key" type="password" name="api_key" class="a-input" autocomplete="off" placeholder="{{ $configured ? __('•••••••• (sačuvan, šifrovan – unesite novi da zamenite)') : 'sk-ant-…' }}">
                     <p class="mt-1 text-xs text-muted">{{ __('Ključ se čuva šifrovan u bazi i nikada se ne prikazuje niti šalje u pregledač.') }}</p>
                     @if ($configured)<label class="mt-1 flex items-center gap-2 text-xs"><input type="checkbox" name="api_key_clear" value="1"> {{ __('Obriši sačuvan ključ') }}</label>@endif
                 </div>

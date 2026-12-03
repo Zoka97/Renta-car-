@@ -6,7 +6,7 @@
             <select name="type" class="a-input"><option value="full">{{ __('Baza + medijski fajlovi') }}</option><option value="database">{{ __('Samo baza') }}</option></select>
             <input name="notes" placeholder="{{ __('Napomena (opciono)') }}" class="a-input" maxlength="255">
             <button class="a-btn a-btn-primary">{{ __('Kreiraj backup sada') }}</button>
-            <p class="text-xs text-muted">{{ __('Automatski:') }} <strong>{{ ['off' => 'isključen', 'daily' => 'svaki dan u 03:30', 'weekly' => 'ponedeljkom u 03:30'][$schedule] ?? $schedule }}</strong> {{ __('(zahteva cron – vidi Sistem). Van hostinga:') }} <strong>{{ $offsite === 'none' ? 'isključeno' : strtoupper($offsite) }}</strong>. <a href="{{ route('admin.settings.edit', 'backup') }}" class="text-accent">{{ __('Podešavanja') }}</a></p>
+            <p class="text-xs text-muted">{{ __('Automatski:') }} <strong>{{ ['off' => __('isključen'), 'daily' => 'svaki dan u 03:30', 'weekly' => 'ponedeljkom u 03:30'][$schedule] ?? $schedule }}</strong> {{ __('(zahteva cron – vidi Sistem). Van hostinga:') }} <strong>{{ $offsite === 'none' ? __('isključeno') : strtoupper($offsite) }}</strong>. <a href="{{ route('admin.settings.edit', 'backup') }}" class="text-accent">{{ __('Podešavanja') }}</a></p>
             @if ($offsite !== 'none')
                 <button form="offsite-test" class="a-btn a-btn-ghost a-btn-sm">{{ __('Testiraj vezu sa udaljenim serverom') }}</button>
             @endif

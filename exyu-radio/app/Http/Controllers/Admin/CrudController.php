@@ -41,7 +41,7 @@ abstract class CrudController extends Controller
     {
         $v = method_exists($item, 't') && in_array($key, $item->getTranslatableAttributes(), true) ? $item->t($key) : data_get($item, $key);
         if (is_bool($v)) {
-            return $v ? '<span class="badge badge-green">Da</span>' : '<span class="badge badge-gray">Ne</span>';
+            return $v ? '<span class="badge badge-green">'.e(__('Da')).'</span>' : '<span class="badge badge-gray">'.e(__('Ne')).'</span>';
         }
         if ($v instanceof Carbon) {
             return e($v->format('d.m.Y H:i'));

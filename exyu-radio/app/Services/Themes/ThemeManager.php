@@ -705,6 +705,6 @@ class ThemeManager
     private function event(string $slug, string $action, ?string $from, ?User $user, array $meta = []): void
     {
         ThemeEvent::create(['theme_slug' => $slug, 'action' => $action, 'from_slug' => $from, 'user_id' => $user?->id, 'meta' => $meta ?: null]);
-        Audit::log('theme_'.$action, null, trim("Tema: $slug".($from ? " (prethodna: $from)" : '')));
+        Audit::log('theme_'.$action, null, sr_text('Tema: :slug:from', ['slug' => $slug, 'from' => $from ? sr_text(' (prethodna: :from)', ['from' => $from]) : '']));
     }
 }

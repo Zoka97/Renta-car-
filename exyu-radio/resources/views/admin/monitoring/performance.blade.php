@@ -14,7 +14,7 @@
                 <tr><td>{{ __('Keš ruta') }}</td><td>{!! $yes($status['routes']) !!}</td></tr>
                 <tr><td>{{ __('Keš događaja') }}</td><td>{!! $yes($status['events']) !!}</td></tr>
                 <tr><td>{{ __('Kompajlirani šabloni') }}</td><td>{{ $status['views'] }}</td></tr>
-                <tr><td>{{ __('OPcache (PHP)') }}</td><td>{!! $status['opcache'] ? '<span class="badge badge-green">Uključen</span>' : '<span class="badge badge-orange">Isključen ili nedostupan</span>' !!}</td></tr>
+                <tr><td>{{ __('OPcache (PHP)') }}</td><td>{!! $status['opcache'] ? '<span class="badge badge-green">'.e(__('Uključen')).'</span>' : '<span class="badge badge-orange">'.e(__('Isključen ili nedostupan')).'</span>' !!}</td></tr>
                 <tr><td>{{ __('Drajver keša / sesija / reda') }}</td><td><code>{{ $status['cache'] }}</code> / <code>{{ $status['session'] }}</code> / <code>{{ $status['queue'] }}</code></td></tr>
                 <tr><td>{{ __('PHP / okruženje') }}</td><td>{{ $status['php'] }} / {{ $status['env'] }}{{ $status['staging'] ? ' (staging)' : '' }}</td></tr>
             </table>

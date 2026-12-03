@@ -14,7 +14,7 @@
                 <div class="space-y-2">
                     @forelse ($items as $a)
                         <a href="{{ route('admin.articles.edit', $a) }}" class="a-card block p-3 hover:border-accent">
-                            <p class="line-clamp-2 text-sm font-semibold text-cream">{{ $a->t('title') ?: '(bez naslova)' }}</p>
+                            <p class="line-clamp-2 text-sm font-semibold text-cream">{{ $a->t('title') ?: __('(bez naslova)') }}</p>
                             <p class="mt-1 text-[11px] text-muted">{{ $a->author?->name ?? '—' }} · {{ $key === 'scheduled' ? 'objava '.$a->published_at?->format('d.m. H:i') : ($key === 'published' ? $a->published_at?->format('d.m.Y.') : 'izmenjeno '.$a->updated_at?->diffForHumans()) }}</p>
                             @if ($a->review_status === 'changes_requested')<span class="badge badge-red mt-2">{{ __('Vraćeno na doradu') }}</span>@endif
                         </a>

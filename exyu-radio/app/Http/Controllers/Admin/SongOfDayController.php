@@ -55,7 +55,7 @@ class SongOfDayController extends CrudController
         return match ($key) {
             'day' => e($item->day->format('d.m.Y')).($item->day->isToday() ? ' <span class="badge badge-green">danas</span>' : ''),
             'track' => e(($item->track?->title ?? '?').' – '.($item->track?->artist?->name ?? '')),
-            'how' => $item->is_auto ? '<span class="badge badge-gray">automatski iz biblioteke</span>' : e('urednik: '.($item->chooser?->name ?? '—')),
+            'how' => $item->is_auto ? '<span class="badge badge-gray">'.e(__('automatski iz biblioteke')).'</span>' : e(__('urednik: :name', ['name' => $item->chooser?->name ?? '—'])),
             default => parent::column($item, $key),
         };
     }

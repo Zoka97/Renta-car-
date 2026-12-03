@@ -72,7 +72,7 @@ class ListenerAccountController extends CrudController
     {
         return match ($key) {
             'name' => e($item->name).($item->city ? ' <span class="text-xs text-muted">'.e($item->city).'</span>' : ''),
-            'status' => $item->is_banned ? '<span class="badge badge-red">blokiran</span>' : ($item->email_verified_at ? '<span class="badge badge-green">aktivan</span>' : '<span class="badge badge-gray">email nije potvrđen</span>'),
+            'status' => $item->is_banned ? '<span class="badge badge-red">'.e(__('blokiran')).'</span>' : ($item->email_verified_at ? '<span class="badge badge-green">'.e(__('aktivan')).'</span>' : '<span class="badge badge-gray">'.e(__('email nije potvrđen')).'</span>'),
             default => parent::column($item, $key),
         };
     }

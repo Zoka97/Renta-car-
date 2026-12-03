@@ -33,9 +33,10 @@ class Dashboard
 
     /** key => [title, permission (any), module, width: 1|2|3 columns] */
     public const WIDGETS = [
-        'stream' => ['title' => 'Streaming status', 'perm' => 'dashboard.view', 'module' => 'radio', 'width' => 1],
+        'stream' => ['title' => 'Status streama', 'perm' => 'dashboard.view', 'module' => 'radio', 'width' => 1],
         'listeners' => ['title' => 'Aktivni slušaoci', 'perm' => 'dashboard.view', 'module' => 'radio', 'width' => 1],
         'now_playing' => ['title' => 'Trenutno emitovanje', 'perm' => 'dashboard.view', 'module' => 'radio', 'width' => 1],
+        'integrations' => ['title' => 'Integracije i statusi', 'perm' => 'dashboard.view', 'module' => null, 'width' => 1],
         'license' => ['title' => 'Licenca', 'perm' => 'license.manage', 'module' => null, 'width' => 1],
         'library' => ['title' => 'Muzička biblioteka', 'perm' => 'music.manage', 'module' => null, 'width' => 1],
         'requests' => ['title' => 'Muzičke želje na čekanju', 'perm' => 'requests.moderate', 'module' => 'requests', 'width' => 1],
@@ -81,6 +82,7 @@ class Dashboard
         return match ($key) {
             'stream', 'listeners' => $this->stream(),
             'now_playing' => $this->nowPlaying(),
+            'integrations' => ['rows' => \App\Http\Controllers\Admin\IntegrationController::rows(app(\App\Services\Requests\RequestScheduler::class), app(\App\Services\Seo\SearchConsole::class), app(\App\Services\Monitoring\CdnManager::class))],
             'license' => app(\App\Services\Licensing\LicenseClient::class)->state(),
             'library' => [
                 'tracks' => Track::count(), 'artists' => Artist::count(), 'albums' => Album::count(),
@@ -111,7 +113,7 @@ class Dashboard
     {
         $s = StreamSetting::current();
 
-        return ['s' => $s, 'configured' => $s->isConfigured()];
+        return ['s' => $s, 'configured' => $s->isConfigured(), 'driver' => app(\App\Services\Requests\RequestScheduler::class)->driver($s)->label()];
     }
 
     private function nowPlaying(): array
@@ -165,47 +167,47 @@ class Dashboard
         $a = [];
         $u = $this->user;
         if (! $u->hasTwoFactorEnabled()) {
-            $a[] = ['level' => 'high', 'text' => 'Dvofaktorska zaštita nije uključena na vašem nalogu.', 'url' => route('admin.profile.2fa')];
+            $a[] = ['level' => 'high', 'text' => __('Dvofaktorska zaštita nije uključena na vašem nalogu.'), 'url' => route('admin.profile.2fa')];
         }
         $s = StreamSetting::current();
         if ($s->isConfigured() && $s->status === 'offline') {
-            $a[] = ['level' => 'critical', 'text' => 'Stream je offline'.($s->last_error ? ': '.$s->last_error : '.'), 'url' => $u->hasPermission('stream.manage') ? route('admin.stream.edit') : null];
+            $a[] = ['level' => 'critical', 'text' => __('Stream je offline:s', ['s' => ($s->last_error ? ': '.$s->last_error : '.')]), 'url' => $u->hasPermission('stream.manage') ? route('admin.stream.edit') : null];
         }
         if ($u->hasPermission('backups.manage')) {
             $last = Backup::latest('created_at')->first();
             if (! $last) {
-                $a[] = ['level' => 'high', 'text' => 'Još nije napravljen nijedan backup.', 'url' => route('admin.backups.index')];
+                $a[] = ['level' => 'high', 'text' => __('Još nije napravljen nijedan backup.'), 'url' => route('admin.backups.index')];
             } elseif ($last->created_at->lt(now()->subDays(8))) {
-                $a[] = ['level' => 'high', 'text' => 'Poslednji backup je star '.$last->created_at->diffForHumans(null, true).'.', 'url' => route('admin.backups.index')];
+                $a[] = ['level' => 'high', 'text' => __('Poslednji backup je star :last.', ['last' => $last->created_at->diffForHumans(null, true)]), 'url' => route('admin.backups.index')];
             }
             if (Backup::where('offsite_status', 'failed')->where('created_at', '>=', now()->subDays(7))->exists()) {
-                $a[] = ['level' => 'high', 'text' => 'Slanje backup-a van hostinga nije uspelo u poslednjih 7 dana.', 'url' => route('admin.backups.index')];
+                $a[] = ['level' => 'high', 'text' => __('Slanje backup-a van hostinga nije uspelo u poslednjih 7 dana.'), 'url' => route('admin.backups.index')];
             }
         }
         if ($u->hasPermission('security.view')) {
             $failed = SecurityLog::whereIn('event', ['login_failed', '2fa_failed'])->where('created_at', '>=', now()->subDay())->count();
             if ($failed >= 10) {
-                $a[] = ['level' => 'high', 'text' => "$failed neuspešnih prijava u poslednja 24 sata.", 'url' => route('admin.security.index')];
+                $a[] = ['level' => 'high', 'text' => __(':failed neuspešnih prijava u poslednja 24 sata.', ['failed' => $failed]), 'url' => route('admin.security.index')];
             }
         }
         if ($u->hasPermission('system.update')) {
             $failedJobs = DB::table('failed_jobs')->count();
             if ($failedJobs) {
-                $a[] = ['level' => 'normal', 'text' => "$failedJobs neuspelih pozadinskih zadataka (queue).", 'url' => route('admin.logs')];
+                $a[] = ['level' => 'normal', 'text' => __(':failedjobs neuspelih pozadinskih zadataka (queue).', ['failedjobs' => $failedJobs]), 'url' => route('admin.logs')];
             }
             $last = Cache::get('exyu:schedule_last_run');
             if (! $last || now()->diffInMinutes(\Illuminate\Support\Carbon::parse($last)) > 10) {
-                $a[] = ['level' => 'normal', 'text' => $last ? 'Cron (schedule:run) nije pokrenut od '.\Illuminate\Support\Carbon::parse($last)->diffForHumans().'.' : 'Nema zapisa da je cron (schedule:run) pokrenut – zakazani zadaci možda ne rade.', 'url' => route('admin.help', 'INSTALL')];
+                $a[] = ['level' => 'normal', 'text' => $last ? __('Cron (schedule:run) nije pokrenut od :diffforhumans.', ['diffforhumans' => \Illuminate\Support\Carbon::parse($last)->diffForHumans()]) : __('Nema zapisa da je cron (schedule:run) pokrenut – zakazani zadaci možda ne rade.'), 'url' => route('admin.help', 'INSTALL')];
             }
             $free = @disk_free_space(storage_path());
             if ($free !== false && $free < 500 * 1024 * 1024) {
-                $a[] = ['level' => 'high', 'text' => 'Na disku je ostalo manje od 500 MB.', 'url' => null];
+                $a[] = ['level' => 'high', 'text' => __('Na disku je ostalo manje od 500 MB.'), 'url' => null];
             }
         }
         if ($u->hasPermission('ai.manage') && module_enabled('ai')) {
             $budget = (float) setting('ai.monthly_budget_usd', 0);
             if ($budget > 0 && app(AgentRunner::class)->monthSpend() >= $budget * .9) {
-                $a[] = ['level' => 'normal', 'text' => 'AI troškovi su iskoristili 90% mesečnog budžeta.', 'url' => route('admin.ai.costs')];
+                $a[] = ['level' => 'normal', 'text' => __('AI troškovi su iskoristili 90% mesečnog budžeta.'), 'url' => route('admin.ai.costs')];
             }
         }
 

@@ -50,7 +50,7 @@ class BackupService
         try {
             return $this->createArchive($type, $userId, $notes);
         } catch (\Throwable $e) {
-            \App\Services\NotificationCenter::send('backup_failed', 'Backup nije uspeo', mb_substr($e->getMessage(), 0, 300), route('admin.backups.index'));
+            \App\Services\NotificationCenter::send('backup_failed', sr_text('Backup nije uspeo'), mb_substr($e->getMessage(), 0, 300), route('admin.backups.index'));
 
             throw $e;
         }
@@ -176,7 +176,7 @@ class BackupService
             return true;
         } catch (\Throwable $e) {
             $backup->update(['offsite_status' => 'failed', 'offsite_error' => mb_substr($e->getMessage(), 0, 250)]);
-            \App\Services\NotificationCenter::send('backup_failed', 'Slanje backup-a van hostinga nije uspelo', $backup->filename.': '.mb_substr($e->getMessage(), 0, 250), route('admin.backups.index'));
+            \App\Services\NotificationCenter::send('backup_failed', sr_text('Slanje backup-a van hostinga nije uspelo'), $backup->filename.': '.mb_substr($e->getMessage(), 0, 250), route('admin.backups.index'));
 
             return false;
         }

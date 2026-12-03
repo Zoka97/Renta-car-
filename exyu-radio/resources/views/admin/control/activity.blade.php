@@ -8,7 +8,7 @@
                         <tr>
                             <td class="whitespace-nowrap text-muted">{{ $log->created_at?->format('d.m.Y. H:i') }}</td>
                             <td>{{ $log->user?->name ?? __('Sistem') }}</td>
-                            <td>{{ $log->description ?: $log->event }} @if ($log->auditable_type)<span class="badge ml-1">{{ class_basename($log->auditable_type) }}</span>@endif</td>
+                            <td>{{ stored_text($log->description ?: $log->event) }} @if ($log->auditable_type)<span class="badge ml-1">{{ class_basename($log->auditable_type) }}</span>@endif</td>
                             <td class="text-right">@if ($all)<a href="{{ route('admin.audit.show', $log) }}" class="text-xs text-accent">{{ __('Detalji') }}</a>@endif</td>
                         </tr>
                     @empty

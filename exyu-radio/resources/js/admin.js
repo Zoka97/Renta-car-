@@ -179,22 +179,24 @@ window.exyuSlug = (s) => (s || '').toLowerCase()
     .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 180);
 
 /* ---------------- SEO analyzer ---------------- */
+// Texts come translated from the admin layout (window.exyuAdminT); the Serbian source is the fallback.
+const tr = (k, n) => String((window.exyuAdminT || {})[k] || k).replace(':n', n);
 Alpine.data('seoCheck', () => ({
     checks(title, desc, keyword, slug, body) {
         const kw = (keyword || '').toLowerCase().trim();
         const t = (title || ''), d = (desc || ''), b = (body || '').replace(/<[^>]+>/g, ' ').toLowerCase();
         const words = b.split(/\s+/).filter(Boolean).length;
         const out = [
-            [t.length >= 30 && t.length <= 65, `Dužina SEO naslova: ${t.length} (preporuka 30–65)`],
-            [d.length >= 70 && d.length <= 160, `Dužina meta opisa: ${d.length} (preporuka 70–160)`],
+            [t.length >= 30 && t.length <= 65, tr('Dužina SEO naslova: :n (preporuka 30–65)', t.length)],
+            [d.length >= 70 && d.length <= 160, tr('Dužina meta opisa: :n (preporuka 70–160)', d.length)],
         ];
         if (kw) {
-            out.push([t.toLowerCase().includes(kw), 'Ključna reč u naslovu']);
-            out.push([d.toLowerCase().includes(kw), 'Ključna reč u meta opisu']);
-            out.push([(slug || '').includes(window.exyuSlug(kw)), 'Ključna reč u URL-u']);
-            out.push([b.slice(0, 600).includes(kw), 'Ključna reč na početku teksta']);
-        } else out.push([false, 'Fokus ključna reč nije zadata']);
-        if (body !== undefined) out.push([words >= 300, `Dužina teksta: ${words} reči (preporuka 300+)`]);
+            out.push([t.toLowerCase().includes(kw), tr('Ključna reč u naslovu')]);
+            out.push([d.toLowerCase().includes(kw), tr('Ključna reč u meta opisu')]);
+            out.push([(slug || '').includes(window.exyuSlug(kw)), tr('Ključna reč u URL-u')]);
+            out.push([b.slice(0, 600).includes(kw), tr('Ključna reč na početku teksta')]);
+        } else out.push([false, tr('Fokus ključna reč nije zadata')]);
+        if (body !== undefined) out.push([words >= 300, tr('Dužina teksta: :n reči (preporuka 300+)', words)]);
         return out;
     },
 }));

@@ -9,7 +9,7 @@
                     <td>{{ $r->period_start->format('d.m.') }} – {{ $r->period_end->format('d.m.Y') }}</td>
                     <td class="text-right">{{ $r->d('audits.avg') ?? '—' }}</td><td class="text-right">{{ $r->d('links.broken', 0) }}</td><td class="text-right">{{ $r->d('duplicates.articles', 0) }}</td>
                     <td class="text-right">{{ $r->d('gsc') ? number_format($r->d('gsc.current.clicks'), 0, ',', '.') : '—' }}</td>
-                    <td>{!! $r->ai_summary ? '<span class="badge badge-green">da</span>' : '<span class="badge badge-gray">ne</span>' !!}</td>
+                    <td>{!! $r->ai_summary ? '<span class="badge badge-green">'.e(__('da')).'</span>' : '<span class="badge badge-gray">'.e(__('ne')).'</span>' !!}</td>
                     <td class="text-right"><a href="{{ route('admin.seo.reports.show', $r) }}" class="a-btn a-btn-ghost a-btn-sm">{{ __('Otvori') }}</a></td>
                 </tr>
             @empty

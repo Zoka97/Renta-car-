@@ -58,7 +58,7 @@ class AutomationController extends Controller
         if ($rows) {
             RotationSchedule::insert($rows);
         }
-        Audit::log('automation.schedule_saved', null, count($rows).' sati u nedeljnom rasporedu');
+        Audit::log('automation.schedule_saved', null, sr_text(':rows sati u nedeljnom rasporedu', ['rows' => count($rows)]));
 
         return back()->with('success', __('Nedeljni raspored je sačuvan (:rows od 168 sati ima šablon).', ['rows' => count($rows)]));
     }

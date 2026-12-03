@@ -20,7 +20,7 @@
             @if ($f['type'] === 'password')
                 <div>
                     <label class="a-label">{{ __((string) ($f['label'])) }}</label>
-                    <input type="password" name="{{ $name }}" autocomplete="new-password" class="a-input" placeholder="{{ setting($key) ? '•••••••• (sačuvano – ostavite prazno da se ne menja)' : 'nije podešeno' }}">
+                    <input type="password" name="{{ $name }}" autocomplete="new-password" class="a-input" placeholder="{{ setting($key) ? __('•••••••• (sačuvano – ostavite prazno da se ne menja)') : __('nije podešeno') }}">
                     @if (setting($key))<label class="mt-1 flex items-center gap-2 text-xs text-muted"><input type="checkbox" name="{{ $name }}_clear" value="1"> {{ __('Obriši sačuvanu vrednost') }}</label>@endif
                     <p class="a-help">{{ __('Čuva se šifrovano.') }}</p>
                 </div>

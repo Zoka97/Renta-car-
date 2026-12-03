@@ -24,7 +24,7 @@
             <form method="POST" action="{{ route('admin.seo.gsc.client') }}" class="a-card space-y-3 p-5">@csrf @method('PUT')
                 <h2 class="font-display text-xl text-cream">{{ __('1. OAuth klijent') }}</h2>
                 <div><label class="a-label" for="cid">{{ __('Client ID') }}</label><input id="cid" name="client_id" value="{{ old('client_id', setting('seo.gsc_client_id')) }}" class="a-input" required placeholder="{{ __('…apps.googleusercontent.com') }}"></div>
-                <div><label class="a-label" for="cs">{{ __('Client secret') }}</label><input id="cs" type="password" name="client_secret" class="a-input" autocomplete="off" placeholder="{{ $gsc->configured() ? '•••••••• (sačuvan, šifrovan – unesite novi da zamenite)' : '' }}"></div>
+                <div><label class="a-label" for="cs">{{ __('Client secret') }}</label><input id="cs" type="password" name="client_secret" class="a-input" autocomplete="off" placeholder="{{ $gsc->configured() ? __('•••••••• (sačuvan, šifrovan – unesite novi da zamenite)') : '' }}"></div>
                 <button class="a-btn a-btn-ghost">{{ __('Sačuvaj') }}</button>
             </form>
             <div class="a-card p-5 text-sm leading-relaxed">

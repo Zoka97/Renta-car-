@@ -16,8 +16,8 @@
         <section class="a-card a-card-pad min-w-0 text-sm">
             <h3 class="stat-label">{{ __('Stanje') }}</h3>
             <ul class="mt-3 space-y-2">
-                <li>{{ __('Registracija:') }} <strong>{{ setting('community.registration_open', true) ? 'otvorena' : 'zatvorena' }}</strong> {{ __('· komentari:') }} <strong>{{ setting('community.comments_enabled', true) ? (setting('community.comments_premoderate', true) ? __('uključeni, uz odobrenje') : __('uključeni, odmah vidljivi')) : 'isključeni' }}</strong></li>
-                <li>{{ __('Glasanje:') }} <strong>{{ setting('community.votes_require_account', false) ? __('samo prijavljeni slušaoci') : 'svi (prijavljeni glasaju preko naloga)' }}</strong></li>
+                <li>{{ __('Registracija:') }} <strong>{{ setting('community.registration_open', true) ? 'otvorena' : 'zatvorena' }}</strong> {{ __('· komentari:') }} <strong>{{ setting('community.comments_enabled', true) ? (setting('community.comments_premoderate', true) ? __('uključeni, uz odobrenje') : __('uključeni, odmah vidljivi')) : __('isključeni') }}</strong></li>
+                <li>{{ __('Glasanje:') }} <strong>{{ setting('community.votes_require_account', false) ? __('samo prijavljeni slušaoci') : __('svi (prijavljeni glasaju preko naloga)') }}</strong></li>
                 <li>{{ __('Email:') }} @if ($mailOk)<span class="badge badge-green">{{ __('podešen') }}</span>@else<span class="badge badge-red">{{ __('nije podešen') }}</span> {{ __('– potvrde naloga i newsletter se ne mogu slati (mailer „:value“).', ['value' => config('mail.default')]) }}@endif</li>
                 <li>{{ __('Blokiranih naloga: :banned · javnih profila:', ['banned' => $listeners['banned']]) }} {{ $listeners['public'] }}</li>
                 @if ($lastCampaign)<li>{{ __('Poslednja kampanja:') }} <a class="text-accent" href="{{ route('admin.newsletter.show', $lastCampaign) }}">{{ $lastCampaign->subject }}</a> ({{ __((string) (\App\Models\NewsletterCampaign::STATUSES[$lastCampaign->status] ?? '')) }})</li>@endif

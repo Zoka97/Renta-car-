@@ -120,7 +120,7 @@ class StreamController extends Controller
             $s->request_api_key = \Illuminate\Support\Facades\Crypt::encryptString(trim($data['request_api_key']));
         }
         $s->forceFill(['request_driver_status' => null, 'request_driver_error' => null])->save();
-        \App\Support\Audit::log('stream_requests_updated', $s, 'Veza za muzičke želje: '.$s->request_driver.(filled($data['request_api_key'] ?? null) ? ' (novi API ključ)' : ''));
+        \App\Support\Audit::log('stream_requests_updated', $s, sr_text('Veza za muzičke želje: :request_driver:data', ['request_driver' => $s->request_driver, 'data' => (filled($data['request_api_key'] ?? null) ? sr_text(' (novi API ključ)') : '')]));
         $h = $scheduler->checkHealth();
 
         return back()->with($h['state'] === 'connected' || $s->request_driver === 'none' ? 'success' : 'warning', 'Sačuvano. Stanje veze: '.$h['message']);

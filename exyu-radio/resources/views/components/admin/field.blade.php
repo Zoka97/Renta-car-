@@ -95,7 +95,7 @@
                 <div class="flex items-center gap-2"><input type="color" value="{{ $old }}" oninput="this.nextElementSibling.value=this.value" class="h-10 w-12 rounded border border-line bg-transparent"><input id="{{ $id }}" type="text" name="{{ $name }}" value="{{ $old }}" class="a-input max-w-40 font-mono" pattern="#[0-9A-Fa-f]{6}"></div>
                 @break
             @case('password')
-                <input id="{{ $id }}" type="password" name="{{ $name }}" value="" autocomplete="new-password" class="a-input" placeholder="{{ $value ? '•••••••• (ostavite prazno da zadržite)' : '' }}">
+                <input id="{{ $id }}" type="password" name="{{ $name }}" value="" autocomplete="new-password" class="a-input" placeholder="{{ $value ? __('•••••••• (ostavite prazno da zadržite)') : '' }}">
                 @break
             @case('datetime')
                 <input id="{{ $id }}" type="datetime-local" name="{{ $name }}" value="{{ $old ? \Illuminate\Support\Carbon::parse($old)->format('Y-m-d\TH:i') : '' }}" class="a-input">

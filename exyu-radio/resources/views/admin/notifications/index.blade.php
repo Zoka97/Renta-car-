@@ -28,7 +28,7 @@
                 <div class="min-w-0 flex-1">@include('admin.notifications._item', ['n' => $n, 'compact' => false])</div>
             </div>
         @empty
-            <p class="empty-state">{{ __('Nema obaveštenja:value.', ['value' => request()->query() ? ' za izabrane filtere' : '']) }}</p>
+            <p class="empty-state">{{ __('Nema obaveštenja:value.', ['value' => request()->query() ? __(' za izabrane filtere') : '']) }}</p>
         @endforelse
     </form>
     <div class="mt-3">{{ $items->links() }}</div>

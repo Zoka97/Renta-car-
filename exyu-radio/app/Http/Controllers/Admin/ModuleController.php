@@ -33,8 +33,8 @@ class ModuleController extends Controller
         flush_menu_cache();
         \Illuminate\Support\Facades\Cache::forget('exyu.sitemap');
         $name = $this->modules->get($module)['name'];
-        Audit::log($on ? 'module_enabled' : 'module_disabled', null, 'Modul „'.$name.'“ '.($on ? 'uključen' : 'isključen'), ['enabled' => ! $on], ['enabled' => $on]);
+        Audit::log($on ? 'module_enabled' : 'module_disabled', null, sr_text('Modul „:name“ :on', ['name' => $name, 'on' => ($on ? sr_text('uključen') : sr_text('isključen'))]), ['enabled' => ! $on], ['enabled' => $on]);
 
-        return back()->with('success', __('Modul „:name“ je :on.:on2', ['name' => $name, 'on' => ($on ? __('uključen') : __('isključen')), 'on2' => ($on ? '' : __(' Podaci ostaju sačuvani.'))]));
+        return back()->with('success', __('Modul „:name“ je :on.:on2', ['name' => __($name), 'on' => ($on ? __('uključen') : __('isključen')), 'on2' => ($on ? '' : __(' Podaci ostaju sačuvani.'))]));
     }
 }

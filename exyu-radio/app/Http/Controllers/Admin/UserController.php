@@ -126,7 +126,7 @@ class UserController extends Controller
             $user->forceFill(['is_owner' => true])->save();
         });
         SecurityLogger::log('ownership_transferred', 'warning', $user->id, $user->email, ['from' => auth()->id()]);
-        \App\Support\Audit::log('ownership_transferred', $user, 'Vlasništvo preneto na '.$user->email);
+        \App\Support\Audit::log('ownership_transferred', $user, sr_text('Vlasništvo preneto na :email', ['email' => $user->email]));
 
         return redirect()->route('admin.users.index')->with('success', __('Vlasništvo je preneto na :name. Vi ostajete Super Admin.', ['name' => $user->name]));
     }

@@ -30,10 +30,10 @@
                         <tr>
                             <td class="whitespace-nowrap"><code>…-{{ $l->key_hint }}</code></td>
                             <td>{{ $l->customer }}@if ($l->customer_email)<br><span class="text-xs text-muted">{{ $l->customer_email }}</span>@endif</td>
-                            <td class="text-sm">{{ $l->domain ?: 'bilo koji' }}</td>
-                            <td class="text-sm">{{ $l->expires_at?->format('d.m.Y') ?? 'neograničeno' }}</td>
-                            <td><span class="badge {{ \App\Models\License::stateBadge($l->state()) }}">{{ \App\Models\License::stateLabel($l->state()) }}</span>@if ($l->transfer_allowed)<br><span class="text-xs text-gold">{{ __('prenos odobren') }}</span>@endif</td>
-                            <td class="text-sm">{{ $l->active_installs ? 'aktivirana' : 'nije aktivirana' }}</td>
+                            <td class="text-sm">{{ $l->domain ?: __('bilo koji') }}</td>
+                            <td class="text-sm">{{ $l->expires_at?->format('d.m.Y') ?? __('neograničeno') }}</td>
+                            <td><span class="badge {{ \App\Models\License::stateBadge($l->state()) }}">{{ __(\App\Models\License::stateLabel($l->state())) }}</span>@if ($l->transfer_allowed)<br><span class="text-xs text-gold">{{ __('prenos odobren') }}</span>@endif</td>
+                            <td class="text-sm">{{ $l->active_installs ? __('aktivirana') : __('nije aktivirana') }}</td>
                             <td class="text-right"><a href="{{ route('admin.licensing.show', $l) }}" class="a-btn a-btn-ghost a-btn-sm">{{ __('Detalji') }}</a></td>
                         </tr>
                     @empty

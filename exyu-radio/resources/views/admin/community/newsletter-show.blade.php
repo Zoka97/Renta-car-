@@ -7,7 +7,7 @@
     <div class="grid gap-3 sm:grid-cols-4">
         <div class="stat"><p class="stat-label">{{ __('Status') }}</p><p class="stat-value mt-1 text-xl">{{ __((string) (\App\Models\NewsletterCampaign::STATUSES[$c->status] ?? $c->status)) }}</p>
             @if ($c->scheduled_at && $c->status === 'scheduled')<p class="text-xs text-muted">{{ $c->scheduled_at->format('d.m.Y H:i') }}</p>@endif</div>
-        <div class="stat"><p class="stat-label">{{ __('Primaoci') }}</p><p class="stat-value mt-1">{{ $c->status === 'draft' || $c->status === 'scheduled' ? $audience : $c->recipients }}</p><p class="text-xs text-muted">{{ $c->locale ? 'samo '.strtoupper($c->locale) : 'svi jezici' }} {{ __('· potvrđeni') }}</p></div>
+        <div class="stat"><p class="stat-label">{{ __('Primaoci') }}</p><p class="stat-value mt-1">{{ $c->status === 'draft' || $c->status === 'scheduled' ? $audience : $c->recipients }}</p><p class="text-xs text-muted">{{ $c->locale ? __('samo ').strtoupper($c->locale) : __('svi jezici') }} {{ __('· potvrđeni') }}</p></div>
         <div class="stat"><p class="stat-label">{{ __('Poslato') }}</p><p class="stat-value mt-1">{{ $c->sent_count }}</p>@if ($c->recipients)<p class="text-xs text-muted">{{ round($c->sent_count / max(1, $c->recipients) * 100) }}%</p>@endif</div>
         <div class="stat"><p class="stat-label">{{ __('Neuspešno') }}</p><p class="stat-value mt-1 {{ $c->failed_count ? 'text-red-400' : '' }}">{{ $c->failed_count }}</p></div>
     </div>

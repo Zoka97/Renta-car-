@@ -22,7 +22,7 @@
                 </tbody>
             </table>
         </div>
-        <div class="grid gap-3 text-xs text-muted sm:grid-cols-2 lg:grid-cols-4">@foreach ($steps as $s)<p><strong class="text-cream">{{ __((string) ($s['label'])) }}:</strong> {{ $s['help'] }}</p>@endforeach</div>
+        <div class="grid gap-3 text-xs text-muted sm:grid-cols-2 lg:grid-cols-4">@foreach ($steps as $s)<p><strong class="text-cream">{{ __((string) ($s['label'])) }}:</strong> {{ __($s['help']) }}</p>@endforeach</div>
         <p class="text-xs text-muted">{{ __('Kolona „Kreira“ dodeljuje dozvolu za sopstvene članke; uloge sa dozvolom za sve članke (articles.manage) takođe kreiraju. Super Admin uvek ima sve korake.') }}</p>
         <button class="a-btn a-btn-primary">{{ __('Sačuvaj radni tok') }}</button>
     </form>

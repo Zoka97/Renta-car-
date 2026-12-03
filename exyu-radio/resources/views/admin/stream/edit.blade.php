@@ -27,8 +27,8 @@
                 <button class="a-btn a-btn-ghost mt-3">{{ __('Testiraj sada') }}</button>
                 @if ($test)
                     <div class="mt-4 space-y-2 text-sm">
-                        <p>{{ __('Stream:') }} @if ($test['stream']['ok'] ?? false)<span class="badge badge-green">{{ __('OK') }}</span> {{ $test['stream']['type'] }} @else<span class="badge badge-red">{{ __('GREŠKA') }}</span> <span class="text-xs text-red-300">{{ $test['stream']['error'] ?? 'nema podataka' }}</span>@endif</p>
-                        <p>{{ __('Metapodaci:') }} @if ($test['meta']['ok'] ?? false)<span class="badge {{ $test['meta']['online'] ? 'badge-green' : 'badge-orange' }}">{{ $test['meta']['online'] ? 'ONLINE' : 'server radi, izvor offline' }}</span> <span class="text-xs">{{ $test['meta']['raw'] ?? '' }} @if (isset($test['meta']['listeners'])){{ __('· slušalaca:') }} {{ $test['meta']['listeners'] }}@endif</span>@else<span class="badge badge-red">{{ __('GREŠKA') }}</span> <span class="text-xs text-red-300">{{ $test['meta']['error'] ?? '' }}</span>@endif</p>
+                        <p>{{ __('Stream:') }} @if ($test['stream']['ok'] ?? false)<span class="badge badge-green">{{ __('OK') }}</span> {{ $test['stream']['type'] }} @else<span class="badge badge-red">{{ __('GREŠKA') }}</span> <span class="text-xs text-red-300">{{ $test['stream']['error'] ?? __('nema podataka') }}</span>@endif</p>
+                        <p>{{ __('Metapodaci:') }} @if ($test['meta']['ok'] ?? false)<span class="badge {{ $test['meta']['online'] ? 'badge-green' : 'badge-orange' }}">{{ $test['meta']['online'] ? 'ONLINE' : __('server radi, izvor offline') }}</span> <span class="text-xs">{{ $test['meta']['raw'] ?? '' }} @if (isset($test['meta']['listeners'])){{ __('· slušalaca:') }} {{ $test['meta']['listeners'] }}@endif</span>@else<span class="badge badge-red">{{ __('GREŠKA') }}</span> <span class="text-xs text-red-300">{{ $test['meta']['error'] ?? '' }}</span>@endif</p>
                         @isset($test['warning'])<p class="text-xs text-amber-300">{{ $test['warning'] }}</p>@endisset
                         <p class="text-[11px] text-muted">{{ __('Test u') }} {{ $test['time'] }}</p>
                     </div>
@@ -46,7 +46,7 @@ Content-Type: application/json
                 @if ($newToken)
                     <div class="mt-3 rounded-lg border border-accent p-3"><p class="a-label">{{ __('Novi token (prikazuje se samo sada)') }}</p><code class="break-all text-sm">{{ $newToken }}</code></div>
                 @endif
-                <p class="mt-3 text-xs">{{ __('Token:') }} {{ $s->automation_token_hash ? __('postoji (sačuvan samo kao heš)') : 'nije generisan' }}</p>
+                <p class="mt-3 text-xs">{{ __('Token:') }} {{ $s->automation_token_hash ? __('postoji (sačuvan samo kao heš)') : __('nije generisan') }}</p>
                 <form method="POST" action="{{ route('admin.stream.token') }}" class="mt-2" onsubmit="return confirm(@js(__('Generisati novi token? Postojeći prestaje da važi.')))">@csrf<button class="a-btn a-btn-ghost a-btn-sm">{{ __('Generiši novi token') }}</button></form>
                 <p class="mt-2 text-[11px] text-muted">{{ __('Za „sledeću pesmu“ iz ovog API-ja izaberite izvor „Automation API“.') }}</p>
             </div>
@@ -70,7 +70,7 @@ Content-Type: application/json
             <div x-show="d === 'azuracast'" x-cloak class="sm:col-span-2 grid gap-4 sm:grid-cols-3">
                 <div><label class="a-label" for="request_api_url">{{ __('URL AzuraCast servera (HTTPS)') }}</label><input id="request_api_url" name="request_api_url" value="{{ old('request_api_url', $s->request_api_url) }}" class="a-input" placeholder="{{ __('https://radio.example.com') }}"></div>
                 <div><label class="a-label" for="request_station">{{ __('ID ili skraćeni naziv stanice') }}</label><input id="request_station" name="request_station" value="{{ old('request_station', $s->request_station) }}" class="a-input"></div>
-                <div><label class="a-label" for="request_api_key">{{ __('API ključ') }}</label><input id="request_api_key" type="password" name="request_api_key" class="a-input" autocomplete="off" placeholder="{{ $s->request_api_key ? '•••••••• (sačuvan, šifrovan)' : '' }}">
+                <div><label class="a-label" for="request_api_key">{{ __('API ključ') }}</label><input id="request_api_key" type="password" name="request_api_key" class="a-input" autocomplete="off" placeholder="{{ $s->request_api_key ? __('•••••••• (sačuvan, šifrovan)') : '' }}">
                     @if ($s->request_api_key)<label class="mt-1 flex items-center gap-2 text-xs"><input type="checkbox" name="request_api_key_clear" value="1"> {{ __('Obriši ključ') }}</label>@endif</div>
                 <p class="sm:col-span-3 text-xs text-muted">{{ __('Za svaku pesmu u arhivi unesite njen AzuraCast „request ID“ u polje „ID u streaming sistemu“. Integracija koristi zvanični AzuraCast API; testirajte je na svom serveru pre uključivanja AI automatike.') }}</p>
             </div>

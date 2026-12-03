@@ -168,7 +168,7 @@ class AiHistorianTest extends TestCase
         $this->get(route('admin.ai.agents.edit', 'moderator'))->assertOk();
         $this->get(route('admin.ai.drafts.show', AiDraft::first()))->assertOk()->assertSee('wikipedia');
         $this->get(route('admin.ai.runs.show', AiRun::first()))->assertOk();
-        $this->get(route('admin.ai.queue.index'))->assertSee('Not Connected');
+        $this->get(route('admin.ai.queue.index'))->assertSee('Nije povezan');
         $this->get(route('admin.tracks.create'))->assertOk()->assertSee('Prava za emitovanje');
     }
 

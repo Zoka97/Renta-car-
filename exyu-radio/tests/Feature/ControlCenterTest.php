@@ -68,7 +68,7 @@ class ControlCenterTest extends TestCase
         config(['modules.planned_x' => ['name' => 'Planirani modul', 'description' => 'Test', 'status' => 'coming_soon', 'group' => 'system', 'default' => false]]);
         $this->post(route('admin.modules.toggle', 'planned_x'), ['enabled' => 1])->assertSessionHas('error');
         $this->assertFalse(module_enabled('planned_x'));
-        $this->get(route('admin.coming-soon', 'planned_x'))->assertOk()->assertSee('Coming Soon')->assertSee('nije implementiran');
+        $this->get(route('admin.coming-soon', 'planned_x'))->assertOk()->assertSee('Uskoro')->assertSee('nije implementiran');
         $this->get(route('admin.coming-soon', 'monitoring'))->assertNotFound();
         // AI module off → agents are blocked.
         $this->post(route('admin.modules.toggle', 'ai_seo'), ['enabled' => 0]); // depends on ai
@@ -83,7 +83,7 @@ class ControlCenterTest extends TestCase
     {
         $this->actingAsAdmin();
         $res = $this->get(route('admin.dashboard'))->assertOk();
-        $res->assertSee('Not Connected')->assertSee('Broj slušalaca dolazi isključivo sa streaming servera');
+        $res->assertSee('Nije povezan')->assertSee('Broj slušalaca dolazi isključivo sa streaming servera');
         $res->assertDontSee('ONLINE');
 
         StreamSetting::current()->forceFill(['is_enabled' => true, 'stream_url' => 'https://stream.example/live', 'status' => 'online', 'current_listeners' => 42, 'peak_listeners' => 90])->save();
@@ -255,11 +255,15 @@ class ControlCenterTest extends TestCase
     {
         $this->actingAsAdmin();
         $res = $this->get(route('admin.integrations'))->assertOk();
-        $res->assertSee('Not Connected')->assertSee('Coming Soon');
-        // The row of the (unconfigured) streaming server carries the Not Connected badge, not "Povezano".
+        $res->assertSee('Nije povezan');
+        // Unified statuses only (Aktivan / Nije povezan / Isključen / Greška); every row reflects a real check.
+        preg_match_all('/data-status="([a-z_]+)"/', $res->getContent(), $m);
+        $this->assertNotEmpty($m[1]);
+        $this->assertEmpty(array_diff($m[1], ['active', 'not_connected', 'disabled', 'error']));
+        // The row of the (unconfigured) streaming server carries the Not Connected badge, never "Aktivan".
         $before = substr(explode('Streaming server (Icecast', $res->getContent())[0], -300);
-        $this->assertStringContainsString('Not Connected', $before);
-        $this->assertStringNotContainsString('Povezano', $before);
+        $this->assertStringContainsString('data-status="not_connected"', $before);
+        $this->assertStringNotContainsString('Aktivan', $before);
     }
 
     public function test_help_and_logs_pages(): void

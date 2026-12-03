@@ -46,8 +46,8 @@ class LicensingController extends Controller
     {
         abort_unless($client->canBecomeIssuer(), 403, __('Ovaj paket ima ugrađen licencni server – Licensing Manager se ne može pokrenuti ovde.'));
         $issuer->init();
-        $issuer->event(null, 'issuer_created', true, null, null, null, 'Pokrenut Licensing Manager (novi ključ izdavača)');
-        Audit::log('licensing_issuer_created', null, 'Licensing Manager pokrenut');
+        $issuer->event(null, 'issuer_created', true, null, null, null, sr_text('Pokrenut Licensing Manager (novi ključ izdavača)'));
+        Audit::log('licensing_issuer_created', null, sr_text('Licensing Manager pokrenut'));
 
         return back()->with('success', __('Licensing Manager je pokrenut. Odmah preuzmite rezervnu kopiju ključa izdavača i čuvajte je van servera.'));
     }
@@ -55,7 +55,7 @@ class LicensingController extends Controller
     public function exportIssuer(Request $request, Issuer $issuer)
     {
         $request->validate(['password' => 'required|current_password']);
-        Audit::log('licensing_issuer_exported', null, 'Preuzeta rezervna kopija ključa izdavača');
+        Audit::log('licensing_issuer_exported', null, sr_text('Preuzeta rezervna kopija ključa izdavača'));
 
         return response($issuer->export()."\n", 200, [
             'Content-Type' => 'text/plain', 'Content-Disposition' => 'attachment; filename="exyu-issuer-key-'.now()->format('Ymd').'.txt"', 'Cache-Control' => 'no-store',
@@ -87,7 +87,7 @@ class LicensingController extends Controller
         $d = $request->validate($this->rules());
         [$license, $key] = $issuer->generate(['customer' => $d['customer'], 'customer_email' => $d['customer_email'] ?? null, 'domain' => $d['domain'] ?? null,
             'starts_at' => $d['starts_at'], 'expires_at' => $this->expiry($d), 'notes' => $d['notes'] ?? null], $request->user());
-        Audit::log('license_generated', $license, 'Licenca …'.$license->key_hint.' za '.$license->customer);
+        Audit::log('license_generated', $license, sr_text('Licenca …:key_hint za :customer', ['key_hint' => $license->key_hint, 'customer' => $license->customer]));
 
         return redirect()->route('admin.licensing.show', $license)->with('license_key', $key)
             ->with('success', __('Licenca je izdata. Ključ je prikazan samo sada – pošaljite ga kupcu bezbednim kanalom.'));
@@ -107,8 +107,8 @@ class LicensingController extends Controller
         ]);
         $d['domain'] = Issuer::normalizeDomain($d['domain'] ?? null);
         $license->update($d);
-        $issuer->event($license, 'updated', true, null, null, null, 'Domen: '.($license->domain ?: 'bilo koji').', važi do: '.($license->expires_at?->format('d.m.Y') ?: 'neograničeno'));
-        Audit::log('license_updated', $license, 'Licenca …'.$license->key_hint.' izmenjena');
+        $issuer->event($license, 'updated', true, null, null, null, sr_text('Domen: :license, važi do: :license2', ['license' => ($license->domain ?: 'bilo koji'), 'license2' => ($license->expires_at?->format('d.m.Y') ?: 'neograničeno')]));
+        Audit::log('license_updated', $license, sr_text('Licenca …:key_hint izmenjena', ['key_hint' => $license->key_hint]));
 
         return back()->with('success', __('Licenca je sačuvana. Instalacija dobija izmene pri sledećoj proveri (najkasnije za 24 h).'));
     }
@@ -129,15 +129,15 @@ class LicensingController extends Controller
             'release' => tap('Instalacija je oslobođena – licenca se može aktivirati na drugoj instalaciji.', fn () => $license->activations()->where('status', 'active')->update(['status' => 'released', 'released_at' => now()])),
         };
         $issuer->event($license, ['suspend' => 'suspended', 'reactivate' => 'reactivated', 'revoke' => 'revoked', 'allow_transfer' => 'transfer_allowed', 'cancel_transfer' => 'updated', 'release' => 'released'][$action], true, null, null, null, $msg);
-        Audit::log('license_'.$action, $license, 'Licenca …'.$license->key_hint.': '.$msg);
+        Audit::log('license_'.$action, $license, sr_text('Licenca …:key_hint: :msg', ['key_hint' => $license->key_hint, 'msg' => $msg]));
 
-        return back()->with('success', __(':msg Instalacija to vidi pri sledećoj proveri (najkasnije za 24 h).', ['msg' => $msg]));
+        return back()->with('success', __(':msg Instalacija to vidi pri sledećoj proveri (najkasnije za 24 h).', ['msg' => __($msg)]));
     }
 
     public function reveal(Request $request, License $license, Issuer $issuer)
     {
         $request->validate(['password' => 'required|current_password']);
-        $issuer->event($license, 'key_revealed', true, null, null, null, 'Ključ prikazan vlasniku');
+        $issuer->event($license, 'key_revealed', true, null, null, null, sr_text('Ključ prikazan vlasniku'));
 
         return back()->with('license_key', $issuer->revealKey($license));
     }

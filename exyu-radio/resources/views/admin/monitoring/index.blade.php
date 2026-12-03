@@ -1,4 +1,4 @@
-<x-admin.layout :title="__('Nadzor sistema')" :subtitle="__('Stvarne provere rada sistema – svakih 5 minuta preko crona. Provera koja nije podešena prikazuje se kao „Not Connected“, nikad kao „U redu“.')">
+<x-admin.layout :title="__('Nadzor sistema')" :subtitle="__('Stvarne provere rada sistema – svakih 5 minuta preko crona. Provera koja nije podešena prikazuje se kao „Nije povezan“, nikad kao „U redu“.')">
     <x-slot:actions>
         <form method="POST" action="{{ route('admin.monitoring.run') }}">@csrf<button class="a-btn a-btn-primary">{{ __('Proveri sada') }}</button></form>
     </x-slot:actions>
@@ -10,7 +10,7 @@
     @endphp
     <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <div class="stat"><p class="a-label">{{ __('Poslednja provera') }}</p><p class="stat-value text-lg">{{ $lastRun ? \Illuminate\Support\Carbon::parse($lastRun)->format('d.m.Y H:i') : '—' }}</p><p class="text-xs text-muted">{{ $lastRun ? \Illuminate\Support\Carbon::parse($lastRun)->diffForHumans() : __('Još nije rađena – kliknite „Proveri sada“.') }}</p></div>
-        <div class="stat"><p class="a-label">{{ __('Cron (uživo)') }}</p><p class="mt-1"><span class="badge {{ ['ok' => 'badge-green', 'warning' => 'badge-orange', 'fail' => 'badge-red'][$cron['status']] ?? 'badge-gray' }}">{{ \App\Models\MonitorCheck::STATUSES[$cron['status']] }}</span></p><p class="mt-1 text-xs text-muted">{{ $cron['message'] }}</p></div>
+        <div class="stat"><p class="a-label">{{ __('Cron (uživo)') }}</p><p class="mt-1"><span class="badge {{ ['ok' => 'badge-green', 'warning' => 'badge-orange', 'fail' => 'badge-red'][$cron['status']] ?? 'badge-gray' }}">{{ __(\App\Models\MonitorCheck::STATUSES[$cron['status']]) }}</span></p><p class="mt-1 text-xs text-muted">{{ $cron['message'] }}</p></div>
         <div class="stat"><p class="a-label">{{ __('Problemi') }}</p><p class="stat-value {{ collect($latest)->where('status', 'fail')->count() ? 'text-red-400' : 'text-emerald-400' }}">{{ collect($latest)->where('status', 'fail')->count() }}</p><p class="text-xs text-muted">{{ __('upozorenja:') }} {{ collect($latest)->where('status', 'warning')->count() }}</p></div>
         <div class="stat"><p class="a-label">{{ __('Spoljni uptime monitor') }}</p><p class="text-sm">{{ __('Adresa za UptimeRobot i slične servise:') }}</p><code class="mt-1 block break-all text-xs">{{ url('/up') }}</code></div>
     </div>
@@ -40,7 +40,7 @@
             <thead><tr><th>{{ __('Vreme') }}</th><th>{{ __('Provera') }}</th><th>{{ __('Status') }}</th><th>{{ __('Poruka') }}</th></tr></thead>
             <tbody>
             @forelse ($incidents as $i)
-                <tr><td class="whitespace-nowrap text-xs">{{ $i->checked_at->format('d.m.Y H:i') }}</td><td>{{ __($checks[$i->check] ?? $i->check) }}</td><td><span class="badge {{ $i->badgeClass() }}">{{ __((string) (\App\Models\MonitorCheck::STATUSES[$i->status])) }}</span></td><td class="text-sm">{{ $i->message }}</td></tr>
+                <tr><td class="whitespace-nowrap text-xs">{{ $i->checked_at->format('d.m.Y H:i') }}</td><td>{{ __($checks[$i->check] ?? $i->check) }}</td><td><span class="badge {{ $i->badgeClass() }}">{{ __((string) (\App\Models\MonitorCheck::STATUSES[$i->status])) }}</span></td><td class="text-sm">{{ stored_text($i->message) }}</td></tr>
             @empty
                 <tr><td colspan="4" class="py-6 text-center text-muted">{{ __('Nema zabeleženih problema.') }}</td></tr>
             @endforelse

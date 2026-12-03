@@ -49,7 +49,7 @@ class PlaylistController extends CrudController
     {
         return match ($key) {
             'type' => e(Playlist::TYPES[$item->type] ?? $item->type),
-            'active' => (StreamSetting::current()->active_playlist_id === $item->id ? '<span class="badge badge-green">aktivna</span> ' : '').($item->is_fallback ? '<span class="badge badge-gold">rezervna</span>' : ''),
+            'active' => (StreamSetting::current()->active_playlist_id === $item->id ? '<span class="badge badge-green">aktivna</span> ' : '').($item->is_fallback ? '<span class="badge badge-gold">'.e(__('rezervna')).'</span>' : ''),
             default => parent::column($item, $key),
         };
     }

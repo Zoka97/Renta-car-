@@ -85,15 +85,15 @@ class ArticleWorkflow
         $to = self::ACTIONS[$action][1];
         $article->forceFill(['review_status' => $to])->saveQuietly();
         WorkflowTransition::create(['subject_type' => $article->getMorphClass(), 'subject_id' => $article->id, 'from_step' => $from, 'to_step' => $to, 'user_id' => $user->id, 'note' => $note ? mb_substr($note, 0, 500) : null, 'created_at' => now()]);
-        Audit::log('workflow_'.$action, $article, 'Radni tok: „'.$article->t('title').'“ – '.self::stateLabel($from).' → '.self::stateLabel($to), ['review_status' => $from], ['review_status' => $to]);
+        Audit::log('workflow_'.$action, $article, sr_text('Radni tok: „:article“ – :from → :to', ['article' => $article->t('title'), 'from' => self::stateLabel($from), 'to' => self::stateLabel($to)]), ['review_status' => $from], ['review_status' => $to]);
 
         $title = $article->t('title');
         $url = route('admin.articles.edit', $article);
         match ($to) {
-            'submitted' => NotificationCenter::send('article_review', 'Članak čeka proveru', '„'.$title.'“ – poslao/la '.$user->name, $url, null, 0, 'articles.review'),
-            'reviewed' => NotificationCenter::send('article_review', 'Članak čeka odobrenje', '„'.$title.'“ je proveren ('.$user->name.')', $url, null, 0, 'articles.approve'),
-            'approved' => $this->notifyAuthorAndPublishers($article, 'Članak je odobren za objavu', '„'.$title.'“ – odobrio/la '.$user->name, $url),
-            'changes_requested' => $this->notifyAuthor($article, 'Članak je vraćen na doradu', '„'.$title.'“'.($note ? ': '.$note : ''), $url),
+            'submitted' => NotificationCenter::send('article_review', sr_text('Članak čeka proveru'), sr_text('„:title“ – poslao/la :name', ['title' => $title, 'name' => $user->name]), $url, null, 0, 'articles.review'),
+            'reviewed' => NotificationCenter::send('article_review', sr_text('Članak čeka odobrenje'), sr_text('„:title“ je proveren (:name)', ['title' => $title, 'name' => $user->name]), $url, null, 0, 'articles.approve'),
+            'approved' => $this->notifyAuthorAndPublishers($article, sr_text('Članak je odobren za objavu'), sr_text('„:title“ – odobrio/la :name', ['title' => $title, 'name' => $user->name]), $url),
+            'changes_requested' => $this->notifyAuthor($article, sr_text('Članak je vraćen na doradu'), '„'.$title.'“'.($note ? ': '.$note : ''), $url),
             default => null,
         };
     }

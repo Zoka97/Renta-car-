@@ -15,7 +15,7 @@
                 @if ($e['trace'])<pre class="mt-2 overflow-x-auto rounded-lg bg-sunken p-3 text-[11px] leading-relaxed">{{ $e['trace'] }}</pre>@endif
             </details>
         @empty
-            <p class="empty-state">{{ __('Nema zapisa u logu:value.', ['value' => request('level') ? ' za izabrani nivo' : '']) }}</p>
+            <p class="empty-state">{{ __('Nema zapisa u logu:value.', ['value' => request('level') ? __(' za izabrani nivo') : '']) }}</p>
         @endforelse
     </div>
     <h2 class="mb-2 mt-8 font-display text-xl text-cream">{{ __('Neuspeli pozadinski zadaci') }}</h2>

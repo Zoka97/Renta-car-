@@ -39,7 +39,7 @@ class LicenseController extends Controller
     {
         $request->validate(['password' => 'required|current_password']);
         $client->deactivate();
-        Audit::log('license_deactivated', null, 'Licenca uklonjena sa ove instalacije');
+        Audit::log('license_deactivated', null, sr_text('Licenca uklonjena sa ove instalacije'));
 
         return redirect()->route('admin.license')->with('success', __('Licenca je uklonjena sa ove instalacije i može se aktivirati na drugoj.'));
     }

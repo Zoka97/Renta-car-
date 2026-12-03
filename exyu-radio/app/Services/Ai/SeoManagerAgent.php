@@ -344,7 +344,7 @@ TXT;
         $s->forceFill(['status' => 'applied', 'decided_by' => $user?->id, 'decided_at' => now()])->save();
         $this->analyzer->audit($m->fresh(), $s->locale);
         \Illuminate\Support\Facades\Cache::forget('exyu.sitemap');
-        Audit::log('seo_suggestion_applied', $m, ($user ? '' : 'AUTOMATSKI (AI, samo prazna polja): ').'SEO naslov/opis ('.$s->locale.') iz AI predloga #'.$s->id);
+        Audit::log('seo_suggestion_applied', $m, sr_text('SEO naslov/opis (:locale) iz AI predloga #:id:auto', ['auto' => ($user ? '' : sr_text(' – automatski (AI, samo prazna polja)')), 'locale' => $s->locale, 'id' => $s->id]));
     }
 
     public function applyAlt(SeoSuggestion $s, ?User $user, array $alt = []): void
@@ -359,6 +359,6 @@ TXT;
         }
         $img->save();
         $s->forceFill(['status' => 'applied', 'decided_by' => $user?->id, 'decided_at' => now()])->save();
-        Audit::log('seo_suggestion_applied', $img, 'ALT tekst iz AI predloga #'.$s->id);
+        Audit::log('seo_suggestion_applied', $img, sr_text('ALT tekst iz AI predloga #:id', ['id' => $s->id]));
     }
 }

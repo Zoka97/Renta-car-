@@ -26,7 +26,7 @@
             @endcan
             <table class="a-table"><tbody>
                 @forelse ($blocked as $b)
-                    <tr><td class="font-mono text-xs">{{ $b->ip }}</td><td class="text-xs">{{ $b->reason }}</td><td class="text-xs text-muted">{{ $b->expires_at ? 'do '.$b->expires_at->format('d.m.Y H:i') : 'trajno' }}</td>
+                    <tr><td class="font-mono text-xs">{{ $b->ip }}</td><td class="text-xs">{{ $b->reason }}</td><td class="text-xs text-muted">{{ $b->expires_at ? __('do ').$b->expires_at->format('d.m.Y H:i') : 'trajno' }}</td>
                         <td class="text-right">@can('security.manage')<form method="POST" action="{{ route('admin.security.unblock', $b) }}">@csrf @method('DELETE')<button class="a-btn a-btn-ghost a-btn-sm">{{ __('Ukloni') }}</button></form>@endcan</td></tr>
                 @empty
                     <tr><td class="py-6 text-center text-muted">{{ __('Nema blokiranih adresa.') }}</td></tr>
@@ -47,7 +47,7 @@
             @forelse ($logs as $l)
                 <tr>
                     <td class="whitespace-nowrap text-xs">{{ $l->created_at?->format('d.m.Y H:i:s') }}</td>
-                    <td><span class="badge {{ ['critical' => 'badge-red', 'warning' => 'badge-orange'][$l->level] ?? 'badge-gray' }}">{{ $events[$l->event] ?? $l->event }}</span></td>
+                    <td><span class="badge {{ ['critical' => 'badge-red', 'warning' => 'badge-orange'][$l->level] ?? 'badge-gray' }}">{{ __($events[$l->event] ?? $l->event) }}</span></td>
                     <td class="text-xs">{{ $l->user?->name ?? $l->email ?? '—' }}</td>
                     <td class="font-mono text-xs"><a href="{{ route('admin.security.index', ['ip' => $l->ip]) }}" class="hover:text-accent">{{ $l->ip }}</a></td>
                     <td class="max-w-xs truncate text-xs text-muted" title="{{ $l->user_agent }}">{{ $l->user_agent }}</td>

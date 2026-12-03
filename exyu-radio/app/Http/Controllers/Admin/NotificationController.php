@@ -85,7 +85,7 @@ class NotificationController extends Controller
             ]);
         }
         NotificationCenter::forgetRules();
-        Audit::log('notification_rules_updated', null, 'Pravila obaveštenja su izmenjena');
+        Audit::log('notification_rules_updated', null, sr_text('Pravila obaveštenja su izmenjena'));
 
         return back()->with('success', __('Pravila obaveštenja su sačuvana.'));
     }

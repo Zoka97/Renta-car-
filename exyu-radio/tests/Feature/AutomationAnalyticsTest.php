@@ -56,7 +56,7 @@ class AutomationAnalyticsTest extends TestCase
             $this->get(route('admin.'.$r))->assertOk();
         }
         $this->get(route('admin.rotation-categories.edit', $cat))->assertOk()->assertSee('Kategorija je prazna', false);
-        $this->get(route('admin.analytics.listeners'))->assertSee('Not Connected')->assertSee('Još nema nijednog uzorka');
+        $this->get(route('admin.analytics.listeners'))->assertSee('Nije povezan')->assertSee('Još nema nijednog uzorka');
     }
 
     public function test_generator_respects_rights_and_separation_and_reports_empty_slots(): void

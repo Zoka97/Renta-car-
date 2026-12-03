@@ -7,8 +7,8 @@
                 <li data-id="{{ $s->id }}" class="flex flex-wrap items-center gap-3 px-4 py-3 {{ $s->is_active ? '' : 'opacity-60' }}">
                     <span class="drag-handle cursor-grab select-none text-lg text-muted" title="{{ __('Prevuci') }}">⠿</span>
                     <div class="min-w-0 flex-1">
-                        <p class="font-semibold text-cream">{{ $s->t('title') ?: $types[$s->type] ?? $s->type }}</p>
-                        <p class="text-xs text-muted">{{ $types[$s->type] ?? $s->type }}</p>
+                        <p class="font-semibold text-cream">{{ $s->t('title') ?: __($types[$s->type] ?? $s->type) }}</p>
+                        <p class="text-xs text-muted">{{ __($types[$s->type] ?? $s->type) }}</p>
                     </div>
                     <span class="badge {{ $s->is_active ? 'badge-green' : 'badge-gray' }}">{{ $s->is_active ? __('Uključena') : __('Isključena') }}</span>
                     <form method="POST" action="{{ route('admin.homepage.toggle', $s) }}">@csrf<button class="a-btn a-btn-ghost a-btn-sm">{{ $s->is_active ? __('Isključi') : __('Uključi') }}</button></form>

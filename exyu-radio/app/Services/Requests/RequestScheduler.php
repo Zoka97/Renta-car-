@@ -20,7 +20,7 @@ use App\Services\Requests\Drivers\RequestDriver;
  */
 class RequestScheduler
 {
-    public const DRIVERS = ['none' => 'Nije povezano (Not Connected)', 'automation_pull' => 'Automation softver preuzima red (pull API)', 'azuracast' => 'AzuraCast API'];
+    public const DRIVERS = ['none' => 'Nije povezan', 'automation_pull' => 'Automation softver preuzima red (pull API)', 'azuracast' => 'AzuraCast API'];
 
     public function driver(?StreamSetting $s = null): RequestDriver
     {

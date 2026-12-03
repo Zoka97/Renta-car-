@@ -10,9 +10,9 @@
                 <p class="mt-2 flex items-center gap-2 text-2xl font-bold {{ $s->status === 'online' ? 'text-success' : ($s->status === 'offline' ? 'text-danger' : 'text-muted') }}"><span class="dot"></span>{{ ['online' => 'ONLINE', 'offline' => 'OFFLINE', 'unknown' => 'NEPROVERENO'][$s->status] ?? strtoupper($s->status) }}</p>
                 <dl class="mt-3 grid grid-cols-2 gap-2 text-xs">
                     <dt class="text-muted">{{ __('Tip') }}</dt><dd>{{ strtoupper($s->stream_type) }}{{ $s->bitrate ? ' · '.$s->bitrate.' kbps' : '' }}</dd>
-                    <dt class="text-muted">{{ __('Slušaoci') }}</dt><dd>{{ $s->status === 'online' && $s->current_listeners !== null ? $s->current_listeners.' (rekord '.$s->peak_listeners.')' : 'nije dostupno' }}</dd>
-                    <dt class="text-muted">{{ __('Provereno') }}</dt><dd>{{ $s->last_checked_at?->diffForHumans() ?? 'nikad' }}</dd>
-                    <dt class="text-muted">{{ __('Rezervni stream') }}</dt><dd>{{ $s->fallback_stream_url ? 'podešen' : __('nije podešen') }}</dd>
+                    <dt class="text-muted">{{ __('Slušaoci') }}</dt><dd>{{ $s->status === 'online' && $s->current_listeners !== null ? $s->current_listeners.' (rekord '.$s->peak_listeners.')' : __('nije dostupno') }}</dd>
+                    <dt class="text-muted">{{ __('Provereno') }}</dt><dd>{{ $s->last_checked_at?->diffForHumans() ?? __('nikad') }}</dd>
+                    <dt class="text-muted">{{ __('Rezervni stream') }}</dt><dd>{{ $s->fallback_stream_url ? __('podešen') : __('nije podešen') }}</dd>
                 </dl>
                 @if ($s->last_error)<p class="mt-2 text-xs text-danger">{{ $s->last_error }}</p>@endif
             @endif
@@ -39,7 +39,7 @@
                 <p class="mt-4 text-xs text-muted">{{ __('Sledeće (:s)', ['s' => $s->next_track_source === 'automation_api' ? 'iz automation softvera' : 'iz plejliste']) }}</p>
                 <p class="truncate text-sm text-cream">{{ $np['next']['artist'] ?? '' }} – {{ $np['next']['title'] ?? '' }}</p>
             @else
-                <p class="mt-4 text-xs text-muted">{{ __('Sledeća pesma: :s.', ['s' => $s->next_track_source === 'none' ? 'izvor nije podešen' : 'nije poznata']) }}</p>
+                <p class="mt-4 text-xs text-muted">{{ __('Sledeća pesma: :s.', ['s' => $s->next_track_source === 'none' ? __('izvor nije podešen') : __('nije poznata')]) }}</p>
             @endif
             @if ($s->activePlaylist)<p class="mt-3 text-xs">{{ __('Aktivna plejlista:') }} <a href="{{ route('admin.playlists.edit', $s->activePlaylist) }}" class="text-accent">{{ $s->activePlaylist->name }}</a></p>@endif
         </section>

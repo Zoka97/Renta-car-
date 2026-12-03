@@ -42,7 +42,7 @@ class WorkflowController extends Controller
                 }
             }
         }
-        Audit::log('workflow_updated', null, 'Radni tok članaka '.($request->boolean('enabled') ? 'uključen' : 'isključen').($changes ? '; '.implode(', ', $changes) : ''));
+        Audit::log('workflow_updated', null, sr_text('Radni tok članaka :request:changes', ['request' => ($request->boolean('enabled') ? sr_text('uključen') : sr_text('isključen')), 'changes' => ($changes ? '; '.implode(', ', $changes) : '')]));
 
         return back()->with('success', __('Radni tok je sačuvan.'));
     }

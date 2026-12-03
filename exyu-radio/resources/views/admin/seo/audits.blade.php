@@ -30,7 +30,7 @@
                     <td><span class="text-xs text-muted">{{ $type === 'article' ? __('Članak') : __('Stranica') }}</span><br>{{ \App\Services\Seo\ContentSource::title($a->auditable, $a->locale) }}</td>
                     <td class="uppercase">{{ $a->locale }}</td>
                     <td class="text-right">{{ $a->word_count }}</td><td class="text-right">{{ $a->internal_links }}</td>
-                    <td class="max-w-md">@forelse ($a->issues as $i)<a href="{{ route('admin.seo.audits', array_merge(request()->except('page'), ['issue' => $i['code']])) }}" title="{{ $i['message'] }}" class="badge {{ ['error' => 'badge-red', 'warning' => 'badge-orange', 'info' => 'badge-gray'][$i['level']] }} mb-1 mr-1">{{ \Illuminate\Support\Str::limit($i['message'], 48) }}</a>@empty<span class="badge badge-green">{{ __('Bez primedbi') }}</span>@endforelse</td>
+                    <td class="max-w-md">@forelse ($a->issues as $i)<a href="{{ route('admin.seo.audits', array_merge(request()->except('page'), ['issue' => $i['code']])) }}" title="{{ stored_text($i['message']) }}" class="badge {{ ['error' => 'badge-red', 'warning' => 'badge-orange', 'info' => 'badge-gray'][$i['level']] }} mb-1 mr-1">{{ \Illuminate\Support\Str::limit(stored_text($i['message']), 48) }}</a>@empty<span class="badge badge-green">{{ __('Bez primedbi') }}</span>@endforelse</td>
                     <td class="whitespace-nowrap text-right"><a href="{{ route('admin.seo.edit', [$type, $a->auditable_id]) }}?locale={{ $a->locale }}" class="a-btn a-btn-ghost a-btn-sm">{{ __('Detalji i SEO') }}</a></td>
                 </tr>
             @empty

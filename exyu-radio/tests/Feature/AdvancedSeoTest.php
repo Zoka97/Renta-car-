@@ -94,7 +94,7 @@ class AdvancedSeoTest extends TestCase
         }
         $this->get(route('admin.seo.audits'))->assertSee('Članak za analizu');
         $this->get(route('admin.seo.edit', ['article', $a->id]))->assertOk()->assertSee('SEO analiza')->assertSee('Predlozi internih linkova');
-        $this->get(route('admin.seo.gsc'))->assertSee('Not Connected');
+        $this->get(route('admin.seo.gsc'))->assertSee('Nije povezan');
 
         $a->update(['status' => 'draft']);
         $this->artisan('exyu:seo-audit');
@@ -308,7 +308,7 @@ class AdvancedSeoTest extends TestCase
         $this->assertStringContainsString('"audits"', $ai->requests[0]->prompt);
 
         $this->actingAsAdmin('seo_manager');
-        $this->get(route('admin.seo.reports.show', $r2))->assertOk()->assertSee('Prioritet')->assertSee('Not Connected');
+        $this->get(route('admin.seo.reports.show', $r2))->assertOk()->assertSee('Prioritet')->assertSee('Nije povezan');
         $this->post(route('admin.seo.reports.store'))->assertRedirect();
         $this->assertSame(3, SeoReport::count());
     }

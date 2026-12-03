@@ -45,16 +45,16 @@ class AgentRunner
         $agent->refresh();
 
         return match (true) {
-            is_staging() => 'Testno okruženje (staging): AI agenti ne rade.',
-            (bool) $agent->killed_at => 'Agent je zaustavljen (kill switch).',
-            ! $agent->is_enabled => 'Agent je isključen.',
-            ! module_enabled('ai') => 'Modul AI agenti je isključen (Moduli).',
-            $agent->key === AiAgent::SEO && ! module_enabled('ai_seo') => 'Modul AI SEO & Website Manager je isključen (Moduli).',
-            ! setting('ai.enabled', false) => 'AI je globalno isključen.',
-            ! $this->gateway->configured() => 'AI API ključ nije podešen.',
-            $this->todayRequests($agent->key) >= $agent->daily_request_limit => 'Dostignut dnevni limit AI zahteva ('.$agent->daily_request_limit.').',
-            $this->monthSpend($agent->key) >= (float) $agent->monthly_budget_usd => 'Dostignut mesečni budžet agenta ($'.$agent->monthly_budget_usd.').',
-            (float) setting('ai.monthly_budget_usd', 0) > 0 && $this->monthSpend() >= (float) setting('ai.monthly_budget_usd') => 'Dostignut globalni mesečni AI budžet.',
+            is_staging() => __('Testno okruženje (staging): AI agenti ne rade.'),
+            (bool) $agent->killed_at => __('Agent je zaustavljen (kill switch).'),
+            ! $agent->is_enabled => __('Agent je isključen.'),
+            ! module_enabled('ai') => __('Modul AI agenti je isključen (Moduli).'),
+            $agent->key === AiAgent::SEO && ! module_enabled('ai_seo') => __('Modul AI SEO i menadžer sajta je isključen (Moduli).'),
+            ! setting('ai.enabled', false) => __('AI je globalno isključen.'),
+            ! $this->gateway->configured() => __('AI API ključ nije podešen.'),
+            $this->todayRequests($agent->key) >= $agent->daily_request_limit => __('Dostignut dnevni limit AI zahteva (:n).', ['n' => $agent->daily_request_limit]),
+            $this->monthSpend($agent->key) >= (float) $agent->monthly_budget_usd => __('Dostignut mesečni budžet agenta ($:n).', ['n' => $agent->monthly_budget_usd]),
+            (float) setting('ai.monthly_budget_usd', 0) > 0 && $this->monthSpend() >= (float) setting('ai.monthly_budget_usd') => __('Dostignut globalni mesečni AI budžet.'),
             default => null,
         };
     }
