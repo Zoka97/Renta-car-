@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.6.0 – Zajednica slušalaca i dopune oglašavanja (faza 4 plana CMS 2.0)
+
+- **Nalozi slušalaca** (poseban guard, odvojen od administracije): registracija sa CAPTCHA zaštitom i potvrdom email-a, prijava sa ograničenjem pokušaja, zaboravljena lozinka (bez otkrivanja da li nalog postoji), profil, javni profil po izboru, izvoz podataka i brisanje naloga.
+- **Omiljene pesme** (dugme na stranama izvođača i albuma), **posvete** (javna strana), poruke i muzičke želje se vezuju za nalog i popunjavaju ime i grad.
+- **Komentari na člancima**: samo potvrđeni nalozi, pre-moderacija, pouzdani slušaoci, provera zabranjenih reči i linkova, ograničenje po satu, odgovori u jednom nivou, moderacija sa grupnim akcijama i obaveštenjem o novom komentaru.
+- **Top 20/50** na top listi; opcija glasanja samo za prijavljene (jedan glas po nalogu).
+- **Newsletter kampanje**: test email, slanje odmah ili zakazano, serije iz cron-a sa nastavkom posle prekida, zaustavljanje, kopiranje, List-Unsubscribe zaglavlja; samo potvrđeni pretplatnici, bez slanja dok mail nije podešen.
+- **Oglašavanje**: model cene (CPM/CPC/fiksno), budžet sa automatskim gašenjem, iznos u izveštajima i CSV-u, **sponzorstva rubrika** sa brojanjem prikaza i klikova.
+- Admin: Zajednica (pregled), Nalozi slušalaca, Komentari (sa brojačem na čekanju), Kampanje, Sponzorstva; globalna pretraga naloga; sitemap strane Posvete; engleski prevod.
+- Privatnost: brisanje heša IP adrese komentara po isteku roka i nepotvrđenih naloga posle 30 dana.
+- Nove dozvole `community.manage`, `comments.moderate` (i moderator), `newsletter.send`.
+
 ## 1.5.0 – Radio Automation i analitika slušanosti (faza 3 plana CMS 2.0)
 
 - **Radio Automation**: kategorije rotacije (godine, žanr, plejlista, top lista; samo pesme sa potvrđenim pravom emitovanja), satni šabloni, nedeljni raspored 7×24, generisanje rasporeda za 1–168 sati.

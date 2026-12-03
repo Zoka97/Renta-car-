@@ -81,12 +81,13 @@ Sve tabele koriste `id` bigint, `timestamps`, strane ključeve sa `cascadeOnDele
 - `track_plays` je postojeći `track_history` (sa listeners u trenutku emitovanja)
 - `stream_settings.icecast_admin_url`, `icecast_admin_user`, `icecast_admin_password` (šifrovano), `icecast_mount`
 
-**Zajednica**
-- `listeners` (nalozi slušalaca, odvojeno od administratora: name, email, password, email_verified_at, avatar_id, city, bio, is_banned)
-- `listener_favorites` (listener_id, track_id)
-- `dedications` (listener_id nullable, to_name, message, track_id, status, moderated_by)
-- `comments` (commentable morph, listener_id, body, status, moderated_by)
-- `newsletter_campaigns` (subject, body, status, sent_at, recipients) – slanje kroz Laravel mail + queue
+**Zajednica** (implementirano u 1.6.0)
+- `listeners` (nalozi slušalaca, poseban guard `listener`, odvojeno od administratora: name, email, password, email_verified_at, city, bio, locale, is_public, is_banned, ban_reason, last_login_at) i `listener_password_resets`
+- `listener_favorites` (listener_id, track_id, jedinstveno)
+- Posvete su postojeće `listener_messages` tipa `dedication`; `listener_messages`, `music_requests` i `votes` dobili su `listener_id` (nullable) – brisanjem naloga poruke i želje ostaju, samo se odvezuju
+- `comments` (commentable morph, listener_id, parent_id – jedan nivo odgovora, body, status pending/approved/rejected, is_flagged, flag_reason, moderated_by, moderated_at, ip_hash); `articles.comments_open`
+- `newsletter_campaigns` (subject, preheader, body, locale, status draft/scheduled/sending/sent/failed, scheduled_at, started_at, sent_at, recipients, sent_count, failed_count, last_subscriber_id, last_error) – slanje u serijama iz cron-a (`exyu:newsletter`, nastavlja se posle prekida), samo potvrđenim (double opt-in) pretplatnicima, odbija se dok mailer nije pravi (log/array)
+- Oglašavanje: `advertisements.price_model` (cpm/cpc/flat), `price`, `budget` (reklama se gasi kad stvarni prikazi/klikovi potroše budžet); `sponsorships` (advertiser_id, target `section:*`/`category:id`/`page:id`, label sr/en, logo, target_url, starts_on, ends_on, is_active, impressions_count, clicks_count)
 
 **SEO**
 - `seo_audits` (subject morph, score, issues json, checked_at)
@@ -135,7 +136,7 @@ Javni REST API `api/v1` se proširuje read-only krajnjim tačkama za enciklopedi
 | **1** ✅ 1.3.0 | Modularno jezgro + Premium Admin Control Center (design system, nova navigacija, prilagodljiva kontrolna tabla, globalna pretraga, Quick Actions, Notification Center sa pravilima, radni tokovi za članke, sačuvani filteri, nedavne stranice, svetli/tamni režim, gustina, veličina teksta, mobilni admin) | Testovi zelenih, svi postojeći ekrani rade u novom okviru, nijedna stavka menija ne vodi u prazno |
 | **2** ✅ 1.4.0 | Music Encyclopedia + Retro funkcije (pesma dana, na današnji dan, vremenska linija, decenije, arhiva omota/plakata, mapa, kvizovi) | CRUD + javne stranice + API, testovi |
 | **3** ✅ 1.5.0 | Radio Automation (rotacija, separacija, clock, generisanje, rezervne plejliste) + Analytics (snimci slušalaca, najslušanije, GeoIP) | Generator poštuje pravila (testovi), statistika samo iz stvarnih snimaka |
-| **4** | Listener Community (nalozi, omiljene, posvete, komentari, Top 20/50, newsletter kampanje) + Advertising dopune | Registracija sa potvrdom email-a, moderacija, testovi |
+| **4** ✅ 1.6.0 | Listener Community (nalozi, omiljene, posvete, komentari, Top 20/50, newsletter kampanje) + Advertising dopune | Registracija sa potvrdom email-a, moderacija, testovi |
 | **5** | Advanced SEO + AI SEO & Website Manager (treći agent) + Search Console | Analiza, duplikati, linkovi, nedeljni izveštaj, kill switch |
 | **6** | Monitoring, CDN, keš, staging, dokumentacija instalacije 2.0, release 2.0.0 | Provera na čistoj instalaciji, ZIP paketi |
 

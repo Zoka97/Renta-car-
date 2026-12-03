@@ -64,6 +64,20 @@ Meni **Broadcast History › Analitika slušanosti**. Broj slušalaca se svakog 
 
 **Države i gradovi** zahtevaju Icecast admin pristup (adresa, korisnik, lozinka, mount – unose se na dnu stranice; lozinka se čuva šifrovano) i besplatnu bazu **GeoLite2-City** sa maxmind.com, kopiranu u `storage/app/geoip/GeoLite2-City.mmdb` (ili putanju iz Podešavanja). Bez toga sekcija stoji „Not Connected“. IP adrese slušalaca se nikada ne upisuju u bazu.
 
+## Zajednica slušalaca (1.6)
+
+Modul **Listener Community** (Moduli) dodaje naloge slušalaca na sajtu: registracija, prijava, zaboravljena lozinka, profil, omiljene pesme, komentari i strana **Posvete**. **Potreban je ispravan SMTP** (Globalna podešavanja › Email): bez potvrde email adrese nalog ne može da čuva omiljene pesme, komentariše niti glasa kao nalog. Nepotvrđeni nalozi se brišu posle 30 dana.
+
+- **Nalozi slušalaca** (Listener Management › Zajednica): pretraga, blokiranje uz razlog, ručna potvrda email-a, ponovno slanje potvrde, brisanje uz potvrdu. Lozinke administrator ne vidi.
+- **Komentari**: ispod članaka (isključivo za potvrđene naloge; po članku se mogu zatvoriti opcijom „Komentari otvoreni“). Podrazumevano idu na odobravanje; slušalac sa dovoljno odobrenih komentara postaje „pouzdan“ i objavljuje odmah, osim ako komentar sadrži zabranjene reči ili linkove. Moderacija: Na čekanju / Označeni / Odobreni / Odbijeni, grupno odobravanje, odbijanje i brisanje.
+- **Profil slušaoca**: slušalac bira da li je javan (ime, grad, opis, omiljene pesme). U nalogu može da preuzme svoje podatke (JSON) i obriše nalog.
+- **Top lista**: prikaz Top 20 ili Top 50. Opcijom „Glasanje samo za prijavljene“ (Podešavanja › Zajednica) anonimno glasanje se isključuje.
+- Podešavanja › **Zajednica**: otvorena registracija, komentari, pre-moderacija, prag za pouzdane slušaoce, najveća dužina i broj komentara po satu.
+
+### Newsletter kampanje
+
+Listener Management › Newsletter › **Kampanje**: naslov, preheader, sadržaj, jezik publike (svi ili samo sr/en). Pre slanja pošaljite **test email** sebi. Slanje odmah ili zakazano; šalje se samo potvrđenim pretplatnicima, u serijama (Podešavanja › Zajednica › veličina serije) iz cron-a, sa linkom za odjavu u svakom emailu. Slanje se može zaustaviti i nastaviti; posle 5 grešaka zaredom kampanja se prekida sa opisom greške. Ako mail nije podešen (mailer „log“), slanje je onemogućeno.
+
 ## Sadržaj
 
 ### Stranice (page builder)
@@ -112,7 +126,9 @@ Izvođači, albumi (omot, godina), pesme (trajanje mm:ss, žanr, godina, „dozv
 1. **Oglašivači** (kontakt podaci).
 2. **Reklamne pozicije**: hero, sidebar, article, footer, mobile (dimenzije, AdSense slot).
 3. **Kampanje i reklame**: slika (posebna mobilna verzija), HTML (posebna dozvola) ili AdSense; link, kampanja, pozicija, jezik, uređaj, početak i kraj, prioritet, težina rotacije, maksimum prikaza/klikova, aktivno/neaktivno.
-4. **Izveštaji (CTR)**: prikazi, klikovi i CTR po reklami i danu za izabrani period, filter po oglašivaču/kampanji, CSV izvoz i verzija za štampu/PDF za oglašivača.
+4. **Cena i budžet** (1.6): model cene CPM (na 1.000 prikaza), CPC (po kliku) ili fiksno, iznos i ukupni budžet. Trošak se računa samo iz stvarnih prikaza i klikova; kad se budžet potroši, reklama se više ne prikazuje (status „Budžet potrošen“). Valuta: Podešavanja › Oglašavanje.
+5. **Izveštaji (CTR)**: prikazi, klikovi, CTR i iznos po reklami i danu za izabrani period, filter po oglašivaču/kampanji, CSV izvoz i verzija za štampu/PDF za oglašivača.
+6. **Sponzorstva rubrika**: oglašivač kao sponzor rubrike (top lista, posvete, magazin…), kategorije magazina ili stranice; natpis „… podržava“ sa logom i linkom, period trajanja. Prikazi i klikovi se broje.
 
 ## SEO
 
