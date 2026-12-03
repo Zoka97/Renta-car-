@@ -1,7 +1,15 @@
 @php $current = old('slots', $item?->slots ?? []); @endphp
-<div class="sm:col-span-2" x-data="{ slots: @js(array_map('intval', (array) $current)), cats: @js($categories->map(fn ($c) => ['id' => $c->id, 'name' => $c->name, 'color' => $c->color])->values()), add: '' ,
+<div class="sm:col-span-2" x-data="{ mode: @js(old('mode', $item?->mode ?? 'slots')), slots: @js(array_map('intval', (array) $current)), cats: @js($categories->map(fn ($c) => ['id' => $c->id, 'name' => $c->name, 'color' => $c->color])->values()), add: '' ,
         name(id) { return (this.cats.find(c => c.id === id) || {}).name || '?' }, color(id) { return (this.cats.find(c => c.id === id) || {}).color || '#888' },
         move(i, d) { const j = i + d; if (j < 0 || j >= this.slots.length) return; [this.slots[i], this.slots[j]] = [this.slots[j], this.slots[i]] } }">
+    <div x-init="const sel = document.getElementById('mode'); if (sel) { sel.addEventListener('change', e => mode = e.target.value) }"></div>
+    <div x-show="mode === 'percent'" x-cloak class="rounded-lg border border-line p-3 text-sm">
+        <p>{{ __('Sat se slaže automatski prema udelu kategorija:') }}</p>
+        <ul class="mt-1 text-xs">@foreach ($categories->where('is_enabled', true)->where('share_percent', '>', 0) as $c)<li><span class="mr-1 inline-block h-2.5 w-2.5 rounded-full" style="background: {{ $c->color }}"></span>{{ $c->name }} – {{ $c->share_percent }} %</li>@endforeach</ul>
+        <p class="mt-2"><span class="badge {{ $shareTotal === 100 ? 'badge-green' : 'badge-orange' }}">{{ __('Zbir: :n %', ['n' => $shareTotal]) }}</span>
+            @if ($shareTotal !== 100)<span class="text-xs text-gold">{{ __('Zbir nije 100 % – odnos se računa iz unetih udela, ali proverite') }} <a class="text-accent" href="{{ route('admin.rotation-categories.index') }}">{{ __('kategorije rotacije') }}</a>.</span>@endif</p>
+    </div>
+    <div x-show="mode !== 'percent'">
     <label class="a-label">{{ __('Redosled kategorija u satu') }} <span class="text-accent">*</span></label>
     @if ($categories->isEmpty())
         <p class="text-sm text-gold">{{ __('Prvo napravite bar jednu') }} <a class="text-accent" href="{{ route('admin.rotation-categories.create') }}">{{ __('kategoriju rotacije') }}</a>.</p>
@@ -26,5 +34,6 @@
         </div>
         <p class="a-help">{{ __('Generator ide redom kroz pozicije i ponavlja niz dok se sat ne popuni (prema trajanju pesama). Npr. „Hit 80-ih, Rok 90-ih, Hit 80-ih, Balade“.') }}</p>
     @endif
+    </div>
     @error('slots')<p class="a-error">{{ $message }}</p>@enderror
 </div>

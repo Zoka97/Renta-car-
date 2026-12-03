@@ -19,9 +19,9 @@ class StreamSetting extends Model
     /** Never serialised: the streaming API key (encrypted) and the automation token hash. */
     protected $hidden = ['request_api_key', 'automation_token_hash', 'icecast_admin_password'];
 
-    protected array $auditExclude = ['last_checked_at', 'current_title', 'current_listeners', 'status', 'last_error', 'peak_listeners', 'automation_next'];
+    protected array $auditExclude = ['provider_info', 'provider_sync_report', 'provider_synced_at', 'last_checked_at', 'current_title', 'current_listeners', 'status', 'last_error', 'peak_listeners', 'automation_next'];
 
-    protected $casts = ['is_enabled' => 'boolean', 'automation_next' => 'array', 'last_checked_at' => 'datetime', 'request_driver_checked_at' => 'datetime'];
+    protected $casts = ['is_enabled' => 'boolean', 'automation_next' => 'array', 'last_checked_at' => 'datetime', 'request_driver_checked_at' => 'datetime', 'provider_info' => 'array', 'provider_sync_report' => 'array', 'provider_synced_at' => 'datetime'];
 
     public static function current(): self
     {

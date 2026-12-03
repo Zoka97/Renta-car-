@@ -16,6 +16,7 @@
         <div class="flex flex-wrap items-center gap-2 border-b border-line p-3">
             <input type="search" wire:model.live.debounce.400ms="q" placeholder="{{ __('Pretraga: ime, grad, tekst:type…', ['type' => $type === 'requests' ? __(', izvođač, pesma') : '']) }}" class="a-input max-w-sm">
             <select wire:model.live="flagged" class="a-input max-w-48"><option value="">{{ __('Sve poruke') }}</option><option value="1">{{ __('Samo označene (filter)') }}</option></select>
+            @if ($type === 'requests')<select wire:model.live="stage" class="a-input max-w-52" aria-label="{{ __('Status želje') }}"><option value="">{{ __('Svi statusi želje') }}</option>@foreach (\App\Models\MusicRequest::STAGES as $k => $l)<option value="{{ $k }}">{{ __($l) }} ({{ $stageCounts[$k] ?? 0 }})</option>@endforeach</select>@endif
             @if ($type === 'requests')<select wire:model.live="fulfilled" class="a-input max-w-48"><option value="">{{ __('Ispunjene i neispunjene') }}</option><option value="0">{{ __('Neispunjene') }}</option><option value="1">{{ __('Ispunjene') }}</option></select>@endif
             <span wire:loading class="text-xs text-accent">{{ __('Učitavanje…') }}</span>
         </div>
@@ -50,8 +51,12 @@
                         @if ($it->is_flagged)<p class="mt-1 text-xs text-red-300">⚑ {{ $it->flag_reason ?: __('Označeno filterom') }}</p>@endif
                     </td>
                     <td class="align-top">
-                        <span class="badge {{ ['pending' => 'badge-orange', 'approved' => 'badge-green', 'rejected' => 'badge-red', 'archived' => 'badge-gray'][$it->status] ?? 'badge-gray' }}">{{ $statuses[$it->status] ?? $it->status }}</span>
-                        @if ($type === 'requests' && $it->is_fulfilled)<span class="badge badge-blue mt-1">{{ __('Ispunjena') }}</span>@endif
+                        @if ($type === 'requests')
+                            <x-admin.request-stage :request="$it" />
+                            @if ($d = $it->stageDetail())<p class="mt-1 text-[11px] text-muted">{{ $d }}</p>@endif
+                        @else
+                            <span class="badge {{ ['pending' => 'badge-orange', 'approved' => 'badge-green', 'rejected' => 'badge-red', 'archived' => 'badge-gray'][$it->status] ?? 'badge-gray' }}">{{ __($statuses[$it->status] ?? $it->status) }}</span>
+                        @endif
                         @if ($it->moderator)<p class="mt-1 text-[11px] text-muted">{{ $it->moderator->name }}</p>@endif
                     </td>
                     <td class="align-top whitespace-nowrap text-xs text-muted" title="{{ $it->created_at }}">{{ $it->created_at->diffForHumans() }}<br>{{ $it->created_at->format('d.m. H:i') }}</td>

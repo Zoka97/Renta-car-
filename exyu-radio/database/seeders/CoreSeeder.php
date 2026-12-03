@@ -130,6 +130,8 @@ class CoreSeeder extends Seeder
             $more = $this->item($header, ['sr' => 'Još', 'en' => 'More'], 'url', null, 5, null, ['sr' => '#', 'en' => '#']);
             $this->item($header, ['sr' => 'Muzička arhiva', 'en' => 'Music archive'], 'route', 'archive', 0, $more->id);
             $this->item($header, ['sr' => 'Istorija emitovanja', 'en' => 'Played history'], 'route', 'history', 1, $more->id);
+            $this->item($header, ['sr' => 'Slušaj uživo', 'en' => 'Listen live'], 'route', 'live', 4, $more->id);
+            $this->item($header, ['sr' => 'Trenutno se emituje', 'en' => 'Now playing'], 'route', 'now_playing', 5, $more->id);
             $this->item($header, ['sr' => 'Zanimljivosti', 'en' => 'Facts'], 'route', 'facts', 2, $more->id);
             $this->item($header, ['sr' => 'Kontakt', 'en' => 'Contact'], 'route', 'contact', 3, $more->id);
         }

@@ -27,6 +27,10 @@ class ModerationQueue extends Component
     #[Url]
     public string $fulfilled = '';
 
+    /** Music requests: one of the seven unified statuses (MusicRequest::STAGES). */
+    #[Url]
+    public string $stage = '';
+
     public array $selected = [];
 
     public int $lastPendingId = 0;
@@ -53,7 +57,10 @@ class ModerationQueue extends Component
 
     public function updating($name): void
     {
-        if (in_array($name, ['status', 'q', 'flagged', 'fulfilled'], true)) {
+        if ($name === 'stage') {
+            $this->status = 'all';
+        }
+        if (in_array($name, ['status', 'q', 'flagged', 'fulfilled', 'stage'], true)) {
             $this->resetPage();
             $this->selected = [];
         }
@@ -125,6 +132,7 @@ class ModerationQueue extends Component
             ->when($this->status !== 'all', fn ($q) => $q->where('status', $this->status))
             ->when($this->flagged === '1', fn ($q) => $q->where('is_flagged', true))
             ->when($this->type === 'requests' && $this->fulfilled !== '', fn ($q) => $q->where('is_fulfilled', $this->fulfilled === '1'))
+            ->when($this->type === 'requests' && array_key_exists($this->stage, MusicRequest::STAGES), fn ($q) => $q->stage($this->stage))
             ->when(trim($this->q), function ($q) {
                 $t = '%'.trim($this->q).'%';
                 $q->where(function ($w) use ($t) {
@@ -140,6 +148,8 @@ class ModerationQueue extends Component
 
         $counts = $m::query()->selectRaw('status, COUNT(*) c')->groupBy('status')->pluck('c', 'status')->all();
 
-        return view('livewire.admin.moderation-queue', ['items' => $items, 'counts' => $counts, 'statuses' => ListenerMessage::STATUSES]);
+        $stageCounts = $this->type === 'requests' ? collect(MusicRequest::STAGES)->map(fn ($l, $k) => MusicRequest::query()->stage($k)->count())->all() : [];
+
+        return view('livewire.admin.moderation-queue', ['items' => $items, 'counts' => $counts, 'statuses' => ListenerMessage::STATUSES, 'stageCounts' => $stageCounts]);
     }
 }

@@ -1,5 +1,25 @@
 # Changelog
 
+## 2.3.0 – Biblioteka, rotacija, Provider Manager i statusi želja (faza 3 plana završetka)
+
+- **Muzička biblioteka**:
+  - interni ID svake pesme `EXYU-TRACK-000001` (stalan, pretraživ; postojeće pesme ga dobijaju pri ažuriranju);
+  - audio fajl na streaming serveru (putanja) i status: Nema audio fajla / Povezan (nije provereno) / Dostupan na serveru / Nedostaje na serveru. „Dostupan“ postavlja samo sinhronizacija sa provajderom;
+  - status sinhronizacije: Nije sinhronizovano / Sinhronizovano / Izmenjeno posle sinhronizacije / Greška;
+  - filteri po deceniji, audio statusu i sinhronizaciji;
+  - ekran **Duplikati** (isti izvođač i naziv posle normalizacije) sa spajanjem uz potvrdu: istorija, plejliste, glasovi, želje, omiljene pesme i enciklopedija prelaze na pesmu koja ostaje, prazna polja se popunjavaju, naziv duplikata postaje alternativni naziv. Ništa se ne spaja automatski.
+- **Rotacija**:
+  - udeo kategorije u programu u procentima (npr. Ex-Yu Pop 25 %), sa zbirom aktivnih kategorija na listi;
+  - satni šablon „po procentualnom udelu“: generator ravnomerno raspoređuje kategorije prema udelima (25/25/50 → A-C-B-C);
+  - **Džinglovi i ID stanice** (džingl, ID, sweeper, promo): šablon ubacuje džingl posle svakih N pesama i ID na početku sata. Koriste se samo stavke sa audio fajlom ili ID-jem u playout sistemu; kad ih nema, pozicija se prijavljuje u izveštaju, ne izmišlja se.
+  - CSV i Automation API rasporeda imaju vrstu stavke, ID pesme i putanju fajla.
+- **Provider Manager** (Streaming provajderi): uvek tačno jedan aktivan provajder – AzuraCast ili SHOUTcast / Icecast + playout softver. Na jednom mestu: stream, veza sa provajderom, slanje muzičkih želja, automation token, sinhronizacija i Icecast admin API (premešten iz analitike slušanosti). Failover je označen kao „Uskoro“.
+- **AzuraCast**: sinhronizacija medija (povezivanje po AzuraCast ID-ju, putanji ili izvođaču i nazivu; pesme kojih nema na serveru dobijaju „Nedostaje“; fajlovi van biblioteke se samo prijavljuju), lista plejlista, podaci o stanici i AutoDJ-u (backend, server, mountovi, šta sada svira – samo kako javi AzuraCast).
+- **SHOUTcast + Liquidsoap**: endpoint `GET /api/v1/automation/liquidsoap/next` (Bearer token) vraća jednu `annotate:` stavku – prvo odobrenu želju, zatim sledeću stavku generisanog rasporeda (pesma, džingl, ID), ili prazan odgovor kada nema ničega. Primer Liquidsoap skripte je u Provider Manager-u.
+- **7 statusa muzičkih želja** – Primljen, Na proveri, Odobren, Odbijen, U redu čekanja, Emitovan, Greška u obradi – isti u administraciji (oznaka i filter) i na stranici statusa za slušaoca; razlog (npr. „Nije u biblioteci“) prikazuje se ispod statusa.
+- **Javne stranice** „Slušaj uživo“ (`/sr/slusaj-uzivo`, `/en/listen-live`) i „Trenutno se emituje“ (`/sr/trenutno-se-emituje`, `/en/now-playing`), dostupne i kao stavke menija. Sistemska stranica „O nama“ i dalje se pravi pri instalaciji.
+- Ažuriranje: migracija dodaje kolone pesmama, kategorijama, šablonima i podešavanjima streama i tabelu `jingles`; provajder se određuje iz postojećih podešavanja (AzuraCast veza → AzuraCast; SHOUTcast stream → SHOUTcast). Ostali podaci se ne menjaju.
+
 ## 2.2.0 – Administracija na srpskom i engleskom, meni u 20 celina (faza 2b plana završetka)
 
 - **Jezik administracije**: srpski je podrazumevan, engleski se bira u meniju korisnika (i na ekranu za prijavu) i čuva po nalogu. Nezavisno od jezika sajta; sadržaj se u adminu prikazuje na glavnom jeziku sajta. Novo podešavanje „Podrazumevani jezik administracije“.

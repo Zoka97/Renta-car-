@@ -38,6 +38,26 @@ class ListenerController extends Controller
         return view('site.messages');
     }
 
+    /** "Slušaj uživo": the player page. LIVE, the song and listeners come only from the stream (radio store), never invented. */
+    public function live(SeoManager $seo)
+    {
+        $seo->title(__('Slušaj uživo'))->description(__('Slušajte ExYu Radio uživo – pop, rok i zabavna muzika sa prostora bivše Jugoslavije.'))
+            ->breadcrumb(__('Početna'), lroute('home'))->breadcrumb(__('Slušaj uživo'))
+            ->alternates(collect(locales())->mapWithKeys(fn ($l) => [$l => lroute('live', [], $l)])->all());
+
+        return view('site.live', ['section' => new \App\Models\HomeSection(['type' => 'player', 'settings' => []])]);
+    }
+
+    /** "Trenutno se emituje": current and next song plus the recent broadcast history. */
+    public function nowPlaying(SeoManager $seo)
+    {
+        $seo->title(__('Trenutno se emituje'))->description(__('Koja pesma je trenutno na ExYu Radiju, šta sledi i šta je upravo emitovano.'))
+            ->breadcrumb(__('Početna'), lroute('home'))->breadcrumb(__('Trenutno se emituje'))
+            ->alternates(collect(locales())->mapWithKeys(fn ($l) => [$l => lroute('now_playing', [], $l)])->all());
+
+        return view('site.now-playing', ['section' => new \App\Models\HomeSection(['type' => 'now_playing', 'settings' => ['show_current' => true, 'show_next' => true, 'show_history' => true, 'skip_current' => true]])]);
+    }
+
     public function history(SeoManager $seo)
     {
         $seo->title(__('Istorija emitovanja'))->description(__('Pesme koje su nedavno emitovane na ExYu Radiju.'))

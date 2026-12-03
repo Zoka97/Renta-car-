@@ -23,7 +23,7 @@ class SeoController extends Controller
                 }
             };
             $static = ['home' => ['daily', '1.0'], 'magazine' => ['daily', '0.9'], 'chart' => ['daily', '0.8'], 'requests' => ['weekly', '0.7'], 'messages' => ['daily', '0.6'],
-                'archive' => ['weekly', '0.7'], 'history' => ['hourly', '0.5'], 'contact' => ['monthly', '0.5'], 'facts' => ['weekly', '0.6'], 'dedications' => ['daily', '0.5']];
+                'archive' => ['weekly', '0.7'], 'history' => ['hourly', '0.5'], 'live' => ['daily', '0.8'], 'now_playing' => ['hourly', '0.6'], 'contact' => ['monthly', '0.5'], 'facts' => ['weekly', '0.6'], 'dedications' => ['daily', '0.5']];
             $moduleFor = ['magazine' => 'magazine', 'chart' => 'chart', 'requests' => 'requests', 'messages' => 'live_feed', 'archive' => 'music_archive', 'dedications' => 'community'];
             foreach ($static as $route => [$freq, $prio]) {
                 if (isset($moduleFor[$route]) && ! module_enabled($moduleFor[$route])) {

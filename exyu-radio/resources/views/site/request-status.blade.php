@@ -1,9 +1,10 @@
 <x-layouts.site>
     @php
-        $steps = ['received' => __('Primljeno'), 'queued' => __('U redu za emitovanje'), 'sent' => __('Poslato u program'), 'played' => __('Emitovano')];
-        $order = ['received' => 0, 'escalated' => 0, 'queued' => 1, 'duplicate' => 1, 'sent' => 2, 'confirmed' => 2, 'played' => 3];
-        $pos = $order[$req->processing_status] ?? null;
-        $final = in_array($req->processing_status, ['not_found', 'unavailable', 'limited', 'rejected', 'failed', 'expired'], true);
+        // The same seven statuses as in the administration.
+        $stage = $req->stage();
+        $steps = [__('Primljen'), __('Odobren'), __('U redu čekanja'), __('Emitovan')];
+        $pos = ['received' => 0, 'review' => 0, 'approved' => 1, 'queued' => 2, 'played' => 3][$stage] ?? null;
+        $final = in_array($stage, ['rejected', 'error'], true);
     @endphp
     <section class="container-x max-w-3xl py-14">
         <x-section-header :kicker="__('Muzičke želje')" :title="__('Status vaše želje')" />
@@ -11,16 +12,17 @@
             <p class="text-sm text-muted">{{ $req->created_at->format('d.m.Y H:i') }}</p>
             <p class="mt-2 font-display text-4xl text-cream">{{ $req->track?->title ?? $req->track_title }}</p>
             <p class="text-lg text-accent">{{ $req->track?->artist?->name ?? $req->artist_name }}</p>
-            <p class="mt-6 rounded-xl border border-line bg-black/30 p-4 text-cream" role="status">{{ \App\Services\Requests\RequestReplies::text($req->reply_key) }}</p>
+            <p class="mt-4"><span class="chip {{ $final ? 'text-red-300' : 'text-accent' }}" data-stage="{{ $stage }}">{{ __(\App\Models\MusicRequest::STAGES[$stage]) }}</span></p>
+            <p class="mt-4 rounded-xl border border-line bg-black/30 p-4 text-cream" role="status">{{ \App\Services\Requests\RequestReplies::text($req->reply_key) }}</p>
             @if ($pos !== null && ! $final)
                 <ol class="mt-8 grid grid-cols-4 gap-2 text-center text-xs">
-                    @foreach (array_values($steps) as $i => $label)
+                    @foreach ($steps as $i => $label)
                         <li class="rounded-lg px-2 py-3 {{ $i <= $pos ? 'bg-accent text-black font-semibold' : 'bg-black/30 text-muted' }}">{{ $label }}</li>
                     @endforeach
                 </ol>
             @endif
             <p class="mt-6 text-xs text-muted">{{ __('Stranica se osvežava sama. Redosled emitovanja zavisi od programske šeme i pravila ponavljanja pesama.') }}</p>
-            @unless ($final || $req->processing_status === 'played')<script>setTimeout(() => location.reload(), 60000)</script>@endunless
+            @unless ($final || $stage === 'played')<script>setTimeout(() => location.reload(), 60000)</script>@endunless
         </div>
         <a href="{{ lroute('requests') }}" class="btn btn-ghost mt-6">{{ __('Nova muzička želja') }}</a>
     </section>

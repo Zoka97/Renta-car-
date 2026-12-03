@@ -292,15 +292,15 @@ class StreamService
                 if (! $item) {
                     return null;
                 }
-                $next = PlaylistTrack::with('track.artist', 'track.album.cover', 'track.cover')->where('playlist_id', $s->active_playlist_id)
+                $next = PlaylistTrack::with('track.artist', 'track.album.cover', 'track.cover')->where('playlist_id', $s->active_playlist_id)->whereNotNull('track_id')
                     ->where('position', '>', $item->position)->orderBy('position')->first()
-                    ?? PlaylistTrack::with('track.artist', 'track.album.cover', 'track.cover')->where('playlist_id', $s->active_playlist_id)->orderBy('position')->first();
+                    ?? PlaylistTrack::with('track.artist', 'track.album.cover', 'track.cover')->where('playlist_id', $s->active_playlist_id)->whereNotNull('track_id')->orderBy('position')->first();
 
                 return $next?->track ? $this->trackPayload(null, null, null, $next->track) : null;
             case 'schedule':
                 $next = PlaylistTrack::with('track.artist', 'track.album.cover', 'track.cover')
                     ->whereIn('playlist_id', \App\Models\Playlist::generated()->where('ends_at', '>', now())->select('id'))
-                    ->where('scheduled_at', '>', now())->orderBy('scheduled_at')->first();
+                    ->whereNotNull('track_id')->where('scheduled_at', '>', now())->orderBy('scheduled_at')->first();
 
                 return $next?->track ? $this->trackPayload(null, null, null, $next->track) : null;
             default:

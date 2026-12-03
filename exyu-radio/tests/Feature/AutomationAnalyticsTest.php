@@ -130,7 +130,7 @@ class AutomationAnalyticsTest extends TestCase
         $this->get(route('admin.automation.playlists.show', $p))->assertOk()->assertSee('Pesma');
         $csv = $this->get(route('admin.automation.playlists.export', $p));
         $csv->assertOk();
-        $this->assertStringContainsString('scheduled_at,artist,title', $csv->streamedContent());
+        $this->assertStringContainsString('scheduled_at,type,code,artist,title', $csv->streamedContent());
         // a second run over the same period without "replace" is refused
         $this->post(route('admin.automation.generate'), ['date' => '2027-03-01', 'hour' => 6, 'hours' => 1])->assertSessionHas('error');
         // generated schedules are not editable as manual playlists

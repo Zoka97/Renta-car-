@@ -57,6 +57,48 @@ Primer (curl): `curl -X POST -H "Authorization: Bearer TOKEN" -d "artist=Azra&ti
 - Mini player ostaje aktivan tokom navigacije po sajtu (stranice se učitavaju bez prekidanja zvuka).
 - Media Session API: naziv pesme i kontrole na zaključanom ekranu telefona i slušanje u pozadini, gde OS i pregledač to dozvoljavaju (iOS Safari ograničava pozadinsku reprodukciju u nekim režimima).
 
+## Provider Manager (2.3)
+
+*Admin → Streaming provajderi → Provider Manager.* Uvek je aktivan tačno jedan provajder:
+
+| Provajder | Želje | Biblioteka | Sledeća stavka |
+|---|---|---|---|
+| Nije izabran | urednik ručno | – | – |
+| AzuraCast | AzuraCast API (`/request`) | sinhronizacija medija i plejlista | AutoDJ (AzuraCast) |
+| SHOUTcast / Icecast + playout | pull API ili Liquidsoap | putanje se upisuju ručno ili CSV-om | Liquidsoap endpoint / pull API |
+
+Failover (automatski prelazak na rezervnog provajdera) još nije implementiran – označen je kao „Uskoro“.
+
+### AzuraCast
+
+1. Unesite URL servera (HTTPS), ID stanice i API ključ (AzuraCast → Moj nalog → API ključevi).
+2. **Sinhronizuj medije i plejliste** čita `/api/station/{id}/files`, `/playlists`, `/api/station/{id}` i `/api/nowplaying/{id}`.
+   - Pesma se povezuje po AzuraCast ID-ju (`unique_id`), pa po putanji, pa po izvođaču i nazivu.
+   - Povezane pesme: audio „Dostupan na serveru“, status „Sinhronizovano“, upisuje se AzuraCast ID, putanja i trajanje (ako nedostaje).
+   - Pesme sa ID-jem ili putanjom koje nisu nađene: „Nedostaje na serveru“ / „Greška“.
+   - Fajlovi kojih nema u biblioteci se samo broje i prikazuju primeri – nove pesme se ne prave automatski.
+   - Izmena sinhronizovane pesme u adminu menja status u „Izmenjeno posle sinhronizacije“.
+
+### SHOUTcast / Icecast + Liquidsoap
+
+Liquidsoap pita sajt za sledeću stavku (automation token iz istog ekrana):
+
+```liquidsoap
+def exyu_next() =
+  uri = string.trim(http.get(headers=[("Authorization", "Bearer TOKEN")], "https://vas-sajt/api/v1/automation/liquidsoap/next"))
+  if uri == "" then null() else request.create(uri) end
+end
+exyu = request.dynamic(exyu_next)
+radio = fallback([exyu, playlist("/var/music")])
+```
+
+Odgovor je `annotate:title="…",artist="…",exyu_code="EXYU-TRACK-000123":/var/music/putanja.mp3`:
+1. odobrena želja iz reda (označava se kao ubačena), zatim
+2. sledeća stavka generisanog rasporeda (pesma, džingl ili ID), ili
+3. prazan odgovor (HTTP 204) – Liquidsoap pušta svoju rezervnu plejlistu.
+
+Vraćaju se samo stavke sa upisanom putanjom fajla. „Folder sa muzikom“ se dodaje ispred relativnih putanja. Drugi playout softver (RadioBOSS, mAirList…) koristi pull API (`/api/v1/automation/requests`, `/ack`, `/schedule`).
+
 ## Slanje muzičkih želja streaming sistemu
 
 Podešava se u **Streaming → Slanje muzičkih želja**. Odobrene želje šalje isključivo Music Request Scheduler (cron), i to samo za pesme iz arhive sa odobrenim pravima za emitovanje. AI agent nikada ne kontroliše zvuk niti zaobilazi streaming sistem. Dok veza nije podešena, status je **Not Connected**: želje čekaju u redu (*AI agenti → Red želja*), a urednik ih pušta ručno. Detalji su u [AI-AGENTS.md](AI-AGENTS.md#music-request-scheduler-slanje-streaming-sistemu) i [API.md](API.md#red-muzičkih-želja-za-automation-softver-pull-api).

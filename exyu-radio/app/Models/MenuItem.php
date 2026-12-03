@@ -13,7 +13,7 @@ class MenuItem extends Model
 
     public const TYPES = ['route' => 'Sistemska stranica', 'page' => 'CMS stranica', 'category' => 'Kategorija magazina', 'article' => 'Članak', 'url' => 'Spoljni / prilagođeni link'];
 
-    public const ROUTES = ['home' => 'Početna', 'magazine' => 'Magazin', 'archive' => 'Muzička arhiva', 'chart' => 'Top lista', 'requests' => 'Muzičke želje', 'messages' => 'Poruke slušalaca', 'history' => 'Istorija emitovanja', 'contact' => 'Kontakt', 'search' => 'Pretraga', 'facts' => 'Zanimljivosti',
+    public const ROUTES = ['home' => 'Početna', 'magazine' => 'Magazin', 'archive' => 'Muzička arhiva', 'chart' => 'Top lista', 'requests' => 'Muzičke želje', 'messages' => 'Poruke slušalaca', 'history' => 'Istorija emitovanja', 'live' => 'Slušaj uživo', 'now_playing' => 'Trenutno se emituje', 'contact' => 'Kontakt', 'search' => 'Pretraga', 'facts' => 'Zanimljivosti',
         'encyclopedia' => 'Enciklopedija', 'timeline' => 'Vremenska linija', 'map' => 'Muzička mapa', 'song_of_day' => 'Pesma dana', 'on_this_day' => 'Na današnji dan', 'quizzes' => 'Kvizovi', 'retro_archive' => 'Retro arhiva',
         'dedications' => 'Posvete', 'account' => 'Nalog slušaoca (prijava / moj nalog)'];
 

@@ -68,6 +68,17 @@ Meni **Broadcast History › Analitika slušanosti**. Broj slušalaca se svakog 
 
 **Države i gradovi** zahtevaju Icecast admin pristup (adresa, korisnik, lozinka, mount – unose se na dnu stranice; lozinka se čuva šifrovano) i besplatnu bazu **GeoLite2-City** sa maxmind.com, kopiranu u `storage/app/geoip/GeoLite2-City.mmdb` (ili putanju iz Podešavanja). Bez toga sekcija stoji „Not Connected“. IP adrese slušalaca se nikada ne upisuju u bazu.
 
+## Biblioteka, rotacija, provajder i želje (2.3)
+
+- **Pesme**: svaka ima interni ID `EXYU-TRACK-000001` (pretraga po ID-ju radi), polje „Audio fajl na streaming serveru“ i kolone Audio i Sinhronizacija. Filteri: decenija, audio, sinhronizacija.
+- **Duplikati** (*Muzička biblioteka → Duplikati*): grupe pesama sa istim izvođačem i nazivom. „Spoji u …“ uz potvrdu prebacuje sve zapise na pesmu koja ostaje i briše duplikat.
+- **Kategorije rotacije**: polje „Udeo u programu (%)“; lista prikazuje zbir aktivnih kategorija (treba da bude 100 %).
+- **Satni šabloni**: način „Ručni redosled“ ili „Po procentualnom udelu“; „Džingl posle svakih N pesama“ i „ID stanice na početku sata“.
+- **Džinglovi i ID** (*Automatizacija 24/7 → Džinglovi i ID*): naziv, vrsta, trajanje i putanja fajla ili ID u playout sistemu.
+- **Provider Manager**: izaberite jednog provajdera, unesite vezu i (za AzuraCast) pokrenite sinhronizaciju. Detalji u STREAMING.md.
+- **Muzičke želje** imaju 7 statusa: Primljen, Na proveri, Odobren, Odbijen, U redu čekanja, Emitovan, Greška u obradi. Filter „Status želje“ na listi; slušalac vidi isti status na svojoj stranici statusa.
+- **Javne stranice** „Slušaj uživo“ i „Trenutno se emituje“ dodajete u meni (*Struktura sajta → Meniji*, vrsta „Sistemska stranica“).
+
 ## Zajednica slušalaca (1.6)
 
 Modul **Listener Community** (Moduli) dodaje naloge slušalaca na sajtu: registracija, prijava, zaboravljena lozinka, profil, omiljene pesme, komentari i strana **Posvete**. **Potreban je ispravan SMTP** (Globalna podešavanja › Email): bez potvrde email adrese nalog ne može da čuva omiljene pesme, komentariše niti glasa kao nalog. Nepotvrđeni nalozi se brišu posle 30 dana.

@@ -12,9 +12,15 @@ class RotationCategory extends Model
 {
     use Auditable;
 
-    protected $fillable = ['name', 'color', 'year_from', 'year_to', 'genre_id', 'playlist_id', 'only_votable', 'is_enabled'];
+    protected $fillable = ['name', 'color', 'share_percent', 'year_from', 'year_to', 'genre_id', 'playlist_id', 'only_votable', 'is_enabled'];
 
     protected $casts = ['only_votable' => 'boolean', 'is_enabled' => 'boolean'];
+
+    /** Sum of the shares of active categories (should be 100 for percent clocks). */
+    public static function shareTotal(): int
+    {
+        return (int) static::where('is_enabled', true)->sum('share_percent');
+    }
 
     public function genre(): BelongsTo
     {

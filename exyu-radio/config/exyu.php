@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'version' => '2.2.0',
+    'version' => '2.3.0',
 
     // "staging" = test copy of the site: banner, noindex, no real emails, no AI, no pushes to the streaming
     // server and no off-site backups (docs/STAGING.md). Optional HTTP password for the whole test site.
@@ -24,7 +24,7 @@ return [
         'sr' => [
             'magazine' => 'magazin', 'category' => 'kategorija', 'tag' => 'tag', 'archive' => 'muzicka-arhiva',
             'artist' => 'izvodjac', 'album' => 'album', 'chart' => 'top-lista', 'requests' => 'muzicke-zelje',
-            'messages' => 'poruke', 'history' => 'istorija-emitovanja', 'contact' => 'kontakt', 'search' => 'pretraga',
+            'messages' => 'poruke', 'history' => 'istorija-emitovanja', 'live' => 'slusaj-uzivo', 'now_playing' => 'trenutno-se-emituje', 'contact' => 'kontakt', 'search' => 'pretraga',
             'gallery' => 'galerija', 'newsletter' => 'newsletter', 'facts' => 'zanimljivosti',
             'encyclopedia' => 'enciklopedija', 'label' => 'izdavac', 'festival' => 'festival', 'timeline' => 'vremenska-linija',
             'on_this_day' => 'na-danasnji-dan', 'decade' => 'decenija', 'song_of_day' => 'pesma-dana', 'quizzes' => 'kvizovi',
@@ -35,7 +35,7 @@ return [
         'en' => [
             'magazine' => 'magazine', 'category' => 'category', 'tag' => 'tag', 'archive' => 'music-archive',
             'artist' => 'artist', 'album' => 'album', 'chart' => 'top-chart', 'requests' => 'song-requests',
-            'messages' => 'messages', 'history' => 'played-history', 'contact' => 'contact', 'search' => 'search',
+            'messages' => 'messages', 'history' => 'played-history', 'live' => 'listen-live', 'now_playing' => 'now-playing', 'contact' => 'contact', 'search' => 'search',
             'gallery' => 'gallery', 'newsletter' => 'newsletter', 'facts' => 'facts',
             'encyclopedia' => 'encyclopedia', 'label' => 'label', 'festival' => 'festival', 'timeline' => 'timeline',
             'on_this_day' => 'on-this-day', 'decade' => 'decade', 'song_of_day' => 'song-of-the-day', 'quizzes' => 'quizzes',

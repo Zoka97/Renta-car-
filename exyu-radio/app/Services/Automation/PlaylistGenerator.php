@@ -2,6 +2,7 @@
 
 namespace App\Services\Automation;
 
+use App\Models\Jingle;
 use App\Models\Playlist;
 use App\Models\PlaylistTrack;
 use App\Models\RotationCategory;
@@ -91,7 +92,21 @@ class PlaylistGenerator
         };
 
         $items = [];
-        $report = ['hours' => 0, 'tracks' => 0, 'estimated' => 0, 'no_clock' => [], 'empty_slots' => [], 'unfilled_hours' => []];
+        $report = ['hours' => 0, 'tracks' => 0, 'jingles' => 0, 'missing_jingles' => [], 'estimated' => 0, 'no_clock' => [], 'empty_slots' => [], 'unfilled_hours' => []];
+        // Jingles/station IDs: only real entries with an audio file or playout ID; when none exist the position is reported, never invented.
+        $jinglePool = ['jingle' => Jingle::usable('jingle')->get(['id', 'duration_seconds'])->all(), 'station_id' => Jingle::usable('station_id')->get(['id', 'duration_seconds'])->all()];
+        $addJingle = function (string $type, Carbon $at) use (&$items, &$report, $jinglePool): int {
+            if (! $jinglePool[$type]) {
+                $report['missing_jingles'][$type] = ($report['missing_jingles'][$type] ?? 0) + 1;
+
+                return 0;
+            }
+            $j = $jinglePool[$type][random_int(0, count($jinglePool[$type]) - 1)];
+            $items[] = ['track_id' => null, 'jingle_id' => $j->id, 'scheduled_at' => $at->copy(), 'rotation_category_id' => null, 'duration_estimated' => ! $j->duration_seconds];
+            $report['jingles']++;
+
+            return $j->duration_seconds ?: 10;
+        };
         for ($h = $from->copy(); $h->lt($to); $h->addHour()) {
             $entry = $schedule[$h->isoWeekday().'-'.$h->hour] ?? null;
             $clock = $entry ? ($clocks[$entry->rotation_clock_id] ?? null) : null;
@@ -106,6 +121,10 @@ class PlaylistGenerator
             $t = $h->copy();
             $failsInRow = 0;
             $slot = 0;
+            $songs = 0;
+            if ($clock->station_id_at_top) {
+                $t->addSeconds($addJingle('station_id', $t));
+            }
             while ($t->lt($end)) {
                 $cat = $cats[$slot % $cats->count()];
                 $slot++;
@@ -122,13 +141,16 @@ class PlaylistGenerator
                 $failsInRow = 0;
                 $pick = $candidates[random_int(0, count($candidates) - 1)];
                 $estimated = ! $pick['duration_seconds'];
-                $items[] = ['track_id' => $pick['id'], 'scheduled_at' => $t->copy(), 'rotation_category_id' => $cat->id, 'duration_estimated' => $estimated];
+                $items[] = ['track_id' => $pick['id'], 'jingle_id' => null, 'scheduled_at' => $t->copy(), 'rotation_category_id' => $cat->id, 'duration_estimated' => $estimated];
                 $remember($pick['id'], $pick['artist_id'], $pick['album_id'], $t->copy());
                 $report['estimated'] += $estimated ? 1 : 0;
                 $t->addSeconds($pick['duration_seconds'] ?: $default);
+                if ($clock->jingle_every && ++$songs % $clock->jingle_every === 0 && $t->lt($end)) {
+                    $t->addSeconds($addJingle('jingle', $t));
+                }
             }
         }
-        $report['tracks'] = count($items);
+        $report['tracks'] = count(array_filter($items, fn ($i) => $i['track_id']));
         $report['empty_slots'] = array_slice($report['empty_slots'], 0, 200);
 
         return DB::transaction(function () use ($from, $to, $items, $report, $userId) {
@@ -140,7 +162,7 @@ class PlaylistGenerator
             foreach (array_chunk($items, 500) as $chunk) {
                 $pos = PlaylistTrack::where('playlist_id', $p->id)->count();
                 PlaylistTrack::insert(array_map(function ($i) use ($p, &$pos) {
-                    return ['playlist_id' => $p->id, 'track_id' => $i['track_id'], 'position' => ++$pos, 'scheduled_at' => $i['scheduled_at'],
+                    return ['playlist_id' => $p->id, 'track_id' => $i['track_id'], 'jingle_id' => $i['jingle_id'], 'position' => ++$pos, 'scheduled_at' => $i['scheduled_at'],
                         'rotation_category_id' => $i['rotation_category_id'], 'duration_estimated' => $i['duration_estimated'], 'created_at' => now(), 'updated_at' => now()];
                 }, $chunk));
             }
@@ -152,7 +174,7 @@ class PlaylistGenerator
     /** Items for the automation API: scheduled items in the window, or the fallback playlist when nothing is scheduled. */
     public function upcoming(Carbon $from, int $limit = 20): array
     {
-        $items = PlaylistTrack::with('track.artist', 'track.album', 'category')
+        $items = PlaylistTrack::with('track.artist', 'track.album', 'category', 'jingle')
             ->whereIn('playlist_id', Playlist::generated()->where('ends_at', '>', $from)->select('id'))
             ->where('scheduled_at', '>=', $from->copy()->subMinutes(10))->orderBy('scheduled_at')->limit($limit)->get();
         if ($items->isNotEmpty()) {
@@ -170,8 +192,13 @@ class PlaylistGenerator
     private function itemArray(PlaylistTrack $i): array
     {
         $t = $i->track;
+        if ($i->jingle) {
+            return array_filter(['id' => $i->id, 'scheduled_at' => $i->scheduled_at?->toIso8601String(), 'type' => $i->jingle->type, 'jingle_id' => $i->jingle->id,
+                'title' => $i->jingle->name, 'external_id' => $i->jingle->external_id, 'audio_path' => $i->jingle->audio_path, 'duration' => $i->jingle->duration_seconds], fn ($v) => $v !== null);
+        }
 
         return array_filter([
+            'type' => 'track', 'code' => $t?->code, 'audio_path' => $t?->audio_path,
             'id' => $i->id, 'scheduled_at' => $i->scheduled_at?->toIso8601String(), 'track_id' => $t?->id, 'external_id' => $t?->external_id,
             'artist' => $t?->artist?->name, 'title' => $t?->title, 'album' => $t?->album?->title, 'duration' => $t?->duration_seconds,
             'duration_estimated' => $i->duration_estimated ?: null, 'category' => $i->category?->name,

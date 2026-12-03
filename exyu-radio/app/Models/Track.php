@@ -12,20 +12,51 @@ class Track extends Model
 {
     use Auditable;
 
-    protected $fillable = ['artist_id', 'album_id', 'genre_id', 'title', 'slug', 'release_year', 'duration_seconds', 'cover_media_id', 'match_key', 'is_votable', 'broadcast_rights', 'is_requestable', 'rights_expires_at', 'aliases', 'external_id'];
+    protected $fillable = ['artist_id', 'album_id', 'genre_id', 'title', 'slug', 'release_year', 'duration_seconds', 'cover_media_id', 'match_key', 'is_votable', 'broadcast_rights', 'is_requestable', 'rights_expires_at', 'aliases', 'external_id', 'audio_path'];
 
-    protected array $auditExclude = ['play_count', 'last_played_at'];
+    protected array $auditExclude = ['play_count', 'last_played_at', 'sync_status', 'synced_at', 'sync_error'];
 
-    protected $casts = ['is_votable' => 'boolean', 'is_requestable' => 'boolean', 'last_played_at' => 'datetime', 'rights_expires_at' => 'date'];
+    protected $casts = ['is_votable' => 'boolean', 'is_requestable' => 'boolean', 'last_played_at' => 'datetime', 'rights_expires_at' => 'date', 'synced_at' => 'datetime'];
 
     public const RIGHTS = ['cleared' => 'Odobreno za emitovanje', 'restricted' => 'Ograničeno / nije dozvoljeno', 'unknown' => 'Nepoznato (nije provereno)'];
+
+    /** Audio file status: only "available" is confirmed by the streaming server (provider sync). */
+    public const AUDIO = ['none' => 'Nema audio fajla', 'linked' => 'Povezan (nije provereno)', 'available' => 'Dostupan na serveru', 'missing' => 'Nedostaje na serveru'];
+
+    public const SYNC = ['not_synced' => 'Nije sinhronizovano', 'synced' => 'Sinhronizovano', 'changed' => 'Izmenjeno posle sinhronizacije', 'error' => 'Greška u sinhronizaciji'];
+
+    /** Fields that, when edited after a sync, make the track differ from the streaming system. */
+    public const SYNCED_FIELDS = ['title', 'artist_id', 'album_id', 'genre_id', 'release_year', 'duration_seconds', 'external_id', 'audio_path'];
 
     protected static function booted(): void
     {
         static::saving(function (Track $t) {
             $artist = $t->artist ?? Artist::find($t->artist_id);
             $t->match_key = static::makeMatchKey($artist?->name ?? '', $t->title);
+            if ($t->isDirty(['audio_path', 'external_id']) && ! $t->isDirty('audio_status')) {
+                $t->audio_status = filled($t->audio_path) || filled($t->external_id) ? 'linked' : 'none';
+            }
+            if ($t->exists && $t->sync_status === 'synced' && ! $t->isDirty('sync_status') && $t->isDirty(self::SYNCED_FIELDS)) {
+                $t->sync_status = 'changed';
+            }
         });
+        // Internal catalogue ID, stable for the life of the track: EXYU-TRACK-000001.
+        static::created(function (Track $t) {
+            if (! $t->code) {
+                $t->forceFill(['code' => static::codeFor($t->id)])->saveQuietly();
+            }
+        });
+    }
+
+    public static function codeFor(int $id): string
+    {
+        return sprintf('EXYU-TRACK-%06d', $id);
+    }
+
+    /** Decade filter, e.g. 1980 → 1980–1989. */
+    public function scopeDecade($q, int $decade)
+    {
+        return $q->whereBetween('release_year', [$decade, $decade + 9]);
     }
 
     /** Normalised "artist - title" key used to match stream metadata to archive tracks. */

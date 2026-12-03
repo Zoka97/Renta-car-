@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class PlaylistTrack extends Model
 {
-    protected $fillable = ['playlist_id', 'track_id', 'position', 'scheduled_at', 'rotation_category_id', 'duration_estimated'];
+    protected $fillable = ['playlist_id', 'track_id', 'jingle_id', 'position', 'scheduled_at', 'rotation_category_id', 'duration_estimated'];
 
     protected $casts = ['scheduled_at' => 'datetime', 'duration_estimated' => 'boolean'];
 
@@ -19,6 +19,11 @@ class PlaylistTrack extends Model
     public function playlist(): BelongsTo
     {
         return $this->belongsTo(Playlist::class);
+    }
+
+    public function jingle(): BelongsTo
+    {
+        return $this->belongsTo(Jingle::class);
     }
 
     public function track(): BelongsTo

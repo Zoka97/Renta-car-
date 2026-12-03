@@ -76,12 +76,12 @@ return [
     ],
     // 3
     'Streaming provajderi' => [
-        ['label' => 'Strim i provajder', 'route' => 'admin.stream.edit', 'perm' => 'stream.manage', 'icon' => $i['signal']],
+        ['label' => 'Provider Manager', 'route' => 'admin.stream.edit', 'perm' => 'stream.manage', 'icon' => $i['signal']],
     ],
     // 4
     'Muzička biblioteka' => [
         ['label' => 'Biblioteka', 'route' => 'admin.library', 'perm' => 'music.manage', 'icon' => $i['library'],
-            'tabs' => [['admin.library', 'Pregled biblioteke', 'music.manage'], ['admin.tracks.index', 'Pesme', 'music.manage'], ['admin.genres.index', 'Žanrovi', 'music.manage']]],
+            'tabs' => [['admin.library', 'Pregled biblioteke', 'music.manage'], ['admin.tracks.index', 'Pesme', 'music.manage'], ['admin.tracks.duplicates', 'Duplikati', 'music.manage'], ['admin.genres.index', 'Žanrovi', 'music.manage']]],
     ],
     // 5
     'Plejliste i automatizacija' => [
@@ -91,6 +91,7 @@ return [
                 ['admin.automation', 'Pregled', 'automation.manage'],
                 ['admin.rotation-categories.index', 'Kategorije rotacije', 'automation.manage'],
                 ['admin.rotation-clocks.index', 'Satni šabloni', 'automation.manage'],
+                ['admin.jingles.index', 'Džinglovi i ID', 'automation.manage'],
                 ['admin.automation.schedule', 'Nedeljni raspored', 'automation.manage'],
                 ['admin.automation.playlists', 'Generisani rasporedi', 'automation.manage'],
                 ['admin.automation.report', 'Izveštaj ponavljanja', 'automation.manage'],

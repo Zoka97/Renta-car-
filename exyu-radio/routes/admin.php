@@ -197,6 +197,8 @@ Route::prefix('admin')->name('admin.')->middleware('admin.locale')->group(functi
             Route::resource('tracks', Admin\TrackController::class)->except('show');
             Route::post('tracks-import', [Admin\TrackController::class, 'import'])->name('tracks.import');
             Route::get('tracks-search', [Admin\TrackController::class, 'search'])->name('tracks.search');
+            Route::get('tracks-duplicates', [Admin\TrackController::class, 'duplicates'])->name('tracks.duplicates');
+            Route::post('tracks-merge', [Admin\TrackController::class, 'merge'])->name('tracks.merge');
             Route::resource('genres', Admin\GenreController::class)->except('show');
             Route::get('history', [Admin\TrackController::class, 'history'])->name('history.index');
         });
@@ -224,6 +226,7 @@ Route::prefix('admin')->name('admin.')->middleware('admin.locale')->group(functi
             Route::get('automation', [Admin\AutomationController::class, 'index'])->name('automation');
             Route::resource('rotation-categories', Admin\RotationCategoryController::class)->except('show');
             Route::resource('rotation-clocks', Admin\RotationClockController::class)->except('show');
+            Route::resource('jingles', Admin\JingleController::class)->except('show');
             Route::get('automation/schedule', [Admin\AutomationController::class, 'schedule'])->name('automation.schedule');
             Route::put('automation/schedule', [Admin\AutomationController::class, 'saveSchedule'])->name('automation.schedule.save');
             Route::post('automation/generate', [Admin\AutomationController::class, 'generate'])->name('automation.generate');
@@ -236,8 +239,6 @@ Route::prefix('admin')->name('admin.')->middleware('admin.locale')->group(functi
         // Listener Analytics (phase 3)
         Route::middleware(['can:analytics.listeners', 'module:listener_analytics'])->group(function () {
             Route::get('listener-analytics', [Admin\ListenerAnalyticsController::class, 'index'])->name('analytics.listeners');
-            Route::put('listener-analytics/icecast', [Admin\ListenerAnalyticsController::class, 'saveIcecast'])->name('analytics.icecast');
-            Route::post('listener-analytics/icecast/test', [Admin\ListenerAnalyticsController::class, 'testIcecast'])->name('analytics.icecast.test');
         });
         Route::middleware('can:playlists.manage')->group(function () {
             Route::resource('playlists', Admin\PlaylistController::class)->except('show');
@@ -256,6 +257,11 @@ Route::prefix('admin')->name('admin.')->middleware('admin.locale')->group(functi
             Route::post('stream/test', [Admin\StreamController::class, 'test'])->name('stream.test');
             Route::post('stream/token', [Admin\StreamController::class, 'token'])->name('stream.token');
             Route::put('stream/requests', [Admin\StreamController::class, 'requests'])->name('stream.requests');
+            Route::put('stream/provider', [Admin\StreamController::class, 'provider'])->name('stream.provider');
+            Route::post('stream/sync', [Admin\StreamController::class, 'sync'])->name('stream.sync');
+            // Icecast admin API (listener countries/cities) – edited in the Provider Manager, used by Listener Analytics.
+            Route::put('listener-analytics/icecast', [Admin\ListenerAnalyticsController::class, 'saveIcecast'])->name('analytics.icecast');
+            Route::post('listener-analytics/icecast/test', [Admin\ListenerAnalyticsController::class, 'testIcecast'])->name('analytics.icecast.test');
         });
 
         // Advertising

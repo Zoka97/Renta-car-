@@ -120,6 +120,8 @@ foreach (array_keys(config('exyu.locales')) as $locale) {
         Route::get($s('requests').'/status/{token}', [Site\ListenerController::class, 'requestStatus'])->name('requests.status')->middleware(['module:requests', 'throttle:30,1'])->where('token', '[A-Za-z0-9]{32}');
         Route::get($s('messages'), [Site\ListenerController::class, 'messages'])->name('messages')->middleware('module:live_feed');
         Route::get($s('history'), [Site\ListenerController::class, 'history'])->name('history');
+        Route::get($s('live'), [Site\ListenerController::class, 'live'])->name('live');
+        Route::get($s('now_playing'), [Site\ListenerController::class, 'nowPlaying'])->name('now_playing');
         Route::get($s('facts'), [Site\HomeController::class, 'facts'])->name('facts');
         Route::get($s('contact'), [Site\ContactController::class, 'show'])->name('contact');
         Route::get($s('search'), [Site\SearchController::class, 'index'])->name('search');

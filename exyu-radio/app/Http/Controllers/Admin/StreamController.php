@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Playlist;
 use App\Models\StreamSetting;
+use App\Services\Providers\ProviderManager;
 use App\Services\StreamService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -23,6 +24,8 @@ class StreamController extends Controller
             'playlists' => Playlist::orderBy('name')->pluck('name', 'id')->all(),
             'newToken' => session('automation_token'),
             'test' => session('stream_test'),
+            'library' => app(ProviderManager::class)->libraryStatus(),
+            'liquidsoapLast' => Cache::get('exyu:liquidsoap_last_pull'),
         ]);
     }
 
@@ -102,27 +105,63 @@ class StreamController extends Controller
         return back()->with('automation_token', $token)->with('success', __('Novi automation token je generisan. Stari više ne važi.'));
     }
 
-    /** Connection used by the Music Request Scheduler to hand approved requests to the playout system. */
+    /** Provider Manager: exactly one active provider. */
+    public function provider(Request $request, ProviderManager $providers, \App\Services\Requests\RequestScheduler $scheduler)
+    {
+        $data = $request->validate(['provider' => ['required', Rule::in(array_keys(ProviderManager::PROVIDERS))]]);
+        $providers->activate($data['provider']);
+        $h = $scheduler->checkHealth();
+
+        return redirect()->route('admin.stream.edit')->with('success', __('Aktivni provajder: :p. Stanje veze: :m', ['p' => __(ProviderManager::PROVIDERS[$data['provider']]), 'm' => $h['message']]));
+    }
+
+    /** Connection details of the active provider (AzuraCast API, or the Liquidsoap media folder). */
     public function requests(Request $request, \App\Services\Requests\RequestScheduler $scheduler)
     {
+        $s = StreamSetting::current();
         $data = $request->validate([
-            'request_driver' => ['required', Rule::in(array_keys(\App\Services\Requests\RequestScheduler::DRIVERS))],
-            'request_api_url' => 'nullable|required_if:request_driver,azuracast|url:http,https|max:255',
-            'request_station' => 'nullable|required_if:request_driver,azuracast|string|max:60|regex:/^[A-Za-z0-9_\-]+$/',
+            'request_api_url' => [Rule::requiredIf($s->provider === 'azuracast'), 'nullable', 'url:http,https', 'max:255'],
+            'request_station' => [Rule::requiredIf($s->provider === 'azuracast'), 'nullable', 'string', 'max:60', 'regex:/^[A-Za-z0-9_\-]+$/'],
             'request_api_key' => 'nullable|string|max:300',
             'request_api_key_clear' => 'nullable|boolean',
+            'media_root' => 'nullable|string|max:300',
         ]);
-        $s = StreamSetting::current();
-        $s->fill(collect($data)->only(['request_driver', 'request_api_url', 'request_station'])->all());
+        $s->fill(collect($data)->only(['request_api_url', 'request_station'])->filter(fn ($v) => $v !== null)->all());
+        $s->request_driver = ProviderManager::REQUEST_DRIVER[$s->provider ?: 'none'];
         if ($request->boolean('request_api_key_clear')) {
             $s->request_api_key = null;
         } elseif (filled($data['request_api_key'] ?? null)) {
             $s->request_api_key = \Illuminate\Support\Facades\Crypt::encryptString(trim($data['request_api_key']));
         }
+        if ($request->has('media_root')) {
+            $s->provider_info = array_merge((array) $s->provider_info, ['media_root' => $data['media_root'] ? rtrim($data['media_root'], '/') : null]);
+        }
         $s->forceFill(['request_driver_status' => null, 'request_driver_error' => null])->save();
         \App\Support\Audit::log('stream_requests_updated', $s, sr_text('Veza za muzičke želje: :request_driver:data', ['request_driver' => $s->request_driver, 'data' => (filled($data['request_api_key'] ?? null) ? sr_text(' (novi API ključ)') : '')]));
         $h = $scheduler->checkHealth();
 
-        return back()->with($h['state'] === 'connected' || $s->request_driver === 'none' ? 'success' : 'warning', 'Sačuvano. Stanje veze: '.$h['message']);
+        return back()->with($h['state'] === 'connected' || $s->request_driver === 'none' ? 'success' : 'warning', __('Sačuvano. Stanje veze: :m', ['m' => $h['message']]));
+    }
+
+    /** AzuraCast: station/AutoDJ info, playlists and media library sync. */
+    public function sync(Request $request, ProviderManager $providers)
+    {
+        if (! $providers->canSync()) {
+            return back()->with('error', __('Sinhronizacija biblioteke postoji samo za AzuraCast (SHOUTcast nema API za medije).'));
+        }
+        $az = $providers->azuracast();
+        try {
+            $info = $az->refreshInfo();
+            $playlists = $az->syncPlaylists();
+            $r = $request->input('what') === 'info' ? null : $az->syncMedia();
+        } catch (\Throwable $e) {
+            return back()->with('error', __('Sinhronizacija nije uspela: :e', ['e' => $e->getMessage()]));
+        }
+        if (! $r) {
+            return back()->with('success', __('Podaci o stanici osveženi: :name, plejlista: :n.', ['name' => $info['name'] ?? '—', 'n' => count($playlists)]));
+        }
+        \App\Support\Audit::log('provider_synced', StreamSetting::current(), sr_text('AzuraCast sinhronizacija: fajlova :files, povezano :matched, nedostaje :missing, nepoznato :unmatched', $counts = \Illuminate\Support\Arr::only($r, ['files', 'matched', 'missing', 'unmatched'])));
+
+        return back()->with($r['missing'] ? 'warning' : 'success', __('Sinhronizacija završena: fajlova na serveru :files, povezano pesama :matched, nedostaje na serveru :missing, fajlova kojih nema u biblioteci :unmatched.', $counts));
     }
 }

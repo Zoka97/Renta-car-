@@ -18,6 +18,71 @@ class MusicRequest extends Model
         'confirmed' => 'Potvrđeno u programu', 'played' => 'Emitovano', 'failed' => 'Greška pri slanju', 'rejected' => 'Odbijeno', 'expired' => 'Isteklo',
     ];
 
+    /** 2.3.0: the seven statuses shown everywhere (admin and listener), derived from moderation + processing. */
+    public const STAGES = [
+        'received' => 'Primljen', 'review' => 'Na proveri', 'approved' => 'Odobren', 'rejected' => 'Odbijen',
+        'queued' => 'U redu čekanja', 'played' => 'Emitovan', 'error' => 'Greška u obradi',
+    ];
+
+    public const STAGE_COLORS = ['received' => 'badge-gray', 'review' => 'badge-orange', 'approved' => 'badge-brown', 'rejected' => 'badge-red', 'queued' => 'badge-blue', 'played' => 'badge-green', 'error' => 'badge-red'];
+
+    private const REJECTED_PROCESSING = ['rejected', 'limited', 'not_found', 'unavailable', 'expired'];
+
+    private const QUEUED_PROCESSING = ['queued', 'sent', 'confirmed', 'duplicate'];
+
+    public function stage(): string
+    {
+        $p = (string) $this->processing_status;
+
+        return match (true) {
+            $p === 'played' || $this->is_fulfilled => 'played',
+            $p === 'failed' => 'error',
+            $this->status === 'rejected' || in_array($p, self::REJECTED_PROCESSING, true) => 'rejected',
+            in_array($p, self::QUEUED_PROCESSING, true) => 'queued',
+            $p === 'escalated' || ($this->is_flagged && $this->status === 'pending') => 'review',
+            $this->status === 'approved' => 'approved',
+            default => 'received',
+        };
+    }
+
+    public function stageLabel(): string
+    {
+        return __(self::STAGES[$this->stage()]);
+    }
+
+    /** Detail behind the status (e.g. "Nije u biblioteci" behind "Odbijen"). */
+    public function stageDetail(): ?string
+    {
+        // Only when it adds information to the status itself.
+        if (in_array($this->processing_status, ['received', 'queued', 'played'], true) || ! isset(self::PROCESSING[$this->processing_status])) {
+            return null;
+        }
+
+        return __(self::PROCESSING[$this->processing_status]);
+    }
+
+    /** Same rules as stage(), as a query (for filters and counts). */
+    public function scopeStage($q, string $stage)
+    {
+        $played = fn ($w) => $w->where('processing_status', 'played')->orWhere('is_fulfilled', true);
+        $notPlayed = fn ($w) => $w->where(fn ($x) => $x->whereNull('processing_status')->orWhere('processing_status', '!=', 'played'))->where('is_fulfilled', false);
+        $notError = fn ($w) => $w->where(fn ($x) => $x->whereNull('processing_status')->orWhere('processing_status', '!=', 'failed'));
+        $rejected = fn ($w) => $w->where('status', 'rejected')->orWhereIn('processing_status', self::REJECTED_PROCESSING);
+        $notRejected = fn ($w) => $w->where('status', '!=', 'rejected')->where(fn ($x) => $x->whereNull('processing_status')->orWhereNotIn('processing_status', self::REJECTED_PROCESSING));
+        $notQueued = fn ($w) => $w->whereNull('processing_status')->orWhereNotIn('processing_status', self::QUEUED_PROCESSING);
+        $review = fn ($w) => $w->where('processing_status', 'escalated')->orWhere(fn ($x) => $x->where('is_flagged', true)->where('status', 'pending'));
+
+        return match ($stage) {
+            'played' => $q->where($played),
+            'error' => $q->where($notPlayed)->where('processing_status', 'failed'),
+            'rejected' => $q->where($notPlayed)->where($notError)->where($rejected),
+            'queued' => $q->where($notPlayed)->where($notError)->where($notRejected)->whereIn('processing_status', self::QUEUED_PROCESSING),
+            'review' => $q->where($notPlayed)->where($notError)->where($notRejected)->where($notQueued)->where($review),
+            'approved' => $q->where($notPlayed)->where($notError)->where($notRejected)->where($notQueued)->whereNot($review)->where('status', 'approved'),
+            default => $q->where($notPlayed)->where($notError)->where($notRejected)->where($notQueued)->whereNot($review)->where('status', '!=', 'approved'),
+        };
+    }
+
     protected $casts = ['match_score' => 'float', 'is_fulfilled' => 'boolean', 'is_flagged' => 'boolean', 'fulfilled_at' => 'datetime', 'moderated_at' => 'datetime'];
 
     public function track(): BelongsTo

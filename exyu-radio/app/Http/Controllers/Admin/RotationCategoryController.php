@@ -28,6 +28,8 @@ class RotationCategoryController extends CrudController
         return [
             ['name' => 'name', 'label' => 'Naziv (npr. „80-e rok“, „Hitovi 90-ih“)', 'required' => true, 'rules' => 'required|string|max:100', 'span' => ''],
             ['name' => 'color', 'label' => 'Boja u rasporedu', 'type' => 'color', 'rules' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'], 'default' => '#e8743b', 'span' => ''],
+            ['name' => 'share_percent', 'label' => 'Udeo u programu (%)', 'type' => 'number', 'rules' => 'nullable|integer|min:0|max:100', 'span' => '',
+                'help' => 'Npr. Ex-Yu Pop 25 %. Koristi se u satnim šablonima tipa „po procentualnom udelu“; zbir aktivnih kategorija treba da bude 100 %.'],
             ['name' => 'year_from', 'label' => 'Godina izdanja od', 'type' => 'number', 'rules' => 'nullable|integer|min:1900|max:2100', 'span' => '', 'help' => 'Npr. 1980–1989 za osamdesete.'],
             ['name' => 'year_to', 'label' => 'Godina izdanja do', 'type' => 'number', 'rules' => 'nullable|integer|min:1900|max:2100|gte:year_from', 'span' => ''],
             ['name' => 'genre_id', 'label' => 'Žanr', 'type' => 'select', 'options' => Genre::all()->mapWithKeys(fn ($g) => [$g->id => $g->t('name')])->all(), 'rules' => 'nullable|exists:genres,id', 'span' => ''],
@@ -40,7 +42,16 @@ class RotationCategoryController extends CrudController
 
     protected function columns(): array
     {
-        return ['name' => 'Kategorija', 'rule' => 'Pravilo', 'eligible' => 'Pesama sa pravom emitovanja', 'is_enabled' => 'Aktivna'];
+        return ['name' => 'Kategorija', 'share' => 'Udeo', 'rule' => 'Pravilo', 'eligible' => 'Pesama sa pravom emitovanja', 'is_enabled' => 'Aktivna'];
+    }
+
+    public function index(\Illuminate\Http\Request $request)
+    {
+        $total = RotationCategory::shareTotal();
+        $badge = '<span class="badge '.($total === 100 ? 'badge-green' : ($total ? 'badge-orange' : 'badge-gray')).'" data-share-total="'.$total.'">'
+            .e(__('Zbir udela aktivnih kategorija: :n %', ['n' => $total])).'</span>';
+
+        return parent::index($request)->with('extraActions', $badge);
     }
 
     protected function column(Model $item, string $key): mixed
@@ -48,6 +59,7 @@ class RotationCategoryController extends CrudController
         return match ($key) {
             'name' => '<span class="mr-2 inline-block h-3 w-3 rounded-full align-middle" style="background:'.e($item->color).'"></span>'.e($item->name),
             'rule' => e($item->describe()),
+            'share' => $item->share_percent ? e($item->share_percent.' %') : '—',
             'eligible' => ($n = $item->tracks()->count()) ? (string) $n : '<span class="badge badge-red">0 – kategorija je prazna</span>',
             default => parent::column($item, $key),
         };

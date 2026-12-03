@@ -93,7 +93,7 @@ class AutomationController extends Controller
     public function show(Playlist $playlist)
     {
         abort_unless($playlist->generated_by === 'generator', 404);
-        $items = PlaylistTrack::where('playlist_id', $playlist->id)->with('track.artist', 'category')->orderBy('scheduled_at')->get();
+        $items = PlaylistTrack::where('playlist_id', $playlist->id)->with('track.artist', 'category', 'jingle')->orderBy('scheduled_at')->get();
 
         return view('admin.automation.show', ['playlist' => $playlist, 'items' => $items->groupBy(fn ($i) => $i->scheduled_at?->format('Y-m-d H:00'))]);
     }
@@ -106,11 +106,16 @@ class AutomationController extends Controller
         return response()->streamDownload(function () use ($playlist) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, ['scheduled_at', 'artist', 'title', 'album', 'duration_seconds', 'duration_estimated', 'external_id', 'category']);
-            PlaylistTrack::where('playlist_id', $playlist->id)->with('track.artist', 'track.album', 'category')->orderBy('scheduled_at')->chunk(500, function ($rows) use ($out) {
+            fputcsv($out, ['scheduled_at', 'type', 'code', 'artist', 'title', 'album', 'duration_seconds', 'duration_estimated', 'external_id', 'audio_path', 'category']);
+            PlaylistTrack::where('playlist_id', $playlist->id)->with('track.artist', 'track.album', 'category', 'jingle')->orderBy('scheduled_at')->chunk(500, function ($rows) use ($out) {
                 foreach ($rows as $i) {
-                    fputcsv($out, [$i->scheduled_at?->format('Y-m-d H:i:s'), $i->track?->artist?->name, $i->track?->title, $i->track?->album?->title,
-                        $i->track?->duration_seconds, $i->duration_estimated ? 1 : 0, $i->track?->external_id, $i->category?->name]);
+                    if ($i->jingle) {
+                        fputcsv($out, [$i->scheduled_at?->format('Y-m-d H:i:s'), $i->jingle->type, '', '', $i->jingle->name, '', $i->jingle->duration_seconds, $i->duration_estimated ? 1 : 0, $i->jingle->external_id, $i->jingle->audio_path, '']);
+
+                        continue;
+                    }
+                    fputcsv($out, [$i->scheduled_at?->format('Y-m-d H:i:s'), 'track', $i->track?->code, $i->track?->artist?->name, $i->track?->title, $i->track?->album?->title,
+                        $i->track?->duration_seconds, $i->duration_estimated ? 1 : 0, $i->track?->external_id, $i->track?->audio_path, $i->category?->name]);
                 }
             });
             fclose($out);

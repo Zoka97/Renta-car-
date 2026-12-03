@@ -7,6 +7,7 @@ use App\Models\Artist;
 use App\Models\Genre;
 use App\Models\Track;
 use App\Models\TrackHistory;
+use App\Services\Library\TrackMerger;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 
@@ -44,6 +45,8 @@ class TrackController extends CrudController
                 'value' => $item?->rights_expires_at?->format('Y-m-d')],
             ['name' => 'is_requestable', 'label' => 'Dostupna za muzičke želje slušalaca', 'type' => 'checkbox', 'default' => true],
             ['name' => 'external_id', 'label' => 'ID u streaming / playout sistemu (npr. AzuraCast request ID)', 'rules' => 'nullable|string|max:120', 'span' => ''],
+            ['name' => 'audio_path', 'label' => 'Audio fajl na streaming serveru (putanja)', 'rules' => 'nullable|string|max:500', 'span' => '', 'placeholder' => 'npr. ExYu/Bijelo Dugme - Lipe cvatu.mp3',
+                'help' => 'Status „Dostupan“ postavlja tek sinhronizacija sa provajderom (Streaming provajderi), ne ručni unos.'],
             ['name' => 'aliases', 'label' => 'Alternativni nazivi pesme (jedan po redu)', 'type' => 'textarea', 'rows' => 3, 'rules' => 'nullable|string|max:2000',
                 'help' => 'Pomaže pri prepoznavanju želja: skraćeni nazivi, česte greške, ćirilica, naziv iz refrena…'],
         ];
@@ -51,19 +54,23 @@ class TrackController extends CrudController
 
     protected function columns(): array
     {
-        return ['title' => 'Pesma', 'artist' => 'Izvođač', 'album' => 'Album', 'release_year' => 'God.', 'dur' => 'Trajanje', 'play_count' => 'Emitovano', 'is_votable' => 'Glasanje', 'rights' => 'Prava'];
+        return ['code' => 'ID', 'title' => 'Pesma', 'artist' => 'Izvođač', 'album' => 'Album', 'release_year' => 'God.', 'dur' => 'Trajanje', 'play_count' => 'Emitovano', 'rights' => 'Prava', 'audio' => 'Audio', 'sync' => 'Sinhronizacija'];
     }
 
     protected function query(Request $request): \Illuminate\Database\Eloquent\Builder
     {
         $q = Track::query()->with('artist', 'album');
         if ($t = trim((string) $request->query('q'))) {
-            $q->where(fn ($w) => $w->where('title', 'like', "%$t%")->orWhereHas('artist', fn ($a) => $a->where('name', 'like', "%$t%"))->orWhereHas('album', fn ($a) => $a->where('title', 'like', "%$t%")));
+            $q->where(fn ($w) => $w->where('title', 'like', "%$t%")->orWhere('code', 'like', "%$t%")->orWhereHas('artist', fn ($a) => $a->where('name', 'like', "%$t%"))->orWhereHas('album', fn ($a) => $a->where('title', 'like', "%$t%")));
         }
 
         return $q->when($request->query('votable') !== null && $request->query('votable') !== '', fn ($q) => $q->where('is_votable', $request->boolean('votable')))
             ->when($request->query('artist'), fn ($q, $a) => $q->where('artist_id', $a))
             ->when(array_key_exists((string) $request->query('rights'), Track::RIGHTS), fn ($q) => $q->where('broadcast_rights', $request->query('rights')))
+            ->when(array_key_exists((string) $request->query('decade'), self::decades()), fn ($q) => $q->decade((int) $request->query('decade')))
+            ->when($request->query('decade') === 'none', fn ($q) => $q->whereNull('release_year'))
+            ->when(array_key_exists((string) $request->query('audio'), Track::AUDIO), fn ($q) => $q->where('audio_status', $request->query('audio')))
+            ->when(array_key_exists((string) $request->query('sync'), Track::SYNC), fn ($q) => $q->where('sync_status', $request->query('sync')))
             ->orderBy($request->query('sort') === 'plays' ? 'play_count' : 'id', 'desc');
     }
 
@@ -72,17 +79,35 @@ class TrackController extends CrudController
         return [
             'votable' => ['label' => 'Glasanje', 'options' => ['1' => 'U glasanju', '0' => 'Nije u glasanju']],
             'rights' => ['label' => 'Prava', 'options' => Track::RIGHTS],
+            'decade' => ['label' => 'Decenija', 'options' => self::decades() + ['none' => 'Bez godine izdanja']],
+            'audio' => ['label' => 'Audio', 'options' => Track::AUDIO],
+            'sync' => ['label' => 'Sinhronizacija', 'options' => Track::SYNC],
             'sort' => ['label' => 'Sortiranje', 'options' => ['plays' => 'Najviše emitovane']],
         ];
+    }
+
+    /** 1950 => "50-e" … 2020 => "2020-e". */
+    public static function decades(): array
+    {
+        $out = [];
+        for ($d = 1950; $d <= 2020; $d += 10) {
+            $short = $d < 2000 ? substr((string) $d, 2) : (string) $d;
+            $out[$d] = app()->getLocale() === 'sr' ? $short.'-e' : $short.'s';
+        }
+
+        return $out;
     }
 
     protected function column(Model $item, string $key): mixed
     {
         return match ($key) {
+            'code' => '<code class="whitespace-nowrap text-[11px] text-muted">'.e($item->code).'</code>',
+            'audio' => '<span class="badge '.(['available' => 'badge-green', 'linked' => 'badge-brown', 'missing' => 'badge-red'][$item->audio_status] ?? 'badge-gray').'" title="'.e($item->audio_path).'">'.e(__(Track::AUDIO[$item->audio_status] ?? $item->audio_status)).'</span>',
+            'sync' => '<span class="badge '.(['synced' => 'badge-green', 'changed' => 'badge-orange', 'error' => 'badge-red'][$item->sync_status] ?? 'badge-gray').'" title="'.e($item->sync_error ?: ($item->synced_at ? $item->synced_at->format('d.m.Y H:i') : '')).'">'.e(__(Track::SYNC[$item->sync_status] ?? $item->sync_status)).'</span>',
             'artist' => e($item->artist?->name),
             'album' => e($item->album?->title ?? '—'),
             'dur' => e($item->durationLabel() ?? '—'),
-            'rights' => '<span class="badge '.(['cleared' => 'badge-green', 'restricted' => 'badge-red'][$item->broadcast_rights] ?? 'badge-gray').'">'.e(Track::RIGHTS[$item->broadcast_rights] ?? $item->broadcast_rights).'</span>',
+            'rights' => '<span class="badge '.(['cleared' => 'badge-green', 'restricted' => 'badge-red'][$item->broadcast_rights] ?? 'badge-gray').'">'.e(__(Track::RIGHTS[$item->broadcast_rights] ?? $item->broadcast_rights)).'</span>',
             default => parent::column($item, $key),
         };
     }
@@ -103,7 +128,25 @@ class TrackController extends CrudController
     {
         $view = parent::index($request);
 
-        return $view->with('extraActions', view('admin.tracks.import')->render());
+        return $view->with('extraActions', view('admin.tracks.import', ['duplicates' => app(TrackMerger::class)->count()])->render());
+    }
+
+    /** Duplicates screen: tracks with the same normalised artist + title. */
+    public function duplicates(TrackMerger $merger)
+    {
+        return view('admin.tracks.duplicates', ['groups' => $merger->groups(), 'total' => $merger->count()]);
+    }
+
+    public function merge(Request $request, TrackMerger $merger)
+    {
+        $data = $request->validate(['keep' => 'required|integer|exists:tracks,id', 'duplicate' => 'required|integer|different:keep|exists:tracks,id', 'confirm' => 'accepted']);
+        $keep = Track::findOrFail($data['keep']);
+        $dup = Track::findOrFail($data['duplicate']);
+        $label = $dup->code.' '.$dup->label();
+        $moved = $merger->merge($keep, $dup);
+        \App\Support\Audit::log('track_merged', $keep, sr_text('Duplikat :dup spojen u :keep (premešteno zapisa: :n)', ['dup' => $label, 'keep' => $keep->code, 'n' => array_sum($moved)]));
+
+        return back()->with('success', __('Duplikat je spojen u :keep. Premešteno zapisa: :n.', ['keep' => $keep->code.' '.$keep->label(), 'n' => array_sum($moved)]));
     }
 
     /** CSV import: artist;title;album;year;duration(mm:ss);genre;rights(cleared|restricted|unknown);external_id — creates missing artists/albums. */
