@@ -24,7 +24,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="robots" content="noindex, nofollow">
-    <title>{{ $title }} · {{ setting('site.name', 'EXYU RADIO') }} {{ __('Control Center') }}</title>
+    <title>{{ $title }} · {{ setting('site.name', 'EXYU RADIO') }} {{ __('Kontrolni centar') }}</title>
     <link rel="icon" href="{{ asset('brand/favicon.svg') }}" type="image/svg+xml">
     <script>
         (function () { var h = document.documentElement; if (h.dataset.themePref === 'system' && window.matchMedia('(prefers-color-scheme: light)').matches) h.classList.add('a-light'); })();
@@ -47,7 +47,7 @@
             </a>
             <button type="button" class="a-icon-btn lg:hidden" @click="side = false" aria-label="{{ __('Zatvori meni') }}">✕</button>
         </div>
-        <div class="px-5"><div class="retro-rule"></div><p class="eyebrow mt-2">{{ __('Control Center') }}</p></div>
+        <div class="px-5"><div class="retro-rule"></div><p class="eyebrow mt-2">{{ __('Kontrolni centar') }}</p></div>
         <nav class="mt-1 flex-1 overflow-y-auto px-2 pb-6" x-data="{ closed: JSON.parse(localStorage.getItem('exyu.nav.closed') || '[]'), toggle(g) { this.closed = this.closed.includes(g) ? this.closed.filter(x => x !== g) : [...this.closed, g]; localStorage.setItem('exyu.nav.closed', JSON.stringify(this.closed)); } }">
             @foreach ($groups as $group => $items)
                 <button type="button" class="nav-group flex w-[calc(100%-1.4rem)] items-center justify-between text-left" @click="toggle(@js($group))" :aria-expanded="!closed.includes(@js($group)) || {{ $activeGroup === $group ? 'true' : 'false' }}">
