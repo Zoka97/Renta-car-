@@ -63,10 +63,12 @@ class ControlCenterTest extends TestCase
         $this->actingAsAdmin();
         $this->post(route('admin.modules.toggle', 'cms'), ['enabled' => 0])->assertSessionHas('error');
         $this->assertTrue(module_enabled('cms'));
-        $this->post(route('admin.modules.toggle', 'monitoring'), ['enabled' => 1])->assertSessionHas('error');
-        $this->assertFalse(module_enabled('monitoring'));
-        $this->get(route('admin.coming-soon', 'monitoring'))->assertOk()->assertSee('Coming Soon')->assertSee('nije implementiran');
-        $this->get(route('admin.coming-soon', 'magazine'))->assertNotFound();
+        // All 2.0 modules are implemented; a planned module is simulated through config.
+        config(['modules.planned_x' => ['name' => 'Planirani modul', 'description' => 'Test', 'status' => 'coming_soon', 'group' => 'system', 'default' => false]]);
+        $this->post(route('admin.modules.toggle', 'planned_x'), ['enabled' => 1])->assertSessionHas('error');
+        $this->assertFalse(module_enabled('planned_x'));
+        $this->get(route('admin.coming-soon', 'planned_x'))->assertOk()->assertSee('Coming Soon')->assertSee('nije implementiran');
+        $this->get(route('admin.coming-soon', 'monitoring'))->assertNotFound();
         // AI module off → agents are blocked.
         $this->post(route('admin.modules.toggle', 'ai_seo'), ['enabled' => 0]); // depends on ai
         $this->post(route('admin.modules.toggle', 'ai'), ['enabled' => 0]);

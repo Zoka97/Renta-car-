@@ -32,7 +32,7 @@
     "src": "node_modules/leaflet/dist/leaflet.css"
   },
   "resources/css/admin.css": {
-    "file": "assets/admin-BQegKYdj.css",
+    "file": "assets/admin-BfzKuvzk.css",
     "src": "resources/css/admin.css",
     "isEntry": true,
     "name": "admin",
@@ -41,7 +41,7 @@
     ]
   },
   "resources/css/app.css": {
-    "file": "assets/app-BSVxYGrm.css",
+    "file": "assets/app-BkR2xFSo.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",

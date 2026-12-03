@@ -15,11 +15,22 @@ Pristup imaju samo korisnici sa dozvolom „Ažuriranje sistema“ (podrazumevan
 
 Paketi se ne preuzimaju automatski sa interneta – sistem ne zavisi od spoljnog servera za ažuriranja; paket otpremate sami.
 
+## Ažuriranje sa 1.x na 2.0
+
+- Paket za ažuriranje 2.0.0 zahteva najmanje verziju 1.7.0. Sa starijih verzija prvo primenite 1.7.0 (ili koristite ručno ažuriranje ispod – sve migracije se izvršavaju redom).
+- Nove tabele: `monitor_checks`. Nova dozvola `monitoring.view` dodeljuje se Super Admin-u i Administratoru.
+- Modul **Monitoring** je uključen; cron sada pokreće i `exyu:monitor` svakih 5 minuta (bez izmene cron komande).
+- `public/.htaccess` ima nova pravila keširanja i CORS zaglavlje za CSS/JS/fontove. Ako ste ga menjali, svoje izmene držite u `public/.htaccess.custom`.
+- Posle ažuriranja: *Sistem → Monitoring → Proveri sada*, zatim *Performanse → Optimizuj*.
+- Ako koristite CDN: uradite *purge* na CDN-u – dok to ne uradite, sajt automatski koristi lokalne fajlove.
+
+Najpre isprobajte ažuriranje na staging kopiji – [STAGING.md](STAGING.md).
+
 ## Ručno ažuriranje (FTP/SSH)
 
 1. Backup.
 2. Raspakujte instalacioni ZIP nove verzije preko postojećih fajlova, **osim** `.env`, `storage/` i `public/uploads/`.
-3. `php artisan migrate --force && php artisan optimize:clear` (ili *Sistem → Izvrši migracije / Obriši keš*).
+3. `php artisan migrate --force && php artisan optimize:clear` (ili *Sistem → Izvrši migracije / Obriši keš*), zatim po želji `php artisan optimize` (*Performanse → Optimizuj*).
 
 ## Pravljenje paketa (za programera)
 

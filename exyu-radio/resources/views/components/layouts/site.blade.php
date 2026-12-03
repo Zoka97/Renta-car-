@@ -102,6 +102,7 @@
     @livewireStyles
 </head>
 <body class="min-h-screen {{ $themes->bodyClasses() }}">
+    @include('partials.staging-bar')
     @if ($themes->previewing())@include('partials.theme-preview-bar', ['previewTheme' => $themes->previewing()])@endif
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] btn btn-accent">{{ __('Preskoči na sadržaj') }}</a>
 

@@ -152,6 +152,14 @@ if (! function_exists('unique_slug')) {
     }
 }
 
+if (! function_exists('is_staging')) {
+    /** True on a test copy of the site (EXYU_ENVIRONMENT=staging). */
+    function is_staging(): bool
+    {
+        return config('exyu.environment') === 'staging';
+    }
+}
+
 if (! function_exists('secret_setting')) {
     /** Settings of type "password" are stored encrypted (APP_KEY); returns the plain value or null. */
     function secret_setting(string $key): ?string

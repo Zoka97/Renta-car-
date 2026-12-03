@@ -134,6 +134,9 @@ class BackupService
 
     public function offsiteDisk(): ?\Illuminate\Contracts\Filesystem\Filesystem
     {
+        if (is_staging()) {
+            return null; // never write test backups next to production backups
+        }
         $driver = setting('backup.offsite_driver', 'none');
         if (! in_array($driver, ['ftp', 'sftp'], true)) {
             return null;

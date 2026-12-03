@@ -357,6 +357,17 @@ Route::prefix('admin')->name('admin.')->group(function () {
             });
         });
 
+        Route::middleware(['can:monitoring.view', 'module:monitoring'])->controller(Admin\MonitoringController::class)->group(function () {
+            Route::get('monitoring', 'index')->name('monitoring');
+            Route::post('monitoring', 'run')->name('monitoring.run')->middleware('throttle:6,1');
+            Route::get('performance', 'performance')->name('performance');
+            Route::middleware('can:system.update')->group(function () {
+                Route::post('performance/optimize', 'optimize')->name('performance.optimize')->middleware('throttle:4,1');
+                Route::post('performance/clear', 'clear')->name('performance.clear')->middleware('throttle:6,1');
+                Route::put('performance/cdn', 'saveCdn')->name('performance.cdn')->middleware('throttle:6,1');
+                Route::post('performance/cdn/verify', 'verifyCdn')->name('performance.cdn.verify')->middleware('throttle:6,1');
+            });
+        });
         Route::middleware('can:backups.manage')->group(function () {
             Route::get('backups', [Admin\BackupController::class, 'index'])->name('backups.index');
             Route::post('backups', [Admin\BackupController::class, 'store'])->name('backups.store');

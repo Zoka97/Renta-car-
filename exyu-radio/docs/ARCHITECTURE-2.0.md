@@ -104,7 +104,8 @@ Sve tabele koriste `id` bigint, `timestamps`, strane ključeve sa `cascadeOnDele
 - „Na današnji dan“, vremenska linija i stranice decenija nemaju sopstvene tabele: sastavljaju se iz događaja, albuma, festivala, pesama dana i istorije emitovanja.
 
 **Infrastruktura**
-- `monitor_checks` (check, status `ok|warning|fail`, message, checked_at)
+- `monitor_checks` (check, status `ok|warning|fail|unknown`, message, value, checked_at) – implementirano u 2.0.0; čuva se 30 dana
+- CDN i staging nemaju tabele: CDN podešavanja su u `site_settings` (`cdn.*`), staging se uključuje kroz `.env` (`EXYU_ENVIRONMENT`)
 
 ## 5. API integracije
 
@@ -116,7 +117,7 @@ Sve tabele koriste `id` bigint, `timestamps`, strane ključeve sa `cascadeOnDele
 | Anthropic (AI agenti) | Postojeći `AiGateway`, šifrovani ključ | AI isključen |
 | Google Search Console | OAuth 2.0 (client ID/secret koje unosi administrator), Search Analytics API | Not Connected |
 | GeoIP | MaxMind GeoLite2 City `.mmdb` fajl koji administrator otpremi (licenca MaxMind-a) | Države/gradovi: Not Connected |
-| CDN | Podešavanje `ASSET_URL` / CDN domen za statiku i medije; provera da CDN vraća fajl | Isključeno |
+| CDN | Pull CDN domen za statiku (`build/`) na javnom sajtu; provera manifesta, CORS-a i svežine pre uključivanja i svakih 5 min, automatski povratak na lokalne fajlove | Not Connected |
 | Mail | Laravel mail (SMTP iz `.env`) | Newsletter slanje onemogućeno uz poruku |
 
 Javni REST API `api/v1` se proširuje read-only krajnjim tačkama za enciklopediju, pesmu dana, na današnji dan i top liste.
@@ -141,7 +142,7 @@ Javni REST API `api/v1` se proširuje read-only krajnjim tačkama za enciklopedi
 | **3** ✅ 1.5.0 | Radio Automation (rotacija, separacija, clock, generisanje, rezervne plejliste) + Analytics (snimci slušalaca, najslušanije, GeoIP) | Generator poštuje pravila (testovi), statistika samo iz stvarnih snimaka |
 | **4** ✅ 1.6.0 | Listener Community (nalozi, omiljene, posvete, komentari, Top 20/50, newsletter kampanje) + Advertising dopune | Registracija sa potvrdom email-a, moderacija, testovi |
 | **5** ✅ 1.7.0 | Advanced SEO + AI SEO & Website Manager (treći agent) + Search Console | Analiza, duplikati, linkovi, nedeljni izveštaj, kill switch |
-| **6** | Monitoring, CDN, keš, staging, dokumentacija instalacije 2.0, release 2.0.0 | Provera na čistoj instalaciji, ZIP paketi |
+| **6** ✅ 2.0.0 | Monitoring, CDN, keš, staging, dokumentacija instalacije 2.0, release 2.0.0 | Provera na čistoj instalaciji, ZIP paketi |
 
 Svaka faza se završava commit-om, testovima i ažuriranom dokumentacijom. Verzije: 1.3 (faza 1) … 2.0.0 (faza 6).
 

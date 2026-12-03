@@ -150,6 +150,7 @@ if (Installer::isInstalled()) {
     Schedule::command('exyu:seo-links')->dailyAt('03:45')->withoutOverlapping(60);
     Schedule::command('exyu:gsc-sync')->dailyAt('05:15')->withoutOverlapping(30);
     Schedule::command('exyu:seo-weekly')->weeklyOn(1, '07:10')->withoutOverlapping(60);
+    Schedule::command('exyu:monitor')->everyFiveMinutes()->withoutOverlapping(10);
     // Heartbeat so Admin → System can show whether the cron job runs.
     Schedule::call(fn () => cache()->forever('exyu:schedule_last_run', now()->toIso8601String()))->everyMinute()->name('exyu-heartbeat');
 }
@@ -334,3 +335,58 @@ Artisan::command('exyu:seo-weekly', function () {
         'Prosečna SEO ocena: '.($d['audits']['avg'] ?? '—').', neispravnih linkova: '.$d['links']['broken'].', mogućih duplikata: '.$d['duplicates']['articles']
         .($d['gsc'] ? ', klikova iz Google pretrage: '.$d['gsc']['current']['clicks'] : '').'.', route('admin.seo.reports.show', $report));
 })->purpose('Nedeljni SEO izveštaj (+ AI rezime i predlozi ako je AI SEO agent uključen)');
+
+// ---------------- Monitoring & staging (phase 6) ----------------
+Artisan::command('exyu:monitor', function () {
+    if (! module_enabled('monitoring')) {
+        return;
+    }
+    $fail = false;
+    foreach (app(\App\Services\Monitoring\Monitor::class)->run() as $k => $r) {
+        $this->line(str_pad($k, 12).str_pad(strtoupper($r['status']), 9).$r['message']);
+        $fail = $fail || $r['status'] === 'fail';
+    }
+
+    return $fail ? 1 : 0;
+})->purpose('Provera sistema: stream, cron, queue, disk, backup, baza, greške, SSL, email, migracije, CDN');
+
+Artisan::command('exyu:staging-prepare {--force}', function () {
+    if (! is_staging()) {
+        $this->error('Ova komanda radi samo u testnom okruženju (EXYU_ENVIRONMENT=staging u .env). Na pravom sajtu bi obrisala podatke.');
+
+        return 1;
+    }
+    if (! $this->option('force') && ! $this->confirm('Anonimizovati podatke slušalaca i obrisati tajne ključeve u OVOJ (testnoj) bazi?')) {
+        return 1;
+    }
+    $db = \Illuminate\Support\Facades\DB::class;
+    $fake = fn (string $prefix) => $db::raw($db::connection()->getDriverName() === 'sqlite' ? "'$prefix' || id || '@staging.invalid'" : "CONCAT('$prefix', id, '@staging.invalid')");
+    $n = [];
+    $n['listeners'] = $db::table('listeners')->update(['email' => $fake('listener'), 'password' => \Illuminate\Support\Facades\Hash::make(\Illuminate\Support\Str::random(40)), 'remember_token' => null]);
+    $n['subscribers'] = $db::table('subscribers')->update(['email' => $fake('subscriber'), 'ip_hash' => null]);
+    $n['contact'] = $db::table('contact_messages')->update(['email' => $fake('contact'), 'ip_hash' => null]);
+    foreach (['music_requests', 'listener_messages'] as $t) {
+        $db::table($t)->update(['ip_hash' => null, 'user_agent' => null]);
+    }
+    foreach (['comments', 'votes', 'quiz_attempts'] as $t) {
+        if (\Illuminate\Support\Facades\Schema::hasColumn($t, 'ip_hash')) {
+            $db::table($t)->update(['ip_hash' => null]);
+        }
+    }
+    $db::table('listener_password_resets')->delete();
+    $db::table('sessions')->delete();
+    $settings = app(\App\Support\Settings::class);
+    foreach (['ai.api_key', 'mail.password', 'backup.offsite_password', 'seo.gsc_refresh_token', 'seo.gsc_client_secret', 'security.captcha_secret'] as $k) {
+        $settings->set($k, null, explode('.', $k)[0]);
+    }
+    foreach (['ai.enabled' => false, 'backup.offsite_driver' => 'none', 'cdn.enabled' => false, 'cdn.healthy' => false, 'seo.allow_indexing' => false] as $k => $v) {
+        $settings->set($k, $v, explode('.', $k)[0]);
+    }
+    $db::table('ai_agents')->update(['is_enabled' => false]);
+    \App\Models\StreamSetting::query()->update(['request_driver' => 'none', 'request_api_key' => null, 'icecast_admin_password' => null]);
+    $db::table('personal_access_tokens')->delete();
+    $db::table('password_reset_tokens')->delete();
+    \App\Support\Audit::log('staging_prepared', null, 'Testna kopija pripremljena: '.json_encode($n));
+    $this->info('Gotovo. Anonimizovano: '.json_encode($n).'. Obrisane tajne (AI ključ, SMTP i FTP lozinke, Google token, CAPTCHA, API tokeni), isključeni AI, backup van servera, CDN i slanje želja streamu.');
+    $this->line('Administratorski nalozi su zadržani (prijava kao na pravom sajtu).');
+})->purpose('Priprema testne kopije posle vraćanja backup-a: anonimizacija i brisanje tajnih ključeva (samo staging)');

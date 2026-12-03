@@ -134,7 +134,7 @@ class SearchConsole
     /** Imports finished days (up to $maxDays per run). Returns the number of imported days. */
     public function sync(int $maxDays = 10): int
     {
-        if (! $this->connected() || ! $this->property()) {
+        if (! $this->connected() || ! $this->property() || is_staging()) {
             return 0;
         }
         $last = setting('seo.gsc_last_date');

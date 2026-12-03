@@ -92,6 +92,9 @@ class AppServiceProvider extends ServiceProvider
                     'mail.from.name' => setting('mail.from_name', setting('site.name', 'EXYU RADIO')),
                 ]);
             }
+            if (is_staging() && ! config('exyu.staging_mail')) {
+                config(['mail.default' => 'log']); // test copy never emails real listeners or subscribers
+            }
         } catch (\Throwable $e) {
             report($e);
         }

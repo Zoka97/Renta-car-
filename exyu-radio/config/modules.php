@@ -96,10 +96,8 @@ return [
         'name' => 'AI SEO & Website Manager', 'group' => 'ai', 'status' => 'ready', 'requires' => ['ai', 'seo_advanced'],
         'description' => 'Treći AI agent: predlozi SEO naslova i opisa, ALT tekstovi iz slike, teme iz praznina u sadržaju, procena duplikata i rezime nedeljnog izveštaja. Sve ide na odobrenje.',
     ],
-    // Planned modules (see docs/ARCHITECTURE-2.0.md). They cannot be enabled until implemented.
     'monitoring' => [
-        'name' => 'Monitoring i infrastruktura', 'group' => 'system', 'status' => 'coming_soon', 'phase' => 6,
-        'description' => 'Nadzor streama, cron-a, reda, diska i backup-a, CDN, keš strategija i testno okruženje.',
-        'available' => [['admin.system.index', 'Provera sistema i ažuriranja'], ['admin.backups.index', 'Backup'], ['admin.logs', 'Greške aplikacije']],
+        'name' => 'Monitoring i infrastruktura', 'group' => 'system', 'status' => 'ready',
+        'description' => 'Nadzor streama, cron-a, reda poslova, diska, backup-a, baze, grešaka, SSL-a i emaila sa obaveštenjima; CDN sa proverom i automatskim povratkom; performanse i keš.',
     ],
 ];

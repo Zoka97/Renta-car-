@@ -147,6 +147,14 @@ Modul **Advanced SEO** dodaje kartice u SEO Manager-u:
 
 **SEO Assistant** (AI Management) – predlozi trećeg AI agenta: SEO naslov i opis, ALT tekst, mogući duplikati. Svaki predlog se pregleda, po potrebi izmeni i primeni ili odbaci. Vidi [AI-AGENTS.md](AI-AGENTS.md).
 
+## Monitoring, performanse i staging (2.0)
+
+- **Sistem → Monitoring**: 11 provera (stream, cron, red poslova, disk, backup, baza, greške, SSL, email, migracije, CDN) sa istorijom 24 h i problemima iz poslednjih 7 dana; „Proveri sada“. Brojač uz stavku menija pokazuje provere u grešci, a obaveštenje „Monitoring“ stiže kada nešto prestane da radi i kada se oporavi.
+- **Performanse, keš i CDN**: stanje optimizacije, „Optimizuj“ / „Obriši keš“, CDN sa proverom pre uključivanja.
+- **Staging**: testna kopija sa žutom trakom, bez emailova, AI-ja i indeksiranja.
+
+Detalji: [MONITORING.md](MONITORING.md), [STAGING.md](STAGING.md).
+
 ## Korisnici i sistem
 
 Korisnici, Uloge i dozvole, Bezbednost, Audit log, Backup i restore, API tokeni, Sistem i ažuriranja – vidi [ADMIN-ACCOUNTS.md](ADMIN-ACCOUNTS.md), [SECURITY.md](SECURITY.md), [BACKUP-RESTORE.md](BACKUP-RESTORE.md), [UPDATE.md](UPDATE.md), [API.md](API.md).

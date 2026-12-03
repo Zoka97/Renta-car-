@@ -25,7 +25,7 @@ class ApplyTheme
         }
 
         try {
-            if ($request->user()?->hasPermission('themes.manage')) {
+            if ($request->user() instanceof \App\Models\User && $request->user()->hasPermission('themes.manage')) {
                 $palette = (array) $request->session()->get('theme_palette_preview', []);
                 $slug = $palette['slug'] ?? $request->session()->get('theme_preview');
                 $preview = $slug ? Theme::where('slug', $slug)->first() : null;

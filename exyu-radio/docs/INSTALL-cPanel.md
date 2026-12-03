@@ -1,4 +1,6 @@
-# Instalacija na cPanel hosting
+# Instalacija na cPanel hosting (EXYU RADIO CMS 2.0)
+
+Kratak redosled: zahtevi → fajlovi → baza → čarobnjak → cron → SMTP → moduli → monitoring → kontrolna lista.
 
 ## 1. Zahtevi hostinga
 
@@ -10,7 +12,9 @@
 | Web server | Apache ili LiteSpeed sa `mod_rewrite` |
 | SSL | Obavezan za produkciju (cPanel → SSL/TLS Status → AutoSSL / Let's Encrypt) |
 | Cron | Mogućnost dodavanja cron zadatka (svakog minuta) |
-| Prostor | ~120 MB za aplikaciju + mediji + backup fajlovi |
+| Prostor | ~150 MB za aplikaciju + mediji + backup fajlovi (preporuka 2 GB slobodno) |
+| Memorija | `memory_limit` 256M (uvoz CSV-a, backup, slike) |
+| Odlazni HTTPS | Potreban za AI agente, Search Console, CDN proveru, proveru linkova i backup van servera (opciono) |
 
 Čarobnjak (`/install`) proverava PHP verziju, ekstenzije, dozvole foldera, `.env` i SSL pre nastavka. Isti spisak je kasnije dostupan u **Admin → Sistem i ažuriranja → Provera servera**.
 
@@ -62,7 +66,13 @@ cPanel → **Cron Jobs** → *Once Per Minute*:
 
 Ako `php` nije prava verzija, koristite punu putanju, npr. `/usr/local/bin/ea-php83` ili `/opt/cpanel/ea-php83/root/usr/bin/php`.
 
-Cron pokreće: automatski backup, snimke nedeljne/mesečne top liste, brisanje starih ličnih podataka, osvežavanje zakazanih objava i čišćenje tokena. **Admin → Sistem** prikazuje da li cron radi.
+Cron pokreće: automatski backup, monitoring (svakih 5 min), uzorkovanje slušalaca, red muzičkih želja, objavu zakazanog sadržaja, newsletter kampanje, generisanje rasporeda emitovanja, pesmu dana, snimke top liste, SEO analizu, proveru linkova, uvoz Search Console-a, nedeljni SEO izveštaj, brisanje starih ličnih podataka i čišćenje tokena. **Admin → Monitoring** prikazuje da li cron radi (provera „Cron“ se meri uživo).
+
+Ako u `.env` promenite `QUEUE_CONNECTION` sa `sync` na `database`, dodajte i drugi cron (svakog minuta):
+
+```
+* * * * * cd /home/KORISNIK/exyu && php artisan queue:work --stop-when-empty --max-time=50 >> /dev/null 2>&1
+```
 
 ## 7. Posle instalacije
 
@@ -72,7 +82,22 @@ Cron pokreće: automatski backup, snimke nedeljne/mesečne top liste, brisanje s
 4. **Globalna podešavanja → SEO**: GA4 ID, Google Search Console verifikacija.
 5. **Streaming**: kada imate streaming server – [STREAMING.md](STREAMING.md).
 6. **Backup**: podesite backup van hostinga – [BACKUP-RESTORE.md](BACKUP-RESTORE.md).
-7. Unesite sadržaj: stranice, članke, izvođače/pesme, menije, sekcije početne.
+7. **Moduli** (*Control Center → Moduli*): uključite samo ono što koristite (magazin, enciklopedija, automation, zajednica slušalaca, oglašavanje, AI, napredni SEO, monitoring…). Isključen modul nestaje iz menija i sa sajta; podaci ostaju.
+8. **AI agenti** (opciono): unesite Anthropic API ključ i budžet – [AI-AGENTS.md](AI-AGENTS.md).
+9. **Monitoring**: *Sistem → Monitoring → Proveri sada*; dodajte spoljni uptime monitor za `https://vas-domen/up` – [MONITORING.md](MONITORING.md).
+10. **Performanse**: *Sistem → Monitoring → Performanse → Optimizuj*. CDN (opciono) – [MONITORING.md](MONITORING.md#cdn-za-statičke-fajlove).
+11. Unesite sadržaj: stranice, članke, izvođače/pesme, menije, sekcije početne.
+
+### Kontrolna lista pre puštanja u rad
+
+- [ ] `https://` radi i *Monitoring → SSL sertifikat* je „U redu“
+- [ ] *Performanse* ne prikazuje upozorenje za `APP_DEBUG`
+- [ ] *Monitoring → Cron* je „U redu“ (posle nekoliko minuta)
+- [ ] Test email stiže (*Globalna podešavanja → Email*), *Monitoring → Slanje emaila* je „U redu“
+- [ ] Prvi backup je napravljen i preuzet; backup van servera podešen
+- [ ] 2FA uključena za sve administratore
+- [ ] *Monitoring* nema grešaka; spoljni uptime monitor prati `/up`
+- [ ] Za probe ažuriranja napravljena staging kopija – [STAGING.md](STAGING.md)
 
 ## 8. Cloudflare
 
@@ -87,3 +112,5 @@ Sistem prepoznaje stvarnu IP adresu posetioca iz `CF-Connecting-IP` samo kada za
 | „Fajl .env nije upisiv“ | Postavite dozvolu 640/660 za `.env`, ili ga popunite ručno. |
 | Slike se ne prikazuju | Proverite da postoji `public/uploads/` i da je upisiv. |
 | Email ne stiže | Podesite SMTP u admin panelu i pošaljite test email. |
+| Izmena `.env` nema efekta | Konfiguracija je keširana: *Performanse → Optimizuj* (ili *Obriši keš*). |
+| „Cron nikad nije pokrenut“ | Proverite putanju do `php` i foldera u cron komandi; izlaz preusmerite u fajl da vidite grešku. |

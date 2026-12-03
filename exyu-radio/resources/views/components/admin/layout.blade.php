@@ -35,6 +35,7 @@
 </head>
 <body class="h-full" x-data="{ side: false }" @keydown.window.prevent.ctrl.k="$dispatch('open-search')" @keydown.window.prevent.meta.k="$dispatch('open-search')">
 <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[100] focus:rounded focus:bg-accent focus:px-3 focus:py-2 focus:text-on-accent">Preskoči na sadržaj</a>
+@include('partials.staging-bar')
 <div class="flex min-h-full">
     {{-- Sidebar --}}
     <aside :class="side ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'" class="fixed inset-y-0 left-0 z-40 flex w-[17rem] flex-col border-r border-line bg-[var(--a-sidebar)] transition-transform lg:sticky lg:top-0 lg:h-screen lg:shrink-0" aria-label="Glavna navigacija">

@@ -1,7 +1,13 @@
 <?php
 
 return [
-    'version' => '1.7.0',
+    'version' => '2.0.0',
+
+    // "staging" = test copy of the site: banner, noindex, no real emails, no AI, no pushes to the streaming
+    // server and no off-site backups (docs/STAGING.md). Optional HTTP password for the whole test site.
+    'environment' => env('EXYU_ENVIRONMENT', 'production'),
+    'staging_password' => env('EXYU_STAGING_PASSWORD'),
+    'staging_mail' => (bool) env('EXYU_STAGING_MAIL', false),
 
     'locales' => [
         'sr' => ['name' => 'Srpski', 'native' => 'Srpski', 'hreflang' => 'sr-Latn', 'og' => 'sr_RS'],
@@ -175,6 +181,7 @@ return [
             'system.update' => 'Ažuriranje sistema',
             'api.tokens' => 'API tokeni',
             'notifications.manage' => 'Pravila obaveštenja i radni tokovi',
+            'monitoring.view' => 'Monitoring i performanse (pregled, provera)',
         ],
     ],
 

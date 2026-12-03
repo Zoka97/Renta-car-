@@ -79,7 +79,7 @@ class SeoController extends Controller
     public function robots()
     {
         $lines = ['User-agent: *'];
-        if (! setting('seo.allow_indexing', true)) {
+        if (! setting('seo.allow_indexing', true) || is_staging()) {
             $lines[] = 'Disallow: /';
         } else {
             $lines = array_merge($lines, ['Disallow: /admin', 'Disallow: /install', 'Disallow: /livewire', 'Disallow: /api/', 'Disallow: /ad/', 'Disallow: /*/'.seg('search', 'sr'), 'Disallow: /*/'.seg('search', 'en'), 'Allow: /']);

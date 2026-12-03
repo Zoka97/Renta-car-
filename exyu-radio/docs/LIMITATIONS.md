@@ -2,19 +2,19 @@
 
 Ovaj dokument navodi šta **nije** implementirano ili radi uz ograničenja. Sve ostalo opisano u dokumentaciji je funkcionalno, povezano sa bazom i pokriveno testovima (`php artisan test`).
 
-## Nije implementirano (predviđeno za kasnije faze)
+## Nije implementirano
+
+Svi moduli plana CMS 2.0 su implementirani (2.0.0). Van plana ostaje:
 
 | Funkcija | Status |
 |---|---|
-| **Slanje newsletter kampanja** | Prikupljanje pretplatnika (double opt-in sa potvrdom emailom, odjava linkom) i CSV izvoz rade. Pisanje i slanje newsletter poruka iz CMS-a **nije implementirano** – za slanje koristite eksterni servis (Mailchimp, Brevo…) sa izvezenom listom. |
 | **Mobilna aplikacija** | Nije razvijena. Postoji API (v1) sa tokenima i PWA koja se instalira na Android/iOS. |
 | **Online prodavnica** | Nije razvijena (nema korpe, plaćanja ni proizvoda). |
-| **Mapa slušalaca po državama** | Nije razvijena. Podaci o državi postoje samo kada ih slušalac sam upiše u poruci/želji. |
-| **ExYu Radio zajednica** (korisnički nalozi slušalaca, komentari) | Nije razvijena. Slušaoci učestvuju anonimno (poruke, želje, glasanje). |
-| **Posebne muzičke liste za javnost** | Plejliste postoje samo kao interni automation modul; javni prikaz tematskih lista nije razvijen. |
+| **Posebne muzičke liste za javnost** | Plejliste postoje kao interni automation modul; javni prikaz tematskih lista nije razvijen. |
 | **Automatsko preuzimanje ažuriranja** | Ažuriranje radi otpremanjem paketa (bez provere novih verzija preko interneta). |
 | **Automatski prevod sadržaja** | Prevodi se unose ručno; CMS prati status prevoda. (AI istoričar piše svoje nacrte na oba jezika, ali postojeći sadržaj ne prevodi.) |
 | **Automatsko objavljivanje na društvenim mrežama** | AI istoričar priprema tekst objave, ali se objava **ne šalje** na mreže – tekst se kopira ručno. |
+| **Keširanje celih HTML stranica** | Namerno nije uključeno: stranice imaju forme (CSRF), Livewire i podatke uživo. Keširaju se statički fajlovi i podaci – [MONITORING.md](MONITORING.md). |
 
 ## Ograničenja
 
@@ -37,5 +37,8 @@ Ovaj dokument navodi šta **nije** implementirano ili radi uz ograničenja. Sve 
 | AI ALT tekstovi | Slika se šalje AI servisu (umanjena). Slanje slike je pokriveno testovima sa simuliranim AI servisom; na pravom API-ju proverite prvi predlog. Model ne prepoznaje osobe – imena dolaze samo iz konteksta sa sajta. |
 | Provera linkova | Sajtovi koji blokiraju automatske provere (401/403/429) prikazuju se kao „Nije moguće proveriti“, ne kao neispravni. Do 150 linkova dnevno (cron). |
 | Slanje želja streaming serveru | Bez podešene veze (**Not Connected**) želje čekaju u redu i puštaju se ručno. AzuraCast integracija je testirana samo simulacijom API-ja, ne na živom serveru. Za druge sisteme (RadioBOSS, mAirList…) potreban je mali dodatak koji koristi pull API. |
+| Monitoring | Sistem ne može sam da javi da je ceo hosting pao – za to je potreban spoljni uptime monitor na adresi `/up`. Provera SSL-a čita sertifikat domena iz `APP_URL`; provera grešaka čita poslednjih 2 MB loga. |
+| CDN | Samo „pull“ CDN (provajder sam preuzima fajlove sa sajta); upload na CDN (push) i CDN za medijske fajlove iz `uploads/` nisu podržani. Posle ažuriranja sajt koristi lokalne fajlove dok se na CDN-u ne uradi purge. Provera je pokrivena testovima sa simuliranim CDN-om – sa pravim provajderom proverite je dugmetom „Proveri“. |
+| Staging | Kopija se pravi ručno (subdomen, baza, instalacija, vraćanje backup-a, `exyu:staging-prepare`); nema automatskog kloniranja ni prebacivanja nazad na pravi sajt. |
 | Prepoznavanje pesama | Radi nad internom arhivom; pesme bez unetog statusa prava („Nepoznato“) se nikada ne stavljaju u red – prava treba podesiti u Radio → Pesme (ili CSV uvozom). |
 | Jezici | Srpski (latinica) i engleski. Dodavanje trećeg jezika zahteva izmenu `config/exyu.php` i prevod interfejsa. |

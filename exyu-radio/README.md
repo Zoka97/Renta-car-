@@ -2,7 +2,7 @@
 
 **„Zvuk koji nikada ne prolazi.“**
 
-Kompletan, samostalan sistem za internet radio stanicu EXYU RADIO: retro-premium sajt sa kasetofon playerom, namenski CMS (`/admin`), live feed poruka i muzičkih želja sa moderacijom, ExYu muzički magazin, muzička arhiva i enciklopedija, retro funkcije, radio automation (rotacija i generisanje rasporeda), analitika slušanosti, zajednica slušalaca (nalozi, omiljene pesme, posvete, komentari), newsletter kampanje, top lista sa glasanjem, Advertising Manager, SEO sistem sa SEO analizom, proverom linkova i Google Search Console-om, tri AI agenta (istoričar, moderator, SEO menadžer), dvojezičnost (`/sr/`, `/en/`), PWA, bezbednosni sistem, backup/restore, sistem ažuriranja i instalacioni čarobnjak.
+Kompletan, samostalan sistem za internet radio stanicu EXYU RADIO: retro-premium sajt sa kasetofon playerom, namenski CMS (`/admin`), live feed poruka i muzičkih želja sa moderacijom, ExYu muzički magazin, muzička arhiva i enciklopedija, retro funkcije, radio automation (rotacija i generisanje rasporeda), analitika slušanosti, zajednica slušalaca (nalozi, omiljene pesme, posvete, komentari), newsletter kampanje, top lista sa glasanjem, Advertising Manager, SEO sistem sa SEO analizom, proverom linkova i Google Search Console-om, tri AI agenta (istoričar, moderator, SEO menadžer), monitoring sistema sa obaveštenjima, CDN za statiku, staging režim, dvojezičnost (`/sr/`, `/en/`), PWA, bezbednosni sistem, backup/restore, sistem ažuriranja i instalacioni čarobnjak.
 
 Sistem ne zavisi od razvojne platforme: radi na standardnom cPanel hostingu (PHP + MySQL/MariaDB), a sav sadržaj se menja kroz CMS.
 
@@ -23,6 +23,7 @@ Sistem ne zavisi od razvojne platforme: radi na standardnom cPanel hostingu (PHP
 3. Kreirajte MySQL bazu i korisnika (cPanel → MySQL Databases).
 4. Otvorite `https://vas-domen/install` i pratite čarobnjak.
 5. Dodajte cron zadatak: `* * * * * cd /putanja/do/aplikacije && php artisan schedule:run >> /dev/null 2>&1`.
+6. Admin → Sistem → Monitoring → „Proveri sada“, i spoljni uptime monitor na `https://vas-domen/up`.
 
 Detaljno: [docs/INSTALL-cPanel.md](docs/INSTALL-cPanel.md).
 
@@ -30,14 +31,16 @@ Detaljno: [docs/INSTALL-cPanel.md](docs/INSTALL-cPanel.md).
 
 | Dokument | Sadržaj |
 |---|---|
-| [INSTALL-cPanel.md](docs/INSTALL-cPanel.md) | Instalacija na cPanel hosting, provera zahteva, SSL, cron |
+| [INSTALL-cPanel.md](docs/INSTALL-cPanel.md) | Instalacija na cPanel hosting, zahtevi, SSL, cron, SMTP, moduli, kontrolna lista pre puštanja u rad |
 | [DATABASE.md](docs/DATABASE.md) | Konfiguracija baze, tabele, migracije, privatnost |
 | [ADMIN-ACCOUNTS.md](docs/ADMIN-ACCOUNTS.md) | Kreiranje administratora, uloge, 2FA, oporavak naloga |
 | [USER-GUIDE.md](docs/USER-GUIDE.md) | Rad u CMS-u: Admin Control Center, kontrolna tabla, pretraga, obaveštenja, tok odobravanja, stranice, članci, moderacija, reklame, SEO |
 | [ARCHITECTURE-2.0.md](docs/ARCHITECTURE-2.0.md) | Plan CMS 2.0: moduli, baza, integracije i faze razvoja |
 | [STREAMING.md](docs/STREAMING.md) | Povezivanje Icecast/SHOUTcast strima, metapodaci, sledeća pesma, automation API |
 | [BACKUP-RESTORE.md](docs/BACKUP-RESTORE.md) | Automatski i ručni backup, backup van hostinga, vraćanje |
-| [UPDATE.md](docs/UPDATE.md) | Ažuriranje CMS-a i pravljenje paketa |
+| [UPDATE.md](docs/UPDATE.md) | Ažuriranje CMS-a (i sa 1.x na 2.0) i pravljenje paketa |
+| [MONITORING.md](docs/MONITORING.md) | Monitoring, spoljni uptime monitor, keš, optimizacija i CDN |
+| [STAGING.md](docs/STAGING.md) | Testna kopija sajta na cPanel-u, anonimizacija podataka |
 | [SECURITY.md](docs/SECURITY.md) | Bezbednosne mere i preporuke |
 | [API.md](docs/API.md) | Javni i autentifikovani API |
 | [DEVELOPMENT.md](docs/DEVELOPMENT.md) | Razvojno okruženje, testovi, struktura koda |

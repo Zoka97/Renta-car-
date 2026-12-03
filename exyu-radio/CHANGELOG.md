@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.0.0 – Monitoring, CDN, keš i staging (faza 6, završetak plana CMS 2.0)
+
+- **Monitoring**: 11 provera stvarnog stanja (streaming server, cron, red poslova, disk, backup, baza, greške aplikacije, SSL sertifikat, email, migracije, CDN) svakih 5 minuta (`exyu:monitor`), istorija 30 dana, istorija 24 h i problemi u 7 dana na stranici, „Proveri sada“. Nepodešena integracija je „Not Connected“, nikad „U redu“.
+- **Obaveštenje „Monitoring“** (kritično, panel + email) kada provera pređe u grešku i kada se oporavi; brojač grešaka u meniju. Uputstvo za spoljni uptime monitor (`/up`).
+- **Performanse i keš**: stanje keša konfiguracije/ruta/događaja/šablona, OPcache, drajveri, upozorenje za `APP_DEBUG`; „Optimizuj“ i „Obriši keš“. Statički fajlovi iz `build/assets` keširaju se godinu dana (`immutable`), manifest se ne kešira.
+- **CDN** (pull): uključuje se tek posle provere (isti manifest, CORS zaglavlje, svež kontrolni fajl), samo na javnom sajtu, automatski dodat u CSP; ako provera ne uspe, sajt se sam vraća na lokalne fajlove i stiže obaveštenje.
+- **Staging režim** (`EXYU_ENVIRONMENT=staging`): traka „Testno okruženje“, `noindex` i zabrana u robots.txt, email u log, bez AI agenata, backup-a van servera, slanja želja streamu i uvoza Search Console-a; opciona lozinka za ceo sajt. Komanda `exyu:staging-prepare` anonimizuje podatke slušalaca i briše tajne ključeve posle vraćanja backup-a (odbija da radi na pravom sajtu).
+- Dokumentacija 2.0: instalacija (zahtevi, cron, SMTP, moduli, kontrolna lista), ažuriranje 1.x → 2.0, MONITORING.md, STAGING.md, ažurirana ograničenja.
+- Nova dozvola `monitoring.view` (Super Admin, Administrator). Svi moduli plana su implementirani – više nema „Coming Soon“ modula.
+- Ispravke: provera grešaka broji samo zapise trenutnog okruženja; tema ne pokušava proveru dozvola za nalog slušaoca.
+
 ## 1.7.0 – Advanced SEO i AI SEO & Website Manager (faza 5 plana CMS 2.0)
 
 - **SEO analiza**: ocena 0–100 po sadržaju i jeziku sa merljivim primedbama (naslov, opis, ključna reč, dužina, podnaslovi, ALT, interni linkovi, slika, noindex, duplikati, neispravni linkovi); noćna analiza, filteri po oceni, tipu, jeziku i primedbi.

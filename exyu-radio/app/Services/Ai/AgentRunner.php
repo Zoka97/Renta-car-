@@ -45,6 +45,7 @@ class AgentRunner
         $agent->refresh();
 
         return match (true) {
+            is_staging() => 'Testno okruženje (staging): AI agenti ne rade.',
             (bool) $agent->killed_at => 'Agent je zaustavljen (kill switch).',
             ! $agent->is_enabled => 'Agent je isključen.',
             ! module_enabled('ai') => 'Modul AI agenti je isključen (Moduli).',

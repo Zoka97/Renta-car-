@@ -37,7 +37,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->prepend(CloudflareRealIp::class);
         $middleware->append(SecurityHeaders::class);
-        $middleware->web(prepend: [EnsureInstalled::class], append: [BlockIps::class, ApplyTheme::class]);
+        $middleware->web(prepend: [\App\Http\Middleware\StagingAuth::class, EnsureInstalled::class], append: [BlockIps::class, ApplyTheme::class, \App\Http\Middleware\UseCdn::class]);
         $middleware->api(prepend: [BlockIps::class]);
         $middleware->trustProxies(at: env('TRUSTED_PROXIES', '127.0.0.1'));
         $middleware->alias([

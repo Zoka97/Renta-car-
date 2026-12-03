@@ -62,6 +62,9 @@ class RequestScheduler
     {
         $agent = $this->rules();
         $report = ['expired' => 0, 'sent' => 0, 'postponed' => 0, 'failed' => 0, 'played' => 0, 'confirmed' => 0];
+        if (is_staging()) {
+            return $report; // a test copy never sends requests to the real streaming server
+        }
 
         // 1) Expire stale items.
         $expiry = now()->subHours((int) $agent->cfg('request_expiry_hours', 6));
