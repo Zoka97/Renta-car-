@@ -80,8 +80,9 @@ Tipovi podešavanja: `color`, `select`, `bool`, `media`, `text`. Polje `css` map
 | Yugo Pop | krem, bordo, senf žuta, terakota (tamna bordo pozadina) |
 | Classic Vinyl | crna, srebrna, maslinasta, vintage zlatna |
 | Retro Summer | tirkizna, koral, žuta, krem (duboka teal pozadina) |
+| ExYu Retro (2.2) | mat crna, metalik srebrna, narandžasta, krem/bež, retro braon, suptilna tirkizna, prigušena bordo, maslinasto zelena – osnovna paleta stanice |
 
-Boje iz osnovne palete su na pojedinim mestima malo posvetljene ili potamnjene da bi tekst i dugmad prošli WCAG kontrast (npr. Burnt Orange #D94B32 je na tamnoj pozadini kao dugme #E46A47). Električno plava (#5EA8EE) i koral (#E8826A) su izvedene nijanse jer ih nema u osnovnoj paleti. Sve palete prolaze sve provere kontrasta (pokriveno testovima).
+Boje iz osnovne palete su na pojedinim mestima malo posvetljene ili potamnjene da bi tekst i dugmad prošli WCAG kontrast (npr. Burnt Orange #D94B32 je na tamnoj pozadini kao dugme #E46A47). Električno plava (#5EA8EE) i koral (#E8826A) su izvedene nijanse jer ih nema u osnovnoj paleti. Sve palete prolaze sve provere kontrasta (pokriveno testovima). Iste boje stanice (mat crna, srebrna, narandžasta, krem, braon, tirkizna, bordo, maslinasta) koristi i tema administracije.
 
 ### Bezbednosna pravila (proveravaju se pre nego što se išta upiše)
 

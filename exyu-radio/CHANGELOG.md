@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.2.0 – Administracija na srpskom i engleskom, meni u 20 celina (faza 2b plana završetka)
+
+- **Jezik administracije**: srpski je podrazumevan, engleski se bira u meniju korisnika (i na ekranu za prijavu) i čuva po nalogu. Nezavisno od jezika sajta; sadržaj se u adminu prikazuje na glavnom jeziku sajta. Novo podešavanje „Podrazumevani jezik administracije“.
+- Prevedeni svi meniji, ekrani, dugmad, poruke o uspehu i greškama, provera formulara (srpski `lang/sr/validation.php`), obaveštenja, rezultati nadzora, SEO analiza i istorija licenci (oko 3.250 prevoda u `lang/admin/en.json`). Sačuvani tekstovi se upisuju na srpskom i prevode pri prikazu. Test proverava da svaki tekst administracije ima prevod i da se parametri (`:n`, `:name`…) poklapaju.
+- **Meni u 20 celina** iz zahteva (Kontrolna tabla … Upravljanje licencama); srpski nazivi stranica i kartica. Moduli sa engleskim imenima dobili su srpska (npr. „Radio automatizacija“, „Zajednica slušalaca“, „AI SEO i menadžer sajta“).
+- **Jedinstveni statusi** Aktivan / Nije povezan / Isključen / Greška na stranicama Moduli i Integracije i na novoj kartici kontrolne table „Integracije i statusi“; kartica streama prikazuje i provajdera za muzičke želje. Integracije Search Console (podaci), CDN i GeoIP sada prikazuju stvarno stanje umesto „Coming Soon“.
+- **Retro paleta iz zahteva**: nova gotova paleta „ExYu Retro“ teme Retro Pop & Rock (mat crna, metalik srebrna, narandžasta, krem, retro braon, tirkizna, bordo, maslinasta; prolazi sve provere kontrasta). Tema administracije koristi iste boje (srebrna, braon i maslinasta kao nove oznake).
+- Ažuriranje: migracije `users.admin_locale` i srpsko ime SEO agenta; ostali podaci se ne menjaju.
+
 ## 2.1.0 – Vlasnički nalog i licenciranje (faza 2a plana završetka)
 
 - **Vlasnik sistema**: jedan Super Admin označen kao vlasnik (prvi administrator iz instalacije; na postojećim instalacijama najstariji Super Admin; komanda `exyu:owner`). Ostali administratori, uključujući druge Super Admine, ne mogu ga menjati, deaktivirati, obrisati, degradirati niti mu resetovati 2FA. Prenos vlasništva uz lozinku.

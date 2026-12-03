@@ -18,6 +18,7 @@ return [
             'site.copyright' => ['label' => 'Copyright tekst', 'type' => 'translatable', 'default' => ['sr' => 'Sva prava zadržana.', 'en' => 'All rights reserved.']],
             'site.maintenance_message' => ['label' => 'Poruka na vrhu sajta (prazno = bez poruke)', 'type' => 'translatable', 'default' => null],
             'site.default_locale_redirect' => ['label' => 'Automatski izbor jezika prema pregledaču', 'type' => 'bool', 'default' => true],
+            'admin.default_locale' => ['label' => 'Podrazumevani jezik administracije', 'type' => 'select', 'options' => ['sr' => 'Srpski', 'en' => 'English'], 'default' => 'sr', 'help' => 'Nezavisno od jezika sajta. Svaki korisnik može izabrati svoj jezik u meniju naloga.'],
         ],
     ],
     'brand' => [
