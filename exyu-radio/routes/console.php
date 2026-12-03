@@ -106,13 +106,15 @@ Artisan::command('exyu:privacy-purge', function () {
     $days = max(7, (int) setting('privacy.retention_days', 180));
     $cut = now()->subDays($days);
     $n = 0;
-    foreach (['contact_messages', 'listener_messages', 'music_requests', 'subscribers', 'ad_events'] as $t) {
+    foreach (['contact_messages', 'listener_messages', 'music_requests', 'subscribers', 'ad_events', 'comments'] as $t) {
         $n += DB::table($t)->whereNotNull('ip_hash')->where('created_at', '<', $cut)->update(['ip_hash' => null]);
     }
     $n += DB::table('votes')->where('created_at', '<', $cut)->delete();
     $n += DB::table('security_logs')->where('created_at', '<', now()->subDays(max($days, 90)))->delete();
     $n += DB::table('page_views')->where('viewed_on', '<', now()->subDays(max($days, 400))->toDateString())->delete();
     $n += DB::table('not_found_logs')->where('updated_at', '<', $cut)->delete();
+    // Listener accounts that never confirmed their email address are removed after 30 days.
+    $n += \App\Models\Listener::whereNull('email_verified_at')->where('created_at', '<', now()->subDays(30))->delete();
     DB::table('blocked_ips')->whereNotNull('expires_at')->where('expires_at', '<', now())->delete();
     $this->info("Uklonjeno/anonimizovano zapisa: $n (starije od $days dana).");
 })->purpose('Briše/anonimizuje stare lične podatke (GDPR / ZZPL)');

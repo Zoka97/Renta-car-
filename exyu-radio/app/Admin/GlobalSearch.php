@@ -67,6 +67,10 @@ class GlobalSearch
             $add('Kvizovi', \App\Models\Quiz::whereTranslationLike('title', $q)->limit(self::LIMIT)->get()
                 ->map(fn ($x) => ['title' => $x->t('title'), 'meta' => $x->is_published ? 'Objavljen' : 'Nacrt', 'url' => route('admin.quizzes.edit', $x)]));
         }
+        if ($this->user->hasPermission('community.manage') && module_enabled('community')) {
+            $add('Nalozi slušalaca', \App\Models\Listener::where(fn ($w) => $w->where('name', 'like', $like)->orWhere('email', 'like', $like))->limit(self::LIMIT)->get()
+                ->map(fn ($x) => ['title' => $x->name, 'meta' => $x->email.($x->is_banned ? ' · blokiran' : ''), 'url' => route('admin.listeners.edit', $x)]));
+        }
         if ($this->user->hasPermission('automation.manage') && module_enabled('automation')) {
             $add('Radio Automation', collect()
                 ->merge(\App\Models\RotationCategory::where('name', 'like', $like)->limit(3)->get()->map(fn ($x) => ['title' => $x->name, 'meta' => 'Kategorija rotacije', 'url' => route('admin.rotation-categories.edit', $x)]))
