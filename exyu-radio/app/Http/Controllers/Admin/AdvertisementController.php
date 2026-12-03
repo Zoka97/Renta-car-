@@ -40,6 +40,9 @@ class AdvertisementController extends CrudController
             ['name' => 'weight', 'label' => 'Težina rotacije (isti prioritet)', 'type' => 'number', 'rules' => 'nullable|integer|min:1|max:100', 'default' => 1, 'span' => ''],
             ['name' => 'max_impressions', 'label' => 'Maks. prikaza (prazno = neograničeno)', 'type' => 'number', 'rules' => 'nullable|integer|min:1', 'span' => ''],
             ['name' => 'max_clicks', 'label' => 'Maks. klikova (prazno = neograničeno)', 'type' => 'number', 'rules' => 'nullable|integer|min:1', 'span' => ''],
+            ['name' => 'max_per_visitor_day', 'label' => 'Maks. prikaza jednom posetiocu dnevno (prazno = bez ograničenja)', 'type' => 'number', 'rules' => 'nullable|integer|min:1|max:1000', 'span' => '',
+                'help' => 'Posetilac se prepoznaje po anonimnom hešu IP adrese (bez kolačića).'],
+            ['type' => 'view', 'view' => 'admin.ads.schedule', 'data' => ['weekdays' => Advertisement::WEEKDAYS]],
             ['name' => 'price_model', 'label' => 'Obračun (za izveštaj i budžet)', 'type' => 'select', 'options' => Advertisement::PRICE_MODELS, 'rules' => ['nullable', Rule::in(array_keys(Advertisement::PRICE_MODELS))], 'span' => ''],
             ['name' => 'price', 'label' => 'Cena (CPM = na 1000 prikaza, CPC = po kliku, paušal = ukupno)', 'type' => 'number', 'step' => '0.01', 'rules' => 'nullable|required_with:price_model|numeric|min:0|max:99999999', 'span' => ''],
             ['name' => 'budget', 'label' => 'Budžet (prazno = bez limita; kampanja se zaustavlja kad se potroši)', 'type' => 'number', 'step' => '0.01', 'rules' => 'nullable|numeric|min:0|max:9999999999', 'span' => '',
@@ -70,6 +73,22 @@ class AdvertisementController extends CrudController
         }
         $item->priority ??= 0;
         $item->weight ??= 1;
+        $days = array_values(array_unique(array_map('intval', (array) $request->input('days', []))));
+        $item->days = $days && count($days) < 7 ? $days : null;
+        $item->hour_from = $request->filled('hour_from') ? (int) $request->input('hour_from') : null;
+        $item->hour_to = $request->filled('hour_to') ? (int) $request->input('hour_to') : null;
+        $item->max_per_visitor_day = $request->input('max_per_visitor_day') ?: null;
+        if ($item->exists && $item->isDirty(['budget', 'price', 'price_model', 'max_impressions', 'max_clicks', 'ends_at'])) {
+            $item->alerts_sent = null; // new limits – alerts may be sent again
+        }
+    }
+
+    protected function rules(?Model $item): array
+    {
+        return parent::rules($item) + [
+            'days' => 'nullable|array', 'days.*' => 'integer|between:1,7',
+            'hour_from' => 'nullable|integer|between:0,23', 'hour_to' => 'nullable|integer|between:1,24|different:hour_from',
+        ];
     }
 
     protected function columns(): array
@@ -97,10 +116,10 @@ class AdvertisementController extends CrudController
         return match ($key) {
             'placement' => e($item->placement?->name),
             'advertiser' => e($item->advertiser?->name ?? '—'),
-            'period' => e(($item->starts_at?->format('d.m.Y') ?? 'odmah').' – '.($item->ends_at?->format('d.m.Y') ?? '∞')),
+            'period' => e(($item->starts_at?->format('d.m.Y') ?? __('odmah')).' – '.($item->ends_at?->format('d.m.Y') ?? '∞')).(($sl = $item->scheduleLabel()) ? '<br><span class="text-[11px] text-muted">'.e($sl).'</span>' : ''),
             'stats' => e(number_format($item->impressions_count, 0, ',', '.').' / '.number_format($item->clicks_count, 0, ',', '.').' / '.number_format($item->ctr(), 2, ',', '.').'%'),
-            'status' => '<span class="badge '.($item->statusLabel() === 'Aktivna' ? 'badge-green' : 'badge-gray').'">'.e($item->statusLabel()).'</span>',
-            'toggle' => '<form method="POST" action="'.route('admin.advertisements.toggle', $item).'">'.csrf_field().'<button class="a-btn a-btn-ghost a-btn-sm">'.($item->is_active ? 'Pauziraj' : 'Aktiviraj').'</button></form>',
+            'status' => '<span class="badge '.($item->statusLabel() === 'Aktivna' ? 'badge-green' : 'badge-gray').'">'.e(__($item->statusLabel())).'</span>',
+            'toggle' => '<form method="POST" action="'.route('admin.advertisements.toggle', $item).'">'.csrf_field().'<button class="a-btn a-btn-ghost a-btn-sm">'.e($item->is_active ? __('Pauziraj') : __('Aktiviraj')).'</button></form>',
             default => parent::column($item, $key),
         };
     }

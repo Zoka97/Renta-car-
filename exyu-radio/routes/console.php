@@ -155,6 +155,7 @@ if (Installer::isInstalled()) {
     Schedule::command('exyu:gsc-sync')->dailyAt('05:15')->withoutOverlapping(30);
     Schedule::command('exyu:seo-weekly')->weeklyOn(1, '07:10')->withoutOverlapping(60);
     Schedule::command('exyu:monitor')->everyFiveMinutes()->withoutOverlapping(10);
+    Schedule::call(fn () => app(\App\Services\AdService::class)->alerts())->name('exyu-ad-alerts')->hourly()->withoutOverlapping();
     Schedule::command('exyu:license-check')->dailyAt('04:47')->withoutOverlapping(10);
     // Heartbeat so Admin → System can show whether the cron job runs.
     Schedule::call(fn () => cache()->forever('exyu:schedule_last_run', now()->toIso8601String()))->everyMinute()->name('exyu-heartbeat');

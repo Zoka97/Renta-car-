@@ -11,7 +11,7 @@ use Illuminate\Support\Str;
 
 /**
  * Executes agent tasks with guard rails: global switch, per-agent kill switch, daily request limit,
- * monthly budget (per agent and global). Every run is logged with tokens, cost and a transcript.
+ * monthly budget (per agent and global), global rate limit and automatic pause after errors (Orchestrator). Every run is logged with tokens, cost and a transcript.
  */
 class AgentRunner
 {
@@ -52,6 +52,7 @@ class AgentRunner
             $agent->key === AiAgent::SEO && ! module_enabled('ai_seo') => __('Modul AI SEO i menadžer sajta je isključen (Moduli).'),
             ! setting('ai.enabled', false) => __('AI je globalno isključen.'),
             ! $this->gateway->configured() => __('AI API ključ nije podešen.'),
+            app(Orchestrator::class)->rateLimited() => __('Dostignut globalni limit AI zadataka po minuti (:n) – pokušajte ponovo za minut.', ['n' => Orchestrator::ratePerMinute()]),
             $this->todayRequests($agent->key) >= $agent->daily_request_limit => __('Dostignut dnevni limit AI zahteva (:n).', ['n' => $agent->daily_request_limit]),
             $this->monthSpend($agent->key) >= (float) $agent->monthly_budget_usd => __('Dostignut mesečni budžet agenta ($:n).', ['n' => $agent->monthly_budget_usd]),
             (float) setting('ai.monthly_budget_usd', 0) > 0 && $this->monthSpend() >= (float) setting('ai.monthly_budget_usd') => __('Dostignut globalni mesečni AI budžet.'),
@@ -107,6 +108,7 @@ class AgentRunner
         $agent->forceFill(['last_run_at' => now()])->save();
 
         if ($run->status === 'failed') {
+            app(Orchestrator::class)->afterFailure($agent);
             AiAgentAlert::send($agent, 'errors', 'Greška AI agenta: '.$agent->name, $task.': '.$run->error, route('admin.ai.runs.show', $run));
         } elseif ($run->status === 'blocked' && str_contains((string) $run->error, 'budžet')) {
             AiAgentAlert::send($agent, 'budget', 'AI budžet je potrošen', $run->error, route('admin.ai.index'));

@@ -16,13 +16,13 @@ class Advertisement extends Model
 
     public const DEVICES = ['all' => 'Svi uređaji', 'desktop' => 'Samo desktop', 'mobile' => 'Samo mobilni'];
 
-    protected $fillable = ['advertiser_id', 'ad_placement_id', 'name', 'campaign', 'type', 'media_id', 'mobile_media_id', 'html_code', 'target_url', 'alt_text', 'locale', 'device', 'starts_at', 'ends_at', 'is_active', 'priority', 'weight', 'max_impressions', 'max_clicks', 'price_model', 'price', 'budget'];
+    protected $fillable = ['advertiser_id', 'ad_placement_id', 'name', 'campaign', 'type', 'media_id', 'mobile_media_id', 'html_code', 'target_url', 'alt_text', 'locale', 'device', 'starts_at', 'ends_at', 'is_active', 'priority', 'weight', 'max_impressions', 'max_clicks', 'price_model', 'price', 'budget', 'days', 'hour_from', 'hour_to', 'max_per_visitor_day'];
 
     protected array $translatable = ['alt_text'];
 
-    protected array $auditExclude = ['impressions_count', 'clicks_count'];
+    protected array $auditExclude = ['impressions_count', 'clicks_count', 'alerts_sent'];
 
-    protected $casts = ['starts_at' => 'datetime', 'ends_at' => 'datetime', 'is_active' => 'boolean'];
+    protected $casts = ['starts_at' => 'datetime', 'ends_at' => 'datetime', 'is_active' => 'boolean', 'days' => 'array', 'alerts_sent' => 'array'];
 
     public function advertiser(): BelongsTo
     {
@@ -87,6 +87,38 @@ class Advertisement extends Model
         return static::whereKey($this->id)->running()->exists();
     }
 
+    public const WEEKDAYS = [1 => 'Pon', 2 => 'Uto', 3 => 'Sre', 4 => 'Čet', 5 => 'Pet', 6 => 'Sub', 7 => 'Ned'];
+
+    /** Day/hour schedule (site time zone). hour_to is exclusive; from > to spans midnight (e.g. 22–6). */
+    public function inSchedule(?\Illuminate\Support\Carbon $at = null): bool
+    {
+        $at ??= now();
+        if ($this->days && ! in_array($at->isoWeekday(), array_map('intval', $this->days), true)) {
+            return false;
+        }
+        if ($this->hour_from === null && $this->hour_to === null) {
+            return true;
+        }
+        $from = (int) ($this->hour_from ?? 0);
+        $to = (int) ($this->hour_to ?? 24);
+        $h = $at->hour;
+
+        return $from <= $to ? ($h >= $from && $h < $to) : ($h >= $from || $h < $to);
+    }
+
+    public function scheduleLabel(): ?string
+    {
+        $parts = [];
+        if ($this->days && count($this->days) < 7) {
+            $parts[] = collect($this->days)->sort()->map(fn ($d) => __(self::WEEKDAYS[(int) $d] ?? ''))->implode(', ');
+        }
+        if ($this->hour_from !== null || $this->hour_to !== null) {
+            $parts[] = sprintf('%02d–%02d h', $this->hour_from ?? 0, $this->hour_to ?? 24);
+        }
+
+        return $parts ? implode(' · ', $parts) : null;
+    }
+
     public function ctr(): float
     {
         return $this->impressions_count > 0 ? round($this->clicks_count / $this->impressions_count * 100, 2) : 0.0;
@@ -108,6 +140,9 @@ class Advertisement extends Model
         }
         if ($this->budgetExhausted()) {
             return 'Budžet potrošen';
+        }
+        if (! $this->inSchedule()) {
+            return 'Van termina prikazivanja';
         }
 
         return 'Aktivna';

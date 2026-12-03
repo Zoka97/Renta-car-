@@ -86,7 +86,7 @@ Tema „Retro Pop & Rock“ postoji, sa paletama (5 gotovih + podešavanje boja)
 | AI 1 Music Historian | ✅ teme, web pretraga sa izvorima, nacrti SR/EN, reference uz nacrt, objava samo uz odobrenje urednika, zabrana izmišljanja (provera izvora) |
 | AI 2 Listener Moderator | ✅ spam/uvrede, poklapanje sa bazom, prava, pravila ponavljanja, odobri/moderatoru, red za stream, evidencija, odgovor slušaocu |
 | AI 3 SEO & Website Manager | ✅ (1.7.0) |
-| AI 4 Orchestration & Safety | 🔧 kill switch, limiti, budžet, troškovi, dnevnik, dozvole, ljudsko odobrenje postoje po agentu; treba ih objediniti u jedan modul „AI Orkestracija i bezbednost“ sa pregledom grešaka i rate limit podešavanjem |
+| AI 4 Orchestration & Safety | ✅ (2.4) objedinjeni modul „AI orkestracija i bezbednost“: globalni kill switch, ograničenje AI zadataka po minuti, automatska pauza posle uzastopnih grešaka, pregled agenata, budžeta i grešaka (7 dana) |
 | AI bez direktnog pristupa streamu | ✅ (red prolazi kroz CMS servis sa tvrdim pravilima u kodu) |
 
 ### 13. Muzičke želje – ✅ / 🔧
@@ -96,7 +96,7 @@ Ceo tok postoji (prijem → AI provera → baza → prava i rotacija → odobren
 Vizuelni editor (blokovi), kategorije, oznake, galerije, SEO polja, nacrti, zakazivanje, revizije, tok odobravanja, SR/EN, AI istoričar.
 
 ### 15. Oglašavanje i analitika – ✅ / 🔧
-✅ Oglašivači, kampanje, pozicije, datumi, prioritet i težina, prikazi, klikovi, CTR, izveštaji i CSV, budžet, sponzorstva, GA4, Search Console. 🔧 GA4 je samo merni kod – izveštaji iz GA4 API-ja u adminu ne postoje (može se dodati, uz Google nalog vlasnika).
+✅ Oglašivači, kampanje, pozicije, datumi, prioritet i težina, prikazi, klikovi, CTR, izveštaji i CSV, budžet, sponzorstva, GA4, Search Console. ✅ (2.4) GA4 izveštaji u adminu preko GA4 Data API-ja, uz Google nalog vlasnika (opciono); termin prikazivanja po danima i satima, limit prikaza po posetiocu dnevno i obaveštenja o budžetu/limitima/kraju kampanje.
 
 ### 16. SEO – ✅
 Naslovi, opisi, canonical, Open Graph, sitemap, robots.txt, Schema.org, hreflang, 301 preusmerenja, 404 nadzor, SEO analiza, provera linkova, brzina (keš, CDN).
@@ -126,7 +126,7 @@ Automatski testovi i provera čiste instalacije se rade kao i do sada. **Sedmodn
 | **2a** ✅ | 2.1.0 | Vlasnički nalog; Licensing Manager (izdavanje) i aktivacija licence (klijent); status licence na kontrolnoj tabli; LICENSING.md |
 | **2b** ✅ | 2.2.0 | Admin na srpskom sa izborom engleskog (svi meniji, ekrani, poruke, greške); meni u 20 celina; jedinstveni statusi modula; retro paleta iz zahteva |
 | **3** ✅ | 2.3.0 | Biblioteka (EXYU-TRACK ID, audio fajl, duplikati, filter decenija, status sinhronizacije); udeo kategorija u %; džinglovi/identifikacije; Provider Manager (AzuraCast / SHOUTcast + playout, jedan aktivan); AzuraCast sinhronizacija biblioteke i plejlista, AutoDJ info; SHOUTcast + Liquidsoap integracija; 7 statusa želja; strane „Slušaj uživo“, „Trenutno se emituje“, „O nama“; Failover kao „Coming Soon“ |
-| **4** | 2.4.0 | AI Orkestracija i bezbednost (objedinjeni modul); GA4 izveštaji (opciono, uz Google nalog); dopune oglašavanja |
+| **4** ✅ | 2.4.0 | AI Orkestracija i bezbednost (objedinjeni modul); GA4 izveštaji (opciono, uz Google nalog); dopune oglašavanja |
 | **5** | 2.5.0 | Bezbednosni pregled i dokumentovanje, test backup/restore na drugoj instalaciji, kompletna dokumentacija (servisi, VPS, održavanje), lista za sedmodnevni test emitovanja, finalni paketi |
 
 Svaka faza: testovi, provera čiste instalacije i ažuriranja, commit, ZIP paketi. Pre svake faze postoji prethodni commit i paket (vraćanje je moguće), a ažuriranje kroz admin pravi backup baze.

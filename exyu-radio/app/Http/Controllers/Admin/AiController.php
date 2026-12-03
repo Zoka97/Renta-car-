@@ -165,6 +165,50 @@ class AiController extends Controller
         return back()->with('warning', __('Agent „:name“ je odmah zaustavljen.', ['name' => stored_text($agent->name)]));
     }
 
+    /** AI Orchestration & Safety: all shared guard rails, agent states and errors on one page. */
+    public function orchestration(\App\Services\Ai\Orchestrator $o)
+    {
+        AiAgent::ensureDefaults();
+        $agents = AiAgent::orderBy('id')->get();
+        $rows = $agents->map(fn ($a) => [
+            'agent' => $a,
+            'state' => $a->killed_at ? 'error' : ($a->is_enabled ? 'active' : 'disabled'),
+            'auto' => $a->killed_at && ! $a->killed_by,
+            'today' => $this->runner->todayRequests($a->key), 'month' => $this->runner->monthSpend($a->key),
+            'consecutive' => $o->consecutiveErrors($a->key), 'blocked' => $this->runner->blockReason($a),
+        ]);
+
+        return view('admin.ai.orchestration', [
+            'rows' => $rows, 'errors' => $o->errors(7), 'killedAll' => $o->killedAll(), 'lastMinute' => $o->lastMinute(),
+            'rate' => \App\Services\Ai\Orchestrator::ratePerMinute(), 'maxErrors' => \App\Services\Ai\Orchestrator::maxConsecutiveErrors(),
+            'configured' => app(AiGateway::class)->configured(), 'month' => $this->runner->monthSpend(), 'budget' => (float) setting('ai.monthly_budget_usd', 0),
+        ]);
+    }
+
+    public function saveOrchestration(Request $request, Settings $settings)
+    {
+        $data = $request->validate(['rate_per_minute' => 'required|integer|min:0|max:600', 'max_consecutive_errors' => 'required|integer|min:0|max:50']);
+        $settings->setMany(['ai.rate_per_minute' => (int) $data['rate_per_minute'], 'ai.max_consecutive_errors' => (int) $data['max_consecutive_errors']], 'ai');
+        Audit::log('ai_orchestration_updated', null, sr_text('AI orkestracija: :rate zadataka/min, pauza posle :errors grešaka', ['rate' => $data['rate_per_minute'], 'errors' => $data['max_consecutive_errors']]));
+
+        return back()->with('success', __('Pravila AI orkestracije su sačuvana.'));
+    }
+
+    /** Global kill switch – allowed to anyone who can see the AI panel (like the per-agent switch). */
+    public function killAll(Request $request, \App\Services\Ai\Orchestrator $o)
+    {
+        $n = $o->killAll($request->user());
+
+        return back()->with('warning', __('Svi AI agenti su odmah zaustavljeni (:n).', ['n' => $n]));
+    }
+
+    public function resumeAll(Request $request, \App\Services\Ai\Orchestrator $o)
+    {
+        $n = $o->resumeAll($request->user());
+
+        return back()->with('success', __('Globalni kill switch je otpušten. Ponovo pokrenuto agenata: :n.', ['n' => $n]));
+    }
+
     /** AI Costs & Usage – from the logged runs only (ai_runs). */
     public function costs(Request $request)
     {

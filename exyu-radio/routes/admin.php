@@ -237,6 +237,12 @@ Route::prefix('admin')->name('admin.')->middleware('admin.locale')->group(functi
             Route::get('automation/report', [Admin\AutomationController::class, 'report'])->name('automation.report');
         });
         // Listener Analytics (phase 3)
+        // GA4 reports (2.4, optional – needs the owner's Google account)
+        Route::middleware('perm:analytics.listeners|seo.manage|ads.reports')->group(function () {
+            Route::get('ga4', [Admin\Ga4Controller::class, 'index'])->name('analytics.ga4');
+            Route::post('ga4/refresh', [Admin\Ga4Controller::class, 'refresh'])->name('analytics.ga4.refresh')->middleware('throttle:6,1');
+            Route::put('ga4/property', [Admin\Ga4Controller::class, 'property'])->name('analytics.ga4.property')->middleware('perm:seo.manage|settings.manage');
+        });
         Route::middleware(['can:analytics.listeners', 'module:listener_analytics'])->group(function () {
             Route::get('listener-analytics', [Admin\ListenerAnalyticsController::class, 'index'])->name('analytics.listeners');
         });
@@ -362,9 +368,13 @@ Route::prefix('admin')->name('admin.')->middleware('admin.locale')->group(functi
             Route::get('queue', [Admin\RequestQueueController::class, 'index'])->name('queue.index');
             // Stopping an agent is always allowed to anyone who can see the panel; starting it again needs ai.manage.
             Route::post('agents/{agent}/kill', [Admin\AiController::class, 'kill'])->name('agents.kill');
+            Route::get('orchestration', [Admin\AiController::class, 'orchestration'])->name('orchestration');
+            Route::post('orchestration/kill-all', [Admin\AiController::class, 'killAll'])->name('orchestration.kill-all');
 
             Route::middleware('can:ai.manage')->group(function () {
                 Route::put('settings', [Admin\AiController::class, 'updateSettings'])->name('settings');
+                Route::put('orchestration', [Admin\AiController::class, 'saveOrchestration'])->name('orchestration.save');
+                Route::post('orchestration/resume-all', [Admin\AiController::class, 'resumeAll'])->name('orchestration.resume-all');
                 Route::post('test', [Admin\AiController::class, 'test'])->name('test')->middleware('throttle:6,1');
                 Route::get('agents/{agent}', [Admin\AiController::class, 'edit'])->name('agents.edit');
                 Route::put('agents/{agent}', [Admin\AiController::class, 'update'])->name('agents.update');

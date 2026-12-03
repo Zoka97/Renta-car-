@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.4.0 – AI orkestracija i bezbednost, GA4 izveštaji, dopune oglašavanja (faza 4 plana završetka)
+
+- **AI orkestracija i bezbednost** (AI agenti › AI orkestracija i bezbednost): globalni kill switch za sve agente (uz potvrdu; otpuštanje vraća samo agente koje je on zaustavio), ograničenje AI zadataka po minuti za sve agente, automatska pauza agenta posle uzastopnih grešaka (audit, bezbednosni dnevnik i obaveštenje), pregled agenata sa limitima, budžetom i razlogom zašto ne rade, i greške u poslednjih 7 dana.
+- **Google Analytics 4 izveštaji** (Analitika › Google Analytics 4, opciono): korisnici, sesije, pregledi stranica, prosečno trajanje sesije, korisnici po danu, najposećenije stranice, zemlje i izvori saobraćaja preko GA4 Data API-ja, samo čitanje, keš 3 sata. Koristi isti Google OAuth klijent kao Search Console; izbor GA4 svojstva sa liste naloga. Bez veze, dozvole ili svojstva stranica jasno kaže šta nedostaje i ne prikazuje brojeve. Google nalozi povezani pre 2.4 treba da se povežu ponovo (dozvola za Analytics).
+- **Oglašavanje**: termin prikazivanja po danima u nedelji i satima (i preko ponoći), najviše prikaza iste reklame jednom posetiocu dnevno, status „Van termina prikazivanja“, obaveštenja (jednom po kampanji) na 90 % i 100 % budžeta i limita prikaza/klikova i 3 dana pre kraja kampanje (novi tip obaveštenja „Oglašavanje“, provera svakog sata).
+- Ažuriranje: migracija dodaje reklamama kolone za termin, dnevni limit po posetiocu i poslata obaveštenja; ostali podaci se ne menjaju.
+
 ## 2.3.0 – Biblioteka, rotacija, Provider Manager i statusi želja (faza 3 plana završetka)
 
 - **Muzička biblioteka**:

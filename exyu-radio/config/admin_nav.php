@@ -134,6 +134,7 @@ return [
     // 9
     'AI agenti' => [
         ['label' => 'Pregled AI agenata', 'route' => 'admin.ai.index', 'perm' => 'ai.view', 'module' => 'ai', 'icon' => $i['robot']],
+        ['label' => 'AI orkestracija i bezbednost', 'route' => 'admin.ai.orchestration', 'perm' => 'ai.view', 'module' => 'ai', 'icon' => $i['shield-check']],
         ['label' => 'Kreator sadržaja', 'route' => 'admin.ai.drafts.index', 'perm' => 'ai.review', 'module' => 'ai', 'icon' => $i['pen'],
             'tabs' => [['admin.ai.drafts.index', 'Nacrti', 'ai.review'], ['admin.ai.topics.index', 'Registar tema', 'ai.review']]],
         ['label' => 'AI moderator slušalaca', 'route' => 'admin.ai.decisions.index', 'perm' => ['ai.moderation', 'ai.manage'], 'module' => 'ai', 'icon' => $i['shield-check'],
@@ -162,6 +163,7 @@ return [
     // 11
     'Analitika' => [
         ['label' => 'Analitika slušanosti', 'route' => 'admin.analytics.listeners', 'perm' => 'analytics.listeners', 'module' => 'listener_analytics', 'icon' => $i['chart']],
+        ['label' => 'Google Analytics 4', 'route' => 'admin.analytics.ga4', 'perm' => ['analytics.listeners', 'seo.manage', 'ads.reports'], 'icon' => $i['chart']],
     ],
     // 12
     'Oglašavanje' => [

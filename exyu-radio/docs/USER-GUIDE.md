@@ -144,6 +144,9 @@ Izvođači, albumi (omot, godina), pesme (trajanje mm:ss, žanr, godina, „dozv
 4. **Cena i budžet** (1.6): model cene CPM (na 1.000 prikaza), CPC (po kliku) ili fiksno, iznos i ukupni budžet. Trošak se računa samo iz stvarnih prikaza i klikova; kad se budžet potroši, reklama se više ne prikazuje (status „Budžet potrošen“). Valuta: Podešavanja › Oglašavanje.
 5. **Izveštaji (CTR)**: prikazi, klikovi, CTR i iznos po reklami i danu za izabrani period, filter po oglašivaču/kampanji, CSV izvoz i verzija za štampu/PDF za oglašivača.
 6. **Sponzorstva rubrika**: oglašivač kao sponzor rubrike (top lista, posvete, magazin…), kategorije magazina ili stranice; natpis „… podržava“ sa logom i linkom, period trajanja. Prikazi i klikovi se broje.
+7. **Termin i učestalost (2.4)**: dani u nedelji i sati prikazivanja (npr. 22–6 noću; prazno = ceo dan), najviše prikaza iste reklame jednom posetiocu dnevno (anonimno, heš IP adrese). Van termina status je „Van termina prikazivanja“.
+8. **Obaveštenja (2.4)**: jednom po kampanji kada potroši 90 % i 100 % budžeta ili limita prikaza/klikova i 3 dana pre kraja (Obaveštenja › „Oglašavanje“). Promena limita ponovo omogućava obaveštenja.
+9. **Google Analytics 4 (2.4)**: Analitika › Google Analytics 4 prikazuje korisnike, sesije, preglede, najposećenije stranice, zemlje i izvore saobraćaja direktno iz vašeg GA4 svojstva (keš 3 sata). Potrebno je povezati Google nalog (SEO menadžer › Search Console) i izabrati svojstvo; nalozi povezani pre 2.4 moraju se ponovo povezati. Bez veze se ne prikazuju nikakvi brojevi.
 
 ## SEO
 

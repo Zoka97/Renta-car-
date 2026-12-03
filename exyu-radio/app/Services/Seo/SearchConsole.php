@@ -18,6 +18,9 @@ class SearchConsole
 {
     public const SCOPE = 'https://www.googleapis.com/auth/webmasters.readonly';
 
+    /** One Google connection for Search Console and (since 2.4) GA4 reports – both read-only. */
+    public const SCOPES = [self::SCOPE, 'https://www.googleapis.com/auth/analytics.readonly'];
+
     public const AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
 
     public const TOKEN_URL = 'https://oauth2.googleapis.com/token';
@@ -69,7 +72,7 @@ class SearchConsole
     {
         return self::AUTH_URL.'?'.http_build_query([
             'client_id' => setting('seo.gsc_client_id'), 'redirect_uri' => $this->redirectUri(), 'response_type' => 'code',
-            'scope' => self::SCOPE, 'access_type' => 'offline', 'prompt' => 'consent', 'include_granted_scopes' => 'true', 'state' => $state,
+            'scope' => implode(' ', self::SCOPES), 'access_type' => 'offline', 'prompt' => 'consent', 'include_granted_scopes' => 'true', 'state' => $state,
         ]);
     }
 
@@ -84,7 +87,19 @@ class SearchConsole
         }
         $this->settings->set('seo.gsc_refresh_token', Crypt::encryptString($res->json('refresh_token')), 'seo');
         $this->settings->set('seo.gsc_error', null, 'seo');
+        $this->settings->set('seo.gsc_scopes', (string) $res->json('scope', self::SCOPE), 'seo');
         Cache::put('exyu.gsc_token', $res->json('access_token'), max(60, (int) $res->json('expires_in', 3600) - 120));
+    }
+
+    /** Granted read-only access to GA4 (connections made before 2.4 only have Search Console). */
+    public function hasAnalyticsScope(): bool
+    {
+        return str_contains((string) setting('seo.gsc_scopes', ''), 'analytics.readonly');
+    }
+
+    public function accessToken(): string
+    {
+        return $this->token();
     }
 
     private function token(): string
@@ -190,7 +205,7 @@ class SearchConsole
                 // the token is removed locally either way
             }
         }
-        foreach (['seo.gsc_refresh_token', 'seo.gsc_property', 'seo.gsc_error', 'seo.gsc_last_date'] as $k) {
+        foreach (['seo.gsc_refresh_token', 'seo.gsc_property', 'seo.gsc_error', 'seo.gsc_last_date', 'seo.gsc_scopes'] as $k) {
             $this->settings->set($k, null, 'seo');
         }
         Cache::forget('exyu.gsc_token');

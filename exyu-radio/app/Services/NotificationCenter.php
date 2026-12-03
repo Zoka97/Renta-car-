@@ -38,6 +38,7 @@ class NotificationCenter
         'monitor_alert' => ['label' => 'Monitoring: problem u radu sistema (i oporavak)', 'perm' => 'monitoring.view', 'priority' => 'critical', 'channels' => ['database', 'mail']],
         'seo_report' => ['label' => 'Nedeljni SEO izveštaj', 'perm' => 'seo.manage', 'priority' => 'low', 'channels' => ['database', 'mail']],
         'seo_broken_links' => ['label' => 'SEO: pronađeni novi neispravni linkovi', 'perm' => 'seo.manage', 'priority' => 'normal', 'channels' => ['database']],
+        'ad_alert' => ['label' => 'Oglašavanje: kampanja pri kraju (budžet, limit prikaza, datum završetka)', 'perm' => 'ads.manage', 'priority' => 'normal', 'channels' => ['database', 'mail']],
         'ai_alert' => ['label' => 'AI: greška ili potrošen budžet', 'perm' => 'ai.manage', 'priority' => 'high', 'channels' => ['database']],
     ];
 

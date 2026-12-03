@@ -87,6 +87,14 @@ Jedini automatski upis: u **automatskom režimu**, ako je izričito uključeno �
 
 Nedeljni rad (ako je „Automatski rad: nedeljno“): ponedeljkom posle izveštaja – rezime, predlozi za najslabije ocenjen sadržaj, ALT predlozi, teme i procena duplikata, u okviru podešenih brojeva, dnevnog limita i budžeta. Kill switch zaustavlja agenta pre sledećeg poziva modelu.
 
+## AI orkestracija i bezbednost (2.4)
+Stranica **AI agenti › AI orkestracija i bezbednost** objedinjuje pravila za sve agente:
+- **Globalni kill switch** – jednim klikom (uz potvrdu) zaustavlja sve agente; zadaci u toku se prekidaju pre sledećeg poziva modelu. Otpuštanjem se ponovo pokreću samo agenti koje je zaustavio taj kill switch; ručno zaustavljeni ostaju zaustavljeni. Ručna moderacija i red želja rade i bez AI-ja.
+- **Ograničenje brzine** – najviše AI zadataka u minuti za sve agente zajedno (podrazumevano 20; 0 = bez ograničenja). Zadatak preko limita se blokira i upisuje u dnevnik sa razlogom.
+- **Automatska pauza** – posle N uzastopnih neuspešnih zadataka (podrazumevano 5; 0 = isključeno) agent se zaustavlja, upisuje se u audit i bezbednosni dnevnik i šalje obaveštenje.
+- Pregled svih agenata (režim, dnevni limit, mesečni budžet, uzastopne greške, razlog zašto agent ne radi) i grešaka u poslednjih 7 dana grupisanih po poruci.
+Dnevni limit, budžet, režim i dozvole i dalje se podešavaju po agentu.
+
 ## Pokretanje
 - Planirani zadaci: istoričar se proverava svakog sata (radi u podešeni sat, dnevno ili nedeljno), raspoređivač želja radi svakog minuta, a provera veze svakih 15 minuta. Potreban je cron: `* * * * * php artisan schedule:run`.
 - Ručno: `php artisan exyu:ai-historian topics|facts|scheduled`, `php artisan exyu:requests-tick`, `php artisan exyu:seo-weekly` (SEO izveštaj + nedeljni rad SEO agenta).
