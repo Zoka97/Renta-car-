@@ -124,6 +124,12 @@
                 </ol>
             </nav>
         @endif
+        @php
+            $sRoute = \Illuminate\Support\Str::after((string) request()->route()?->getName(), '.');
+            $sTarget = $sponsorTarget ?? (array_key_exists($sRoute, \App\Models\Sponsorship::SECTIONS) ? 'section:'.$sRoute : null);
+            $sponsorRow = $sTarget ? \App\Models\Sponsorship::for($sTarget) : null;
+        @endphp
+        @if ($sponsorRow)<div class="container-x">@include('site.partials.sponsor', ['sponsor' => $sponsorRow])</div>@endif
         @foreach (['success' => 'border-green-500/50 text-green-300', 'error' => 'border-red-500/50 text-red-300'] as $flash => $cls)
             @if (session($flash))<div class="container-x pt-6"><p class="card border {{ $cls }} px-5 py-3 text-sm" role="status">{{ session($flash) }}</p></div>@endif
         @endforeach

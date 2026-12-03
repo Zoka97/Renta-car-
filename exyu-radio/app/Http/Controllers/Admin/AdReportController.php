@@ -32,7 +32,12 @@ class AdReportController extends Controller
             $imp = (int) $agg->where('advertisement_id', $ad->id)->where('type', 'impression')->sum('c');
             $clk = (int) $agg->where('advertisement_id', $ad->id)->where('type', 'click')->sum('c');
 
-            return (object) ['ad' => $ad, 'impressions' => $imp, 'clicks' => $clk, 'ctr' => $imp ? round($clk / $imp * 100, 2) : 0];
+            // Cost in the period from the real events (flat price is shown as the total contract price).
+            $cost = match ($ad->price_model) {
+                'cpm' => round($imp * (float) $ad->price / 1000, 2), 'cpc' => round($clk * (float) $ad->price, 2), 'flat' => (float) $ad->price, default => null,
+            };
+
+            return (object) ['ad' => $ad, 'impressions' => $imp, 'clicks' => $clk, 'ctr' => $imp ? round($clk / $imp * 100, 2) : 0, 'cost' => $cost];
         })->sortByDesc('impressions')->values();
 
         $daily = AdEvent::select('occurred_on', 'type', DB::raw('COUNT(*) c'))
@@ -45,7 +50,8 @@ class AdReportController extends Controller
         return [
             'rows' => $rows, 'daily' => $daily, 'from' => $from, 'to' => $to,
             'advertiser' => $request->advertiser ? Advertiser::find($request->advertiser) : null,
-            'totals' => ['i' => $rows->sum('impressions'), 'c' => $rows->sum('clicks')],
+            'totals' => ['i' => $rows->sum('impressions'), 'c' => $rows->sum('clicks'), 'cost' => $rows->whereNotNull('cost')->isNotEmpty() ? round($rows->sum('cost'), 2) : null],
+            'currency' => setting('ads.currency', 'RSD'),
             'advertisers' => Advertiser::orderBy('name')->pluck('name', 'id'),
             'campaigns' => Advertisement::whereNotNull('campaign')->distinct()->orderBy('campaign')->pluck('campaign'),
         ];
@@ -69,10 +75,11 @@ class AdReportController extends Controller
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
             fputcsv($out, ['Period', $d['from']->format('Y-m-d').' – '.$d['to']->format('Y-m-d')], ';');
-            fputcsv($out, ['Reklama', 'Kampanja', 'Oglašivač', 'Pozicija', 'Prikazi', 'Klikovi', 'CTR %'], ';');
+            fputcsv($out, ['Reklama', 'Kampanja', 'Oglašivač', 'Pozicija', 'Prikazi', 'Klikovi', 'CTR %', 'Obračun', 'Iznos ('.$d['currency'].')', 'Budžet'], ';');
             $safe = fn ($v) => preg_match('/^[=+\-@\t\r]/', (string) $v) ? "'".$v : $v;
             foreach ($d['rows'] as $r) {
-                fputcsv($out, [$safe($r->ad->name), $safe($r->ad->campaign), $safe($r->ad->advertiser?->name), $r->ad->placement?->name, $r->impressions, $r->clicks, number_format($r->ctr, 2, ',', '')], ';');
+                fputcsv($out, [$safe($r->ad->name), $safe($r->ad->campaign), $safe($r->ad->advertiser?->name), $r->ad->placement?->name, $r->impressions, $r->clicks, number_format($r->ctr, 2, ',', ''),
+                    $r->ad->price_model ?? '', $r->cost === null ? '' : number_format($r->cost, 2, ',', ''), $r->ad->budget === null ? '' : number_format((float) $r->ad->budget, 2, ',', '')], ';');
             }
             fclose($out);
         }, 'exyu-ads-'.$d['from']->format('Ymd').'-'.$d['to']->format('Ymd').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);

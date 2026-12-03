@@ -35,6 +35,8 @@ class PageController extends Controller
             $seo->noindex();
         }
 
+        view()->share('sponsorTarget', 'page:'.$page->id);
+
         return view('site.page', ['page' => $page, 'blocks' => $blocks, 'preview' => $preview]);
     }
 }

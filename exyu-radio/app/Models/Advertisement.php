@@ -16,7 +16,7 @@ class Advertisement extends Model
 
     public const DEVICES = ['all' => 'Svi uređaji', 'desktop' => 'Samo desktop', 'mobile' => 'Samo mobilni'];
 
-    protected $fillable = ['advertiser_id', 'ad_placement_id', 'name', 'campaign', 'type', 'media_id', 'mobile_media_id', 'html_code', 'target_url', 'alt_text', 'locale', 'device', 'starts_at', 'ends_at', 'is_active', 'priority', 'weight', 'max_impressions', 'max_clicks'];
+    protected $fillable = ['advertiser_id', 'ad_placement_id', 'name', 'campaign', 'type', 'media_id', 'mobile_media_id', 'html_code', 'target_url', 'alt_text', 'locale', 'device', 'starts_at', 'ends_at', 'is_active', 'priority', 'weight', 'max_impressions', 'max_clicks', 'price_model', 'price', 'budget'];
 
     protected array $translatable = ['alt_text'];
 
@@ -49,7 +49,25 @@ class Advertisement extends Model
         return $this->hasMany(AdEvent::class);
     }
 
-    /** Campaign currently running (active flag, dates and caps). */
+    public const PRICE_MODELS = ['cpm' => 'CPM (cena na 1000 prikaza)', 'cpc' => 'CPC (cena po kliku)', 'flat' => 'Paušal (fiksna cena)'];
+
+    /** Spend from real impressions/clicks (null when no price model). */
+    public function spend(): ?float
+    {
+        return match ($this->price_model) {
+            'cpm' => round($this->impressions_count * (float) $this->price / 1000, 2),
+            'cpc' => round($this->clicks_count * (float) $this->price, 2),
+            'flat' => (float) $this->price,
+            default => null,
+        };
+    }
+
+    public function budgetExhausted(): bool
+    {
+        return $this->budget !== null && in_array($this->price_model, ['cpm', 'cpc'], true) && $this->spend() >= (float) $this->budget;
+    }
+
+    /** Campaign currently running (active flag, dates, caps and budget). */
     public function scopeRunning($q)
     {
         $now = now();
@@ -58,7 +76,10 @@ class Advertisement extends Model
             ->where(fn ($w) => $w->whereNull('starts_at')->orWhere('starts_at', '<=', $now))
             ->where(fn ($w) => $w->whereNull('ends_at')->orWhere('ends_at', '>=', $now))
             ->where(fn ($w) => $w->whereNull('max_impressions')->orWhereColumn('impressions_count', '<', 'max_impressions'))
-            ->where(fn ($w) => $w->whereNull('max_clicks')->orWhereColumn('clicks_count', '<', 'max_clicks'));
+            ->where(fn ($w) => $w->whereNull('max_clicks')->orWhereColumn('clicks_count', '<', 'max_clicks'))
+            ->where(fn ($w) => $w->whereNull('budget')->orWhereNotIn('price_model', ['cpm', 'cpc'])->orWhereNull('price_model')
+                ->orWhere(fn ($x) => $x->where('price_model', 'cpm')->whereRaw('impressions_count * price / 1000 < budget'))
+                ->orWhere(fn ($x) => $x->where('price_model', 'cpc')->whereRaw('clicks_count * price < budget')));
     }
 
     public function isRunning(): bool
@@ -84,6 +105,9 @@ class Advertisement extends Model
         }
         if (($this->max_impressions && $this->impressions_count >= $this->max_impressions) || ($this->max_clicks && $this->clicks_count >= $this->max_clicks)) {
             return 'Limit dostignut';
+        }
+        if ($this->budgetExhausted()) {
+            return 'Budžet potrošen';
         }
 
         return 'Aktivna';

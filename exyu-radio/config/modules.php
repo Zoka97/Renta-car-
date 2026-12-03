@@ -84,12 +84,11 @@ return [
         'name' => 'Analitika slušanosti', 'group' => 'radio', 'status' => 'ready',
         'description' => 'Istorija broja slušalaca iz streaming servera, najslušanije pesme i izvođači, države i gradovi (GeoIP).',
     ],
-    // Planned modules (see docs/ARCHITECTURE-2.0.md). They cannot be enabled until implemented.
     'community' => [
-        'name' => 'Listener Community', 'group' => 'listeners', 'status' => 'coming_soon', 'phase' => 4,
+        'name' => 'Listener Community', 'group' => 'listeners', 'status' => 'ready',
         'description' => 'Nalozi slušalaca, profili, omiljene pesme, posvete, komentari, Top 20/50 i slanje newsletter kampanja.',
-        'available' => [['admin.subscribers.index', 'Newsletter prijave'], ['admin.chart.index', 'Glasanje i top lista'], ['admin.users.index', 'Administratorski nalozi']],
     ],
+    // Planned modules (see docs/ARCHITECTURE-2.0.md). They cannot be enabled until implemented.
     'seo_advanced' => [
         'name' => 'Advanced SEO', 'group' => 'content', 'status' => 'coming_soon', 'phase' => 5,
         'description' => 'SEO analiza članaka, interno povezivanje, ALT predlozi i Google Search Console.',

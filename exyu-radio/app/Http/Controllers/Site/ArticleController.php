@@ -39,6 +39,7 @@ class ArticleController extends Controller
         $seo->breadcrumb($category->t('name'))
             ->alternates(collect(locales())->mapWithKeys(fn ($l) => [$l => $category->url($l)])->all());
 
+        view()->share('sponsorTarget', 'category:'.$category->id);
         $articles = $this->base()->whereHas('categories', fn ($q) => $q->whereIn('categories.id', $category->descendantIds()))->paginate((int) setting('cms.articles_per_page', 12));
         $categories = Category::where('is_active', true)->whereNull('parent_id')->with('children')->orderBy('sort_order')->get();
 

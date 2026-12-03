@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Article;
 use App\Models\Comment;
 use App\Models\ListenerMessage;
-use App\Models\Sponsorship;
 use App\Services\ContentFilter;
 use App\Services\NotificationCenter;
 use App\Services\SeoManager;
@@ -25,7 +24,6 @@ class CommunityController extends Controller
 
         return view('site.dedications', [
             'items' => ListenerMessage::where('type', 'dedication')->where('status', 'approved')->latest('published_at')->paginate(24),
-            'sponsor' => Sponsorship::for('section:dedications'),
         ]);
     }
 

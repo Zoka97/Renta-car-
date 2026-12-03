@@ -123,8 +123,14 @@ return [
         ['label' => 'Music Requests', 'route' => 'admin.moderation.index', 'params' => ['type' => 'requests'], 'perm' => 'requests.moderate', 'module' => 'requests', 'icon' => $i['note'], 'badge' => 'requests'],
         ['label' => 'Moderation Queue', 'route' => 'admin.moderation.queue', 'perm' => ['messages.moderate', 'requests.moderate'], 'icon' => $i['shield-check'],
             'tabs' => [['admin.moderation.queue', 'Na čekanju', ['messages.moderate', 'requests.moderate']], ['admin.moderation.log', 'Evidencija moderacije', ['messages.moderate', 'requests.moderate']]]],
-        ['label' => 'User Accounts', 'route' => 'admin.coming-soon', 'params' => ['module' => 'community'], 'perm' => 'users.manage', 'icon' => $i['users'], 'coming' => 'community'],
-        ['label' => 'Newsletter', 'route' => 'admin.subscribers.index', 'perm' => 'subscribers.manage', 'module' => 'newsletter', 'icon' => $i['mail']],
+        ['label' => 'Listener Community', 'route' => 'admin.community', 'perm' => ['community.manage', 'comments.moderate'], 'module' => 'community', 'icon' => $i['users'], 'badge' => 'comments',
+            'tabs' => [
+                ['admin.community', 'Pregled', ['community.manage', 'comments.moderate']],
+                ['admin.listeners.index', 'Nalozi slušalaca', 'community.manage'],
+                ['admin.comments.index', 'Komentari', 'comments.moderate'],
+            ]],
+        ['label' => 'Newsletter', 'route' => 'admin.subscribers.index', 'perm' => ['subscribers.manage', 'newsletter.send'], 'module' => 'newsletter', 'icon' => $i['mail'],
+            'tabs' => [['admin.subscribers.index', 'Pretplatnici', 'subscribers.manage'], ['admin.newsletter.index', 'Kampanje', 'newsletter.send']]],
         ['label' => 'Polls & Top Lists', 'route' => 'admin.chart.index', 'perm' => 'charts.manage', 'module' => 'chart', 'icon' => $i['chart']],
     ],
     'AI MANAGEMENT' => [
@@ -139,7 +145,8 @@ return [
         ['label' => 'AI Rules & Permissions', 'route' => 'admin.ai.rules', 'perm' => 'ai.view', 'module' => 'ai', 'icon' => $i['rules']],
     ],
     'BUSINESS' => [
-        ['label' => 'Advertisers', 'route' => 'admin.advertisers.index', 'perm' => 'ads.manage', 'module' => 'advertising', 'icon' => $i['building']],
+        ['label' => 'Advertisers', 'route' => 'admin.advertisers.index', 'perm' => 'ads.manage', 'module' => 'advertising', 'icon' => $i['building'],
+            'tabs' => [['admin.advertisers.index', 'Oglašivači', 'ads.manage'], ['admin.sponsorships.index', 'Sponzorstva rubrika', 'ads.manage']]],
         ['label' => 'Advertising Campaigns', 'route' => 'admin.advertisements.index', 'perm' => 'ads.manage', 'module' => 'advertising', 'icon' => $i['megaphone']],
         ['label' => 'Ad Placements', 'route' => 'admin.placements.index', 'perm' => 'ads.manage', 'module' => 'advertising', 'icon' => $i['layout']],
         ['label' => 'Advertising Statistics', 'route' => 'admin.ad-reports.index', 'perm' => 'ads.reports', 'module' => 'advertising', 'icon' => $i['chart']],

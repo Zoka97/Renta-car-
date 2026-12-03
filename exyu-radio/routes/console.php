@@ -142,6 +142,8 @@ if (Installer::isInstalled()) {
     Schedule::command('exyu:listeners')->everyMinute()->withoutOverlapping(5);
     Schedule::command('exyu:generate-schedule --auto')->dailyAt('22:40')->withoutOverlapping();
     Schedule::command('auth:clear-resets')->daily();
+    Schedule::command('auth:clear-resets listeners')->daily();
+    Schedule::command('exyu:newsletter')->everyMinute()->withoutOverlapping(10);
     // Heartbeat so Admin → System can show whether the cron job runs.
     Schedule::call(fn () => cache()->forever('exyu:schedule_last_run', now()->toIso8601String()))->everyMinute()->name('exyu-heartbeat');
 }
@@ -266,3 +268,10 @@ Artisan::command('exyu:generate-schedule {--date= : Datum (Y-m-d), podrazumevano
 
     return 0;
 })->purpose('Generisanje rasporeda emitovanja iz satnih šablona (Radio Automation)');
+
+Artisan::command('exyu:newsletter', function () {
+    $n = app(\App\Services\Community\NewsletterSender::class)->tick();
+    if ($n) {
+        $this->info("Poslato emailova: $n");
+    }
+})->purpose('Šalje sledeću seriju newsletter kampanja (zakazuje se svakog minuta)');

@@ -5,7 +5,6 @@
             <h1 class="section-title flex-1 !text-[clamp(2.4rem,5vw,4rem)]">{{ __('Posvete') }}</h1>
             @if (module_enabled('live_feed'))<a href="{{ lroute('messages') }}" class="btn btn-accent px-5 py-2.5">{{ __('Pošalji posvetu') }}</a>@endif
         </div>
-        @include('site.partials.sponsor', ['sponsor' => $sponsor])
         <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             @forelse ($items as $m)
                 <article class="card p-5">

@@ -63,9 +63,9 @@ class ControlCenterTest extends TestCase
         $this->actingAsAdmin();
         $this->post(route('admin.modules.toggle', 'cms'), ['enabled' => 0])->assertSessionHas('error');
         $this->assertTrue(module_enabled('cms'));
-        $this->post(route('admin.modules.toggle', 'community'), ['enabled' => 1])->assertSessionHas('error');
-        $this->assertFalse(module_enabled('community'));
-        $this->get(route('admin.coming-soon', 'community'))->assertOk()->assertSee('Coming Soon')->assertSee('nije implementiran');
+        $this->post(route('admin.modules.toggle', 'seo_advanced'), ['enabled' => 1])->assertSessionHas('error');
+        $this->assertFalse(module_enabled('seo_advanced'));
+        $this->get(route('admin.coming-soon', 'seo_advanced'))->assertOk()->assertSee('Coming Soon')->assertSee('nije implementiran');
         $this->get(route('admin.coming-soon', 'magazine'))->assertNotFound();
         // AI module off → agents are blocked.
         $this->post(route('admin.modules.toggle', 'ai'), ['enabled' => 0]);

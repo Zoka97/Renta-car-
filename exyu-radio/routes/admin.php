@@ -136,6 +136,27 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::put('contact/{message}', [Admin\ContactMessageController::class, 'update'])->name('contact.update');
             Route::delete('contact/{message}', [Admin\ContactMessageController::class, 'destroy'])->name('contact.destroy');
         });
+        // Listener Community (phase 4)
+        Route::middleware('module:community')->group(function () {
+            Route::get('community', [Admin\CommunityController::class, 'index'])->name('community')->middleware('perm:community.manage|comments.moderate');
+            Route::middleware('can:community.manage')->group(function () {
+                Route::resource('listeners', Admin\ListenerAccountController::class)->only(['index', 'edit', 'update', 'destroy']);
+                Route::post('listeners/{listener}/verify', [Admin\ListenerAccountController::class, 'verify'])->name('listeners.verify');
+                Route::post('listeners/{listener}/resend', [Admin\ListenerAccountController::class, 'resend'])->name('listeners.resend')->middleware('throttle:10,1');
+            });
+            Route::middleware('can:comments.moderate')->group(function () {
+                Route::get('comments', [Admin\CommentController::class, 'index'])->name('comments.index');
+                Route::post('comments/moderate', [Admin\CommentController::class, 'moderate'])->name('comments.moderate');
+            });
+        });
+        Route::middleware(['can:newsletter.send', 'module:newsletter'])->group(function () {
+            Route::resource('newsletter', Admin\NewsletterCampaignController::class)->parameters(['newsletter' => 'newsletter']);
+            Route::post('newsletter/{newsletter}/test', [Admin\NewsletterCampaignController::class, 'test'])->name('newsletter.test')->middleware('throttle:10,1');
+            Route::post('newsletter/{newsletter}/send', [Admin\NewsletterCampaignController::class, 'send'])->name('newsletter.send');
+            Route::post('newsletter/{newsletter}/stop', [Admin\NewsletterCampaignController::class, 'stop'])->name('newsletter.stop');
+            Route::post('newsletter/{newsletter}/resume', [Admin\NewsletterCampaignController::class, 'resume'])->name('newsletter.resume');
+            Route::post('newsletter/{newsletter}/duplicate', [Admin\NewsletterCampaignController::class, 'duplicate'])->name('newsletter.duplicate');
+        });
         Route::middleware(['can:subscribers.manage', 'module:newsletter'])->group(function () {
             Route::get('subscribers', [Admin\SubscriberController::class, 'index'])->name('subscribers.index');
             Route::get('subscribers/export', [Admin\SubscriberController::class, 'export'])->name('subscribers.export');
@@ -219,6 +240,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::resource('advertisements', Admin\AdvertisementController::class)->except('show');
             Route::post('advertisements/{advertisement}/toggle', [Admin\AdvertisementController::class, 'toggle'])->name('advertisements.toggle');
             Route::resource('advertisers', Admin\AdvertiserController::class)->except('show');
+            Route::resource('sponsorships', Admin\SponsorshipController::class)->except('show');
             Route::resource('placements', Admin\PlacementController::class)->except('show');
         });
         Route::middleware(['can:ads.reports', 'module:advertising'])->group(function () {

@@ -103,6 +103,7 @@ return [
         'fields' => [
             'ads.adsense_client' => ['label' => 'Google AdSense publisher ID (ca-pub-…)', 'type' => 'text', 'default' => '', 'help' => 'Koristite tek kada je nalog odobren i uz poštovanje AdSense pravila i pristanka na kolačiće.'],
             'ads.label' => ['label' => 'Oznaka iznad reklame', 'type' => 'translatable', 'default' => ['sr' => 'Reklama', 'en' => 'Advertisement']],
+            'ads.currency' => ['label' => 'Valuta za cene i budžete reklama', 'type' => 'text', 'default' => 'RSD'],
         ],
     ],
     'security' => [

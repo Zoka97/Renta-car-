@@ -166,6 +166,7 @@ class Navigation
         return [
             'messages' => $this->user->hasPermission('messages.moderate') ? \App\Models\ListenerMessage::pending()->count() : 0,
             'requests' => $this->user->hasPermission('requests.moderate') ? \App\Models\MusicRequest::pending()->count() : 0,
+            'comments' => $this->user->hasPermission('comments.moderate') && module_enabled('community') ? \App\Models\Comment::where('status', 'pending')->count() : 0,
             'notifications' => $this->user->exists ? $this->user->unreadNotifications()->count() : 0,
         ];
     }
