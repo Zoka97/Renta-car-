@@ -38,7 +38,7 @@ class ThemeController extends Controller
 
     public function stopPreview(Request $request)
     {
-        $request->session()->forget('theme_preview');
+        $request->session()->forget(['theme_preview', 'theme_palette_preview']);
 
         return redirect()->route('admin.themes.index')->with('success', 'Pregled teme je završen.');
     }
@@ -69,13 +69,37 @@ class ThemeController extends Controller
 
     public function settings(Theme $theme)
     {
-        return view('admin.themes.settings', ['theme' => $theme, 'schema' => $theme->schema()]);
+        return view('admin.themes.settings', ['theme' => $theme, 'schema' => $theme->schema(), 'contrast' => $this->themes->contrastReport($theme)]);
+    }
+
+    /** Shows the site with a palette applied – only to this administrator, nothing is saved. */
+    public function previewPreset(Request $request, Theme $theme, string $preset)
+    {
+        abort_unless($theme->filesPresent() && isset($theme->presets()[$preset]), 404);
+        $request->session()->put('theme_palette_preview', ['slug' => $theme->slug, 'preset' => $preset]);
+
+        return redirect()->to(lroute('home'));
+    }
+
+    /** One-click palette change: saves the palette's colours into this theme's settings. */
+    public function applyPreset(Request $request, Theme $theme, string $preset)
+    {
+        abort_unless(isset($theme->presets()[$preset]), 404);
+        $this->themes->applyPreset($theme, $preset, $request->user());
+        $request->session()->forget('theme_palette_preview');
+        $msg = 'Paleta „'.$theme->presets()[$preset]['name'].'“ je primenjena'.($theme->is_active ? ' na sajtu.' : ' (tema još nije aktivna – aktivirajte je da bi je videli posetioci).');
+        if ($request->input('return') === 'site') {
+            return redirect()->to(lroute('home'))->with('success', $msg);
+        }
+
+        return redirect()->route('admin.themes.settings', $theme)->with('success', $msg);
     }
 
     public function saveSettings(Request $request, Theme $theme)
     {
         $request->validate(['settings' => 'nullable|array']);
         $this->themes->saveSettings($theme, (array) $request->input('settings', []), $request->user());
+        $weak = collect($this->themes->contrastReport($theme->fresh()))->reject(fn ($c) => $c['ok']);
 
         if ($request->boolean('preview')) {
             $request->session()->put('theme_preview', $theme->slug);
@@ -83,7 +107,9 @@ class ThemeController extends Controller
             return redirect()->to(lroute('home'));
         }
 
-        return back()->with('success', 'Podešavanja teme su sačuvana.');
+        $res = back()->with('success', 'Podešavanja teme su sačuvana.');
+
+        return $weak->isEmpty() ? $res : $res->with('warning', 'Upozorenje o čitljivosti: slab kontrast za '.$weak->pluck('label')->implode(', ').'. Pogledajte proveru kontrasta ispod.');
     }
 
     public function resetSettings(Request $request, Theme $theme)

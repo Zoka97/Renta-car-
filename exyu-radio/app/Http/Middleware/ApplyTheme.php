@@ -25,10 +25,13 @@ class ApplyTheme
         }
 
         try {
-            if (($slug = $request->session()->get('theme_preview')) && $request->user()?->hasPermission('themes.manage')) {
-                $preview = Theme::where('slug', $slug)->first();
+            if ($request->user()?->hasPermission('themes.manage')) {
+                $palette = (array) $request->session()->get('theme_palette_preview', []);
+                $slug = $palette['slug'] ?? $request->session()->get('theme_preview');
+                $preview = $slug ? Theme::where('slug', $slug)->first() : null;
                 if ($preview && $preview->filesPresent()) {
-                    $this->themes->setPreview($preview);
+                    $values = (array) data_get($preview->presets(), ($palette['preset'] ?? '').'.values', []);
+                    $this->themes->setPreview($preview, $values);
                 }
             }
             $this->themes->applyViews();

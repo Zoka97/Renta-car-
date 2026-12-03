@@ -45,7 +45,7 @@
                     <div class="mt-auto flex flex-wrap gap-2 pt-2">
                         @if ($t->filesPresent())
                             <a href="{{ route('admin.themes.preview', $t) }}" class="a-btn a-btn-ghost a-btn-sm" target="_blank" rel="noopener">Pregled</a>
-                            <a href="{{ route('admin.themes.settings', $t) }}" class="a-btn a-btn-ghost a-btn-sm">Podešavanja</a>
+                            <a href="{{ route('admin.themes.settings', $t) }}" class="a-btn a-btn-ghost a-btn-sm">{{ $t->presets() ? "Palete boja i podešavanja" : "Podešavanja" }}</a>
                             @if ($t->is_active)
                                 @unless ($t->slug === \App\Services\Themes\ThemeManager::DEFAULT)
                                     <form method="POST" action="{{ route('admin.themes.deactivate', $t) }}">@csrf<button class="a-btn a-btn-ghost a-btn-sm">Deaktiviraj</button></form>

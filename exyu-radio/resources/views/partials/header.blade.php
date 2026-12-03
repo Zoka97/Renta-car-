@@ -13,20 +13,20 @@
             @foreach ($menu as $item)
                 @if ($item['children'])
                     <div class="relative" x-data="{ dd: false }" @mouseenter="dd = true" @mouseleave="dd = false">
-                        <button type="button" @click="dd = !dd" :aria-expanded="dd" class="flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium text-silver hover:text-white">
+                        <button type="button" @click="dd = !dd" :aria-expanded="dd" class="flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium text-silver hover:text-(--c-nav-active)">
                             {{ $item['label'] }}
                             <svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5.3 7.3a1 1 0 0 1 1.4 0L10 10.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 0 1 0-1.4Z"/></svg>
                         </button>
                         <div x-cloak x-show="dd" x-transition.origin.top class="card absolute left-0 top-full mt-1 min-w-56 p-2">
                             @foreach ($item['children'] as $child)
-                                <a href="{{ $child['url'] }}" @if($child['new_tab']) target="_blank" rel="noopener" @else wire:navigate @endif class="block rounded-lg px-3 py-2 text-sm text-silver hover:bg-white/5 hover:text-white">{{ $child['label'] }}</a>
+                                <a href="{{ $child['url'] }}" @if($child['new_tab']) target="_blank" rel="noopener" @else wire:navigate @endif class="block rounded-lg px-3 py-2 text-sm text-silver hover:bg-white/5 hover:text-(--c-nav-active)">{{ $child['label'] }}</a>
                             @endforeach
                         </div>
                     </div>
                 @else
                     @php $active = $item['url'] && (url()->current() === $item['url'] || ($item['route'] !== 'home' && str_starts_with(url()->current(), rtrim($item['url'], '/').'/'))); @endphp
                     <a href="{{ $item['url'] }}" @if($item['new_tab']) target="_blank" rel="noopener" @else wire:navigate @endif
-                       class="relative rounded-lg px-3 py-2 text-sm font-medium transition {{ $active ? 'text-white' : 'text-silver hover:text-white' }}">
+                       class="relative rounded-lg px-3 py-2 text-sm font-medium transition {{ $active ? 'text-(--c-nav-active)' : 'text-silver hover:text-(--c-nav-active)' }}">
                         {{ $item['label'] }}
                         @if ($active)<span class="absolute inset-x-3 -bottom-[3px] h-[3px] rounded bg-accent"></span>@endif
                     </a>
@@ -41,7 +41,7 @@
             <div class="flex overflow-hidden rounded-lg border border-white/10 text-xs font-bold" role="group" aria-label="{{ __('Jezik') }}">
                 @foreach (config('exyu.locales') as $code => $info)
                     <a href="{{ $alts[$code] ?? lroute('home', [], $code) }}" hreflang="{{ $info['hreflang'] }}" lang="{{ $code }}"
-                       class="px-2.5 py-2 uppercase tracking-wider {{ $code === $locale ? 'bg-accent text-black' : 'text-silver hover:text-white' }}"
+                       class="px-2.5 py-2 uppercase tracking-wider {{ $code === $locale ? 'bg-accent text-on-accent' : 'text-silver hover:text-(--c-nav-active)' }}"
                        @if($code === $locale) aria-current="true" @endif title="{{ $info['native'] }}">{{ $code }}</a>
                 @endforeach
             </div>

@@ -146,6 +146,39 @@ class ThemeManager
                 $e[] = "Neispravna CSS promenljiva za \"$key\".";
             }
         }
+        $hex = fn ($v) => is_string($v) && preg_match('/^#[0-9a-fA-F]{6}$/', $v);
+        foreach ((array) ($m['palette'] ?? []) as $name => $color) {
+            if (! is_string($name) || mb_strlen($name) > 60 || ! $hex($color)) {
+                $e[] = 'Neispravna boja u paleti.';
+            }
+        }
+        foreach ((array) ($m['presets'] ?? []) as $key => $p) {
+            if (! preg_match('/^[a-z0-9_]{1,40}$/', (string) $key) || ! is_string($p['name'] ?? null) || ! is_array($p['values'] ?? null)) {
+                $e[] = "Neispravna paleta \"$key\".";
+
+                continue;
+            }
+            foreach ($p['values'] as $k => $v) {
+                if (data_get($m, "settings.$k.type") !== 'color' || ! $hex($v)) {
+                    $e[] = "Paleta \"$key\": neispravna vrednost za \"$k\".";
+                }
+            }
+        }
+        foreach ((array) data_get($m, 'recolor.map', []) as $from => $key) {
+            if (! $hex($from) || data_get($m, "settings.$key.type") !== 'color') {
+                $e[] = 'Neispravno pravilo prebojavanja ilustracija.';
+            }
+        }
+        foreach ((array) data_get($m, 'recolor.images', []) as $name => $rel) {
+            if (! preg_match('/^[a-z0-9_-]{1,30}$/', (string) $name) || ! preg_match('#^[a-z0-9_/.-]+\.svg$#i', (string) $rel) || str_contains((string) $rel, '..')) {
+                $e[] = 'Neispravna ilustracija za prebojavanje.';
+            }
+        }
+        foreach ((array) ($m['contrast'] ?? []) as $c) {
+            if (! is_array($c) || count($c) < 3 || data_get($m, 'settings.'.$c[0].'.type') !== 'color' || data_get($m, 'settings.'.$c[1].'.type') !== 'color' || ! is_numeric($c[2])) {
+                $e[] = 'Neispravno pravilo kontrasta.';
+            }
+        }
         foreach ((array) ($m['stylesheets'] ?? []) as $css) {
             if (! is_string($css) || ! preg_match('#^[a-z0-9_/.-]+\.css$#i', $css) || str_contains($css, '..')) {
                 $e[] = 'Neispravan stylesheet.';
@@ -190,8 +223,11 @@ class ThemeManager
         return $this->preview ?? $this->active();
     }
 
-    public function setPreview(?Theme $theme): void
+    public function setPreview(?Theme $theme, array $overrides = []): void
     {
+        if ($theme) {
+            $theme->previewOverrides = $overrides;
+        }
         $this->preview = $theme;
         $this->viewsApplied = false;
     }
@@ -241,7 +277,48 @@ class ThemeManager
             }
         }
 
+        foreach ($this->recoloredImages($theme) as $name => $uri) {
+            $vars[] = '--rt-img-'.$name.':url("'.$uri.'")';
+        }
+
         return $vars ? ':root{'.implode(';', $vars).'}' : '';
+    }
+
+    /**
+     * Theme SVG illustrations re-coloured with the current palette ("recolor" in theme.json maps the
+     * colours used in the files to colour settings). Returned as data: URIs, cached per palette.
+     * @return array<string,string> name => data URI
+     */
+    public function recoloredImages(Theme $theme): array
+    {
+        $cfg = (array) data_get($theme->manifest, 'recolor', []);
+        $map = (array) ($cfg['map'] ?? []);
+        $images = (array) ($cfg['images'] ?? []);
+        if (! $map || ! $images) {
+            return [];
+        }
+        $replace = [];
+        foreach ($map as $from => $key) {
+            $to = (string) $theme->value((string) $key);
+            if (preg_match('/^#[0-9a-fA-F]{6}$/', (string) $from) && preg_match('/^#[0-9a-fA-F]{3,6}$/', $to)) {
+                $replace[strtolower($from)] = $to;
+            }
+        }
+        $key = 'exyu:theme-img:'.$theme->slug.':'.$theme->version.':'.md5(json_encode([$replace, $images]));
+
+        return cache()->remember($key, now()->addDay(), function () use ($theme, $images, $replace) {
+            $out = [];
+            foreach ($images as $name => $rel) {
+                $file = $theme->path('assets/'.$rel);
+                if (! preg_match('/^[a-z0-9_-]{1,30}$/', (string) $name) || ! str_ends_with(strtolower((string) $rel), '.svg') || str_contains((string) $rel, '..') || ! is_file($file) || filesize($file) > 20000) {
+                    continue;
+                }
+                $svg = preg_replace_callback('/#[0-9a-fA-F]{6}\b/', fn ($m) => $replace[strtolower($m[0])] ?? $m[0], (string) file_get_contents($file));
+                $out[$name] = 'data:image/svg+xml;base64,'.base64_encode($svg);
+            }
+
+            return $out;
+        });
     }
 
     /** Extra <body> classes declared by the theme and its settings. */
@@ -359,6 +436,64 @@ class ThemeManager
         $theme->settings = [];
         $theme->save();
         $this->event($theme->slug, 'settings', null, $user, ['reset' => true]);
+    }
+
+    // ------------------------------------------------------------------ colour palettes
+
+    /** Saves a ready-made palette into the theme settings (other settings such as fonts and logos stay as they are). */
+    public function applyPreset(Theme $theme, string $preset, ?User $user = null): void
+    {
+        $p = $theme->presets()[$preset] ?? null;
+        if (! $p) {
+            throw new RuntimeException('Paleta ne postoji.');
+        }
+        $input = [];
+        foreach (array_keys($theme->schema()) as $k) {
+            $input[$k] = $theme->settings[$k] ?? null;
+        }
+        $this->saveSettings($theme, array_merge($input, (array) $p['values']), $user);
+        $this->event($theme->slug, 'palette', null, $user, ['preset' => $preset]);
+    }
+
+    /** WCAG 2.x relative-luminance contrast ratio of two #rrggbb colours. */
+    public static function contrastRatio(string $a, string $b): float
+    {
+        $lum = function (string $hex): float {
+            $hex = ltrim($hex, '#');
+            if (strlen($hex) === 3) {
+                $hex = $hex[0].$hex[0].$hex[1].$hex[1].$hex[2].$hex[2];
+            }
+            $c = array_map(fn ($i) => hexdec(substr($hex, $i, 2)) / 255, [0, 2, 4]);
+            $c = array_map(fn ($v) => $v <= 0.03928 ? $v / 12.92 : (($v + 0.055) / 1.055) ** 2.4, $c);
+
+            return 0.2126 * $c[0] + 0.7152 * $c[1] + 0.0722 * $c[2];
+        };
+        $l1 = $lum($a);
+        $l2 = $lum($b);
+
+        return round((max($l1, $l2) + 0.05) / (min($l1, $l2) + 0.05), 2);
+    }
+
+    /**
+     * Readability report for the theme's colour pairs declared in theme.json ("contrast").
+     * @return array<int, array{label:string, fg:string, bg:string, ratio:float, min:float, ok:bool}>
+     */
+    public function contrastReport(Theme $theme, array $values = []): array
+    {
+        $get = fn ($k) => (string) ($values[$k] ?? $theme->value($k));
+        $out = [];
+        foreach ((array) data_get($theme->manifest, 'contrast', []) as $c) {
+            [$fg, $bg, $min] = $c;
+            $f = $get($fg);
+            $b = $get($bg);
+            if (! preg_match('/^#[0-9a-fA-F]{3,6}$/', $f) || ! preg_match('/^#[0-9a-fA-F]{3,6}$/', $b)) {
+                continue;
+            }
+            $ratio = self::contrastRatio($f, $b);
+            $out[] = ['label' => (string) ($c[3] ?? "$fg / $bg"), 'fg' => $f, 'bg' => $b, 'ratio' => $ratio, 'min' => (float) $min, 'ok' => $ratio >= (float) $min];
+        }
+
+        return $out;
     }
 
     public function publishAssets(Theme $theme): void

@@ -94,7 +94,7 @@ class ThemesTest extends TestCase
         $this->put(route('admin.themes.settings.update', $t), ['settings' => ['accent' => '#123456', 'red' => 'red;}body{display:none', 'player_style' => 'vinyl', 'neon' => 1]])->assertRedirect();
         $t->refresh();
         $this->assertSame('#123456', $t->value('accent'));
-        $this->assertSame('#E2342B', strtoupper($t->value('red')), 'Invalid value falls back to the default.');
+        $this->assertSame('#9E3B26', strtoupper($t->value('red')), 'Invalid value falls back to the default.');
         $css = $this->themes()->cssVariables($t);
         $this->assertStringContainsString('#123456', $css);
         $this->assertStringNotContainsString('display:none', $css);
@@ -171,5 +171,72 @@ class ThemesTest extends TestCase
         $this->assertStringContainsString('Pošalji muzičku želju', $html);
         // no stream configured → no fake LIVE badge rendered server-side
         $this->assertStringNotContainsString('>LIVE<', $html);
+    }
+
+    public function test_all_ready_made_palettes_are_complete_and_readable(): void
+    {
+        $this->themes()->sync();
+        $t = Theme::where('slug', 'retro-pop-rock')->first();
+        $this->assertSame([], $this->themes()->validateManifest($t->manifest));
+        $this->assertSame(['vintage_rock', 'disco_80s', 'yugo_pop', 'classic_vinyl', 'retro_summer'], array_keys($t->presets()));
+        $this->assertCount(15, $t->palette());
+        $colorKeys = collect($t->schema())->filter(fn ($d) => $d['type'] === 'color')->keys()->sort()->values()->all();
+        foreach ($t->presets() as $key => $p) {
+            $this->assertSame($colorKeys, collect($p['values'])->keys()->sort()->values()->all(), "$key sets every colour role");
+            $weak = collect($this->themes()->contrastReport($t, $p['values']))->reject(fn ($c) => $c['ok'])->pluck('label')->all();
+            $this->assertSame([], $weak, "$key has readable contrast");
+        }
+        $this->assertSame(21.0, ThemeManager::contrastRatio('#000000', '#ffffff'));
+        $this->assertSame('vintage_rock', $t->activePreset(), 'Default colours are the Vintage Rock palette.');
+    }
+
+    public function test_palette_preview_does_not_save_and_one_click_apply_keeps_other_settings(): void
+    {
+        $this->themes()->sync();
+        $t = Theme::where('slug', 'retro-pop-rock')->first();
+        $this->themes()->activate($t);
+        $this->actingAsAdmin('administrator');
+        $this->put(route('admin.themes.settings.update', $t), ['settings' => array_merge($t->presets()['vintage_rock']['values'], ['player_style' => 'vinyl', 'font_display' => 'bungee'])]);
+
+        $this->post(route('admin.themes.presets.preview', [$t, 'disco_80s']))->assertRedirect();
+        $this->get('/sr')->assertOk()->assertSee('--c-accent:#D46783', false)->assertSee('PREGLED PALETE: Disco 80s');
+        $this->assertSame('#E46A47', strtoupper($t->fresh()->value('accent')), 'Preview saves nothing.');
+        $this->post(route('admin.themes.preview.stop'));
+        $this->assertNull(session('theme_palette_preview'));
+
+        $this->post(route('admin.themes.presets.apply', [$t, 'yugo_pop']))->assertRedirect(route('admin.themes.settings', $t));
+        $t->refresh();
+        $this->assertSame('yugo_pop', $t->activePreset());
+        $this->assertSame('vinyl', $t->value('player_style'));
+        $this->assertSame('bungee', $t->value('font_display'));
+        $this->assertTrue(ThemeEvent::where('action', 'palette')->exists());
+
+        // individual colour change → custom combination, with a readability warning when contrast is too weak
+        $this->put(route('admin.themes.settings.update', $t), ['settings' => array_merge($t->settings, ['text' => '#3a2a2a'])])->assertSessionHas('warning');
+        $this->assertNull($t->fresh()->activePreset());
+        $this->get(route('admin.themes.settings', $t))->assertOk()->assertSee('Provera kontrasta')->assertSee('Slabo')->assertSee('Disco 80s');
+    }
+
+    public function test_illustrations_are_recoloured_with_the_palette(): void
+    {
+        $this->themes()->sync();
+        $t = Theme::where('slug', 'retro-pop-rock')->first();
+        $t->settings = $t->presets()['disco_80s']['values'];
+        $imgs = $this->themes()->recoloredImages($t);
+        $this->assertArrayHasKey('cassette', $imgs);
+        $svg = base64_decode(substr($imgs['cassette'], strlen('data:image/svg+xml;base64,')));
+        $this->assertStringContainsString('#D46783', $svg);
+        $this->assertStringNotContainsString('#F26B1D', $svg);
+        $this->assertStringContainsString('--rt-img-star:url("data:image/svg+xml;base64,', $this->themes()->cssVariables($t));
+    }
+
+    public function test_presets_in_packages_are_validated(): void
+    {
+        $bad = json_decode($this->manifest(['presets' => ['x' => ['name' => 'X', 'values' => ['accent' => 'red;}']]]]), true);
+        $this->assertNotEmpty($this->themes()->validateManifest($bad));
+        $bad = json_decode($this->manifest(['presets' => ['x' => ['name' => 'X', 'values' => ['nope' => '#ffffff']]]]), true);
+        $this->assertNotEmpty($this->themes()->validateManifest($bad));
+        $ok = json_decode($this->manifest(['presets' => ['x' => ['name' => 'X', 'values' => ['accent' => '#ffffff']]], 'contrast' => [['accent', 'accent', 1]]]), true);
+        $this->assertSame([], $this->themes()->validateManifest($ok));
     }
 }

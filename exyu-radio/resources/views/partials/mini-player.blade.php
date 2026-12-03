@@ -1,5 +1,5 @@
 {{-- Persistent mini player: survives page navigation (Livewire wire:navigate + @persist). --}}
-<div x-data class="fixed inset-x-0 bottom-0 z-50 border-t border-black/60 bg-[#121213]/95 backdrop-blur-md" style="padding-bottom: env(safe-area-inset-bottom)" role="region" aria-label="{{ __('Radio player') }}">
+<div x-data class="fixed inset-x-0 bottom-0 z-50 border-t border-black/60 bg-(--c-bar)/95 backdrop-blur-md" style="padding-bottom: env(safe-area-inset-bottom)" role="region" aria-label="{{ __('Radio player') }}">
     <div class="h-[3px] w-full bg-gradient-to-r from-accent via-accent to-teal"></div>
     <div class="container-x flex h-[68px] items-center gap-3 sm:gap-4">
         <button type="button" @click="$store.radio.toggle()" :disabled="!$store.radio.configured"
@@ -17,7 +17,7 @@
 
         <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2">
-                <span class="flex items-center gap-1.5 rounded bg-black/60 px-1.5 py-0.5 font-panel text-[9px] tracking-[.2em]" :class="$store.radio.onAir ? 'text-[#ff6b4a]' : 'text-muted'">
+                <span class="flex items-center gap-1.5 rounded bg-black/60 px-1.5 py-0.5 font-panel text-[9px] tracking-[.2em]" :class="$store.radio.onAir ? 'text-(--c-onair)' : 'text-muted'">
                     <span class="led" :class="$store.radio.onAir && 'led-on'"></span>
                     <span x-text="$store.radio.onAir ? 'LIVE' : 'OFF AIR'">OFF AIR</span>
                 </span>

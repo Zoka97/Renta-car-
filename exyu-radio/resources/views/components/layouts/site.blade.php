@@ -67,8 +67,6 @@
     @endif
     <link rel="alternate" type="application/rss+xml" title="{{ $siteName }}" href="{{ url('/sitemap.xml') }}">
 
-    @foreach ($themes->stylesheets() as $css)<link rel="stylesheet" href="{{ $css }}">@endforeach
-    @if ($vars = $themes->cssVariables())<style>{!! $vars !!}</style>@endif
     @if (setting('theme.custom_css'))<style>{!! str_replace('</', '<\/', (string) setting('theme.custom_css')) !!}</style>@endif
 
     <script>
@@ -98,6 +96,9 @@
     @endforeach
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    {{-- Theme styles come after the core CSS so the theme's palette and fonts win. --}}
+    @foreach ($themes->stylesheets() as $css)<link rel="stylesheet" href="{{ $css }}">@endforeach
+    @if ($vars = $themes->cssVariables())<style>{!! $vars !!}</style>@endif
     @livewireStyles
 </head>
 <body class="min-h-screen {{ $themes->bodyClasses() }}">

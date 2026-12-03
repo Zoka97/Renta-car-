@@ -5,7 +5,7 @@
 @endphp
 <x-ad-slot placement="footer" class="container-x mb-10" />
 <x-ad-slot placement="mobile" class="container-x mb-6 sm:hidden" device="mobile" />
-<footer class="relative z-10 border-t border-line bg-[#0b0b0c]">
+<footer class="relative z-10 border-t border-line bg-(--c-footer)">
     <div class="h-[5px] bg-accent"></div><div class="h-[2px] bg-teal"></div>
     <div class="container-x grid gap-10 py-14 md:grid-cols-12">
         <div class="md:col-span-5">

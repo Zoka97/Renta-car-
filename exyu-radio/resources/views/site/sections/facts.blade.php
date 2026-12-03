@@ -5,7 +5,7 @@
     <div class="grid gap-5 md:grid-cols-3">
         @foreach ($facts as $fact)
             <article class="card relative overflow-hidden p-6">
-                <span class="absolute -right-3 -top-6 font-display text-[7rem] leading-none text-white/[.04]">{{ $fact->year ?: '?' }}</span>
+                <span class="absolute -right-3 -top-6 font-display text-[7rem] leading-none text-cream/[.04]">{{ $fact->year ?: '?' }}</span>
                 @if ($fact->year)<p class="font-display text-4xl text-accent">{{ $fact->year }}</p>@endif
                 @if ($fact->t('title'))<h3 class="mt-2 text-lg font-semibold text-cream">{{ $fact->t('title') }}</h3>@endif
                 <p class="mt-3 text-sm leading-6 text-silver">{{ $fact->t('body') }}</p>

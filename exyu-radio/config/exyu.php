@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'version' => '1.1.0',
+    'version' => '1.2.0',
 
     'locales' => [
         'sr' => ['name' => 'Srpski', 'native' => 'Srpski', 'hreflang' => 'sr-Latn', 'og' => 'sr_RS'],

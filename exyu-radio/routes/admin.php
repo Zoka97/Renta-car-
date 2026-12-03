@@ -187,6 +187,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::get('themes/{theme}/settings', [Admin\ThemeController::class, 'settings'])->name('themes.settings');
             Route::put('themes/{theme}/settings', [Admin\ThemeController::class, 'saveSettings'])->name('themes.settings.update');
             Route::post('themes/{theme}/settings/reset', [Admin\ThemeController::class, 'resetSettings'])->name('themes.settings.reset');
+            Route::post('themes/{theme}/palettes/{preset}/preview', [Admin\ThemeController::class, 'previewPreset'])->name('themes.presets.preview')->where('preset', '[a-z0-9_]+');
+            Route::post('themes/{theme}/palettes/{preset}/apply', [Admin\ThemeController::class, 'applyPreset'])->name('themes.presets.apply')->where('preset', '[a-z0-9_]+');
         });
         Route::middleware('can:themes.install')->group(function () {
             Route::post('themes-install', [Admin\ThemeController::class, 'install'])->name('themes.install');

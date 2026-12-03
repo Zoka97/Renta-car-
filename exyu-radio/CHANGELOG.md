@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0
+
+- **Proširena retro paleta boja** (15 imenovanih boja) i **5 gotovih paleta** za temu Retro Pop & Rock: Vintage Rock, Disco 80s, Yugo Pop, Classic Vinyl, Retro Summer.
+- Promena palete jednim klikom, pregled pre aktiviranja (samo za administratora, bez čuvanja) i pojedinačno podešavanje svake boje uz izbor iz palete.
+- Boje se dosledno primenjuju na plejer, mini plejer, navigaciju, dugmad, kartice, pozadine, ilustracije (SVG se boje paletom), futer i mobilnu verziju.
+- Provera kontrasta (WCAG) u administraciji i upozorenje pri čuvanju slabe kombinacije. Neon, halftone i šum su suptilniji.
+- Ispravka: CSS promenljive teme se sada učitavaju posle osnovnog stila, pa se boje i fontovi teme zaista primenjuju.
+
 ## 1.1.0
 
 - **Teme**: sistem tema (Izgled i teme) sa pregledom, aktivacijom, deaktivacijom, vraćanjem prethodne teme, podešavanjima (boje, fontovi, logo, pozadine, plejer kasetofon/gramofon, efekti), bezbednom instalacijom ZIP paketa i uklanjanjem sa rezervnom kopijom.
