@@ -146,6 +146,8 @@ return [
             'playlists.manage' => 'Plejliste i automatizacija',
             'charts.manage' => 'Top lista',
             'stream.manage' => 'Streaming podešavanja',
+            'automation.manage' => 'Radio automation (rotacija, šabloni, generisanje plejlista)',
+            'analytics.listeners' => 'Analitika slušanosti',
         ],
         'ads' => [
             'ads.manage' => 'Reklamne kampanje',

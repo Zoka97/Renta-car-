@@ -169,4 +169,19 @@ return [
             'map.attribution' => ['label' => 'Oznaka autora podloge mape', 'type' => 'text', 'default' => '© OpenStreetMap contributors'],
         ],
     ],
+    'automation' => [
+        'label' => 'Radio automation i analitika',
+        'fields' => [
+            'automation.sep_track_minutes' => ['label' => 'Ista pesma se ne ponavlja pre (minuta)', 'type' => 'number', 'default' => 180],
+            'automation.sep_artist_minutes' => ['label' => 'Isti izvođač se ne ponavlja pre (minuta)', 'type' => 'number', 'default' => 45],
+            'automation.sep_album_minutes' => ['label' => 'Isti album se ne ponavlja pre (minuta)', 'type' => 'number', 'default' => 60],
+            'automation.default_duration_seconds' => ['label' => 'Trajanje pesme kada nije uneto (sekundi, procena)', 'type' => 'number', 'default' => 210,
+                'help' => 'Koristi se samo za raspored; takve stavke su označene kao procena. Unesite trajanje pesama za tačan raspored.'],
+            'automation.auto_generate' => ['label' => 'Svako veče (22:40) generiši raspored za sledeći dan', 'type' => 'bool', 'default' => false],
+            'analytics.snapshot_days' => ['label' => 'Koliko dana čuvati minutne uzorke slušanosti', 'type' => 'number', 'default' => 90,
+                'help' => 'Satni zbirovi i statistika po državama se čuvaju 3 godine.'],
+            'analytics.geoip_path' => ['label' => 'Putanja do GeoIP City baze (.mmdb)', 'type' => 'text', 'default' => '',
+                'help' => 'Prazno = storage/app/geoip/GeoLite2-City.mmdb. MaxMind GeoLite2 City preuzimate besplatno uz nalog na maxmind.com.'],
+        ],
+    ],
 ];

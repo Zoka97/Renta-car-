@@ -10,11 +10,16 @@ class Playlist extends Model
 {
     use Auditable;
 
-    public const TYPES = ['rotation' => 'Rotacija', 'show' => 'Emisija', 'special' => 'Posebna lista'];
+    public const TYPES = ['rotation' => 'Rotacija', 'show' => 'Emisija', 'special' => 'Posebna lista', 'generated' => 'Generisana (automation)'];
 
-    protected $fillable = ['name', 'description', 'type', 'is_public'];
+    protected $fillable = ['name', 'description', 'type', 'is_public', 'is_fallback', 'generated_by', 'starts_at', 'ends_at', 'report'];
 
-    protected $casts = ['is_public' => 'boolean'];
+    protected $casts = ['is_public' => 'boolean', 'is_fallback' => 'boolean', 'starts_at' => 'datetime', 'ends_at' => 'datetime', 'report' => 'array'];
+
+    public function scopeGenerated($q)
+    {
+        return $q->where('generated_by', 'generator');
+    }
 
     public function items(): HasMany
     {

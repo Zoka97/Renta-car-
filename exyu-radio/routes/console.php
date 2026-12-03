@@ -139,6 +139,8 @@ if (Installer::isInstalled()) {
     Schedule::command('exyu:privacy-purge')->dailyAt('04:15');
     Schedule::command('exyu:publish-scheduled')->everyFiveMinutes();
     Schedule::command('exyu:song-of-day')->dailyAt('00:05');
+    Schedule::command('exyu:listeners')->everyMinute()->withoutOverlapping(5);
+    Schedule::command('exyu:generate-schedule --auto')->dailyAt('22:40')->withoutOverlapping();
     Schedule::command('auth:clear-resets')->daily();
     // Heartbeat so Admin → System can show whether the cron job runs.
     Schedule::call(fn () => cache()->forever('exyu:schedule_last_run', now()->toIso8601String()))->everyMinute()->name('exyu-heartbeat');
@@ -206,3 +208,61 @@ Artisan::command('exyu:song-of-day', function () {
 
     return 0;
 })->purpose('Automatski izbor pesme dana (ako je uključen i urednik nije izabrao)');
+
+Artisan::command('exyu:listeners', function () {
+    if (! module_enabled('listener_analytics')) {
+        return 0;
+    }
+    $sampler = app(\App\Services\ListenerAnalytics\ListenerSampler::class);
+    $snap = $sampler->sample();
+    $this->line($snap ? 'Slušalaca: '.$snap->listeners : 'Stream nije podešen ili server ne vraća broj slušalaca – uzorak nije zabeležen.');
+    if (now()->minute % 5 === 0) {
+        $geo = $sampler->sampleGeo();
+        if ($geo !== null) {
+            $this->line('Geo uzorak: '.$geo.' konekcija.');
+        }
+    }
+    if (now()->minute === 2) {
+        $sampler->rollup();
+        $sampler->purge();
+    }
+
+    return 0;
+})->purpose('Uzorak broja slušalaca sa streaming servera (svakog minuta)');
+
+Artisan::command('exyu:generate-schedule {--date= : Datum (Y-m-d), podrazumevano sutra} {--hours=24} {--replace} {--auto : Samo ako je automatsko generisanje uključeno i raspored ne postoji}', function () {
+    if (! module_enabled('automation')) {
+        $this->line('Modul Radio Automation je isključen.');
+
+        return 0;
+    }
+    $gen = app(\App\Services\Automation\PlaylistGenerator::class);
+    $from = $this->option('date') ? \Illuminate\Support\Carbon::parse($this->option('date'))->startOfDay() : now()->addDay()->startOfDay();
+    $hours = (int) $this->option('hours');
+    if ($this->option('auto')) {
+        if (! setting('automation.auto_generate', false)) {
+            $this->line('Automatsko generisanje je isključeno.');
+
+            return 0;
+        }
+        if ($gen->overlapping($from, $from->copy()->addHours($hours))->isNotEmpty()) {
+            $this->line('Raspored za taj period već postoji.');
+
+            return 0;
+        }
+    }
+    try {
+        $p = $gen->generate($from, $hours, null, (bool) $this->option('replace'));
+    } catch (\RuntimeException $e) {
+        $this->error($e->getMessage());
+
+        return 1;
+    }
+    $r = $p->report;
+    $this->info($p->name.': '.$r['tracks'].' pesama, praznih mesta: '.count($r['empty_slots']).', sati bez šablona: '.count($r['no_clock']).'.');
+    if (count($r['empty_slots']) || count($r['no_clock'])) {
+        \App\Services\NotificationCenter::send('system_error', 'Raspored emitovanja nije potpun', $p->name.': '.count($r['empty_slots']).' praznih mesta, '.count($r['no_clock']).' sati bez šablona.', route('admin.automation.playlists.show', $p), 'schedule:'.$p->id, 60);
+    }
+
+    return 0;
+})->purpose('Generisanje rasporeda emitovanja iz satnih šablona (Radio Automation)');
