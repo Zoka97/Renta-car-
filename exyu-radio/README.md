@@ -46,6 +46,7 @@ Detaljno: [docs/INSTALL-cPanel.md](docs/INSTALL-cPanel.md).
 | [DEVELOPMENT.md](docs/DEVELOPMENT.md) | Razvojno okruženje, testovi, struktura koda |
 | [THEMES.md](docs/THEMES.md) | Teme: Retro Pop & Rock, podešavanja, pregled, format ZIP paketa teme |
 | [AI-AGENTS.md](docs/AI-AGENTS.md) | AI istoričar, AI moderator i red muzičkih želja, AI SEO menadžer, bezbednost, limiti |
+| [PLAN-ZAVRSETKA.md](docs/PLAN-ZAVRSETKA.md) | Pregled stanja prema konačnim zahtevima i plan završetka |
 | [LIMITATIONS.md](docs/LIMITATIONS.md) | **Šta nije implementirano ili je ograničeno** |
 
 Brending (logo u SVG i PNG verzijama, ikonice, favicon, splash ekrani) nalazi se u `public/brand/`, a izvorni generator u `design/logo/`.
