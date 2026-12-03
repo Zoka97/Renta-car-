@@ -121,6 +121,7 @@ class EncyclopediaRetroTest extends TestCase
         $this->get(lroute('song_of_day', [], 'sr'))->assertNotFound();
         $this->get(route('admin.quizzes.index'))->assertStatus(403);
         $this->post(route('admin.modules.toggle', 'encyclopedia'), ['enabled' => 0]);
+        $this->post(route('admin.modules.toggle', 'automation'), ['enabled' => 0]);
         $this->post(route('admin.modules.toggle', 'music_archive'), ['enabled' => 0])->assertSessionMissing('error');
         $this->assertFalse(module_enabled('music_archive'));
         $this->post(route('admin.modules.toggle', 'encyclopedia'), ['enabled' => 1])->assertSessionHas('error');

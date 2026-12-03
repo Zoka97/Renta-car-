@@ -16,6 +16,12 @@ class Playlist extends Model
 
     protected $casts = ['is_public' => 'boolean', 'is_fallback' => 'boolean', 'starts_at' => 'datetime', 'ends_at' => 'datetime', 'report' => 'array'];
 
+    /** Types an editor can pick by hand (generated schedules come from the generator). */
+    public static function manualTypes(): array
+    {
+        return array_diff_key(self::TYPES, ['generated' => true]);
+    }
+
     public function scopeGenerated($q)
     {
         return $q->where('generated_by', 'generator');

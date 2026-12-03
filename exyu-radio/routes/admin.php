@@ -175,6 +175,26 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::resource('quizzes', Admin\QuizController::class)->except('show');
             Route::resource('quiz-questions', Admin\QuizQuestionController::class)->except('show');
         });
+        // Radio Automation (phase 3)
+        Route::middleware(['can:automation.manage', 'module:automation'])->group(function () {
+            Route::get('automation', [Admin\AutomationController::class, 'index'])->name('automation');
+            Route::resource('rotation-categories', Admin\RotationCategoryController::class)->except('show');
+            Route::resource('rotation-clocks', Admin\RotationClockController::class)->except('show');
+            Route::get('automation/schedule', [Admin\AutomationController::class, 'schedule'])->name('automation.schedule');
+            Route::put('automation/schedule', [Admin\AutomationController::class, 'saveSchedule'])->name('automation.schedule.save');
+            Route::post('automation/generate', [Admin\AutomationController::class, 'generate'])->name('automation.generate');
+            Route::get('automation/playlists', [Admin\AutomationController::class, 'playlists'])->name('automation.playlists');
+            Route::get('automation/playlists/{playlist}', [Admin\AutomationController::class, 'show'])->name('automation.playlists.show');
+            Route::get('automation/playlists/{playlist}/csv', [Admin\AutomationController::class, 'export'])->name('automation.playlists.export');
+            Route::delete('automation/playlists/{playlist}', [Admin\AutomationController::class, 'destroy'])->name('automation.playlists.destroy');
+            Route::get('automation/report', [Admin\AutomationController::class, 'report'])->name('automation.report');
+        });
+        // Listener Analytics (phase 3)
+        Route::middleware(['can:analytics.listeners', 'module:listener_analytics'])->group(function () {
+            Route::get('listener-analytics', [Admin\ListenerAnalyticsController::class, 'index'])->name('analytics.listeners');
+            Route::put('listener-analytics/icecast', [Admin\ListenerAnalyticsController::class, 'saveIcecast'])->name('analytics.icecast');
+            Route::post('listener-analytics/icecast/test', [Admin\ListenerAnalyticsController::class, 'testIcecast'])->name('analytics.icecast.test');
+        });
         Route::middleware('can:playlists.manage')->group(function () {
             Route::resource('playlists', Admin\PlaylistController::class)->except('show');
             Route::put('playlists/{playlist}/items', [Admin\PlaylistController::class, 'items'])->name('playlists.items');

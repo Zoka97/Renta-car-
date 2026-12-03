@@ -76,17 +76,15 @@ return [
         'description' => 'AI istoričar (nacrti sadržaja) i AI moderator/menadžer želja, sa limitima, budžetom i kill switch-em. Isključivanjem modula nijedan agent ne radi.',
     ],
 
-    // Planned modules (see docs/ARCHITECTURE-2.0.md). They cannot be enabled until implemented.
     'automation' => [
-        'name' => 'Radio Automation', 'group' => 'radio', 'status' => 'coming_soon', 'phase' => 3,
+        'name' => 'Radio Automation', 'group' => 'radio', 'status' => 'ready', 'requires' => ['music_archive'],
         'description' => 'Pravila rotacije po decenijama i žanrovima, kontrola ponavljanja, satni raspored, generisanje i rezervne plejliste.',
-        'available' => [['admin.playlists.index', 'Plejliste'], ['admin.stream.edit', 'Automation API (sledeća pesma, red želja)'], ['admin.ai.queue.index', 'Red muzičkih želja'], ['admin.history.index', 'Istorija emitovanja']],
     ],
     'listener_analytics' => [
-        'name' => 'Analitika slušanosti', 'group' => 'radio', 'status' => 'coming_soon', 'phase' => 3,
+        'name' => 'Analitika slušanosti', 'group' => 'radio', 'status' => 'ready',
         'description' => 'Istorija broja slušalaca iz streaming servera, najslušanije pesme i izvođači, države i gradovi (GeoIP).',
-        'available' => [['admin.dashboard', 'Trenutni broj slušalaca (kontrolna tabla)'], ['admin.history.index', 'Istorija emitovanja sa brojem slušalaca']],
     ],
+    // Planned modules (see docs/ARCHITECTURE-2.0.md). They cannot be enabled until implemented.
     'community' => [
         'name' => 'Listener Community', 'group' => 'listeners', 'status' => 'coming_soon', 'phase' => 4,
         'description' => 'Nalozi slušalaca, profili, omiljene pesme, posvete, komentari, Top 20/50 i slanje newsletter kampanja.',

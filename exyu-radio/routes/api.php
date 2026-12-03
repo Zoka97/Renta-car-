@@ -28,6 +28,7 @@ Route::prefix('v1')->name('api.')->group(function () {
     Route::middleware('throttle:60,1')->group(function () {
         Route::get('automation/requests', [Api\AutomationRequestController::class, 'index'])->name('automation.requests');
         Route::post('automation/requests/{id}/ack', [Api\AutomationRequestController::class, 'ack'])->whereNumber('id')->name('automation.requests.ack');
+        Route::get('automation/schedule', Api\AutomationScheduleController::class)->name('automation.schedule')->middleware('module:automation');
     });
 
     // Authenticated (Sanctum personal access tokens with abilities).

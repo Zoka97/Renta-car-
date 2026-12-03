@@ -76,9 +76,12 @@ class PlaylistGenerator
             ->whereIn('playlist_id', Playlist::generated()->select('id'))->with('track:id,artist_id,album_id')->get()
             ->each(fn ($i) => $i->track && $remember($i->track->id, $i->track->artist_id, $i->track->album_id, $i->scheduled_at));
 
-        $ok = fn (array $t, Carbon $at) => (! isset($lastTrack[$t['id']]) || $lastTrack[$t['id']]->diffInMinutes($at, true) >= $sep['track'])
-            && (! $t['artist_id'] || ! isset($lastArtist[$t['artist_id']]) || $lastArtist[$t['artist_id']]->diffInMinutes($at, true) >= $sep['artist'])
-            && (! $t['album_id'] || ! isset($lastAlbum[$t['album_id']]) || $lastAlbum[$t['album_id']]->diffInMinutes($at, true) >= $sep['album']);
+        // By reference: the memory grows while the schedule is being built (an arrow fn would capture a frozen copy).
+        $ok = function (array $t, Carbon $at) use (&$lastTrack, &$lastArtist, &$lastAlbum, $sep) {
+            return (! isset($lastTrack[$t['id']]) || $lastTrack[$t['id']]->diffInMinutes($at, true) >= $sep['track'])
+                && (! $t['artist_id'] || ! isset($lastArtist[$t['artist_id']]) || $lastArtist[$t['artist_id']]->diffInMinutes($at, true) >= $sep['artist'])
+                && (! $t['album_id'] || ! isset($lastAlbum[$t['album_id']]) || $lastAlbum[$t['album_id']]->diffInMinutes($at, true) >= $sep['album']);
+        };
 
         $schedule = RotationSchedule::all()->keyBy(fn ($r) => $r->weekday.'-'.$r->hour);
         $clocks = RotationClock::all()->keyBy('id');

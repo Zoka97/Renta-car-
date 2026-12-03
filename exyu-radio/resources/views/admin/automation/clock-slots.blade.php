@@ -1,0 +1,30 @@
+@php $current = old('slots', $item?->slots ?? []); @endphp
+<div class="sm:col-span-2" x-data="{ slots: @js(array_map('intval', (array) $current)), cats: @js($categories->map(fn ($c) => ['id' => $c->id, 'name' => $c->name, 'color' => $c->color])->values()), add: '' ,
+        name(id) { return (this.cats.find(c => c.id === id) || {}).name || '?' }, color(id) { return (this.cats.find(c => c.id === id) || {}).color || '#888' },
+        move(i, d) { const j = i + d; if (j < 0 || j >= this.slots.length) return; [this.slots[i], this.slots[j]] = [this.slots[j], this.slots[i]] } }">
+    <label class="a-label">Redosled kategorija u satu <span class="text-accent">*</span></label>
+    @if ($categories->isEmpty())
+        <p class="text-sm text-gold">Prvo napravite bar jednu <a class="text-accent" href="{{ route('admin.rotation-categories.create') }}">kategoriju rotacije</a>.</p>
+    @else
+        <ol class="space-y-1.5">
+            <template x-for="(s, i) in slots" :key="i">
+                <li class="flex items-center gap-2 rounded-lg border border-line px-3 py-2 text-sm">
+                    <input type="hidden" name="slots[]" :value="s">
+                    <span class="w-6 text-muted" x-text="i + 1"></span>
+                    <span class="h-3 w-3 rounded-full" :style="'background:' + color(s)"></span>
+                    <span class="flex-1" x-text="name(s)"></span>
+                    <button type="button" class="a-btn a-btn-ghost a-btn-sm" @click="move(i, -1)" aria-label="Gore">↑</button>
+                    <button type="button" class="a-btn a-btn-ghost a-btn-sm" @click="move(i, 1)" aria-label="Dole">↓</button>
+                    <button type="button" class="a-btn a-btn-danger a-btn-sm" @click="slots.splice(i, 1)" aria-label="Ukloni">✕</button>
+                </li>
+            </template>
+        </ol>
+        <p x-show="!slots.length" class="text-sm text-muted">Šablon je prazan – dodajte kategorije redom kojim se smenjuju u satu.</p>
+        <div class="mt-2 flex gap-2">
+            <select x-model.number="add" class="a-input max-w-xs"><option value="">— izaberite kategoriju —</option>@foreach ($categories as $c)<option value="{{ $c->id }}">{{ $c->name }}{{ $c->is_enabled ? '' : ' (neaktivna)' }}</option>@endforeach</select>
+            <button type="button" class="a-btn a-btn-ghost" @click="if (add) { slots.push(add) }">+ Dodaj poziciju</button>
+        </div>
+        <p class="a-help">Generator ide redom kroz pozicije i ponavlja niz dok se sat ne popuni (prema trajanju pesama). Npr. „Hit 80-ih, Rok 90-ih, Hit 80-ih, Balade“.</p>
+    @endif
+    @error('slots')<p class="a-error">{{ $message }}</p>@enderror
+</div>

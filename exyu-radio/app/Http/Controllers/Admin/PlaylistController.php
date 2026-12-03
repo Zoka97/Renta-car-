@@ -23,11 +23,14 @@ class PlaylistController extends CrudController
 
     protected function fields(?Model $item): array
     {
+        abort_if($item?->generated_by, 404); // generated schedules are managed in Radio Automation
+
         return [
             ['name' => 'name', 'label' => 'Naziv', 'required' => true, 'rules' => 'required|string|max:150', 'span' => ''],
-            ['name' => 'type', 'label' => 'Tip', 'type' => 'select', 'required' => true, 'options' => Playlist::TYPES, 'rules' => ['required', Rule::in(array_keys(Playlist::TYPES))], 'span' => ''],
+            ['name' => 'type', 'label' => 'Tip', 'type' => 'select', 'required' => true, 'options' => Playlist::manualTypes(), 'rules' => ['required', Rule::in(array_keys(Playlist::manualTypes()))], 'span' => ''],
             ['name' => 'description', 'label' => 'Opis', 'type' => 'textarea', 'rules' => 'nullable|string|max:2000'],
-            ['name' => 'is_public', 'label' => 'Javna (može se prikazati na sajtu)', 'type' => 'checkbox'],
+            ['name' => 'is_public', 'label' => 'Javna (može se prikazati na sajtu)', 'type' => 'checkbox', 'span' => ''],
+            ['name' => 'is_fallback', 'label' => 'Rezervna plejlista za Radio Automation (kada nema generisanog rasporeda)', 'type' => 'checkbox', 'span' => ''],
             ['type' => 'view', 'view' => 'admin.playlists.items'],
         ];
     }
@@ -39,14 +42,14 @@ class PlaylistController extends CrudController
 
     protected function query(Request $request): \Illuminate\Database\Eloquent\Builder
     {
-        return parent::query($request)->withCount('items');
+        return parent::query($request)->whereNull('generated_by')->withCount('items');
     }
 
     protected function column(Model $item, string $key): mixed
     {
         return match ($key) {
             'type' => e(Playlist::TYPES[$item->type] ?? $item->type),
-            'active' => StreamSetting::current()->active_playlist_id === $item->id ? '<span class="badge badge-green">aktivna</span>' : '',
+            'active' => (StreamSetting::current()->active_playlist_id === $item->id ? '<span class="badge badge-green">aktivna</span> ' : '').($item->is_fallback ? '<span class="badge badge-gold">rezervna</span>' : ''),
             default => parent::column($item, $key),
         };
     }

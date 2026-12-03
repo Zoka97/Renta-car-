@@ -1,0 +1,41 @@
+@php $r = $playlist->report ?? []; @endphp
+<x-admin.layout :title="$playlist->name" subtitle="Generisani raspored – pesme sa planiranim vremenom emitovanja.">
+    <x-slot:actions>
+        <a href="{{ route('admin.automation.playlists') }}" class="a-btn a-btn-ghost">← Svi rasporedi</a>
+        <a href="{{ route('admin.automation.playlists.export', $playlist) }}" class="a-btn a-btn-ghost">Preuzmi CSV</a>
+        <form method="POST" action="{{ route('admin.automation.playlists.destroy', $playlist) }}" data-confirm="Obrisati ovaj generisani raspored? Ova radnja se ne može poništiti.">@csrf @method('DELETE')<button class="a-btn a-btn-danger">Obriši</button></form>
+    </x-slot:actions>
+    <div class="grid gap-3 sm:grid-cols-4">
+        <div class="stat"><p class="stat-label">Sati</p><p class="stat-value mt-1">{{ $r['hours'] ?? 0 }}</p></div>
+        <div class="stat"><p class="stat-label">Pesama</p><p class="stat-value mt-1">{{ $r['tracks'] ?? 0 }}</p></div>
+        <div class="stat"><p class="stat-label">Procenjeno trajanje</p><p class="stat-value mt-1">{{ $r['estimated'] ?? 0 }}</p><p class="text-xs text-muted">pesme bez upisanog trajanja ({{ \App\Services\Automation\PlaylistGenerator::defaultDuration() }} s)</p></div>
+        <div class="stat"><p class="stat-label">Prazne pozicije</p><p class="stat-value mt-1 {{ ! empty($r['empty_slots']) ? 'text-gold' : '' }}">{{ count($r['empty_slots'] ?? []) }}</p></div>
+    </div>
+    @if (! empty($r['no_clock']) || ! empty($r['empty_slots']))
+        <section class="a-card a-card-pad mt-4 text-sm">
+            <h3 class="stat-label">Izveštaj – raspored nije potpun</h3>
+            @if (! empty($r['no_clock']))<p class="mt-2"><strong>Sati bez šablona ({{ count($r['no_clock']) }}):</strong> {{ implode(', ', array_slice($r['no_clock'], 0, 30)) }}{{ count($r['no_clock']) > 30 ? ' …' : '' }} – <a class="text-accent" href="{{ route('admin.automation.schedule') }}">dopunite nedeljni raspored</a>.</p>@endif
+            @if (! empty($r['empty_slots']))
+                <p class="mt-2"><strong>Pozicije bez pesme koja ispunjava pravila:</strong></p>
+                <ul class="mt-1 max-h-48 overflow-y-auto text-xs text-muted">@foreach ($r['empty_slots'] as $e)<li>{{ $e['at'] }} – {{ $e['category'] }}</li>@endforeach</ul>
+                <p class="mt-2 text-xs text-muted">Rešenje: dodajte pesme u kategoriju (pravo emitovanja, godina, žanr), proširite kategoriju ili smanjite razmak ponavljanja u Podešavanjima.</p>
+            @endif
+        </section>
+    @endif
+    <div class="mt-4 space-y-4">
+        @forelse ($items as $hour => $rows)
+            <section class="a-card">
+                <h3 class="border-b border-line px-4 py-2 text-sm font-semibold">{{ \Illuminate\Support\Carbon::parse($hour)->format('D d.m. H:00') }}</h3>
+                <table class="a-table w-full text-sm"><tbody>
+                    @foreach ($rows as $i)
+                        <tr><td class="w-16 text-muted">{{ $i->scheduled_at?->format('H:i') }}</td><td>{{ $i->track?->artist?->name }} – {{ $i->track?->title }}</td>
+                            <td class="hidden sm:table-cell">@if ($i->category)<span class="badge" style="border-color: {{ $i->category->color }}">{{ $i->category->name }}</span>@endif</td>
+                            <td class="w-20 text-right text-muted">{{ $i->track?->duration_seconds ? gmdate('i:s', $i->track->duration_seconds) : '~'.gmdate('i:s', \App\Services\Automation\PlaylistGenerator::defaultDuration()) }}</td></tr>
+                    @endforeach
+                </tbody></table>
+            </section>
+        @empty
+            <div class="a-card a-card-pad text-sm text-muted">Raspored nema nijednu pesmu.</div>
+        @endforelse
+    </div>
+</x-admin.layout>
