@@ -67,6 +67,11 @@ class GlobalSearch
             $add('Kvizovi', \App\Models\Quiz::whereTranslationLike('title', $q)->limit(self::LIMIT)->get()
                 ->map(fn ($x) => ['title' => $x->t('title'), 'meta' => $x->is_published ? 'Objavljen' : 'Nacrt', 'url' => route('admin.quizzes.edit', $x)]));
         }
+        if ($this->user->hasPermission('automation.manage') && module_enabled('automation')) {
+            $add('Radio Automation', collect()
+                ->merge(\App\Models\RotationCategory::where('name', 'like', $like)->limit(3)->get()->map(fn ($x) => ['title' => $x->name, 'meta' => 'Kategorija rotacije', 'url' => route('admin.rotation-categories.edit', $x)]))
+                ->merge(\App\Models\RotationClock::where('name', 'like', $like)->limit(3)->get()->map(fn ($x) => ['title' => $x->name, 'meta' => 'Satni šablon', 'url' => route('admin.rotation-clocks.edit', $x)])));
+        }
         if ($this->user->hasPermission('articles.manage') || $this->user->hasPermission('articles.manage_own')) {
             $add('Članci', Article::whereTranslationLike('title', $q)
                 ->when(! $this->user->hasPermission('articles.manage'), fn ($w) => $w->where('author_id', $this->user->id))

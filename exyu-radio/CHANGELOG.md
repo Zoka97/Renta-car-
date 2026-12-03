@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.5.0 – Radio Automation i analitika slušanosti (faza 3 plana CMS 2.0)
+
+- **Radio Automation**: kategorije rotacije (godine, žanr, plejlista, top lista; samo pesme sa potvrđenim pravom emitovanja), satni šabloni, nedeljni raspored 7×24, generisanje rasporeda za 1–168 sati.
+- **Pravila ponavljanja** za pesmu, izvođača i album, uz stvarnu istoriju emitovanja; nepopunjive pozicije i sati bez šablona se prijavljuju, pravila se ne ublažavaju.
+- Pregled generisanog rasporeda po satima, CSV izvoz, zaštita od preklapanja (zamena samo uz potvrdu), opciono automatsko generisanje u 22:40 sa obaveštenjem o nepotpunom rasporedu.
+- **Rezervne plejliste**, novi izvor sledeće pesme „Generisani raspored“ i API `GET /api/v1/automation/schedule` za softver za emitovanje.
+- **Izveštaj ponavljanja** nad stvarno emitovanim pesmama.
+- **Analitika slušanosti**: uzorak broja slušalaca svakog minuta, satni zbirovi, prosek/maksimum/sati slušanja, pokrivenost merenjem, grafikon, toplotna mapa dan × sat, najemitovanije pesme i izvođači sa publikom u trenutku emitovanja.
+- **Države i gradovi** preko Icecast admin API-ja i lokalne GeoLite2 baze (bez čuvanja IP adresa); lozinka se čuva šifrovano. Bez konfiguracije: „Not Connected“.
+- Nove dozvole `automation.manage` i `analytics.listeners`; moduli se mogu isključiti (Radio Automation zavisi od muzičke arhive).
+
+
 ## 1.4.0 – Muzička enciklopedija i retro funkcije (faza 2 plana CMS 2.0)
 
 - **ExYu Music Encyclopedia**: izdavačke kuće, festivali sa izdanjima i nastupima (plasman, nagrade), članovi bendova sa ulogama i godinama, istorijski događaji sa obaveznim izvorom, mesta sa koordinatama.

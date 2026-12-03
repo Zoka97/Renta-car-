@@ -42,6 +42,17 @@ Radi samo kada je u *Streaming → Slanje muzičkih želja* izabran način „Au
 
 `POST /api/v1/automation/requests/{id}/ack` sa telom `{"status":"inserted"}`, `{"status":"played"}` ili `{"status":"failed","message":"…"}` potvrđuje ubacivanje, emitovanje ili grešku. Slušalac vidi status na svojoj stranici za praćenje želje. Neispravan token vraća `401` i beleži se u bezbednosni log.
 
+### Generisani raspored (Radio Automation)
+
+`GET /api/v1/automation/schedule?from=2027-02-01T06:00:00&limit=50` sa automation tokenom (do 500 stavki, 60 zahteva/min). Modul Radio Automation mora biti uključen.
+
+```json
+{"ok":true,"from":"2027-02-01T06:00:00+01:00","source":"schedule","items":[{"id":881,"scheduled_at":"2027-02-01T06:00:00+01:00","track_id":340,
+  "external_id":"RB-1234","artist":"Idoli","title":"Rusija","album":"Odbrana i poslednji dani","duration":214,"category":"Hitovi 80-ih"}]}
+```
+
+`source` je `schedule` (generisani raspored), `fallback` (nema rasporeda – stavke rezervne plejliste, polje `playlist` je njen naziv; bez `scheduled_at`) ili `none` (prazna lista). `duration_estimated: true` znači da pesma nema upisano trajanje.
+
 ## Autentifikovani (lični API tokeni)
 
 Token: **Admin → API tokeni** (naziv, ovlašćenja, rok važenja). Token se prikazuje samo jednom; u bazi se čuva heš. Ovlašćenja tokena ne mogu biti veća od dozvola korisnika.

@@ -2,7 +2,7 @@
 
 **„Zvuk koji nikada ne prolazi.“**
 
-Kompletan, samostalan sistem za internet radio stanicu EXYU RADIO: retro-premium sajt sa kasetofon playerom, namenski CMS (`/admin`), live feed poruka i muzičkih želja sa moderacijom, ExYu muzički magazin, muzička arhiva, top lista sa glasanjem, Advertising Manager, SEO sistem, dvojezičnost (`/sr/`, `/en/`), PWA, bezbednosni sistem, backup/restore, sistem ažuriranja i instalacioni čarobnjak.
+Kompletan, samostalan sistem za internet radio stanicu EXYU RADIO: retro-premium sajt sa kasetofon playerom, namenski CMS (`/admin`), live feed poruka i muzičkih želja sa moderacijom, ExYu muzički magazin, muzička arhiva i enciklopedija, retro funkcije, radio automation (rotacija i generisanje rasporeda), analitika slušanosti, top lista sa glasanjem, Advertising Manager, SEO sistem, dvojezičnost (`/sr/`, `/en/`), PWA, bezbednosni sistem, backup/restore, sistem ažuriranja i instalacioni čarobnjak.
 
 Sistem ne zavisi od razvojne platforme: radi na standardnom cPanel hostingu (PHP + MySQL/MariaDB), a sav sadržaj se menja kroz CMS.
 

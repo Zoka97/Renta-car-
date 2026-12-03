@@ -24,8 +24,9 @@
     @endif
     <div class="mt-4 space-y-4">
         @forelse ($items as $hour => $rows)
+            @php $hc = \Illuminate\Support\Carbon::parse($hour); @endphp
             <section class="a-card">
-                <h3 class="border-b border-line px-4 py-2 text-sm font-semibold">{{ \Illuminate\Support\Carbon::parse($hour)->format('D d.m. H:00') }}</h3>
+                <h3 class="border-b border-line px-4 py-2 text-sm font-semibold">{{ ['', 'Pon', 'Uto', 'Sre', 'Čet', 'Pet', 'Sub', 'Ned'][$hc->isoWeekday()] }} {{ $hc->format('d.m. H:00') }}</h3>
                 <table class="a-table w-full text-sm"><tbody>
                     @foreach ($rows as $i)
                         <tr><td class="w-16 text-muted">{{ $i->scheduled_at?->format('H:i') }}</td><td>{{ $i->track?->artist?->name }} – {{ $i->track?->title }}</td>

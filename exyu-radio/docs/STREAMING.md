@@ -34,6 +34,8 @@ Streaming metapodaci ne sadrže sledeću pesmu, zato postoje dva izvora:
 
 **A) Plejlista (automation modul)** – Admin → Plejliste: napravite plejlistu, dodajte pesme iz arhive redosledom emitovanja, pa je u *Admin → Streaming* izaberite kao **Aktivnu plejlistu** (izvor „Aktivna plejlista“). Kada trenutna pesma odgovara nekoj stavci plejliste, kao sledeća se prikazuje naredna stavka.
 
+**C) Generisani raspored (Radio Automation, 1.5)** – izvor „Generisani raspored“ uzima sledeću pesmu iz rasporeda koji pravi modul Radio Automation (vidi USER-GUIDE). Softver za emitovanje može ceo raspored čitati preko `GET /api/v1/automation/schedule` istim automation tokenom.
+
 **B) Automation API** – softver za emitovanje (RadioDJ, PlayIt Live, mAirList, SAM Broadcaster, AzuraCast webhook…) šalje podatke pri svakoj promeni pesme:
 
 ```
@@ -58,3 +60,11 @@ Primer (curl): `curl -X POST -H "Authorization: Bearer TOKEN" -d "artist=Azra&ti
 ## Slanje muzičkih želja streaming sistemu
 
 Podešava se u **Streaming → Slanje muzičkih želja**. Odobrene želje šalje isključivo Music Request Scheduler (cron), i to samo za pesme iz arhive sa odobrenim pravima za emitovanje. AI agent nikada ne kontroliše zvuk niti zaobilazi streaming sistem. Dok veza nije podešena, status je **Not Connected**: želje čekaju u redu (*AI agenti → Red želja*), a urednik ih pušta ručno. Detalji su u [AI-AGENTS.md](AI-AGENTS.md#music-request-scheduler-slanje-streaming-sistemu) i [API.md](API.md#red-muzičkih-želja-za-automation-softver-pull-api).
+
+## Analitika slušanosti i Icecast admin API (1.5)
+
+- Broj slušalaca se uzorkuje svakog minuta iz istog izvora kao „Trenutno svira“ (Icecast `status-json.xsl`, Shoutcast, AzuraCast…). Potreban je cron (`* * * * * php artisan schedule:run`). Ručno: `php artisan exyu:listeners`.
+- Za države i gradove: u *Broadcast History › Analitika slušanosti* unesite adresu Icecast servera, admin korisnika, lozinku i mount, pa kliknite „Testiraj vezu“. Svakih 5 minuta se čita `/admin/listclients?mount=…`.
+- GeoIP: preuzmite **GeoLite2-City.mmdb** (besplatan MaxMind nalog, licenca GeoLite2) i kopirajte u `storage/app/geoip/GeoLite2-City.mmdb`. Bazu osvežavajte jednom mesečno. Nema slanja IP adresa spoljnim servisima.
+- IP adrese se koriste samo u memoriji (heš za prepoznavanje iste konekcije) i ne upisuju se u bazu.
+- Shoutcast i AzuraCast nemaju podršku za države/gradove u ovoj verziji – broj slušalaca radi, geografska sekcija ostaje „Not Connected“.

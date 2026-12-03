@@ -41,6 +41,29 @@ Meni **Content Management › Music Encyclopedia**. Kartica **Pregled** prikazuj
 
 Javne stranice: Enciklopedija, Vremenska linija, Muzička mapa, Pesma dana, Na današnji dan, Decenije (60-e…2000-e), Kvizovi, Retro arhiva. Mogu se dodati u meni sajta (tip „Sistemska stranica“). Sekcije za početnu: „Pesma dana“, „Na današnji dan“, „Decenije“. Prazne sekcije se ne prikazuju.
 
+## Radio Automation i analitika slušanosti (1.5)
+
+Meni **Radio Management › Radio Automation**. Redosled podešavanja je prikazan na kartici **Pregled**:
+
+1. **Kategorije rotacije** – pravilo nad muzičkom arhivom: godine izdanja (npr. 1980–1989), žanr, samo pesme iz određene plejliste ili samo pesme sa top liste. U kategoriju ulaze samo pesme sa **potvrđenim pravom emitovanja** kojima pravo nije isteklo. Lista pokazuje koliko pesama ispunjava pravilo; prazna kategorija je označena crveno.
+2. **Satni šabloni** – redosled kategorija u satu (npr. „Hit 80-ih, Rok 90-ih, Hit 80-ih, Balade“). Generator ide redom i ponavlja niz dok se sat ne popuni prema trajanju pesama.
+3. **Nedeljni raspored** – tabela 7 dana × 24 sata; za svaki sat izaberite šablon. Dugmad „Popuni“ popunjavaju dan, sat ili celu nedelju izabranim šablonom.
+4. **Generisanje** – na Pregledu izaberite datum, početni sat i broj sati. Ako za taj period već postoji generisani raspored, generisanje se odbija dok ne označite „Zameni postojeći“ (uz potvrdu).
+
+**Pravila ponavljanja** (Podešavanja › Radio automation i analitika): najmanji razmak za istu pesmu, izvođača i album, u minutima. Uzimaju se u obzir stvarna istorija emitovanja i ranije generisani rasporedi. Ako nijedna pesma u kategoriji ne ispunjava pravila, **pozicija ostaje prazna i prijavljuje se u izveštaju** – generator nikad ne ubacuje muziku van pravila. Pesme bez upisanog trajanja računaju se sa podrazumevanim trajanjem i označene su kao procena.
+
+**Generisani rasporedi**: pregled po satima, izveštaj (sati bez šablona, prazne pozicije), preuzimanje CSV-a za uvoz u softver za emitovanje, brisanje uz potvrdu. **Izveštaj ponavljanja** proverava pravila na onome što je zaista emitovano (1, 7 ili 30 dana).
+
+**Rezervna plejlista**: u Plejlistama označite „Rezervna plejlista“. Koristi se kad za trenutni period nema generisanog rasporeda. Da bi sajt prikazivao sledeću pesmu iz rasporeda, u Streaming podešavanjima izaberite izvor „Generisani raspored (Radio Automation)“. Softver za emitovanje raspored čita preko `GET /api/v1/automation/schedule` (vidi API.md).
+
+Automatsko generisanje za sledeći dan u 22:40 uključuje se u Podešavanjima; o nepotpunom rasporedu stiže obaveštenje.
+
+### Analitika slušanosti
+
+Meni **Broadcast History › Analitika slušanosti**. Broj slušalaca se svakog minuta čita sa streaming servera (potreban je cron). Prikazuju se prosek, maksimum, sati slušanja, **pokrivenost merenjem** (koliki deo perioda ima uzorke), grafikon, toplotna mapa po danu i satu, najemitovanije pesme i izvođači sa prosečnim brojem slušalaca u trenutku emitovanja i pesme sa najvećom publikom. Kada server nije bio dostupan, nema uzoraka – ništa se ne procenjuje.
+
+**Države i gradovi** zahtevaju Icecast admin pristup (adresa, korisnik, lozinka, mount – unose se na dnu stranice; lozinka se čuva šifrovano) i besplatnu bazu **GeoLite2-City** sa maxmind.com, kopiranu u `storage/app/geoip/GeoLite2-City.mmdb` (ili putanju iz Podešavanja). Bez toga sekcija stoji „Not Connected“. IP adrese slušalaca se nikada ne upisuju u bazu.
+
 ## Sadržaj
 
 ### Stranice (page builder)

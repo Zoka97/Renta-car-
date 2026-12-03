@@ -67,16 +67,19 @@ Sve tabele koriste `id` bigint, `timestamps`, strane ključeve sa `cascadeOnDele
 - `historical_events` (event_year, event_month, event_day – preciznost se vidi po tome šta je popunjeno; title/body sr/en, artist_id, album_id, festival_id, place_id, media_id, **source obavezan**, source_url, is_published)
 - Veze između izvođača (`artist_relations`) nisu implementirane – članstva u bendovima pokrivaju glavnu potrebu.
 
-**Radio automation**
-- `rotation_rules` (name, decade, genre_id, weight, min_rating, is_enabled)
-- `rotation_clocks` (name, hour slots json: kategorije po minutama) i `rotation_schedule` (weekday, hour, clock_id)
-- `separation_rules` (track_minutes, artist_minutes, album_minutes, title_minutes)
-- `playlists.is_fallback`, `playlists.generated_by`, `playlists.generated_at`
+**Radio automation** (implementirano u 1.5.0)
+- `rotation_categories` (name, color, year_from, year_to, genre_id, playlist_id, only_votable, is_enabled) – filter nad bibliotekom; ulaze samo pesme sa potvrđenim pravom emitovanja koje nije isteklo
+- `rotation_clocks` (name, slots json: redosled id-jeva kategorija, ponavlja se dok se sat ne popuni) i `rotation_schedule` (weekday 1–7, hour 0–23, rotation_clock_id; jedinstveno po danu i satu)
+- Razmaci ponavljanja su podešavanja (`automation.sep_track_minutes`, `sep_artist_minutes`, `sep_album_minutes`), ne posebna tabela
+- `playlists.is_fallback`, `generated_by`, `starts_at`, `ends_at`, `report` (json izveštaj generatora); `playlist_tracks.scheduled_at`, `rotation_category_id`, `duration_estimated`
+- Generator (`App\Services\Automation\PlaylistGenerator`) ne ublažava pravila: prazna pozicija se prijavljuje u izveštaju; preklapanje sa postojećim rasporedom se odbija osim uz izričitu zamenu
 
-**Analitika**
-- `listener_snapshots` (sampled_at, listeners, source, mount) – upis svakog minuta iz stvarnog streaming servera
-- `listener_sessions` (opciono, samo AzuraCast/Icecast admin API: country, city, duration) – popunjava se samo kada provajder to vraća
+**Analitika** (implementirano u 1.5.0)
+- `listener_snapshots` (sampled_at, listeners, source) – upis svakog minuta, samo kada streaming server vrati broj slušalaca
+- `listener_hourly` (hour, samples, avg_listeners, peak_listeners, listener_minutes) – satni zbirovi; ostaju 3 godine, minutni uzorci podrazumevano 90 dana
+- `listener_geo` (day, country_code, city, samples, listener_samples, connected_seconds, sessions) – samo uz Icecast admin API i lokalnu GeoLite2-City bazu; IP adrese se ne čuvaju
 - `track_plays` je postojeći `track_history` (sa listeners u trenutku emitovanja)
+- `stream_settings.icecast_admin_url`, `icecast_admin_user`, `icecast_admin_password` (šifrovano), `icecast_mount`
 
 **Zajednica**
 - `listeners` (nalozi slušalaca, odvojeno od administratora: name, email, password, email_verified_at, avatar_id, city, bio, is_banned)
@@ -131,7 +134,7 @@ Javni REST API `api/v1` se proširuje read-only krajnjim tačkama za enciklopedi
 |---|---|---|
 | **1** ✅ 1.3.0 | Modularno jezgro + Premium Admin Control Center (design system, nova navigacija, prilagodljiva kontrolna tabla, globalna pretraga, Quick Actions, Notification Center sa pravilima, radni tokovi za članke, sačuvani filteri, nedavne stranice, svetli/tamni režim, gustina, veličina teksta, mobilni admin) | Testovi zelenih, svi postojeći ekrani rade u novom okviru, nijedna stavka menija ne vodi u prazno |
 | **2** ✅ 1.4.0 | Music Encyclopedia + Retro funkcije (pesma dana, na današnji dan, vremenska linija, decenije, arhiva omota/plakata, mapa, kvizovi) | CRUD + javne stranice + API, testovi |
-| **3** | Radio Automation (rotacija, separacija, clock, generisanje, rezervne plejliste) + Analytics (snimci slušalaca, najslušanije, GeoIP) | Generator poštuje pravila (testovi), statistika samo iz stvarnih snimaka |
+| **3** ✅ 1.5.0 | Radio Automation (rotacija, separacija, clock, generisanje, rezervne plejliste) + Analytics (snimci slušalaca, najslušanije, GeoIP) | Generator poštuje pravila (testovi), statistika samo iz stvarnih snimaka |
 | **4** | Listener Community (nalozi, omiljene, posvete, komentari, Top 20/50, newsletter kampanje) + Advertising dopune | Registracija sa potvrdom email-a, moderacija, testovi |
 | **5** | Advanced SEO + AI SEO & Website Manager (treći agent) + Search Console | Analiza, duplikati, linkovi, nedeljni izveštaj, kill switch |
 | **6** | Monitoring, CDN, keš, staging, dokumentacija instalacije 2.0, release 2.0.0 | Provera na čistoj instalaciji, ZIP paketi |
