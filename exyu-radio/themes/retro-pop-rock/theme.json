@@ -1,9 +1,9 @@
 {
     "slug": "retro-pop-rock",
     "name": "Retro Pop & Rock",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "author": "EXYU RADIO",
-    "description": "Plakatska tipografija, suptilan neon, raster i analogno zrno – inspirisano jugoslovenskom pop i rok scenom 70-ih, 80-ih i 90-ih. Pet gotovih kolor paleta (Vintage Rock, Disco 80s, Yugo Pop, Classic Vinyl, Retro Summer) uz potpuno prilagođavanje svake boje.",
+    "description": "Plakatska tipografija, suptilan neon, raster i analogno zrno – inspirisano jugoslovenskom pop i rok scenom 70-ih, 80-ih i 90-ih. Šest gotovih kolor paleta (Vintage Rock, Disco 80s, Yugo Pop, Classic Vinyl, Retro Summer, ExYu Retro) uz potpuno prilagođavanje svake boje.",
     "builtin": true,
     "requires": {
         "core": ">=1.1.0"
@@ -366,6 +366,28 @@
                 "paper": "#E6D6B8",
                 "ink": "#11292A",
                 "neon_color": "#E8826A"
+            }
+        },
+        "exyu_retro": {
+            "name": "ExYu Retro",
+            "description": "Mat crna, metalik srebrna, narandžasta, krem, retro braon, suptilna tirkizna, prigušena bordo i maslinasto zelena – osnovna paleta EXYU RADIO stanice.",
+            "values": {
+                "background": "#161514",
+                "surface": "#22201E",
+                "surface2": "#2D2926",
+                "navy": "#3A2A20",
+                "text": "#E9DFCB",
+                "cream": "#F2E8D2",
+                "silver": "#BDBCB4",
+                "muted": "#A19D93",
+                "accent": "#E4762F",
+                "on_accent": "#161514",
+                "accent2": "#5FAAA0",
+                "red": "#7C2E3C",
+                "gold": "#A9B260",
+                "paper": "#E7DBC2",
+                "ink": "#161514",
+                "neon_color": "#E4762F"
             }
         }
     },

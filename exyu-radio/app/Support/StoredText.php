@@ -17,8 +17,12 @@ class StoredText
     {
         $text = (string) $text;
         $locale = app()->getLocale();
-        if ($text === '' || $locale === 'sr') {
+        if ($text === '') {
             return $text;
+        }
+        if ($locale === 'sr') {
+            // A text saved while the admin was in English (e.g. a recently visited page title) is shown in Serbian.
+            return self::reverse()[$text] ?? $text;
         }
         $direct = __($text);
         if ($direct !== $text) {
@@ -33,6 +37,25 @@ class StoredText
         }
 
         return $text;
+    }
+
+    /** @var array<string, string>|null English text => Serbian source text (exact matches only). */
+    private static ?array $reverse = null;
+
+    private static function reverse(): array
+    {
+        if (self::$reverse === null) {
+            $file = lang_path('admin/en.json');
+            $map = is_file($file) ? (json_decode((string) file_get_contents($file), true) ?: []) : [];
+            self::$reverse = [];
+            foreach ($map as $sr => $en) {
+                if (is_string($en) && $en !== $sr && ! str_contains($sr, ':')) {
+                    self::$reverse[$en] ??= $sr;
+                }
+            }
+        }
+
+        return self::$reverse;
     }
 
     private static function patterns(string $locale): array

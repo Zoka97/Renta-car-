@@ -22,7 +22,7 @@
             <h2 class="stat-label">{{ __('Nedavno ste otvarali') }}</h2>
             <ul class="mt-2 space-y-1 text-sm">
                 @forelse ($recent as $r)
-                    <li><a href="{{ $r->url }}" class="flex justify-between gap-2 rounded px-1 py-1 hover:bg-panel-2"><span class="truncate">{{ $r->title }}</span><span class="shrink-0 text-[11px] text-muted">{{ \Illuminate\Support\Carbon::parse($r->visited_at)->diffForHumans(null, true) }}</span></a></li>
+                    <li><a href="{{ $r->url }}" class="flex justify-between gap-2 rounded px-1 py-1 hover:bg-panel-2"><span class="truncate">{{ stored_text($r->title) }}</span><span class="shrink-0 text-[11px] text-muted">{{ \Illuminate\Support\Carbon::parse($r->visited_at)->diffForHumans(null, true) }}</span></a></li>
                 @empty
                     <li class="text-muted">{{ __('Još nema zapisa.') }}</li>
                 @endforelse

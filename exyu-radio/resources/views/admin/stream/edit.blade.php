@@ -11,7 +11,7 @@
             <x-admin.field :f="['name' => 'stream_format', 'label' => __('Format'), 'type' => 'select', 'options' => ['mp3' => 'MP3', 'aac' => 'AAC / AAC+', 'ogg' => 'OGG Vorbis', 'opus' => __('Opus')], 'span' => '']" :value="$s->stream_format" />
             <x-admin.field :f="['name' => 'stream_url', 'label' => 'URL streama (npr. https://stream.vasdomen.rs:8000/live)', 'type' => 'url', 'placeholder' => 'https://']" :value="$s->stream_url" />
             <x-admin.field :f="['name' => 'fallback_stream_url', 'label' => __('Rezervni stream (koristi se ako glavni ne radi)'), 'type' => 'url', 'placeholder' => 'https://']" :value="$s->fallback_stream_url" />
-            <x-admin.field :f="['name' => 'metadata_url', 'label' => 'URL metapodataka (prazno = automatski: '.($guess ?: __('nije moguće odrediti')).')', 'type' => 'url']" :value="$s->metadata_url" />
+            <x-admin.field :f="['name' => 'metadata_url', 'label' => __('URL metapodataka (prazno = automatski: :guess)', ['guess' => $guess ?: __('nije moguće odrediti')]), 'type' => 'url']" :value="$s->metadata_url" />
             <x-admin.field :f="['name' => 'bitrate', 'label' => __('Bitrate (kbps, prikazuje se kao kvalitet)'), 'type' => 'number', 'span' => '']" :value="$s->bitrate" />
             <div></div>
             <x-admin.field :f="['name' => 'next_track_source', 'label' => __('Izvor za „sledeću pesmu“'), 'type' => 'select', 'required' => true, 'options' => \App\Models\StreamSetting::NEXT_SOURCES, 'span' => '']" :value="$s->next_track_source" />

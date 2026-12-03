@@ -178,7 +178,7 @@ class ThemesTest extends TestCase
         $this->themes()->sync();
         $t = Theme::where('slug', 'retro-pop-rock')->first();
         $this->assertSame([], $this->themes()->validateManifest($t->manifest));
-        $this->assertSame(['vintage_rock', 'disco_80s', 'yugo_pop', 'classic_vinyl', 'retro_summer'], array_keys($t->presets()));
+        $this->assertSame(['vintage_rock', 'disco_80s', 'yugo_pop', 'classic_vinyl', 'retro_summer', 'exyu_retro'], array_keys($t->presets()));
         $this->assertCount(15, $t->palette());
         $colorKeys = collect($t->schema())->filter(fn ($d) => $d['type'] === 'color')->keys()->sort()->values()->all();
         foreach ($t->presets() as $key => $p) {
