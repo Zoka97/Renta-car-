@@ -91,7 +91,7 @@ class ListenerAccountController extends CrudController
             Audit::log('listener.verified_manually', $listener, $listener->email);
         }
 
-        return back()->with('success', 'Email adresa je označena kao potvrđena.');
+        return back()->with('success', __('Email adresa je označena kao potvrđena.'));
     }
 
     public function resend(Listener $listener)
@@ -99,9 +99,9 @@ class ListenerAccountController extends CrudController
         try {
             $listener->sendEmailVerificationNotification();
         } catch (\Throwable $e) {
-            return back()->with('error', 'Slanje nije uspelo: '.mb_substr($e->getMessage(), 0, 150));
+            return back()->with('error', __('Slanje nije uspelo: :e', ['e' => mb_substr($e->getMessage(), 0, 150)]));
         }
 
-        return back()->with('success', 'Link za potvrdu je ponovo poslat.');
+        return back()->with('success', __('Link za potvrdu je ponovo poslat.'));
     }
 }

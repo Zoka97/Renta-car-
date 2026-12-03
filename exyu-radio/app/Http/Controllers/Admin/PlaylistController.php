@@ -63,7 +63,7 @@ class PlaylistController extends CrudController
         }
         \Illuminate\Support\Facades\Cache::forget('exyu.nowplaying');
 
-        return back()->with('success', 'Redosled pesama je sačuvan.');
+        return back()->with('success', __('Redosled pesama je sačuvan.'));
     }
 
     protected function beforeDelete(Model $item): ?string

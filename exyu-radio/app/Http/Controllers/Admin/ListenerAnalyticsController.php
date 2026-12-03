@@ -47,7 +47,7 @@ class ListenerAnalyticsController extends Controller
         }
         $s->save();
 
-        return back()->with('success', 'Podešavanja Icecast admin API-ja su sačuvana.');
+        return back()->with('success', __('Podešavanja Icecast admin API-ja su sačuvana.'));
     }
 
     public function testIcecast(Request $request, ListenerSampler $sampler)
@@ -55,14 +55,14 @@ class ListenerAnalyticsController extends Controller
         abort_unless($request->user()->hasPermission('stream.manage'), 403);
         $s = StreamSetting::current();
         if (! $s->hasIcecastAdmin()) {
-            return back()->with('error', 'Unesite adresu, korisnika, lozinku i mount.');
+            return back()->with('error', __('Unesite adresu, korisnika, lozinku i mount.'));
         }
         try {
             $list = $sampler->fetchListClients($s);
         } catch (\Throwable $e) {
-            return back()->with('error', 'Veza nije uspela: '.mb_substr($e->getMessage(), 0, 200));
+            return back()->with('error', __('Veza nije uspela: :e', ['e' => mb_substr($e->getMessage(), 0, 200)]));
         }
 
-        return back()->with('success', 'Veza radi. Trenutno povezanih slušalaca: '.count($list).'.'.(ListenerSampler::geoDbAvailable() ? '' : ' GeoIP baza nije pronađena – države i gradovi se neće beležiti.'));
+        return back()->with('success', __('Veza radi. Trenutno povezanih slušalaca: :list.:value', ['list' => count($list), 'value' => (ListenerSampler::geoDbAvailable() ? '' : __(' GeoIP baza nije pronađena – države i gradovi se neće beležiti.'))]));
     }
 }

@@ -40,7 +40,7 @@ class NotificationController extends Controller
             'delete' => $q->delete(),
         };
 
-        return back()->with('success', 'Obeleženo: '.count($data['ids']).'.');
+        return back()->with('success', __('Obeleženo: :data.', ['data' => count($data['ids'])]));
     }
 
     public function open(Request $request, string $id)
@@ -87,7 +87,7 @@ class NotificationController extends Controller
         NotificationCenter::forgetRules();
         Audit::log('notification_rules_updated', null, 'Pravila obaveštenja su izmenjena');
 
-        return back()->with('success', 'Pravila obaveštenja su sačuvana.');
+        return back()->with('success', __('Pravila obaveštenja su sačuvana.'));
     }
 
     /** Sends a test notification to the current user through the database channel. */
@@ -95,6 +95,6 @@ class NotificationController extends Controller
     {
         $request->user()->notify(new \App\Notifications\SystemAlert('system_test', 'Probno obaveštenje', 'Notification Center radi. Ovo obaveštenje je poslato samo vama.', route('admin.notifications.index'), 'low'));
 
-        return back()->with('success', 'Probno obaveštenje je poslato.');
+        return back()->with('success', __('Probno obaveštenje je poslato.'));
     }
 }

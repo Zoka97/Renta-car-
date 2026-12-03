@@ -10,7 +10,7 @@ class OwnerOnly
 {
     public function handle(Request $request, Closure $next)
     {
-        abort_unless($request->user()?->isOwner(), 403, 'Ovaj deo je dostupan samo vlasniku sistema.');
+        abort_unless($request->user()?->isOwner(), 403, __('Ovaj deo je dostupan samo vlasniku sistema.'));
 
         return $next($request);
     }

@@ -41,6 +41,6 @@ class LicenseController extends Controller
         $client->deactivate();
         Audit::log('license_deactivated', null, 'Licenca uklonjena sa ove instalacije');
 
-        return redirect()->route('admin.license')->with('success', 'Licenca je uklonjena sa ove instalacije i može se aktivirati na drugoj.');
+        return redirect()->route('admin.license')->with('success', __('Licenca je uklonjena sa ove instalacije i može se aktivirati na drugoj.'));
     }
 }

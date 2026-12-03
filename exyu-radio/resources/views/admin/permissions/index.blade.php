@@ -1,10 +1,10 @@
-<x-admin.layout title="Dozvole" subtitle="Matrica uloga i dozvola. Prilagođene uloge pravite u Users & Roles → Uloge; ovde svakoj ulozi dodeljujete dozvole. Svaka izmena se beleži u audit log.">
-    <form method="POST" action="{{ route('admin.permissions.update') }}" data-confirm="Sačuvati izmene dozvola za sve uloge?">
+<x-admin.layout :title="__('Dozvole')" :subtitle="__('Matrica uloga i dozvola. Prilagođene uloge pravite u Users & Roles → Uloge; ovde svakoj ulozi dodeljujete dozvole. Svaka izmena se beleži u audit log.')">
+    <form method="POST" action="{{ route('admin.permissions.update') }}" data-confirm="{{ __('Sačuvati izmene dozvola za sve uloge?') }}">
         @csrf @method('PUT')
         <div class="a-card max-h-[70vh] overflow-auto">
             <table class="a-table">
                 <thead class="sticky top-0 z-10 bg-panel">
-                    <tr><th class="min-w-64">Dozvola</th>@foreach ($roles as $r)<th class="text-center">{{ $r->label }}<br><span class="normal-case tracking-normal text-[10px]">{{ $r->users_count }} korisn.</span></th>@endforeach</tr>
+                    <tr><th class="min-w-64">{{ __('Dozvola') }}</th>@foreach ($roles as $r)<th class="text-center">{{ $r->label }}<br><span class="normal-case tracking-normal text-[10px]">{{ $r->users_count }} {{ __('korisn.') }}</span></th>@endforeach</tr>
                 </thead>
                 <tbody>
                     @foreach ($groups as $group => $perms)
@@ -22,6 +22,6 @@
                 </tbody>
             </table>
         </div>
-        <div class="mt-4 flex flex-wrap items-center gap-3"><button class="a-btn a-btn-primary">Sačuvaj dozvole</button><span class="text-xs text-muted">Super Admin uvek ima sve dozvole i ne može se menjati.</span></div>
+        <div class="mt-4 flex flex-wrap items-center gap-3"><button class="a-btn a-btn-primary">{{ __('Sačuvaj dozvole') }}</button><span class="text-xs text-muted">{{ __('Super Admin uvek ima sve dozvole i ne može se menjati.') }}</span></div>
     </form>
 </x-admin.layout>

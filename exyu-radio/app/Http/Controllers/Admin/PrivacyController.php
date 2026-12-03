@@ -53,6 +53,6 @@ class PrivacyController extends Controller
         });
         Audit::log('privacy.erase', null, "Brisanje ličnih podataka po zahtevu ($n zapisa)");
 
-        return redirect()->route('admin.privacy.index')->with('success', "Obrisano je $n zapisa. Akcija je zabeležena u audit logu (bez ličnih podataka).");
+        return redirect()->route('admin.privacy.index')->with('success', __('Obrisano je :n zapisa. Akcija je zabeležena u audit logu (bez ličnih podataka).', ['n' => $n]));
     }
 }

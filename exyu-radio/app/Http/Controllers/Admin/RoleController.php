@@ -50,7 +50,7 @@ class RoleController extends Controller
         $role = Role::create(['name' => $d['name'], 'label' => $d['label'], 'description' => $d['description'] ?? null, 'is_system' => false, 'requires_2fa' => $request->boolean('requires_2fa')]);
         $role->permissions()->sync($d['permissions'] ?? []);
 
-        return redirect()->route('admin.roles.edit', $role)->with('success', 'Uloga je kreirana.');
+        return redirect()->route('admin.roles.edit', $role)->with('success', __('Uloga je kreirana.'));
     }
 
     public function update(Request $request, Role $role)
@@ -65,19 +65,19 @@ class RoleController extends Controller
             $role->permissions()->sync($d['permissions'] ?? []);
         }
 
-        return back()->with('success', 'Uloga je sačuvana.');
+        return back()->with('success', __('Uloga je sačuvana.'));
     }
 
     public function destroy(Role $role)
     {
         if ($role->is_system) {
-            return back()->with('error', 'Sistemske uloge se ne mogu brisati.');
+            return back()->with('error', __('Sistemske uloge se ne mogu brisati.'));
         }
         if ($role->users()->exists()) {
-            return back()->with('error', 'Uloga je dodeljena korisnicima.');
+            return back()->with('error', __('Uloga je dodeljena korisnicima.'));
         }
         $role->delete();
 
-        return redirect()->route('admin.roles.index')->with('success', 'Uloga je obrisana.');
+        return redirect()->route('admin.roles.index')->with('success', __('Uloga je obrisana.'));
     }
 }

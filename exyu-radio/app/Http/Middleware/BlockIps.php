@@ -22,10 +22,10 @@ class BlockIps
             }
             if (($list && IpUtils::checkIp($ip, $list)) || Cache::has('exyu.autoblock.'.$ip)) {
                 if (! Cache::add('exyu.blocklog.'.$ip, 1, 600)) {
-                    abort(403, 'Pristup je privremeno blokiran.');
+                    abort(403, __('Pristup je privremeno blokiran.'));
                 }
                 \App\Support\SecurityLogger::log('blocked_request', 'warning', meta: ['path' => $request->path()]);
-                abort(403, 'Pristup je privremeno blokiran.');
+                abort(403, __('Pristup je privremeno blokiran.'));
             }
         }
 

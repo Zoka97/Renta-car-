@@ -46,20 +46,20 @@ class StreamController extends Controller
             $s->status = 'unknown';
         }
         if ($s->is_enabled && ! $s->stream_url) {
-            return back()->withInput()->withErrors(['stream_url' => 'Za uključivanje unesite URL streama.']);
+            return back()->withInput()->withErrors(['stream_url' => __('Za uključivanje unesite URL streama.')]);
         }
         $s->save();
         $stream->forgetSettings();
         Cache::forget('exyu.nowplaying');
 
-        return back()->with('success', 'Podešavanja streama su sačuvana.');
+        return back()->with('success', __('Podešavanja streama su sačuvana.'));
     }
 
     public function test(StreamService $stream)
     {
         $s = StreamSetting::current();
         if (! $s->stream_url) {
-            return back()->with('error', 'Prvo unesite i sačuvajte URL streama.');
+            return back()->with('error', __('Prvo unesite i sačuvajte URL streama.'));
         }
         $result = ['time' => now()->format('H:i:s')];
         // 1) Is the stream itself reachable?
@@ -99,7 +99,7 @@ class StreamController extends Controller
         $token = 'exyu_'.Str::random(40);
         StreamSetting::current()->forceFill(['automation_token_hash' => hash('sha256', $token)])->save();
 
-        return back()->with('automation_token', $token)->with('success', 'Novi automation token je generisan. Stari više ne važi.');
+        return back()->with('automation_token', $token)->with('success', __('Novi automation token je generisan. Stari više ne važi.'));
     }
 
     /** Connection used by the Music Request Scheduler to hand approved requests to the playout system. */

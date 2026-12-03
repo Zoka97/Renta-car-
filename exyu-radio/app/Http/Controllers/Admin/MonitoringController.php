@@ -81,7 +81,7 @@ class MonitoringController extends Controller
         $updater->clearCaches();
         Audit::log('system_cache_cleared', null, 'Keš i optimizacija obrisani');
 
-        return back()->with('success', 'Keš i optimizacija su obrisani (sajt radi i bez njih, samo sporije).');
+        return back()->with('success', __('Keš i optimizacija su obrisani (sajt radi i bez njih, samo sporije).'));
     }
 
     public function saveCdn(Request $request, CdnManager $cdn)
@@ -89,7 +89,7 @@ class MonitoringController extends Controller
         if ($request->input('action') === 'disable') {
             $cdn->disable();
 
-            return back()->with('success', 'CDN je isključen – sajt koristi lokalne fajlove.');
+            return back()->with('success', __('CDN je isključen – sajt koristi lokalne fajlove.'));
         }
         $url = (string) $request->validate(['url' => 'required|url:https|max:200'])['url'];
         [$ok, $msg] = $cdn->enable($url);

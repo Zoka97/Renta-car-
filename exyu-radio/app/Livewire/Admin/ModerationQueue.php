@@ -110,7 +110,7 @@ class ModerationQueue extends Component
             }
         }
         $this->selected = [];
-        session()->flash('success', count($ids).' stavki je obrađeno.');
+        session()->flash('success', __(':ids stavki je obrađeno.', ['ids' => count($ids)]));
     }
 
     public function selectPage(array $ids): void

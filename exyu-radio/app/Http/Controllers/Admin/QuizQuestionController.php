@@ -43,9 +43,9 @@ class QuizQuestionController extends CrudController
                 }
                 $n = count(array_filter(array_map('trim', preg_split('/\R/', (string) $text))));
                 if ($n < 2 || $n > 6) {
-                    $fail('Potrebno je od 2 do 6 odgovora ('.strtoupper($loc).').');
+                    $fail(__('Potrebno je od 2 do 6 odgovora (:loc).', ['loc' => strtoupper($loc)]));
                 } elseif ($correct > $n) {
-                    $fail('Tačan odgovor broj '.$correct.' ne postoji ('.strtoupper($loc).' ima '.$n.' odgovora).');
+                    $fail(__('Tačan odgovor broj :correct ne postoji (:loc ima :n odgovora).', ['correct' => $correct, 'loc' => strtoupper($loc), 'n' => $n]));
                 }
             }
         }];
@@ -63,7 +63,7 @@ class QuizQuestionController extends CrudController
     {
         parent::store($request);
 
-        return redirect()->route('admin.quizzes.edit', $request->integer('quiz_id'))->with('success', 'Pitanje je dodato.');
+        return redirect()->route('admin.quizzes.edit', $request->integer('quiz_id'))->with('success', __('Pitanje je dodato.'));
     }
 
     public function destroy(string $id)
@@ -72,7 +72,7 @@ class QuizQuestionController extends CrudController
         $quiz = $q->quiz_id;
         $q->delete();
 
-        return redirect()->route('admin.quizzes.edit', $quiz)->with('success', 'Pitanje je obrisano.');
+        return redirect()->route('admin.quizzes.edit', $quiz)->with('success', __('Pitanje je obrisano.'));
     }
 
     protected function columns(): array

@@ -53,7 +53,7 @@ class HistoricalEventController extends CrudController
         $r['event_day'] = ['nullable', 'integer', 'min:1', 'max:31', 'required_with:event_month', function ($attr, $v, $fail) {
             $m = (int) request('event_month');
             if ($v && $m && ! checkdate($m, (int) $v, (int) request('event_year') ?: 2000)) {
-                $fail('Datum ne postoji.');
+                $fail(__('Datum ne postoji.'));
             }
         }];
 

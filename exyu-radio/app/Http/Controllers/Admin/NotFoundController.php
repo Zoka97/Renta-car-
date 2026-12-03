@@ -29,6 +29,6 @@ class NotFoundController extends Controller
     {
         NotFoundLog::truncate();
 
-        return back()->with('success', 'Lista 404 adresa je očišćena.');
+        return back()->with('success', __('Lista 404 adresa je očišćena.'));
     }
 }

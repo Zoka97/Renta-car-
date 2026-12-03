@@ -1,6 +1,6 @@
 @props(['value' => []])
 <div class="sm:col-span-2">
-    <p class="a-label">Status prevoda</p>
+    <p class="a-label">{{ __('Status prevoda') }}</p>
     <div class="grid gap-3 sm:grid-cols-{{ count(locales()) }}">
         @foreach (locales() as $loc)
             <label class="flex items-center gap-2 text-sm"><span class="w-8 font-bold uppercase text-muted">{{ $loc }}</span>
@@ -10,5 +10,5 @@
             </label>
         @endforeach
     </div>
-    <p class="a-help">Sadržaj na jeziku koji nije podrazumevani prikazuje se javno tek kada je status „Objavljeno“.</p>
+    <p class="a-help">{{ __('Sadržaj na jeziku koji nije podrazumevani prikazuje se javno tek kada je status „Objavljeno“.') }}</p>
 </div>

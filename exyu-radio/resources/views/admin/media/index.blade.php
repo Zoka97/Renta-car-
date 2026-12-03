@@ -1,4 +1,4 @@
-<x-admin.layout title="Medijska biblioteka">
+<x-admin.layout :title="__('Medijska biblioteka')">
     <div x-data="{ sel: null, drag: false, busy: false, err: null,
             async up(files) { this.busy = true; this.err = null;
                 for (const f of files) { const fd = new FormData(); fd.append('file', f); fd.append('folder', $refs.folder.value);
@@ -8,26 +8,26 @@
         @can('media.upload')
         <div class="a-card mb-5 p-5" @dragover.prevent="drag = true" @dragleave.prevent="drag = false" @drop.prevent="drag = false; up($event.dataTransfer.files)" :class="drag && 'border-accent'">
             <div class="flex flex-wrap items-center gap-4">
-                <label class="a-btn a-btn-primary cursor-pointer"><input type="file" multiple class="hidden" @change="up($event.target.files)" accept="{{ collect($extensions)->map(fn ($e) => '.'.$e)->join(',') }}"> Otpremi fajlove</label>
-                <input x-ref="folder" list="folders" class="a-input max-w-52" placeholder="Folder (opciono)">
+                <label class="a-btn a-btn-primary cursor-pointer"><input type="file" multiple class="hidden" @change="up($event.target.files)" accept="{{ collect($extensions)->map(fn ($e) => '.'.$e)->join(',') }}"> {{ __('Otpremi fajlove') }}</label>
+                <input x-ref="folder" list="folders" class="a-input max-w-52" placeholder="{{ __('Folder (opciono)') }}">
                 <datalist id="folders">@foreach ($folders as $f)<option value="{{ $f }}">@endforeach</datalist>
-                <p class="text-xs text-muted">…ili prevucite fajlove ovde. Dozvoljeno: {{ implode(', ', $extensions) }} · maks. {{ round($maxKb / 1024, 1) }} MB. Slike se automatski optimizuju (WebP varijante).</p>
-                <span x-show="busy" class="text-sm text-accent">Otpremanje…</span>
+                <p class="text-xs text-muted">{{ __('…ili prevucite fajlove ovde. Dozvoljeno: :extensions · maks. :maxkb MB. Slike se automatski optimizuju (WebP varijante).', ['extensions' => implode(', ', $extensions), 'maxkb' => round($maxKb / 1024, 1)]) }}</p>
+                <span x-show="busy" class="text-sm text-accent">{{ __('Otpremanje…') }}</span>
             </div>
             <p x-show="err" x-text="err" class="mt-2 text-sm text-red-400"></p>
         </div>
         @endcan
 
         <form method="GET" class="mb-4 flex flex-wrap items-center gap-2">
-            <input type="search" name="q" value="{{ request('q') }}" placeholder="Pretraga po nazivu ili alt tekstu…" class="a-input max-w-xs">
-            <select name="type" class="a-input max-w-40" onchange="this.form.submit()"><option value="">Svi tipovi</option><option value="image" @selected(request('type') === 'image')>Slike</option><option value="document" @selected(request('type') === 'document')>Dokumenti</option></select>
-            <select name="folder" class="a-input max-w-40" onchange="this.form.submit()"><option value="">Svi folderi</option>@foreach ($folders as $f)<option @selected(request('folder') === $f)>{{ $f }}</option>@endforeach</select>
-            <button class="a-btn a-btn-ghost a-btn-sm">Traži</button>
-            <span class="ml-auto text-xs text-muted">{{ $total }} fajlova · {{ number_format($size / 1048576, 1, ',', '.') }} MB</span>
+            <input type="search" name="q" value="{{ request('q') }}" placeholder="{{ __('Pretraga po nazivu ili alt tekstu…') }}" class="a-input max-w-xs">
+            <select name="type" class="a-input max-w-40" onchange="this.form.submit()"><option value="">{{ __('Svi tipovi') }}</option><option value="image" @selected(request('type') === 'image')>{{ __('Slike') }}</option><option value="document" @selected(request('type') === 'document')>{{ __('Dokumenti') }}</option></select>
+            <select name="folder" class="a-input max-w-40" onchange="this.form.submit()"><option value="">{{ __('Svi folderi') }}</option>@foreach ($folders as $f)<option @selected(request('folder') === $f)>{{ $f }}</option>@endforeach</select>
+            <button class="a-btn a-btn-ghost a-btn-sm">{{ __('Traži') }}</button>
+            <span class="ml-auto text-xs text-muted">{{ $total }} {{ __('fajlova · :size MB', ['size' => number_format($size / 1048576, 1, ',', '.')]) }}</span>
         </form>
 
         @if ($items->isEmpty())
-            <div class="a-card p-10 text-center text-muted">Media Library je prazna. Otpremite prve slike (logo, fotografije izvođača, omote albuma…).</div>
+            <div class="a-card p-10 text-center text-muted">{{ __('Media Library je prazna. Otpremite prve slike (logo, fotografije izvođača, omote albuma…).') }}</div>
         @else
             <div class="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6 2xl:grid-cols-8">
                 @foreach ($items as $m)
@@ -35,7 +35,7 @@
                         class="group relative aspect-square overflow-hidden rounded-xl border border-line bg-black/40 text-left hover:border-accent">
                         @if ($m->isImage())<img src="{{ $m->url(isset($m->variants['thumb']) ? 'thumb' : null) }}" alt="{{ $m->t('alt') }}" loading="lazy" class="h-full w-full object-cover">
                         @else<span class="grid h-full place-items-center p-2 text-center text-xs"><span class="block font-bold uppercase text-accent">{{ $m->extension }}</span>{{ \Illuminate\Support\Str::limit($m->original_name, 40) }}</span>@endif
-                        @if ($m->isImage() && ! $m->t('alt'))<span class="absolute left-1 top-1 badge badge-orange !text-[10px]" title="Nedostaje alt tekst (SEO, pristupačnost)">ALT</span>@endif
+                        @if ($m->isImage() && ! $m->t('alt'))<span class="absolute left-1 top-1 badge badge-orange !text-[10px]" title="{{ __('Nedostaje alt tekst (SEO, pristupačnost)') }}">{{ __('ALT') }}</span>@endif
                     </button>
                 @endforeach
             </div>
@@ -52,7 +52,7 @@
                                 <div x-text="sel.name"></div>
                                 <div><span x-text="sel.mime"></span> · <span x-text="(sel.size/1024).toFixed(0) + ' KB'"></span> <span x-show="sel.width" x-text="'· ' + sel.width + '×' + sel.height + ' px'"></span></div>
                                 <div x-text="'Otpremljeno: ' + sel.created"></div>
-                                <div class="flex gap-2 pt-1"><input :value="sel.url" readonly class="a-input !py-1 text-xs"><button type="button" class="a-btn a-btn-ghost a-btn-sm" @click="navigator.clipboard.writeText(sel.url)">Kopiraj URL</button></div>
+                                <div class="flex gap-2 pt-1"><input :value="sel.url" readonly class="a-input !py-1 text-xs"><button type="button" class="a-btn a-btn-ghost a-btn-sm" @click="navigator.clipboard.writeText(sel.url)">{{ __('Kopiraj URL') }}</button></div>
                             </dl>
                         </div>
                         <div>
@@ -60,18 +60,18 @@
                             <form method="POST" :action="sel.update" class="space-y-3">
                                 @csrf @method('PUT')
                                 @foreach (locales() as $loc)
-                                    <div><label class="a-label">Alt tekst ({{ strtoupper($loc) }}) – opis slike za SEO i čitače ekrana</label><input name="alt[{{ $loc }}]" :value="sel.alts?.{{ $loc }} || ''" class="a-input"></div>
-                                    <div><label class="a-label">Potpis ({{ strtoupper($loc) }})</label><input name="caption[{{ $loc }}]" :value="sel.captions?.{{ $loc }} || ''" class="a-input"></div>
+                                    <div><label class="a-label">{{ __('Alt tekst (:loc) – opis slike za SEO i čitače ekrana', ['loc' => strtoupper($loc)]) }}</label><input name="alt[{{ $loc }}]" :value="sel.alts?.{{ $loc }} || ''" class="a-input"></div>
+                                    <div><label class="a-label">{{ __('Potpis (:loc)', ['loc' => strtoupper($loc)]) }}</label><input name="caption[{{ $loc }}]" :value="sel.captions?.{{ $loc }} || ''" class="a-input"></div>
                                 @endforeach
-                                <div><label class="a-label">Folder</label><input name="folder" :value="sel.folder || ''" list="folders" class="a-input"></div>
-                                <button class="a-btn a-btn-primary">Sačuvaj</button>
+                                <div><label class="a-label">{{ __('Folder') }}</label><input name="folder" :value="sel.folder || ''" list="folders" class="a-input"></div>
+                                <button class="a-btn a-btn-primary">{{ __('Sačuvaj') }}</button>
                             </form>
                             @endcan
                             @can('media.delete')
-                            <form method="POST" :action="sel.destroy" class="mt-4 flex items-center gap-3 border-t border-line pt-4" onsubmit="return confirm('Trajno obrisati fajl?')">
+                            <form method="POST" :action="sel.destroy" class="mt-4 flex items-center gap-3 border-t border-line pt-4" onsubmit="return confirm(@js(__('Trajno obrisati fajl?')))">
                                 @csrf @method('DELETE')
-                                <label class="flex items-center gap-2 text-xs text-muted"><input type="checkbox" name="force" value="1"> Obriši i pored toga ako se koristi</label>
-                                <button class="a-btn a-btn-danger a-btn-sm ml-auto">Obriši fajl</button>
+                                <label class="flex items-center gap-2 text-xs text-muted"><input type="checkbox" name="force" value="1"> {{ __('Obriši i pored toga ako se koristi') }}</label>
+                                <button class="a-btn a-btn-danger a-btn-sm ml-auto">{{ __('Obriši fajl') }}</button>
                             </form>
                             @endcan
                         </div>

@@ -1,5 +1,5 @@
-<x-admin.layout :title="($item ? 'Uredi: ' : 'Novi unos: ').$title">
-    <x-slot:actions><a href="{{ route("admin.$route.index") }}" class="a-btn a-btn-ghost">← Nazad na listu</a></x-slot:actions>
+<x-admin.layout :title="($item ? __('Uredi: ') : __('Novi unos: ')).$title">
+    <x-slot:actions><a href="{{ route("admin.$route.index") }}" class="a-btn a-btn-ghost">{{ __('← Nazad na listu') }}</a></x-slot:actions>
     <form method="POST" action="{{ $item ? route("admin.$route.update", $item) : route("admin.$route.store") }}" class="grid gap-6 xl:grid-cols-[1fr_320px]">
         @csrf @if ($item) @method('PUT') @endif
         <div class="a-card grid gap-5 p-5 sm:grid-cols-2">
@@ -17,8 +17,8 @@
         </div>
         <aside class="space-y-4">
             <div class="a-card p-5">
-                <button class="a-btn a-btn-primary w-full">Sačuvaj</button>
-                @if ($item)<p class="mt-3 text-xs text-muted">Kreirano: {{ $item->created_at?->format('d.m.Y H:i') }}<br>Izmenjeno: {{ $item->updated_at?->format('d.m.Y H:i') }}</p>@endif
+                <button class="a-btn a-btn-primary w-full">{{ __('Sačuvaj') }}</button>
+                @if ($item)<p class="mt-3 text-xs text-muted">{{ __('Kreirano:') }} {{ $item->created_at?->format('d.m.Y H:i') }}<br>{{ __('Izmenjeno:') }} {{ $item->updated_at?->format('d.m.Y H:i') }}</p>@endif
             </div>
             @isset($sidebar)@include($sidebar)@endisset
         </aside>

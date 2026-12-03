@@ -37,6 +37,6 @@ class PermissionController extends Controller
             }
         }
 
-        return back()->with('success', $changed ? 'Sačuvano: '.implode(', ', $changed).'.' : 'Nema izmena.');
+        return back()->with('success', $changed ? __('Sačuvano: :changed.', ['changed' => implode(', ', $changed)]) : __('Nema izmena.'));
     }
 }

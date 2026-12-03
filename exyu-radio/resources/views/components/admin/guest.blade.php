@@ -11,7 +11,7 @@
 </head>
 <body class="flex min-h-full items-center justify-center p-4">
     <main class="w-full max-w-sm">
-        <div class="mb-8 text-center"><img src="{{ asset('brand/logo-horizontal-dark.svg') }}" alt="EXYU RADIO" class="mx-auto h-12"></div>
+        <div class="mb-8 text-center"><img src="{{ asset('brand/logo-horizontal-dark.svg') }}" alt="{{ __('EXYU RADIO') }}" class="mx-auto h-12"></div>
         <div class="a-card p-6">
             <h1 class="mb-5 font-display text-2xl tracking-wide text-cream">{{ $title }}</h1>
             @if (session('success'))<div class="mb-4 rounded-lg border border-emerald-700/50 bg-emerald-900/30 px-3 py-2 text-sm text-emerald-200">{{ session('success') }}</div>@endif
@@ -19,7 +19,7 @@
             {{ $slot }}
         </div>
         @include('admin.partials.language-switch', ['class' => 'mt-5 flex justify-center gap-1'])
-        <p class="mt-4 text-center text-xs text-muted"><a href="{{ url('/') }}" class="hover:text-white">← Nazad na sajt</a></p>
+        <p class="mt-4 text-center text-xs text-muted"><a href="{{ url('/') }}" class="hover:text-white">{{ __('← Nazad na sajt') }}</a></p>
     </main>
 </body>
 </html>

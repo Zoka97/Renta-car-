@@ -25,7 +25,7 @@ class NewsletterCampaignController extends CrudController
 
     protected function fields(?Model $item): array
     {
-        abort_if($item?->exists && ! $item->isEditable(), 403, 'Kampanja koja se šalje ili je poslata ne može se menjati.');
+        abort_if($item?->exists && ! $item->isEditable(), 403, __('Kampanja koja se šalje ili je poslata ne može se menjati.'));
         $locales = ['' => 'Svi potvrđeni pretplatnici'] + collect(config('exyu.locales'))->mapWithKeys(fn ($l, $k) => [$k => 'Samo jezik: '.$l['native']])->all();
 
         return [
@@ -78,10 +78,10 @@ class NewsletterCampaignController extends CrudController
         try {
             Mail::to($to)->send(new NewsletterCampaignMail($newsletter, null, true));
         } catch (\Throwable $e) {
-            return back()->with('error', 'Test nije poslat: '.mb_substr($e->getMessage(), 0, 200));
+            return back()->with('error', __('Test nije poslat: :e', ['e' => mb_substr($e->getMessage(), 0, 200)]));
         }
 
-        return back()->with('success', 'Test email je poslat na '.$to.'.'.(NewsletterSender::mailConfigured() ? '' : ' Pažnja: email nije podešen (mailer „'.config('mail.default').'“) – poruka je samo upisana u log.'));
+        return back()->with('success', __('Test email je poslat na :to.:value', ['to' => $to, 'value' => (NewsletterSender::mailConfigured() ? '' : __(' Pažnja: email nije podešen (mailer „:value“) – poruka je samo upisana u log.', ['value' => config('mail.default')]))]));
     }
 
     public function send(Request $request, NewsletterCampaign $newsletter, NewsletterSender $sender)
@@ -89,21 +89,21 @@ class NewsletterCampaignController extends CrudController
         abort_unless($newsletter->isEditable(), 422);
         $data = $request->validate(['when' => 'required|in:now,later', 'scheduled_at' => 'required_if:when,later|nullable|date|after:now']);
         if (! NewsletterSender::mailConfigured()) {
-            return back()->with('error', 'Email nije podešen (Podešavanja › Email/SMTP). Kampanja nije pokrenuta.');
+            return back()->with('error', __('Email nije podešen (Podešavanja › Email/SMTP). Kampanja nije pokrenuta.'));
         }
         if ($newsletter->audience()->count() === 0) {
-            return back()->with('error', 'Nema potvrđenih pretplatnika za izabrane primaoce.');
+            return back()->with('error', __('Nema potvrđenih pretplatnika za izabrane primaoce.'));
         }
         if ($data['when'] === 'later') {
             $newsletter->forceFill(['status' => 'scheduled', 'scheduled_at' => $data['scheduled_at']])->save();
             Audit::log('newsletter.scheduled', $newsletter, $newsletter->subject);
 
-            return back()->with('success', 'Kampanja je zakazana za '.$newsletter->scheduled_at->format('d.m.Y H:i').'.');
+            return back()->with('success', __('Kampanja je zakazana za :newsletter.', ['newsletter' => $newsletter->scheduled_at->format('d.m.Y H:i')]));
         }
         $sender->start($newsletter);
         Audit::log('newsletter.started', $newsletter, $newsletter->subject.' → '.$newsletter->recipients);
 
-        return back()->with('success', 'Slanje je pokrenuto: '.$newsletter->recipients.' primalaca, u serijama od '.(int) setting('newsletter.batch_size', 50).' u minuti (potreban je cron).');
+        return back()->with('success', __('Slanje je pokrenuto: :recipients primalaca, u serijama od :value u minuti (potreban je cron).', ['recipients' => $newsletter->recipients, 'value' => (int) setting('newsletter.batch_size', 50)]));
     }
 
     public function stop(NewsletterCampaign $newsletter)
@@ -113,7 +113,7 @@ class NewsletterCampaignController extends CrudController
             Audit::log('newsletter.stopped', $newsletter, $newsletter->subject);
         }
 
-        return back()->with('success', 'Slanje je zaustavljeno.');
+        return back()->with('success', __('Slanje je zaustavljeno.'));
     }
 
     public function resume(NewsletterCampaign $newsletter)
@@ -121,13 +121,13 @@ class NewsletterCampaignController extends CrudController
         abort_unless($newsletter->status === 'failed', 422);
         $newsletter->forceFill(['status' => 'sending', 'last_error' => null])->save();
 
-        return back()->with('success', 'Slanje se nastavlja od mesta gde je stalo (bez dupliranja).');
+        return back()->with('success', __('Slanje se nastavlja od mesta gde je stalo (bez dupliranja).'));
     }
 
     public function duplicate(NewsletterCampaign $newsletter)
     {
         $copy = NewsletterCampaign::create(['subject' => $newsletter->subject.' (kopija)', 'preheader' => $newsletter->preheader, 'body' => $newsletter->body, 'locale' => $newsletter->locale, 'status' => 'draft', 'created_by' => auth()->id()]);
 
-        return redirect()->route('admin.newsletter.edit', $copy)->with('success', 'Napravljena je kopija kao nacrt.');
+        return redirect()->route('admin.newsletter.edit', $copy)->with('success', __('Napravljena je kopija kao nacrt.'));
     }
 }

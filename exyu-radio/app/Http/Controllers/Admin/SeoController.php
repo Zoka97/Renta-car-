@@ -108,6 +108,6 @@ class SeoController extends Controller
             }
         }
 
-        return back()->with('success', 'SEO podaci su sačuvani.');
+        return back()->with('success', __('SEO podaci su sačuvani.'));
     }
 }

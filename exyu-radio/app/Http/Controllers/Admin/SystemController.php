@@ -32,24 +32,24 @@ class SystemController extends Controller
         try {
             $out = $this->updater->migrate();
         } catch (\Throwable $e) {
-            return back()->with('error', 'Migracije nisu uspele: '.$e->getMessage());
+            return back()->with('error', __('Migracije nisu uspele: :getmessage', ['getmessage' => $e->getMessage()]));
         }
 
-        return back()->with('success', 'Migracije su izvršene. '.trim(strip_tags($out)));
+        return back()->with('success', __('Migracije su izvršene. :out', ['out' => trim(strip_tags($out))]));
     }
 
     public function clearCache()
     {
         $this->updater->clearCaches();
 
-        return back()->with('success', 'Keš je obrisan.');
+        return back()->with('success', __('Keš je obrisan.'));
     }
 
     public function update(Request $request)
     {
         $request->validate(['package' => 'required|file|mimes:zip|max:204800', 'password' => 'required|string']);
         if (! Hash::check($request->input('password'), $request->user()->password)) {
-            return back()->with('error', 'Pogrešna lozinka.');
+            return back()->with('error', __('Pogrešna lozinka.'));
         }
         $path = $request->file('package')->getRealPath();
         try {
@@ -57,10 +57,10 @@ class SystemController extends Controller
         } catch (\Throwable $e) {
             report($e);
 
-            return back()->with('error', 'Ažuriranje nije uspelo: '.$e->getMessage());
+            return back()->with('error', __('Ažuriranje nije uspelo: :getmessage', ['getmessage' => $e->getMessage()]));
         }
 
-        return back()->with('success', "Sistem je ažuriran na verziju {$r['version']} ({$r['files']} fajlova). Backup baze pre ažuriranja: {$r['backup']}.");
+        return back()->with('success', __('Sistem je ažuriran na verziju :version (:files fajlova). Backup baze pre ažuriranja: :backup.', ['version' => $r['version'], 'files' => $r['files'], 'backup' => $r['backup']]));
     }
 
     private function tail(string $file, int $lines): string

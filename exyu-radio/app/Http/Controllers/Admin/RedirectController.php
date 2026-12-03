@@ -40,7 +40,7 @@ class RedirectController extends CrudController
         $item->from_path = Redirect::normalizePath($item->from_path);
         validator(['from_path' => $item->from_path], ['from_path' => Rule::unique('redirects')->ignore($item->id)])->validate();
         if (Redirect::normalizePath(parse_url($item->to_url, PHP_URL_PATH) ?? '') === $item->from_path && ! str_starts_with($item->to_url, 'http')) {
-            throw \Illuminate\Validation\ValidationException::withMessages(['to_url' => 'Preusmerenje na istu adresu bi napravilo petlju.']);
+            throw \Illuminate\Validation\ValidationException::withMessages(['to_url' => __('Preusmerenje na istu adresu bi napravilo petlju.')]);
         }
     }
 }

@@ -62,9 +62,9 @@ class EncyclopediaController extends Controller
     {
         $song = $picker->pick();
         if (! $song) {
-            return back()->with('error', 'U biblioteci nema pesama sa potvrđenim pravom emitovanja (ili su sve bile pesma dana u poslednjih godinu dana).');
+            return back()->with('error', __('U biblioteci nema pesama sa potvrđenim pravom emitovanja (ili su sve bile pesma dana u poslednjih godinu dana).'));
         }
 
-        return back()->with('success', 'Pesma dana za danas: '.$song->track?->title.' – '.$song->track?->artist?->name);
+        return back()->with('success', __('Pesma dana za danas: :title – :name', ['title' => $song->track?->title, 'name' => $song->track?->artist?->name]));
     }
 }

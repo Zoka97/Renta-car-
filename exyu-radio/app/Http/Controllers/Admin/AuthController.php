@@ -30,7 +30,7 @@ class AuthController extends Controller
         if (! Auth::attempt(['email' => mb_strtolower($data['email']), 'password' => $data['password']], $remember)) {
             $this->maybeAutoBlock($request);
 
-            return back()->withInput($request->only('email', 'remember'))->withErrors(['email' => 'Pogrešan email ili lozinka.']);
+            return back()->withInput($request->only('email', 'remember'))->withErrors(['email' => __('Pogrešan email ili lozinka.')]);
         }
 
         $user = $request->user();
@@ -38,7 +38,7 @@ class AuthController extends Controller
             Auth::logout();
             SecurityLogger::log('login_denied', 'warning', $user->id, $user->email);
 
-            return back()->withErrors(['email' => 'Nalog nema pristup administraciji ili je deaktiviran.']);
+            return back()->withErrors(['email' => __('Nalog nema pristup administraciji ili je deaktiviran.')]);
         }
 
         $request->session()->regenerate();
@@ -93,7 +93,7 @@ class AuthController extends Controller
             SecurityLogger::log('2fa_failed', 'warning', $user->id, $user->email);
             $this->maybeAutoBlock($request);
 
-            return back()->withErrors(['code' => 'Neispravan kod.']);
+            return back()->withErrors(['code' => __('Neispravan kod.')]);
         }
         $request->session()->regenerate();
         $request->session()->put('2fa_passed', true);
@@ -112,7 +112,7 @@ class AuthController extends Controller
             SecurityLogger::log('logout', 'info', $u->id, $u->email);
         }
 
-        return redirect()->route('admin.login')->with('success', 'Odjavljeni ste.');
+        return redirect()->route('admin.login')->with('success', __('Odjavljeni ste.'));
     }
 
     public function showForgot()
@@ -127,7 +127,7 @@ class AuthController extends Controller
         SecurityLogger::log('password_reset_requested', 'info', null, $request->email);
 
         // Same answer whether or not the account exists (no user enumeration).
-        return back()->with('success', 'Ako nalog postoji, poslali smo link za promenu lozinke na navedenu adresu.');
+        return back()->with('success', __('Ako nalog postoji, poslali smo link za promenu lozinke na navedenu adresu.'));
     }
 
     public function showReset(Request $request, string $token)
@@ -148,7 +148,7 @@ class AuthController extends Controller
         });
 
         return $status === Password::PASSWORD_RESET
-            ? redirect()->route('admin.login')->with('success', 'Lozinka je promenjena. Prijavite se.')
-            : back()->withErrors(['email' => 'Link je nevažeći ili je istekao.']);
+            ? redirect()->route('admin.login')->with('success', __('Lozinka je promenjena. Prijavite se.'))
+            : back()->withErrors(['email' => __('Link je nevažeći ili je istekao.')]);
     }
 }

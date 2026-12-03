@@ -50,7 +50,7 @@ class SeoToolsController extends Controller
         $n = $analyzer->auditAll();
         Audit::log('seo_audit_run', null, "SEO analiza: $n stavki");
 
-        return back()->with('success', "SEO analiza je završena ($n stavki po jezicima).");
+        return back()->with('success', __('SEO analiza je završena (:n stavki po jezicima).', ['n' => $n]));
     }
 
     // ---------------------------------------------------------------- links
@@ -76,21 +76,21 @@ class SeoToolsController extends Controller
         [$found, $new, $removed] = $checker->collect();
         $s = $checker->checkDue(25);
 
-        return back()->with('success', "Pronađeno linkova: $found (novih $new, uklonjenih $removed). Provereno sada: {$s['checked']} – ostatak proverava cron (do 150 dnevno).");
+        return back()->with('success', __('Pronađeno linkova: :found (novih :new, uklonjenih :removed). Provereno sada: :checked – ostatak proverava cron (do 150 dnevno).', ['found' => $found, 'new' => $new, 'removed' => $removed, 'checked' => $s['checked']]));
     }
 
     public function recheck(LinkCheck $link, LinkChecker $checker)
     {
         $checker->check($link);
 
-        return back()->with('success', 'Link je proveren: '.LinkCheck::RESULTS[$link->result].($link->status_code ? ' (HTTP '.$link->status_code.')' : '').'.');
+        return back()->with('success', __('Link je proveren: :link:link2.', ['link' => LinkCheck::RESULTS[$link->result], 'link2' => ($link->status_code ? __(' (HTTP :status_code)', ['status_code' => $link->status_code]) : '')]));
     }
 
     public function ignoreLink(LinkCheck $link)
     {
         $link->forceFill(['is_ignored' => ! $link->is_ignored])->save();
 
-        return back()->with('success', $link->is_ignored ? 'Link se više ne prijavljuje.' : 'Link se ponovo proverava.');
+        return back()->with('success', $link->is_ignored ? __('Link se više ne prijavljuje.') : __('Link se ponovo proverava.'));
     }
 
     // ---------------------------------------------------------------- duplicates
@@ -123,7 +123,7 @@ class SeoToolsController extends Controller
         SeoSuggestion::where('kind', 'alt')->where('subject_id', $media->id)->pending()->update(['status' => 'dismissed', 'decided_by' => $request->user()->id, 'decided_at' => now()]);
         Audit::log('media_alt_updated', $media, 'ALT tekst (SEO)');
 
-        return back()->with('success', 'ALT tekst je sačuvan.');
+        return back()->with('success', __('ALT tekst je sačuvan.'));
     }
 
     // ---------------------------------------------------------------- reports
@@ -143,7 +143,7 @@ class SeoToolsController extends Controller
         $report = $builder->build(null, $request->user());
         Audit::log('seo_report_created', $report, 'Ručno napravljen SEO izveštaj');
 
-        return redirect()->route('admin.seo.reports.show', $report)->with('success', 'Izveštaj je napravljen iz trenutnih podataka.');
+        return redirect()->route('admin.seo.reports.show', $report)->with('success', __('Izveštaj je napravljen iz trenutnih podataka.'));
     }
 
     public function summarizeReport(Request $request, SeoReport $report, SeoManagerAgent $agent)
@@ -182,7 +182,7 @@ class SeoToolsController extends Controller
         $gsc->saveClient($data['client_id'], $data['client_secret'] ?? null);
         Audit::log('gsc_client_saved', null, 'Search Console OAuth klijent sačuvan');
 
-        return back()->with('success', 'OAuth podaci su sačuvani. Sada kliknite „Poveži Google nalog“.');
+        return back()->with('success', __('OAuth podaci su sačuvani. Sada kliknite „Poveži Google nalog“.'));
     }
 
     public function connectGsc(Request $request, SearchConsole $gsc)
@@ -198,10 +198,10 @@ class SeoToolsController extends Controller
     {
         $expected = $request->session()->pull('gsc_oauth_state');
         if (! $expected || ! hash_equals($expected, (string) $request->query('state'))) {
-            return redirect()->route('admin.seo.gsc')->with('error', 'Neispravan ili istekao OAuth zahtev – pokušajte ponovo.');
+            return redirect()->route('admin.seo.gsc')->with('error', __('Neispravan ili istekao OAuth zahtev – pokušajte ponovo.'));
         }
         if ($request->query('error')) {
-            return redirect()->route('admin.seo.gsc')->with('error', 'Google je odbio povezivanje: '.Str::limit((string) $request->query('error'), 100));
+            return redirect()->route('admin.seo.gsc')->with('error', __('Google je odbio povezivanje: :request', ['request' => Str::limit((string) $request->query('error'), 100)]));
         }
         try {
             $gsc->exchange((string) $request->query('code'));
@@ -210,17 +210,17 @@ class SeoToolsController extends Controller
         }
         Audit::log('gsc_connected', null, 'Google Search Console povezan');
 
-        return redirect()->route('admin.seo.gsc')->with('success', 'Google nalog je povezan. Izaberite svojstvo (sajt).');
+        return redirect()->route('admin.seo.gsc')->with('success', __('Google nalog je povezan. Izaberite svojstvo (sajt).'));
     }
 
     public function gscProperty(Request $request, SearchConsole $gsc)
     {
         $site = (string) $request->validate(['property' => 'required|string|max:300'])['property'];
-        abort_unless(collect($gsc->sites())->contains('siteUrl', $site), 422, 'Svojstvo nije dostupno ovom Google nalogu.');
+        abort_unless(collect($gsc->sites())->contains('siteUrl', $site), 422, __('Svojstvo nije dostupno ovom Google nalogu.'));
         $gsc->setProperty($site);
         Audit::log('gsc_property', null, 'Search Console svojstvo: '.$site);
 
-        return back()->with('success', 'Svojstvo je izabrano. Podaci se uvoze svake noći; možete pokrenuti i uvoz odmah.');
+        return back()->with('success', __('Svojstvo je izabrano. Podaci se uvoze svake noći; možete pokrenuti i uvoz odmah.'));
     }
 
     public function gscSync(SearchConsole $gsc)
@@ -229,10 +229,10 @@ class SeoToolsController extends Controller
         try {
             $n = $gsc->sync(5);
         } catch (\Throwable $e) {
-            return back()->with('error', 'Uvoz nije uspeo: '.$e->getMessage());
+            return back()->with('error', __('Uvoz nije uspeo: :getmessage', ['getmessage' => $e->getMessage()]));
         }
 
-        return back()->with('success', $n ? "Uvezeno dana: $n (ostatak uvozi cron)." : 'Nema novih završenih dana za uvoz (Google objavljuje podatke sa 2–3 dana zakašnjenja).');
+        return back()->with('success', $n ? __('Uvezeno dana: :n (ostatak uvozi cron).', ['n' => $n]) : __('Nema novih završenih dana za uvoz (Google objavljuje podatke sa 2–3 dana zakašnjenja).'));
     }
 
     public function gscDisconnect(SearchConsole $gsc)
@@ -240,7 +240,7 @@ class SeoToolsController extends Controller
         $gsc->disconnect();
         Audit::log('gsc_disconnected', null, 'Google Search Console odvezan (uvezeni podaci ostaju)');
 
-        return back()->with('success', 'Google nalog je odvezan. Već uvezeni podaci ostaju; možete ih obrisati ispod.');
+        return back()->with('success', __('Google nalog je odvezan. Već uvezeni podaci ostaju; možete ih obrisati ispod.'));
     }
 
     public function gscPurge()
@@ -248,7 +248,7 @@ class SeoToolsController extends Controller
         \App\Models\SearchConsoleStat::query()->delete();
         Audit::log('gsc_data_deleted', null, 'Obrisani uvezeni Search Console podaci');
 
-        return back()->with('success', 'Uvezeni Search Console podaci su obrisani.');
+        return back()->with('success', __('Uvezeni Search Console podaci su obrisani.'));
     }
 
     // ---------------------------------------------------------------- AI SEO assistant
@@ -298,8 +298,8 @@ class SeoToolsController extends Controller
     {
         return match ($run->status) {
             'success' => back()->with('success', $ok ?? (string) $run->summary),
-            'blocked' => back()->with('warning', 'AI agent nije pokrenut: '.$run->error),
-            default => back()->with('error', 'AI zadatak nije uspeo: '.$run->error),
+            'blocked' => back()->with('warning', __('AI agent nije pokrenut: :error', ['error' => $run->error])),
+            default => back()->with('error', __('AI zadatak nije uspeo: :error', ['error' => $run->error])),
         };
     }
 
@@ -310,7 +310,7 @@ class SeoToolsController extends Controller
         if ($action === 'dismiss') {
             $suggestion->forceFill(['status' => 'dismissed', 'decided_by' => $request->user()->id, 'decided_at' => now()])->save();
 
-            return back()->with('success', 'Predlog je odbačen.');
+            return back()->with('success', __('Predlog je odbačen.'));
         }
         match ($suggestion->kind) {
             'meta' => $agent->applyMeta($suggestion, $request->user(), $request->validate([
@@ -319,6 +319,6 @@ class SeoToolsController extends Controller
             default => $suggestion->forceFill(['status' => 'applied', 'decided_by' => $request->user()->id, 'decided_at' => now()])->save(),
         };
 
-        return back()->with('success', $suggestion->kind === 'duplicate' ? 'Označeno kao rešeno.' : 'Predlog je primenjen.');
+        return back()->with('success', $suggestion->kind === 'duplicate' ? __('Označeno kao rešeno.') : __('Predlog je primenjen.'));
     }
 }

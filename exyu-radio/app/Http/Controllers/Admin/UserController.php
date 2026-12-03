@@ -41,9 +41,9 @@ class UserController extends Controller
 
     private function guardSuper(User $user): void
     {
-        abort_if($user->isSuperAdmin() && ! auth()->user()->isSuperAdmin(), 403, 'Samo Super Admin može menjati Super Admin naloge.');
+        abort_if($user->isSuperAdmin() && ! auth()->user()->isSuperAdmin(), 403, __('Samo Super Admin može menjati Super Admin naloge.'));
         // The owner account can be changed only by the owner (not by other Super Admins).
-        abort_if($user->is_owner && $user->id !== auth()->id(), 403, 'Vlasnički nalog može menjati samo vlasnik.');
+        abort_if($user->is_owner && $user->id !== auth()->id(), 403, __('Vlasnički nalog može menjati samo vlasnik.'));
     }
 
     private function rules(?User $user): array
@@ -65,7 +65,7 @@ class UserController extends Controller
         $user->forceFill(['password_changed_at' => now()])->save();
         $user->roles()->sync($data['roles']);
 
-        return redirect()->route('admin.users.index')->with('success', 'Korisnik je kreiran. Pošaljite mu podatke za prijavu bezbednim kanalom.');
+        return redirect()->route('admin.users.index')->with('success', __('Korisnik je kreiran. Pošaljite mu podatke za prijavu bezbednim kanalom.'));
     }
 
     public function update(Request $request, User $user)
@@ -94,24 +94,24 @@ class UserController extends Controller
         }
         $user->roles()->sync($roles);
 
-        return back()->with('success', 'Korisnik je sačuvan.');
+        return back()->with('success', __('Korisnik je sačuvan.'));
     }
 
     public function destroy(User $user)
     {
         $this->guardSuper($user);
         if ($user->id === auth()->id()) {
-            return back()->with('error', 'Ne možete obrisati sopstveni nalog.');
+            return back()->with('error', __('Ne možete obrisati sopstveni nalog.'));
         }
         if ($user->is_owner) {
-            return back()->with('error', 'Vlasnički nalog se ne može obrisati. Prvo prenesite vlasništvo.');
+            return back()->with('error', __('Vlasnički nalog se ne može obrisati. Prvo prenesite vlasništvo.'));
         }
         if ($user->isSuperAdmin() && User::whereHas('roles', fn ($q) => $q->where('name', 'super_admin'))->count() <= 1) {
-            return back()->with('error', 'Ovo je jedini Super Admin.');
+            return back()->with('error', __('Ovo je jedini Super Admin.'));
         }
         $user->delete();
 
-        return redirect()->route('admin.users.index')->with('success', 'Korisnik je obrisan. Njegovi članci ostaju (bez autora).');
+        return redirect()->route('admin.users.index')->with('success', __('Korisnik je obrisan. Njegovi članci ostaju (bez autora).'));
     }
 
     /** The owner hands ownership to another active Super Admin with 2FA (password confirmation). */
@@ -119,7 +119,7 @@ class UserController extends Controller
     {
         $request->validate(['password' => 'required|current_password']);
         if (! $user->isSuperAdmin() || ! $user->is_active || ! $user->hasTwoFactorEnabled() || $user->is_owner) {
-            return back()->with('error', 'Vlasništvo se može preneti samo na aktivan Super Admin nalog sa uključenom 2FA.');
+            return back()->with('error', __('Vlasništvo se može preneti samo na aktivan Super Admin nalog sa uključenom 2FA.'));
         }
         \Illuminate\Support\Facades\DB::transaction(function () use ($user) {
             User::where('is_owner', true)->update(['is_owner' => false]);
@@ -128,16 +128,16 @@ class UserController extends Controller
         SecurityLogger::log('ownership_transferred', 'warning', $user->id, $user->email, ['from' => auth()->id()]);
         \App\Support\Audit::log('ownership_transferred', $user, 'Vlasništvo preneto na '.$user->email);
 
-        return redirect()->route('admin.users.index')->with('success', 'Vlasništvo je preneto na '.$user->name.'. Vi ostajete Super Admin.');
+        return redirect()->route('admin.users.index')->with('success', __('Vlasništvo je preneto na :name. Vi ostajete Super Admin.', ['name' => $user->name]));
     }
 
     public function resetTwoFactor(User $user)
     {
         $this->guardSuper($user);
-        abort_if($user->is_owner, 403, '2FA vlasnika se resetuje samo komandom na serveru (php artisan exyu:reset-2fa).');
+        abort_if($user->is_owner, 403, __('2FA vlasnika se resetuje samo komandom na serveru (php artisan exyu:reset-2fa).'));
         $user->forceFill(['two_factor_secret' => null, 'two_factor_recovery_codes' => null, 'two_factor_confirmed_at' => null])->save();
         SecurityLogger::log('2fa_reset', 'warning', $user->id, $user->email, ['by' => auth()->id()]);
 
-        return back()->with('success', '2FA je resetovan. Korisnik će pri sledećoj prijavi ponovo podesiti aplikaciju.');
+        return back()->with('success', __('2FA je resetovan. Korisnik će pri sledećoj prijavi ponovo podesiti aplikaciju.'));
     }
 }

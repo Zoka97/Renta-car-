@@ -44,12 +44,12 @@ class LicensingController extends Controller
 
     public function initIssuer(LicenseClient $client, Issuer $issuer)
     {
-        abort_unless($client->canBecomeIssuer(), 403, 'Ovaj paket ima ugrađen licencni server – Licensing Manager se ne može pokrenuti ovde.');
+        abort_unless($client->canBecomeIssuer(), 403, __('Ovaj paket ima ugrađen licencni server – Licensing Manager se ne može pokrenuti ovde.'));
         $issuer->init();
         $issuer->event(null, 'issuer_created', true, null, null, null, 'Pokrenut Licensing Manager (novi ključ izdavača)');
         Audit::log('licensing_issuer_created', null, 'Licensing Manager pokrenut');
 
-        return back()->with('success', 'Licensing Manager je pokrenut. Odmah preuzmite rezervnu kopiju ključa izdavača i čuvajte je van servera.');
+        return back()->with('success', __('Licensing Manager je pokrenut. Odmah preuzmite rezervnu kopiju ključa izdavača i čuvajte je van servera.'));
     }
 
     public function exportIssuer(Request $request, Issuer $issuer)
@@ -83,14 +83,14 @@ class LicensingController extends Controller
 
     public function store(Request $request, Issuer $issuer)
     {
-        abort_unless($issuer->exists(), 409, 'Prvo pokrenite Licensing Manager.');
+        abort_unless($issuer->exists(), 409, __('Prvo pokrenite Licensing Manager.'));
         $d = $request->validate($this->rules());
         [$license, $key] = $issuer->generate(['customer' => $d['customer'], 'customer_email' => $d['customer_email'] ?? null, 'domain' => $d['domain'] ?? null,
             'starts_at' => $d['starts_at'], 'expires_at' => $this->expiry($d), 'notes' => $d['notes'] ?? null], $request->user());
         Audit::log('license_generated', $license, 'Licenca …'.$license->key_hint.' za '.$license->customer);
 
         return redirect()->route('admin.licensing.show', $license)->with('license_key', $key)
-            ->with('success', 'Licenca je izdata. Ključ je prikazan samo sada – pošaljite ga kupcu bezbednim kanalom.');
+            ->with('success', __('Licenca je izdata. Ključ je prikazan samo sada – pošaljite ga kupcu bezbednim kanalom.'));
     }
 
     public function show(License $license)
@@ -110,7 +110,7 @@ class LicensingController extends Controller
         $issuer->event($license, 'updated', true, null, null, null, 'Domen: '.($license->domain ?: 'bilo koji').', važi do: '.($license->expires_at?->format('d.m.Y') ?: 'neograničeno'));
         Audit::log('license_updated', $license, 'Licenca …'.$license->key_hint.' izmenjena');
 
-        return back()->with('success', 'Licenca je sačuvana. Instalacija dobija izmene pri sledećoj proveri (najkasnije za 24 h).');
+        return back()->with('success', __('Licenca je sačuvana. Instalacija dobija izmene pri sledećoj proveri (najkasnije za 24 h).'));
     }
 
     public function action(Request $request, License $license, Issuer $issuer)
@@ -119,7 +119,7 @@ class LicensingController extends Controller
         if ($action === 'revoke') {
             $request->validate(['password' => 'required|current_password']);
         }
-        abort_if($license->status === 'revoked' && $action !== 'release', 422, 'Opozvana licenca se ne može menjati.');
+        abort_if($license->status === 'revoked' && $action !== 'release', 422, __('Opozvana licenca se ne može menjati.'));
         $msg = match ($action) {
             'suspend' => tap('Licenca je deaktivirana.', fn () => $license->update(['status' => 'suspended'])),
             'reactivate' => tap('Licenca je ponovo aktivna.', fn () => $license->update(['status' => 'active'])),
@@ -131,7 +131,7 @@ class LicensingController extends Controller
         $issuer->event($license, ['suspend' => 'suspended', 'reactivate' => 'reactivated', 'revoke' => 'revoked', 'allow_transfer' => 'transfer_allowed', 'cancel_transfer' => 'updated', 'release' => 'released'][$action], true, null, null, null, $msg);
         Audit::log('license_'.$action, $license, 'Licenca …'.$license->key_hint.': '.$msg);
 
-        return back()->with('success', $msg.' Instalacija to vidi pri sledećoj proveri (najkasnije za 24 h).');
+        return back()->with('success', __(':msg Instalacija to vidi pri sledećoj proveri (najkasnije za 24 h).', ['msg' => $msg]));
     }
 
     public function reveal(Request $request, License $license, Issuer $issuer)

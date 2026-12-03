@@ -1,5 +1,5 @@
 <table class="a-table">
-    <thead><tr><th>Vreme</th>@if ($withLicense)<th>Licenca</th>@endif<th>Događaj</th><th>Domen / instalacija</th><th>Poruka</th><th>Ko</th></tr></thead>
+    <thead><tr><th>{{ __('Vreme') }}</th>@if ($withLicense)<th>{{ __('Licenca') }}</th>@endif<th>{{ __('Događaj') }}</th><th>{{ __('Domen / instalacija') }}</th><th>{{ __('Poruka') }}</th><th>{{ __('Ko') }}</th></tr></thead>
     <tbody>
     @forelse ($events as $e)
         <tr>
@@ -11,7 +11,7 @@
             <td class="text-xs text-muted">{{ $e->user?->name ?? ($e->installation_id || $e->ip_hash ? 'instalacija' : 'sistem') }}</td>
         </tr>
     @empty
-        <tr><td colspan="6" class="py-6 text-center text-muted">Nema događaja.</td></tr>
+        <tr><td colspan="6" class="py-6 text-center text-muted">{{ __('Nema događaja.') }}</td></tr>
     @endforelse
     </tbody>
 </table>

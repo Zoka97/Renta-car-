@@ -50,7 +50,7 @@ class MediaController extends Controller
             return response()->json($m->toPickerArray(), 201);
         }
 
-        return back()->with('success', 'Fajl je otpremljen.');
+        return back()->with('success', __('Fajl je otpremljen.'));
     }
 
     public function update(Request $request, Media $media)
@@ -68,18 +68,18 @@ class MediaController extends Controller
             'folder' => $data['folder'] ? exyu_slug($data['folder'], 100) : null,
         ])->save();
 
-        return $request->expectsJson() ? response()->json($media->toPickerArray()) : back()->with('success', 'Podaci o fajlu su sačuvani.');
+        return $request->expectsJson() ? response()->json($media->toPickerArray()) : back()->with('success', __('Podaci o fajlu su sačuvani.'));
     }
 
     public function destroy(Request $request, Media $media, MediaService $service)
     {
         $usage = $this->usage($media);
         if ($usage && ! $request->boolean('force')) {
-            return back()->with('error', 'Fajl se koristi ('.implode(', ', $usage).'). Potvrdite brisanje opcijom „Obriši i pored toga“.');
+            return back()->with('error', __('Fajl se koristi (:usage). Potvrdite brisanje opcijom „Obriši i pored toga“.', ['usage' => implode(', ', $usage)]));
         }
         $service->delete($media);
 
-        return back()->with('success', 'Fajl je obrisan.');
+        return back()->with('success', __('Fajl je obrisan.'));
     }
 
     /** Where is this file referenced? (foreign keys + embedded URLs in content). */

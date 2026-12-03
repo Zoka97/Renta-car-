@@ -127,15 +127,15 @@ class ControlCenterController extends Controller
         parse_str((string) ($data['query'] ?? ''), $query);
         unset($query['page']);
         if (! $query) {
-            return back()->with('error', 'Trenutno nije postavljen nijedan filter.');
+            return back()->with('error', __('Trenutno nije postavljen nijedan filter.'));
         }
         $user = $request->user();
         if (SavedFilter::where('user_id', $user->id)->where('page', $data['page'])->count() >= 20) {
-            return back()->with('error', 'Možete sačuvati najviše 20 filtera po stranici.');
+            return back()->with('error', __('Možete sačuvati najviše 20 filtera po stranici.'));
         }
         SavedFilter::create(['user_id' => $user->id, 'page' => $data['page'], 'name' => $data['name'], 'query' => $query]);
 
-        return back()->with('success', 'Filter „'.$data['name'].'“ je sačuvan.');
+        return back()->with('success', __('Filter „:name“ je sačuvan.', ['name' => $data['name']]));
     }
 
     public function destroyFilter(Request $request, SavedFilter $filter)
@@ -143,6 +143,6 @@ class ControlCenterController extends Controller
         abort_unless($filter->user_id === $request->user()->id, 403);
         $filter->delete();
 
-        return back()->with('success', 'Filter je obrisan.');
+        return back()->with('success', __('Filter je obrisan.'));
     }
 }

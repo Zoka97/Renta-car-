@@ -56,7 +56,7 @@ class HomeSectionController extends Controller
             'is_active' => false, 'sort_order' => (int) HomeSection::max('sort_order') + 1, 'settings' => [],
         ]);
 
-        return redirect()->route('admin.homepage.edit', $s)->with('success', 'Sekcija je dodata (neaktivna). Podesite je i uključite.');
+        return redirect()->route('admin.homepage.edit', $s)->with('success', __('Sekcija je dodata (neaktivna). Podesite je i uključite.'));
     }
 
     public function edit(HomeSection $section)
@@ -112,20 +112,20 @@ class HomeSectionController extends Controller
             'is_active' => $request->boolean('is_active'),
         ])->save();
 
-        return back()->with('success', 'Sekcija je sačuvana.');
+        return back()->with('success', __('Sekcija je sačuvana.'));
     }
 
     public function toggle(HomeSection $section)
     {
         $section->update(['is_active' => ! $section->is_active]);
 
-        return back()->with('success', 'Sekcija je '.($section->is_active ? 'uključena' : 'isključena').'.');
+        return back()->with('success', __('Sekcija je :section.', ['section' => ($section->is_active ? __('uključena') : __('isključena'))]));
     }
 
     public function destroy(HomeSection $section)
     {
         $section->delete();
 
-        return redirect()->route('admin.homepage.index')->with('success', 'Sekcija je uklonjena.');
+        return redirect()->route('admin.homepage.index')->with('success', __('Sekcija je uklonjena.'));
     }
 }

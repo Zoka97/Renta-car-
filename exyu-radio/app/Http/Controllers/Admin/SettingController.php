@@ -96,7 +96,7 @@ class SettingController extends Controller
                     $v = is_string($v) ? trim($v) : $v;
             }
             if ($key === 'site.timezone' && $v && ! in_array($v, timezone_identifiers_list(), true)) {
-                return back()->withInput()->withErrors([$in => 'Nepoznata vremenska zona (npr. Europe/Belgrade).']);
+                return back()->withInput()->withErrors([$in => __('Nepoznata vremenska zona (npr. Europe/Belgrade).')]);
             }
             $values[$key] = $v;
         }
@@ -104,7 +104,7 @@ class SettingController extends Controller
         flush_menu_cache();
         \Illuminate\Support\Facades\Cache::forget('exyu.sitemap');
 
-        return back()->with('success', 'Podešavanja su sačuvana.');
+        return back()->with('success', __('Podešavanja su sačuvana.'));
     }
 
     public function testMail(Request $request)
@@ -115,12 +115,12 @@ class SettingController extends Controller
                 $m->to($request->input('to'))->subject('Probna poruka – '.setting('site.name', 'EXYU RADIO'));
             });
         } catch (\Throwable $e) {
-            return back()->with('error', 'Slanje nije uspelo: '.mb_substr($e->getMessage(), 0, 300));
+            return back()->with('error', __('Slanje nije uspelo: :e', ['e' => mb_substr($e->getMessage(), 0, 300)]));
         }
         $driver = config('mail.default');
 
         return back()->with('success', $driver === 'log'
-            ? 'SMTP nije uključen – poruka je upisana u storage/logs/laravel.log (mailer „log“). Uključite SMTP u ovim podešavanjima.'
-            : 'Probna poruka je poslata na '.$request->input('to').'.');
+            ? __('SMTP nije uključen – poruka je upisana u storage/logs/laravel.log (mailer „log“). Uključite SMTP u ovim podešavanjima.')
+            : __('Probna poruka je poslata na :request.', ['request' => $request->input('to')]));
     }
 }

@@ -29,7 +29,7 @@ class ProfileController extends Controller
         $data['email'] = mb_strtolower($data['email']);
         $user->update($data);
 
-        return back()->with('success', 'Profil je sačuvan.');
+        return back()->with('success', __('Profil je sačuvan.'));
     }
 
     public function password(Request $request)
@@ -42,7 +42,7 @@ class ProfileController extends Controller
         $user->forceFill(['password' => $request->password, 'password_changed_at' => now()])->save();
         SecurityLogger::log('password_changed', 'info', $user->id, $user->email);
 
-        return back()->with('success', 'Lozinka je promenjena.');
+        return back()->with('success', __('Lozinka je promenjena.'));
     }
 
     public function twoFactor(Request $request, TwoFactor $tf)
@@ -73,7 +73,7 @@ class ProfileController extends Controller
         $secret = $request->session()->get('2fa_setup_secret');
         $user = $request->user();
         if (! $secret || ! $tf->verify($secret, $request->code, $user->id)) {
-            return back()->withErrors(['code' => 'Kod nije ispravan. Proverite da li je vreme na telefonu tačno.']);
+            return back()->withErrors(['code' => __('Kod nije ispravan. Proverite da li je vreme na telefonu tačno.')]);
         }
         $codes = $tf->recoveryCodes();
         $user->forceFill(['two_factor_secret' => $secret, 'two_factor_recovery_codes' => $codes, 'two_factor_confirmed_at' => now()])->save();
@@ -81,7 +81,7 @@ class ProfileController extends Controller
         $request->session()->put('2fa_passed', true);
         SecurityLogger::log('2fa_enabled', 'info', $user->id, $user->email);
 
-        return redirect()->route('admin.profile.2fa')->with('2fa_codes', $codes)->with('success', 'Dvofaktorska autentifikacija je uključena. Sačuvajte rezervne kodove.');
+        return redirect()->route('admin.profile.2fa')->with('2fa_codes', $codes)->with('success', __('Dvofaktorska autentifikacija je uključena. Sačuvajte rezervne kodove.'));
     }
 
     public function disableTwoFactor(Request $request)
@@ -89,12 +89,12 @@ class ProfileController extends Controller
         $request->validate(['password' => 'required|current_password']);
         $user = $request->user();
         if ($user->requiresTwoFactor()) {
-            return back()->withErrors(['password' => 'Vaša uloga zahteva 2FA – ne može se isključiti.']);
+            return back()->withErrors(['password' => __('Vaša uloga zahteva 2FA – ne može se isključiti.')]);
         }
         $user->forceFill(['two_factor_secret' => null, 'two_factor_recovery_codes' => null, 'two_factor_confirmed_at' => null])->save();
         SecurityLogger::log('2fa_disabled', 'warning', $user->id, $user->email);
 
-        return back()->with('success', '2FA je isključen.');
+        return back()->with('success', __('2FA je isključen.'));
     }
 
     public function regenerateCodes(Request $request, TwoFactor $tf)
@@ -103,6 +103,6 @@ class ProfileController extends Controller
         $codes = $tf->recoveryCodes();
         $request->user()->forceFill(['two_factor_recovery_codes' => $codes])->save();
 
-        return back()->with('2fa_codes', $codes)->with('success', 'Generisani su novi rezervni kodovi. Stari više ne važe.');
+        return back()->with('2fa_codes', $codes)->with('success', __('Generisani su novi rezervni kodovi. Stari više ne važe.'));
     }
 }

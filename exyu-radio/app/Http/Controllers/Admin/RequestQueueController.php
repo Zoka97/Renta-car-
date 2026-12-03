@@ -41,7 +41,7 @@ class RequestQueueController extends Controller
         }
         Audit::log('request_queue_added', $item, 'Ručno dodato u red: '.$track->title);
 
-        return back()->with('success', 'Pesma je dodata u red.');
+        return back()->with('success', __('Pesma je dodata u red.'));
     }
 
     public function update(Request $request, RequestQueueItem $item, RequestScheduler $scheduler)
@@ -58,7 +58,7 @@ class RequestQueueController extends Controller
             case 'retry':
                 abort_unless(in_array($item->status, ['failed', 'expired', 'cancelled'], true), 422);
                 if (! RequestQueueItem::trackIsBroadcastable($item->track)) {
-                    return back()->with('error', 'Pesma više nema odobrena prava za emitovanje.');
+                    return back()->with('error', __('Pesma više nema odobrena prava za emitovanje.'));
                 }
                 $item->update(['status' => 'queued', 'attempts' => 0, 'last_error' => null, 'not_before' => null]);
                 break;
@@ -73,7 +73,7 @@ class RequestQueueController extends Controller
         }
         Audit::log('request_queue_'.$action, $item, 'Red za emitovanje #'.$item->id.': '.$action.' ('.$old.' → '.$item->status.')');
 
-        return back()->with('success', 'Stavka reda je ažurirana.');
+        return back()->with('success', __('Stavka reda je ažurirana.'));
     }
 
     public function health(RequestScheduler $scheduler)

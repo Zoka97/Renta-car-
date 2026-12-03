@@ -42,18 +42,18 @@ class SecurityController extends Controller
     {
         $data = $request->validate(['ip' => 'required|ip', 'reason' => 'nullable|string|max:255', 'hours' => 'nullable|integer|min:1|max:87600']);
         if ($data['ip'] === $request->ip()) {
-            return back()->with('error', 'Ne možete blokirati sopstvenu IP adresu.');
+            return back()->with('error', __('Ne možete blokirati sopstvenu IP adresu.'));
         }
         BlockedIp::updateOrCreate(['ip' => $data['ip']], ['reason' => $data['reason'] ?? 'Ručno blokirano', 'expires_at' => ! empty($data['hours']) ? now()->addHours((int) $data['hours']) : null, 'created_by' => auth()->id()]);
         SecurityLogger::log('ip_blocked', 'warning', auth()->id(), null, ['blocked_ip' => $data['ip']]);
 
-        return back()->with('success', 'IP adresa je blokirana.');
+        return back()->with('success', __('IP adresa je blokirana.'));
     }
 
     public function unblock(BlockedIp $blocked)
     {
         $blocked->delete();
 
-        return back()->with('success', 'Blokada je uklonjena.');
+        return back()->with('success', __('Blokada je uklonjena.'));
     }
 }

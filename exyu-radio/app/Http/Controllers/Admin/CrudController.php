@@ -220,7 +220,7 @@ abstract class CrudController extends Controller
         $item->save();
         $this->afterSave($item, $request);
 
-        return redirect()->route("admin.{$this->route}.edit", $item)->with('success', ucfirst($this->singular).' je sačuvan(a).');
+        return redirect()->route("admin.{$this->route}.edit", $item)->with('success', __(':this je sačuvan(a).', ['this' => ucfirst($this->singular)]));
     }
 
     public function edit(string $id)
@@ -239,7 +239,7 @@ abstract class CrudController extends Controller
         $item->save();
         $this->afterSave($item, $request);
 
-        return back()->with('success', 'Izmene su sačuvane.');
+        return back()->with('success', __('Izmene su sačuvane.'));
     }
 
     public function destroy(string $id)
@@ -250,6 +250,6 @@ abstract class CrudController extends Controller
         }
         $item->delete();
 
-        return redirect()->route("admin.{$this->route}.index")->with('success', ucfirst($this->singular).' je obrisan(a).');
+        return redirect()->route("admin.{$this->route}.index")->with('success', __(':this je obrisan(a).', ['this' => ucfirst($this->singular)]));
     }
 }

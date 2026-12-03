@@ -33,13 +33,13 @@ class ContactMessageController extends Controller
         $request->validate(['status' => ['required', Rule::in(array_keys(ContactMessage::STATUSES))]]);
         $message->update(['status' => $request->status, 'handled_by' => auth()->id()]);
 
-        return back()->with('success', 'Status je promenjen.');
+        return back()->with('success', __('Status je promenjen.'));
     }
 
     public function destroy(ContactMessage $message)
     {
         $message->delete();
 
-        return redirect()->route('admin.contact.index')->with('success', 'Poruka je obrisana.');
+        return redirect()->route('admin.contact.index')->with('success', __('Poruka je obrisana.'));
     }
 }

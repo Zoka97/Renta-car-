@@ -67,6 +67,6 @@ class TranslationController extends Controller
             Cache::forget("exyu.translations.$l");
         }
 
-        return back()->with('success', 'Prevodi su sačuvani.');
+        return back()->with('success', __('Prevodi su sačuvani.'));
     }
 }

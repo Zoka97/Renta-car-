@@ -1,30 +1,30 @@
-<x-admin.layout :title="'Sekcija: '.$typeLabel">
-    <x-slot:actions><a href="{{ route('admin.homepage.index') }}" class="a-btn a-btn-ghost">← Sve sekcije</a></x-slot:actions>
+<x-admin.layout :title="__('Sekcija: ').$typeLabel">
+    <x-slot:actions><a href="{{ route('admin.homepage.index') }}" class="a-btn a-btn-ghost">{{ __('← Sve sekcije') }}</a></x-slot:actions>
     <form method="POST" action="{{ route('admin.homepage.update', $section) }}" class="grid max-w-4xl gap-5">
         @csrf @method('PUT')
         <div class="a-card grid gap-4 p-5 sm:grid-cols-2">
-            <x-admin.field :f="['name' => 'title', 'label' => 'Naslov sekcije', 'translatable' => true]" :value="$section->title" />
-            <x-admin.field :f="['name' => 'subtitle', 'label' => 'Podnaslov', 'translatable' => true]" :value="$section->subtitle" />
-            @php $boolLabels = ['live' => 'Prikaži LIVE indikator', 'cover' => 'Prikaži omot albuma', 'artist' => 'Prikaži naziv izvođača', 'next' => 'Prikaži sledeću pesmu', 'vu' => 'Prikaži VU metre', 'eq' => 'Prikaži audio equalizer',
-                'show_current' => 'Prikaži trenutnu pesmu', 'show_next' => 'Prikaži sledeću pesmu', 'show_history' => 'Prikaži istoriju emitovanja', 'skip_current' => 'Ne prikazuj trenutnu pesmu u istoriji (već je u playeru)',
-                'show_logo' => 'Veliki logo', 'show_slogan' => 'Slogan', 'show_live' => 'LIVE oznaka (samo kada server potvrdi da stream radi)', 'show_listeners' => 'Broj slušalaca (ako ga server šalje)',
-                'd1970' => 'Prikaži 70-e', 'd1980' => 'Prikaži 80-e', 'd1990' => 'Prikaži 90-e', 'show_albums' => 'Prikaži albume decenije',
-                'show_artists' => 'Najpopularniji izvođači', 'show_played' => 'Najviše emitovane pesme', 'show_voted' => 'Pesme sa najviše glasova', 'show_form' => 'Prikaži formu direktno u sekciji'];
-               $intLabels = ['count' => 'Broj stavki', 'days' => 'Period (poslednjih N dana)', 'facts_count' => 'Broj zanimljivosti']; @endphp
-            @if (array_search('bool', $options, true) !== false)<p class="a-label sm:col-span-2">Elementi sekcije</p>@endif
+            <x-admin.field :f="['name' => 'title', 'label' => __('Naslov sekcije'), 'translatable' => true]" :value="$section->title" />
+            <x-admin.field :f="['name' => 'subtitle', 'label' => __('Podnaslov'), 'translatable' => true]" :value="$section->subtitle" />
+            @php $boolLabels = ['live' => __('Prikaži LIVE indikator'), 'cover' => __('Prikaži omot albuma'), 'artist' => __('Prikaži naziv izvođača'), 'next' => __('Prikaži sledeću pesmu'), 'vu' => __('Prikaži VU metre'), 'eq' => __('Prikaži audio equalizer'),
+                'show_current' => __('Prikaži trenutnu pesmu'), 'show_next' => __('Prikaži sledeću pesmu'), 'show_history' => __('Prikaži istoriju emitovanja'), 'skip_current' => __('Ne prikazuj trenutnu pesmu u istoriji (već je u playeru)'),
+                'show_logo' => __('Veliki logo'), 'show_slogan' => __('Slogan'), 'show_live' => 'LIVE oznaka (samo kada server potvrdi da stream radi)', 'show_listeners' => __('Broj slušalaca (ako ga server šalje)'),
+                'd1970' => __('Prikaži 70-e'), 'd1980' => __('Prikaži 80-e'), 'd1990' => __('Prikaži 90-e'), 'show_albums' => __('Prikaži albume decenije'),
+                'show_artists' => __('Najpopularniji izvođači'), 'show_played' => __('Najviše emitovane pesme'), 'show_voted' => __('Pesme sa najviše glasova'), 'show_form' => __('Prikaži formu direktno u sekciji')];
+               $intLabels = ['count' => __('Broj stavki'), 'days' => __('Period (poslednjih N dana)'), 'facts_count' => __('Broj zanimljivosti')]; @endphp
+            @if (array_search('bool', $options, true) !== false)<p class="a-label sm:col-span-2">{{ __('Elementi sekcije') }}</p>@endif
             @foreach ($options as $key => $kind)
                 @php $v = $section->settings[$key] ?? ($kind === 'bool' ? $key !== 'skip_current' : null); @endphp
                 @switch($kind)
-                    @case('int')<x-admin.field :f="['name' => 'settings['.$key.']', 'label' => $intLabels[$key] ?? 'Broj stavki', 'type' => 'number', 'span' => '']" :value="$v" />@break
+                    @case('int')<x-admin.field :f="['name' => 'settings['.$key.']', 'label' => $intLabels[$key] ?? __('Broj stavki'), 'type' => 'number', 'span' => '']" :value="$v" />@break
                     @case('bool')<x-admin.field :f="['name' => 'settings['.$key.']', 'label' => $boolLabels[$key] ?? $key, 'type' => 'checkbox']" :value="$v" />@break
-                    @case('category')<x-admin.field :f="['name' => 'settings['.$key.']', 'label' => 'Samo iz kategorije', 'type' => 'select', 'options' => $categories, 'span' => '']" :value="$v" />@break
-                    @case('gallery')<x-admin.field :f="['name' => 'settings['.$key.']', 'label' => 'Galerija', 'type' => 'select', 'options' => $galleries]" :value="$v" />@break
-                    @case('placement')<x-admin.field :f="['name' => 'settings['.$key.']', 'label' => 'Reklamna pozicija', 'type' => 'select', 'options' => $placements, 'required' => true]" :value="$v" />@break
+                    @case('category')<x-admin.field :f="['name' => 'settings['.$key.']', 'label' => __('Samo iz kategorije'), 'type' => 'select', 'options' => $categories, 'span' => '']" :value="$v" />@break
+                    @case('gallery')<x-admin.field :f="['name' => 'settings['.$key.']', 'label' => __('Galerija'), 'type' => 'select', 'options' => $galleries]" :value="$v" />@break
+                    @case('placement')<x-admin.field :f="['name' => 'settings['.$key.']', 'label' => __('Reklamna pozicija'), 'type' => 'select', 'options' => $placements, 'required' => true]" :value="$v" />@break
                 @endswitch
             @endforeach
             @if ($contentType === 'html')
                 <div class="sm:col-span-2" x-data="{ l: '{{ locales()[0] }}' }">
-                    <p class="a-label">Tekst</p>
+                    <p class="a-label">{{ __('Tekst') }}</p>
                     <div class="mb-1.5 flex gap-1">@foreach (locales() as $loc)<button type="button" class="tab !py-1 !text-[11px] uppercase" :aria-selected="l === '{{ $loc }}'" @click="l = '{{ $loc }}'">{{ $loc }}</button>@endforeach</div>
                     @foreach (locales() as $loc)
                         <div x-show="l === '{{ $loc }}'" @if (! $loop->first) x-cloak @endif x-data="richEditor(@js($section->content[$loc]['html'] ?? ''))"><div x-ref="editor"></div><textarea name="content[{{ $loc }}][html]" x-model="html" class="hidden"></textarea></div>
@@ -32,14 +32,14 @@
                 </div>
             @elseif ($contentType === 'button')
                 @foreach (locales() as $loc)
-                    <div><label class="a-label">Tekst dugmeta ({{ strtoupper($loc) }})</label><input name="content[{{ $loc }}][label]" value="{{ $section->content[$loc]['label'] ?? '' }}" class="a-input"></div>
-                    <div><label class="a-label">Link dugmeta ({{ strtoupper($loc) }})</label><input name="content[{{ $loc }}][url]" value="{{ $section->content[$loc]['url'] ?? '' }}" class="a-input" placeholder="/{{ $loc }}/…"></div>
+                    <div><label class="a-label">{{ __('Tekst dugmeta (:loc)', ['loc' => strtoupper($loc)]) }}</label><input name="content[{{ $loc }}][label]" value="{{ $section->content[$loc]['label'] ?? '' }}" class="a-input"></div>
+                    <div><label class="a-label">{{ __('Link dugmeta (:loc)', ['loc' => strtoupper($loc)]) }}</label><input name="content[{{ $loc }}][url]" value="{{ $section->content[$loc]['url'] ?? '' }}" class="a-input" placeholder="/{{ $loc }}/…"></div>
                 @endforeach
             @endif
-            <x-admin.field :f="['name' => 'is_active', 'label' => 'Sekcija je uključena (vidljiva na početnoj)', 'type' => 'checkbox']" :value="$section->is_active" />
+            <x-admin.field :f="['name' => 'is_active', 'label' => __('Sekcija je uključena (vidljiva na početnoj)'), 'type' => 'checkbox']" :value="$section->is_active" />
         </div>
-        @if ($section->type === 'player')<p class="text-sm text-muted">Player prikazuje stvarne podatke iz streama (<a class="text-accent" href="{{ route('admin.stream.edit') }}">Streaming</a>). Tekst pored playera dolazi iz Podešavanja → Opšte (kratak opis).</p>@endif
-        @if ($section->type === 'contact')<p class="text-sm text-muted">Kontakt podaci i društvene mreže: <a class="text-accent" href="{{ route('admin.settings.edit', 'contact') }}">Podešavanja → Kontakt</a>.</p>@endif
-        <div><button class="a-btn a-btn-primary">Sačuvaj sekciju</button></div>
+        @if ($section->type === 'player')<p class="text-sm text-muted">{{ __('Player prikazuje stvarne podatke iz streama (') }}<a class="text-accent" href="{{ route('admin.stream.edit') }}">{{ __('Streaming') }}</a>{{ __('). Tekst pored playera dolazi iz Podešavanja → Opšte (kratak opis).') }}</p>@endif
+        @if ($section->type === 'contact')<p class="text-sm text-muted">{{ __('Kontakt podaci i društvene mreže:') }} <a class="text-accent" href="{{ route('admin.settings.edit', 'contact') }}">{{ __('Podešavanja → Kontakt') }}</a>.</p>@endif
+        <div><button class="a-btn a-btn-primary">{{ __('Sačuvaj sekciju') }}</button></div>
     </form>
 </x-admin.layout>

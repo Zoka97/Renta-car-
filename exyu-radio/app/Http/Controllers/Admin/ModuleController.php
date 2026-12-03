@@ -35,6 +35,6 @@ class ModuleController extends Controller
         $name = $this->modules->get($module)['name'];
         Audit::log($on ? 'module_enabled' : 'module_disabled', null, 'Modul „'.$name.'“ '.($on ? 'uključen' : 'isključen'), ['enabled' => ! $on], ['enabled' => $on]);
 
-        return back()->with('success', 'Modul „'.$name.'“ je '.($on ? 'uključen' : 'isključen').'.'.($on ? '' : ' Podaci ostaju sačuvani.'));
+        return back()->with('success', __('Modul „:name“ je :on.:on2', ['name' => $name, 'on' => ($on ? __('uključen') : __('isključen')), 'on2' => ($on ? '' : __(' Podaci ostaju sačuvani.'))]));
     }
 }

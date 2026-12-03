@@ -54,7 +54,7 @@ class MenuController extends Controller
         $request->validate(['name' => 'required|string|max:100', 'items' => 'required|string|max:500000']);
         $tree = json_decode($request->input('items'), true);
         if (! is_array($tree)) {
-            return back()->with('error', 'Neispravni podaci menija.');
+            return back()->with('error', __('Neispravni podaci menija.'));
         }
 
         DB::transaction(function () use ($menu, $tree, $request) {
@@ -90,6 +90,6 @@ class MenuController extends Controller
         });
         flush_menu_cache();
 
-        return back()->with('success', 'Meni je sačuvan.');
+        return back()->with('success', __('Meni je sačuvan.'));
     }
 }

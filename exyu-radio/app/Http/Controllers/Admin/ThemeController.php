@@ -40,7 +40,7 @@ class ThemeController extends Controller
     {
         $request->session()->forget(['theme_preview', 'theme_palette_preview']);
 
-        return redirect()->route('admin.themes.index')->with('success', 'Pregled teme je završen.');
+        return redirect()->route('admin.themes.index')->with('success', __('Pregled teme je završen.'));
     }
 
     public function activate(Request $request, Theme $theme)
@@ -130,23 +130,23 @@ class ThemeController extends Controller
             return redirect()->to(lroute('home'));
         }
 
-        $res = back()->with('success', 'Podešavanja teme su sačuvana.');
+        $res = back()->with('success', __('Podešavanja teme su sačuvana.'));
 
-        return $weak->isEmpty() ? $res : $res->with('warning', 'Upozorenje o čitljivosti: slab kontrast za '.$weak->pluck('label')->implode(', ').'. Pogledajte proveru kontrasta ispod.');
+        return $weak->isEmpty() ? $res : $res->with('warning', __('Upozorenje o čitljivosti: slab kontrast za :weak. Pogledajte proveru kontrasta ispod.', ['weak' => $weak->pluck('label')->implode(', ')]));
     }
 
     public function resetSettings(Request $request, Theme $theme)
     {
         $this->themes->resetSettings($theme, $request->user());
 
-        return back()->with('success', 'Vraćene su podrazumevane vrednosti teme.');
+        return back()->with('success', __('Vraćene su podrazumevane vrednosti teme.'));
     }
 
     public function install(Request $request)
     {
         $request->validate(['file' => 'required|file|mimes:zip|max:30720', 'password' => 'required|string', 'update' => 'nullable|boolean']);
         if (! Hash::check($request->input('password'), $request->user()->password)) {
-            return back()->withErrors(['password' => 'Pogrešna lozinka.']);
+            return back()->withErrors(['password' => __('Pogrešna lozinka.')]);
         }
 
         return $this->attempt(function () use ($request) {
@@ -160,7 +160,7 @@ class ThemeController extends Controller
     {
         $request->validate(['password' => 'required|string']);
         if (! Hash::check($request->input('password'), $request->user()->password)) {
-            return back()->withErrors(['password' => 'Pogrešna lozinka.']);
+            return back()->withErrors(['password' => __('Pogrešna lozinka.')]);
         }
 
         return $this->attempt(function () use ($request, $theme) {

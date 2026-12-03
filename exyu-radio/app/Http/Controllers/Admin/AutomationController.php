@@ -60,7 +60,7 @@ class AutomationController extends Controller
         }
         Audit::log('automation.schedule_saved', null, count($rows).' sati u nedeljnom rasporedu');
 
-        return back()->with('success', 'Nedeljni raspored je sačuvan ('.count($rows).' od 168 sati ima šablon).');
+        return back()->with('success', __('Nedeljni raspored je sačuvan (:rows od 168 sati ima šablon).', ['rows' => count($rows)]));
     }
 
     public function generate(Request $request, PlaylistGenerator $gen)
@@ -68,18 +68,18 @@ class AutomationController extends Controller
         $data = $request->validate(['date' => 'required|date', 'hour' => 'required|integer|min:0|max:23', 'hours' => 'required|integer|min:1|max:168', 'replace' => 'nullable|boolean']);
         $from = Carbon::parse($data['date'])->setTime((int) $data['hour'], 0);
         if (RotationSchedule::count() === 0) {
-            return back()->with('error', 'Nedeljni raspored nema nijedan šablon. Prvo napravite kategorije, šablone i raspored.');
+            return back()->with('error', __('Nedeljni raspored nema nijedan šablon. Prvo napravite kategorije, šablone i raspored.'));
         }
         try {
             $p = $gen->generate($from, (int) $data['hours'], $request->user()->id, $request->boolean('replace'));
         } catch (\RuntimeException $e) {
-            return back()->withInput()->with('error', $e->getMessage().' Označite „Zameni postojeći“ da biste ga zamenili.');
+            return back()->withInput()->with('error', __(':getmessage Označite „Zameni postojeći“ da biste ga zamenili.', ['getmessage' => $e->getMessage()]));
         }
         Audit::log('automation.generated', $p, $p->name);
         $r = $p->report;
         $msg = 'Generisano: '.$r['tracks'].' pesama.';
         if ($r['empty_slots'] || $r['no_clock']) {
-            return redirect()->route('admin.automation.playlists.show', $p)->with('error', $msg.' Raspored nije potpun – pogledajte izveštaj.');
+            return redirect()->route('admin.automation.playlists.show', $p)->with('error', __(':msg Raspored nije potpun – pogledajte izveštaj.', ['msg' => $msg]));
         }
 
         return redirect()->route('admin.automation.playlists.show', $p)->with('success', $msg);
@@ -123,7 +123,7 @@ class AutomationController extends Controller
         $name = $playlist->name;
         $playlist->delete();
 
-        return redirect()->route('admin.automation.playlists')->with('success', 'Raspored „'.$name.'“ je obrisan.');
+        return redirect()->route('admin.automation.playlists')->with('success', __('Raspored „:name“ je obrisan.', ['name' => $name]));
     }
 
     public function report(Request $request, PlaylistGenerator $gen)

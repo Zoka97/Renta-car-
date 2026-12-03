@@ -19,14 +19,14 @@ class AdminAccess
             Auth::logout();
             $request->session()->invalidate();
 
-            return redirect()->route('admin.login')->withErrors(['email' => 'Nalog nema pristup administraciji ili je deaktiviran.']);
+            return redirect()->route('admin.login')->withErrors(['email' => __('Nalog nema pristup administraciji ili je deaktiviran.')]);
         }
         if ($user->hasTwoFactorEnabled() && ! $request->session()->get('2fa_passed')) {
             return redirect()->route('admin.2fa.challenge');
         }
         if (! $user->hasTwoFactorEnabled() && $user->requiresTwoFactor()
             && ! $request->routeIs('admin.profile*', 'admin.2fa.*', 'admin.logout')) {
-            return redirect()->route('admin.profile.2fa')->with('warning', 'Dvofaktorska autentifikacija je obavezna za vašu ulogu. Uključite je da biste nastavili.');
+            return redirect()->route('admin.profile.2fa')->with('warning', __('Dvofaktorska autentifikacija je obavezna za vašu ulogu. Uključite je da biste nastavili.'));
         }
         app()->setLocale('sr');
 

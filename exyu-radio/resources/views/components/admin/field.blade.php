@@ -71,8 +71,8 @@
                         <template x-if="items[0] && !items[0].thumb"><span class="grid h-full place-items-center p-1 text-center text-[10px]" x-text="items[0].name"></span></template>
                     </div>
                     <div class="flex flex-col gap-2">
-                        <button type="button" class="a-btn a-btn-ghost a-btn-sm" @click="pick()">Izaberi iz Media Library</button>
-                        <button type="button" class="a-btn a-btn-danger a-btn-sm" x-show="items.length" @click="remove(0)">Ukloni</button>
+                        <button type="button" class="a-btn a-btn-ghost a-btn-sm" @click="pick()">{{ __('Izaberi iz Media Library') }}</button>
+                        <button type="button" class="a-btn a-btn-danger a-btn-sm" x-show="items.length" @click="remove(0)">{{ __('Ukloni') }}</button>
                     </div>
                 </div>
                 @break
@@ -88,7 +88,7 @@
                             </div>
                         </template>
                     </div>
-                    <button type="button" class="a-btn a-btn-ghost a-btn-sm mt-2" @click="pick()">+ Dodaj slike</button>
+                    <button type="button" class="a-btn a-btn-ghost a-btn-sm mt-2" @click="pick()">{{ __('+ Dodaj slike') }}</button>
                 </div>
                 @break
             @case('color')

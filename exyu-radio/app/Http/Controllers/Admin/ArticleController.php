@@ -37,7 +37,7 @@ class ArticleController extends Controller implements HasMiddleware
 
     private function authorizeArticle(Article $article): void
     {
-        abort_unless($this->canManageAll() || $article->author_id === auth()->id(), 403, 'Možete uređivati samo sopstvene članke.');
+        abort_unless($this->canManageAll() || $article->author_id === auth()->id(), 403, __('Možete uređivati samo sopstvene članke.'));
     }
 
     public function index(Request $request)
@@ -153,7 +153,7 @@ class ArticleController extends Controller implements HasMiddleware
         $article->createRevision($request->input('revision_note') ?: 'Kreiran članak');
         \Illuminate\Support\Facades\Cache::forget('exyu.sitemap');
 
-        return redirect()->route('admin.articles.edit', $article)->with('success', 'Članak je kreiran.');
+        return redirect()->route('admin.articles.edit', $article)->with('success', __('Članak je kreiran.'));
     }
 
     public function update(Request $request, Article $article)
@@ -170,7 +170,7 @@ class ArticleController extends Controller implements HasMiddleware
         $article->createRevision($request->input('revision_note') ?: null);
         \Illuminate\Support\Facades\Cache::forget('exyu.sitemap');
 
-        return back()->with('success', 'Članak je sačuvan (verzija '.$article->version.').');
+        return back()->with('success', __('Članak je sačuvan (verzija :version).', ['version' => $article->version]));
     }
 
     public function destroy(Request $request, Article $article)
@@ -180,11 +180,11 @@ class ArticleController extends Controller implements HasMiddleware
             abort_unless($this->canManageAll(), 403);
             $article->forceDelete();
 
-            return back()->with('success', 'Članak je trajno obrisan.');
+            return back()->with('success', __('Članak je trajno obrisan.'));
         }
         $article->delete();
 
-        return redirect()->route('admin.articles.index')->with('success', 'Članak je premešten u korpu.');
+        return redirect()->route('admin.articles.index')->with('success', __('Članak je premešten u korpu.'));
     }
 
     public function untrash(int $id)
@@ -193,7 +193,7 @@ class ArticleController extends Controller implements HasMiddleware
         $this->authorizeArticle($a);
         $a->restore();
 
-        return back()->with('success', 'Članak je vraćen iz korpe.');
+        return back()->with('success', __('Članak je vraćen iz korpe.'));
     }
 
     public function autosave(Request $request, Article $article)
@@ -265,7 +265,7 @@ class ArticleController extends Controller implements HasMiddleware
         }
         $workflow->transition($article, $request->user(), $data['action'], $data['note'] ?? null);
 
-        return back()->with('success', 'Radni tok: '.ArticleWorkflow::stateLabel($article->review_status).'.');
+        return back()->with('success', __('Radni tok: :article.', ['article' => ArticleWorkflow::stateLabel($article->review_status)]));
     }
 
     public function revisions(Article $article)

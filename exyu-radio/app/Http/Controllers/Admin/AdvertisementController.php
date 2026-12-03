@@ -109,6 +109,6 @@ class AdvertisementController extends CrudController
     {
         $advertisement->update(['is_active' => ! $advertisement->is_active]);
 
-        return back()->with('success', 'Reklama je '.($advertisement->is_active ? 'aktivirana' : 'pauzirana').'.');
+        return back()->with('success', __('Reklama je :advertisement.', ['advertisement' => ($advertisement->is_active ? __('aktivirana') : __('pauzirana'))]));
     }
 }

@@ -87,7 +87,7 @@ class PageController extends Controller
         $page->parent_id = $request->input('parent_id') ?: null;
         $page->show_in_sitemap = $request->boolean('show_in_sitemap');
         if ($page->parent_id && $this->createsCycle($page)) {
-            throw \Illuminate\Validation\ValidationException::withMessages(['parent_id' => 'Stranica ne može biti podstranica sopstvene podstranice.']);
+            throw \Illuminate\Validation\ValidationException::withMessages(['parent_id' => __('Stranica ne može biti podstranica sopstvene podstranice.')]);
         }
     }
 
@@ -116,7 +116,7 @@ class PageController extends Controller
         $page->createRevision($request->input('revision_note') ?: 'Kreirana stranica');
         flush_menu_cache();
 
-        return redirect()->route('admin.pages.edit', $page)->with('success', 'Stranica je kreirana.');
+        return redirect()->route('admin.pages.edit', $page)->with('success', __('Stranica je kreirana.'));
     }
 
     public function update(Request $request, Page $page)
@@ -129,31 +129,31 @@ class PageController extends Controller
         $page->createRevision($request->input('revision_note') ?: null);
         flush_menu_cache();
 
-        return back()->with('success', 'Stranica je sačuvana (verzija '.$page->version.').');
+        return back()->with('success', __('Stranica je sačuvana (verzija :version).', ['version' => $page->version]));
     }
 
     public function destroy(Request $request, Page $page)
     {
         if ($request->boolean('force') || $page->trashed()) {
-            abort_if($page->is_system, 403, 'Sistemska stranica se ne može trajno obrisati.');
+            abort_if($page->is_system, 403, __('Sistemska stranica se ne može trajno obrisati.'));
             $page->forceDelete();
 
-            return back()->with('success', 'Stranica je trajno obrisana.');
+            return back()->with('success', __('Stranica je trajno obrisana.'));
         }
         if ($page->is_system) {
-            return back()->with('error', 'Sistemske stranice (npr. politika privatnosti) ne mogu se brisati – možete ih sakriti postavljanjem na „Nacrt“.');
+            return back()->with('error', __('Sistemske stranice (npr. politika privatnosti) ne mogu se brisati – možete ih sakriti postavljanjem na „Nacrt“.'));
         }
         $page->delete();
         flush_menu_cache();
 
-        return redirect()->route('admin.pages.index')->with('success', 'Stranica je premeštena u korpu.');
+        return redirect()->route('admin.pages.index')->with('success', __('Stranica je premeštena u korpu.'));
     }
 
     public function untrash(int $id)
     {
         Page::onlyTrashed()->findOrFail($id)->restore();
 
-        return back()->with('success', 'Stranica je vraćena iz korpe (status nije menjan).');
+        return back()->with('success', __('Stranica je vraćena iz korpe (status nije menjan).'));
     }
 
     public function duplicate(Page $page)
@@ -171,7 +171,7 @@ class PageController extends Controller
         }
         $copy->createRevision('Kopija stranice #'.$page->id);
 
-        return redirect()->route('admin.pages.edit', $copy)->with('success', 'Napravljena je kopija (nacrt).');
+        return redirect()->route('admin.pages.edit', $copy)->with('success', __('Napravljena je kopija (nacrt).'));
     }
 
     public function autosave(Request $request, Page $page)

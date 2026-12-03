@@ -35,7 +35,7 @@ class AiContentController extends Controller
     /** Editor changes the AI text before approval. Only the content changes – sources stay as verified. */
     public function updateDraft(Request $request, AiDraft $draft, HtmlSanitizer $sanitizer)
     {
-        abort_if(in_array($draft->status, ['published', 'rejected'], true), 422, 'Nacrt je već obrađen.');
+        abort_if(in_array($draft->status, ['published', 'rejected'], true), 422, __('Nacrt je već obrađen.'));
         $request->validate(['content' => 'required|array', 'content.*.title' => 'nullable|string|max:255', 'content.*.subtitle' => 'nullable|string|max:255',
             'content.*.excerpt' => 'nullable|string|max:1000', 'content.*.body_html' => 'nullable|string|max:200000', 'content.*.body' => 'nullable|string|max:5000',
             'content.*.seo_title' => 'nullable|string|max:120', 'content.*.seo_description' => 'nullable|string|max:300', 'content.*.social_post' => 'nullable|string|max:3000']);
@@ -53,7 +53,7 @@ class AiContentController extends Controller
         $draft->forceFill(['content' => $content])->save();
         Audit::log('ai_draft_edited', $draft, 'AI nacrt #'.$draft->id.' izmenjen');
 
-        return back()->with('success', 'Izmene nacrta su sačuvane.');
+        return back()->with('success', __('Izmene nacrta su sačuvane.'));
     }
 
     public function approve(Request $request, AiDraft $draft, HistorianAgent $historian)
@@ -61,7 +61,7 @@ class AiContentController extends Controller
         $publish = $request->boolean('publish');
         abort_if($publish && ! $request->user()->hasPermission('articles.publish') && $draft->type === 'article', 403);
         if ($draft->status === 'needs_sources' && ! $request->boolean('confirm_sources')) {
-            return back()->with('error', 'Nacrt nema dovoljno proverenih izvora. Proverite tvrdnje i potvrdite da ste ih ručno verifikovali.');
+            return back()->with('error', __('Nacrt nema dovoljno proverenih izvora. Proverite tvrdnje i potvrdite da ste ih ručno verifikovali.'));
         }
         try {
             $draft = $historian->approve($draft, $request->user(), $publish);
@@ -69,10 +69,10 @@ class AiContentController extends Controller
             return back()->with('error', $e->getMessage());
         }
         if ($draft->published_type && $draft->type === 'article') {
-            return redirect()->route('admin.articles.edit', $draft->published_id)->with('success', $publish ? 'Članak je objavljen.' : 'Članak je napravljen kao nacrt – proverite ga i objavite.');
+            return redirect()->route('admin.articles.edit', $draft->published_id)->with('success', $publish ? __('Članak je objavljen.') : __('Članak je napravljen kao nacrt – proverite ga i objavite.'));
         }
 
-        return redirect()->route('admin.ai.drafts.index')->with('success', 'Sadržaj je odobren i objavljen.');
+        return redirect()->route('admin.ai.drafts.index')->with('success', __('Sadržaj je odobren i objavljen.'));
     }
 
     public function reject(Request $request, AiDraft $draft, HistorianAgent $historian)
@@ -80,7 +80,7 @@ class AiContentController extends Controller
         $request->validate(['note' => 'nullable|string|max:490']);
         $historian->reject($draft, $request->user(), $request->input('note'));
 
-        return redirect()->route('admin.ai.drafts.index')->with('success', 'Nacrt je odbijen.');
+        return redirect()->route('admin.ai.drafts.index')->with('success', __('Nacrt je odbijen.'));
     }
 
     public function topics(Request $request)
@@ -95,12 +95,12 @@ class AiContentController extends Controller
     {
         $data = $request->validate(['title' => 'required|string|max:255', 'category' => ['nullable', Rule::in(array_keys(config('exyu_ai.topic_categories')))], 'angle' => 'nullable|string|max:1000']);
         if (AiTopic::isDuplicate($data['title'])) {
-            return back()->withInput()->with('error', 'Ova tema (ili vrlo slična) već postoji u registru tema.');
+            return back()->withInput()->with('error', __('Ova tema (ili vrlo slična) već postoji u registru tema.'));
         }
         $topic = AiTopic::create($data + ['topic_key' => AiTopic::keyFor($data['title']), 'origin' => 'manual', 'status' => 'suggested']);
         Audit::log('ai_topic_created', $topic, 'Ručno dodata tema: '.$topic->title);
 
-        return back()->with('success', 'Tema je dodata u registar.');
+        return back()->with('success', __('Tema je dodata u registar.'));
     }
 
     public function rejectTopic(AiTopic $topic)
@@ -108,7 +108,7 @@ class AiContentController extends Controller
         $topic->update(['status' => 'rejected']);
         Audit::log('ai_topic_rejected', $topic, 'Tema odbačena: '.$topic->title);
 
-        return back()->with('success', 'Tema je odbačena (ostaje u registru da se ne bi ponavljala).');
+        return back()->with('success', __('Tema je odbačena (ostaje u registru da se ne bi ponavljala).'));
     }
 
     /** Manual historian runs. Long AI work runs after the response is sent; results appear under Aktivnosti and Nacrti. */
@@ -117,12 +117,12 @@ class AiContentController extends Controller
         $data = $request->validate(['task' => 'required|in:topics,facts,article', 'topic_id' => 'required_if:task,article|nullable|integer|exists:ai_topics,id']);
         $agent = AiAgent::for(AiAgent::HISTORIAN);
         if ($reason = app(\App\Services\Ai\AgentRunner::class)->blockReason($agent)) {
-            return back()->with('error', 'Agent ne može da radi: '.$reason);
+            return back()->with('error', __('Agent ne može da radi: :reason', ['reason' => $reason]));
         }
         $user = $request->user();
         if ($data['task'] === 'article') {
             $topic = AiTopic::findOrFail($data['topic_id']);
-            abort_if(in_array($topic->status, ['in_progress', 'rejected', 'used'], true), 422, 'Tema nije dostupna za pisanje.');
+            abort_if(in_array($topic->status, ['in_progress', 'rejected', 'used'], true), 422, __('Tema nije dostupna za pisanje.'));
             $topic->update(['status' => 'in_progress']);
         }
         Audit::log('ai_task_started', $agent, 'Ručno pokrenut zadatak istoričara: '.$data['task']);
@@ -136,6 +136,6 @@ class AiContentController extends Controller
             };
         })->afterResponse();
 
-        return back()->with('success', 'Zadatak je pokrenut. Rezultat će se pojaviti u „Aktivnosti“ i „Nacrti“ (članak može trajati 1–3 minuta).');
+        return back()->with('success', __('Zadatak je pokrenut. Rezultat će se pojaviti u „Aktivnosti“ i „Nacrti“ (članak može trajati 1–3 minuta).'));
     }
 }

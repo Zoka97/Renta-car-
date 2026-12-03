@@ -1,11 +1,11 @@
-<x-admin.layout title="Audit zapis #{{ $log->id }}">
-    <x-slot:actions><a href="{{ route('admin.audit.index') }}" class="a-btn a-btn-ghost">← Audit log</a></x-slot:actions>
+<x-admin.layout :title="__('Audit zapis #:id', ['id' => $log->id])">
+    <x-slot:actions><a href="{{ route('admin.audit.index') }}" class="a-btn a-btn-ghost">{{ __('← Audit log') }}</a></x-slot:actions>
     <div class="a-card max-w-5xl p-5 text-sm">
-        <p><strong>{{ $log->event }}</strong> · {{ $log->created_at?->format('d.m.Y H:i:s') }} · {{ $log->user?->name ?? 'Sistem' }} · IP {{ $log->ip }}</p>
+        <p><strong>{{ $log->event }}</strong> · {{ $log->created_at?->format('d.m.Y H:i:s') }} · {{ $log->user?->name ?? __('Sistem') }} {{ __('· IP') }} {{ $log->ip }}</p>
         <p class="mt-1 text-muted">{{ $log->description }} @if ($log->auditable_type)({{ class_basename($log->auditable_type) }} #{{ $log->auditable_id }})@endif</p>
         <p class="mt-1 break-all text-xs text-muted">{{ $log->url }} · {{ $log->user_agent }}</p>
         <table class="a-table mt-4">
-            <thead><tr><th>Polje</th><th>Staro</th><th>Novo</th></tr></thead>
+            <thead><tr><th>{{ __('Polje') }}</th><th>{{ __('Staro') }}</th><th>{{ __('Novo') }}</th></tr></thead>
             <tbody>
             @foreach (collect(array_keys($log->old_values ?? []))->merge(array_keys($log->new_values ?? []))->unique() as $k)
                 <tr><td class="align-top font-mono text-xs">{{ $k }}</td>

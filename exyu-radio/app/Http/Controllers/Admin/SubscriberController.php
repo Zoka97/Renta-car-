@@ -48,6 +48,6 @@ class SubscriberController extends Controller
     {
         $subscriber->delete();
 
-        return back()->with('success', 'Pretplatnik je obrisan.');
+        return back()->with('success', __('Pretplatnik je obrisan.'));
     }
 }

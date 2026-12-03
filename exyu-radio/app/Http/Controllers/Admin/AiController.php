@@ -71,7 +71,7 @@ class AiController extends Controller
         }
         Audit::log('ai_settings_updated', null, 'AI podešavanja: '.($request->boolean('enabled') ? 'uključeno' : 'isključeno').', model '.$data['default_model'].(filled($data['api_key'] ?? null) ? ', novi API ključ' : ''));
 
-        return back()->with('success', 'AI podešavanja su sačuvana.');
+        return back()->with('success', __('AI podešavanja su sačuvana.'));
     }
 
     /** Minimal real API call to verify the key and model. */
@@ -82,9 +82,9 @@ class AiController extends Controller
             AiRun::create(['agent' => 'system', 'task' => 'connection_test', 'status' => 'success', 'model' => (string) $res->model, 'input_tokens' => $res->inputTokens, 'output_tokens' => $res->outputTokens,
                 'cost_usd' => $this->runner->cost((string) setting('ai.default_model', config('exyu_ai.default_model')), $res->inputTokens, $res->outputTokens), 'summary' => 'Test veze: '.mb_substr(trim($res->text), 0, 50), 'triggered_by' => auth()->id()]);
 
-            return back()->with('success', 'Veza sa AI servisom radi (model: '.$res->model.').');
+            return back()->with('success', __('Veza sa AI servisom radi (model: :model).', ['model' => $res->model]));
         } catch (AiException $e) {
-            return back()->with('error', 'Test nije uspeo: '.$e->getMessage());
+            return back()->with('error', __('Test nije uspeo: :getmessage', ['getmessage' => $e->getMessage()]));
         }
     }
 
@@ -143,7 +143,7 @@ class AiController extends Controller
         ])->save();
         Audit::log('ai_agent_updated', $agent, 'Agent '.$agent->key.': režim '.$agent->mode, $old, $agent->only(array_keys($old)));
 
-        return back()->with('success', 'Podešavanja agenta su sačuvana.');
+        return back()->with('success', __('Podešavanja agenta su sačuvana.'));
     }
 
     public function toggle(Request $request, AiAgent $agent)
@@ -152,7 +152,7 @@ class AiController extends Controller
         $agent->forceFill(['is_enabled' => $on, 'killed_at' => $on ? null : $agent->killed_at, 'killed_by' => $on ? null : $agent->killed_by])->save();
         Audit::log($on ? 'ai_agent_enabled' : 'ai_agent_disabled', $agent, 'Agent '.$agent->key.($on ? ' uključen' : ' isključen'));
 
-        return back()->with('success', 'Agent je '.($on ? 'uključen' : 'isključen').'.');
+        return back()->with('success', __('Agent je :on.', ['on' => ($on ? __('uključen') : __('isključen'))]));
     }
 
     /** Kill switch: immediate stop. Running tasks check it before every AI call; the request scheduler pauses sending. */
@@ -162,7 +162,7 @@ class AiController extends Controller
         Audit::log('ai_agent_killed', $agent, 'KILL SWITCH: agent '.$agent->key.' zaustavljen');
         \App\Support\SecurityLogger::log('ai_agent_killed', 'warning', $request->user()->id, meta: ['agent' => $agent->key]);
 
-        return back()->with('warning', 'Agent „'.$agent->name.'“ je odmah zaustavljen.');
+        return back()->with('warning', __('Agent „:name“ je odmah zaustavljen.', ['name' => $agent->name]));
     }
 
     /** AI Costs & Usage – from the logged runs only (ai_runs). */
@@ -236,6 +236,6 @@ class AiController extends Controller
             return back()->with('error', $e->getMessage());
         }
 
-        return back()->with('success', 'AI odluka je ručno promenjena.');
+        return back()->with('success', __('AI odluka je ručno promenjena.'));
     }
 }

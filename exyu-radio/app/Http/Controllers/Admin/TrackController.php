@@ -153,7 +153,7 @@ class TrackController extends CrudController
         }
         fclose($fh);
 
-        return back()->with('success', "Uvoz završen: dodato $created pesama, preskočeno $skipped (duplikati ili prazni redovi).");
+        return back()->with('success', __('Uvoz završen: dodato :created pesama, preskočeno :skipped (duplikati ili prazni redovi).', ['created' => $created, 'skipped' => $skipped]));
     }
 
     /** JSON search for pickers (playlists, chart). */

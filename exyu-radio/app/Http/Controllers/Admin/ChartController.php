@@ -33,7 +33,7 @@ class ChartController extends Controller
         Track::where('is_votable', true)->whereNotIn('id', $ids ?: [0])->update(['is_votable' => false]);
         Track::whereIn('id', $ids)->update(['is_votable' => true]);
 
-        return back()->with('success', 'Lista za glasanje je sačuvana ('.count($ids).' pesama).');
+        return back()->with('success', __('Lista za glasanje je sačuvana (:ids pesama).', ['ids' => count($ids)]));
     }
 
     public function snapshot(Request $request, ChartService $chart)
@@ -41,7 +41,7 @@ class ChartController extends Controller
         $data = $request->validate(['type' => 'required|in:weekly,monthly', 'key' => ['required', 'string', 'max:10', 'regex:/^\d{4}-(W\d{2}|\d{2})$/']]);
         $snap = $chart->snapshot($data['type'], $data['key']);
 
-        return redirect()->route('admin.chart.show', $snap)->with('success', 'Rezultati su arhivirani.');
+        return redirect()->route('admin.chart.show', $snap)->with('success', __('Rezultati su arhivirani.'));
     }
 
     public function show(ChartSnapshot $snapshot)
@@ -53,6 +53,6 @@ class ChartController extends Controller
     {
         $snapshot->delete();
 
-        return redirect()->route('admin.chart.index')->with('success', 'Arhivirani rezultat je obrisan.');
+        return redirect()->route('admin.chart.index')->with('success', __('Arhivirani rezultat je obrisan.'));
     }
 }
