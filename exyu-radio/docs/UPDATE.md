@@ -24,6 +24,12 @@ Paketi se ne preuzimaju automatski sa interneta – sistem ne zavisi od spoljnog
 - Posle ažuriranja: *Sistem → Monitoring → Proveri sada*, zatim *Performanse → Optimizuj*.
 - Ako koristite CDN: uradite *purge* na CDN-u – dok to ne uradite, sajt automatski koristi lokalne fajlove.
 
+**Poznat problem u 1.5–1.7 (ispravljen u 2.0):** ako isti MySQL korisnik ima pristup i drugim bazama (čest slučaj na cPanel-u – npr. staging baza), automatski backup pre ažuriranja ne uspe porukom *„Base table or view not found … Table 'baza.ime_tabele' doesn't exist“*. Ažuriranje se tada prekida **pre bilo kakve izmene** (sajt radi kao pre). Rešenje – jedno od dva:
+1. privremeno (cPanel → MySQL Databases) uklonite korisniku pristup drugim bazama, ažurirajte, pa vratite pristup; ili
+2. uradite ručno ažuriranje (ispod), posle ručnog backup-a.
+
+Od 2.0 backup uzima samo tabele baze sajta.
+
 Najpre isprobajte ažuriranje na staging kopiji – [STAGING.md](STAGING.md).
 
 ## Ručno ažuriranje (FTP/SSH)

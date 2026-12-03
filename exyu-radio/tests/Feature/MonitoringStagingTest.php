@@ -139,7 +139,9 @@ class MonitoringStagingTest extends TestCase
         $this->assertGreaterThan(0, MonitorCheck::count());
         $this->get(route('admin.monitoring'))->assertOk()->assertSee('Not Connected');
         $this->get(route('admin.performance'))->assertOk()->assertSee('Keš konfiguracije');
+        \Illuminate\Support\Facades\Cache::forever('exyu:schedule_last_run', now()->toIso8601String());
         $this->post(route('admin.performance.clear'))->assertSessionHas('success');
+        $this->assertNotNull(\Illuminate\Support\Facades\Cache::get('exyu:schedule_last_run')); // cron heartbeat survives
         $this->put(route('admin.performance.cdn'), ['url' => 'http://insecure.example', 'action' => 'enable'])->assertSessionHasErrors('url');
         $this->put(route('admin.performance.cdn'), ['action' => 'disable'])->assertSessionHas('success');
 

@@ -34,8 +34,11 @@ class BackupService
     public function tables(): array
     {
         $prefix = DB::getTablePrefix();
+        // Without a schema MySQL/MariaDB list the tables of EVERY database the user can access
+        // (common on cPanel, where one database user often has several databases).
+        $schema = in_array(DB::getDriverName(), ['mysql', 'mariadb'], true) ? DB::connection()->getDatabaseName() : null;
 
-        return collect(Schema::getTables())
+        return collect(Schema::getTables($schema))
             ->pluck('name')
             ->map(fn ($t) => $prefix && str_starts_with($t, $prefix) ? substr($t, strlen($prefix)) : $t)
             ->reject(fn ($t) => in_array($t, self::EXCLUDED_TABLES, true) || str_starts_with($t, 'sqlite_'))

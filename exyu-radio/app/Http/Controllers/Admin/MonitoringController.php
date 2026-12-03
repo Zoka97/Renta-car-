@@ -55,6 +55,7 @@ class MonitoringController extends Controller
     {
         $done = [];
         $errors = [];
+        $app = app();
         foreach (['config:cache' => 'konfiguracija', 'route:cache' => 'rute', 'view:cache' => 'šabloni', 'event:cache' => 'događaji'] as $cmd => $label) {
             try {
                 Artisan::call($cmd);
@@ -62,6 +63,12 @@ class MonitoringController extends Controller
             } catch (\Throwable $e) {
                 $errors[] = $label.': '.mb_substr($e->getMessage(), 0, 150);
                 Artisan::call(str_replace(':cache', ':clear', $cmd));
+            } finally {
+                // config:cache and route:cache boot a fresh application, which replaces the global container
+                // instance; restore this request's instance so the session (flash message) is saved.
+                \Illuminate\Container\Container::setInstance($app);
+                \Illuminate\Support\Facades\Facade::setFacadeApplication($app);
+                \Illuminate\Support\Facades\Facade::clearResolvedInstances();
             }
         }
         Audit::log('system_optimized', null, 'Optimizacija: '.implode(', ', $done).($errors ? ' | greške: '.implode('; ', $errors) : ''));

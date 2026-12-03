@@ -51,11 +51,16 @@ class Updater
 
     public function clearCaches(): void
     {
+        // The cron heartbeat lives in the cache; keep it, otherwise monitoring would report "cron never ran".
+        $heartbeat = rescue(fn () => cache('exyu:schedule_last_run'), null, false);
         foreach (['config:clear', 'route:clear', 'view:clear', 'cache:clear'] as $cmd) {
             try {
                 Artisan::call($cmd);
             } catch (\Throwable) {
             }
+        }
+        if ($heartbeat) {
+            rescue(fn () => cache()->forever('exyu:schedule_last_run', $heartbeat), null, false);
         }
         app(\App\Support\Settings::class)->flush();
     }

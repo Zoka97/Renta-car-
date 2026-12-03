@@ -9,6 +9,8 @@
 - **Staging režim** (`EXYU_ENVIRONMENT=staging`): traka „Testno okruženje“, `noindex` i zabrana u robots.txt, email u log, bez AI agenata, backup-a van servera, slanja želja streamu i uvoza Search Console-a; opciona lozinka za ceo sajt. Komanda `exyu:staging-prepare` anonimizuje podatke slušalaca i briše tajne ključeve posle vraćanja backup-a (odbija da radi na pravom sajtu).
 - Dokumentacija 2.0: instalacija (zahtevi, cron, SMTP, moduli, kontrolna lista), ažuriranje 1.x → 2.0, MONITORING.md, STAGING.md, ažurirana ograničenja.
 - Nova dozvola `monitoring.view` (Super Admin, Administrator). Svi moduli plana su implementirani – više nema „Coming Soon“ modula.
+- **Ispravka backup-a**: na MySQL/MariaDB backup je uzimao spisak tabela iz svih baza kojima korisnik ima pristup (Laravel 12) i padao ako je korisnik imao još neku bazu – a s njim i ažuriranje. Sada se uzimaju samo tabele baze sajta (vidi UPDATE.md za ažuriranje sa 1.7.0).
+- „Obriši keš“ više ne briše oznaku poslednjeg pokretanja crona; poruka posle „Optimizuj“ se ispravno prikazuje.
 - Ispravke: provera grešaka broji samo zapise trenutnog okruženja; tema ne pokušava proveru dozvola za nalog slušaoca.
 
 ## 1.7.0 – Advanced SEO i AI SEO & Website Manager (faza 5 plana CMS 2.0)
