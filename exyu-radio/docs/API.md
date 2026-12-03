@@ -13,6 +13,9 @@ Osnova: `https://vas-domen/api/v1`. Odgovori su JSON. API je osnova za buduću m
 | GET | `/chart?period=weekly\|monthly` | Trenutna top lista |
 | GET | `/messages` | Poslednjih 30 odobrenih poruka slušalaca |
 | GET | `/tracks?q=bajaga&per_page=20` | Pretraga muzičke arhive |
+| GET | `/song-of-the-day?lang=sr` | Pesma dana (`data: null` ako za danas nije izabrana; `automatic: true` za automatski izbor). Modul Retro funkcije |
+| GET | `/on-this-day?month=12&day=3&lang=en` | Istorijski događaji sa tačnim datumom (podrazumevano današnji). Modul Retro funkcije |
+| GET | `/events?from=1970&to=1989&per_page=50` | Objavljeni istorijski događaji sa izvorom. Modul Enciklopedija |
 
 Ograničenje: 120 zahteva/min po IP (osim `/now-playing`).
 

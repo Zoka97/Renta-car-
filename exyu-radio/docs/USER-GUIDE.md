@@ -26,6 +26,21 @@ Administracija: `https://vas-domen/admin`. Meni sa leve strane prikazuje samo on
 
 **Sistemski logovi** (System › System Logs): poslednje greške aplikacije i neuspeli pozadinski zadaci; **Recent Activity** prikazuje vaše (ili, uz dozvolu, sve) aktivnosti; **Help & Documentation** prikazuje ova uputstva u administraciji.
 
+## Muzička enciklopedija i retro funkcije (1.4)
+
+Meni **Content Management › Music Encyclopedia**. Kartica **Pregled** prikazuje broj unosa i šta nedostaje (npr. izvođači bez mesta, albumi bez izdavačke kuće).
+
+- **Izdavačke kuće**: naziv, sedište, godine rada, logo, istorija. Album se povezuje sa kućom u formi albuma (polja izdavačka kuća, kataloški broj, format).
+- **Festivali → Izdanja → Nastupi**: festival ima izdanja po godinama (datum početka se koristi za „Na današnji dan“), a izdanje ima nastupe (izvođač, pesma iz arhive ili naziv pesme, plasman, nagrada).
+- **Članovi bendova**: i bend i član se vode kao izvođači (vrsta „Grupa“ ili „Solo izvođač / muzičar“); svako članstvo ima ulogu i godine. Strana izvođača automatski prikazuje članove, odnosno grupe u kojima je svirao.
+- **Događaji**: godina je obavezna, mesec i dan po potrebi. **Izvor je obavezan.** Samo događaji sa tačnim danom i mesecom ulaze u „Na današnji dan“.
+- **Mesta**: grad, država i koordinate. Mesto se dodeljuje izvođaču (mesto nastanka) i festivalu i pojavljuje se na **Muzičkoj mapi**. Podloga mape se učitava sa servera podešenog u Podešavanja › Enciklopedija i retro tek kada posetilac klikne „Prikaži mapu“.
+- **Pesma dana**: urednik bira pesmu iz biblioteke za određeni datum (može unapred). Ako ništa nije izabrano, sekcija se ne prikazuje. Opcioni automatski izbor (Podešavanja › Enciklopedija i retro) bira pesmu sa potvrđenim pravom emitovanja i označava je kao automatsku.
+- **Kvizovi**: kviz se vidi na sajtu kada je objavljen i ima bar jedno pitanje. Odgovori se pišu jedan po redu, isti redosled za sve jezike; „tačan odgovor“ je redni broj reda.
+- **Retro arhiva**: omoti, plakati, fotografije i ulaznice sa poreklom i podacima o autorskim pravima. Objavljujte samo materijal za koji imate dozvolu.
+
+Javne stranice: Enciklopedija, Vremenska linija, Muzička mapa, Pesma dana, Na današnji dan, Decenije (60-e…2000-e), Kvizovi, Retro arhiva. Mogu se dodati u meni sajta (tip „Sistemska stranica“). Sekcije za početnu: „Pesma dana“, „Na današnji dan“, „Decenije“. Prazne sekcije se ne prikazuju.
+
 ## Sadržaj
 
 ### Stranice (page builder)

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.4.0 – Muzička enciklopedija i retro funkcije (faza 2 plana CMS 2.0)
+
+- **ExYu Music Encyclopedia**: izdavačke kuće, festivali sa izdanjima i nastupima (plasman, nagrade), članovi bendova sa ulogama i godinama, istorijski događaji sa obaveznim izvorom, mesta sa koordinatama.
+- Strane izvođača i albuma prikazuju članove, grupe, festivale, događaje, izdavačku kuću, format i kataloški broj.
+- **Vremenska linija** po decenijama i **muzička mapa** (Leaflet; podloga se učitava tek na zahtev posetioca).
+- **Retro funkcije**: pesma dana (urednički ili opcioni automatski izbor), Na današnji dan (događaji, festivali, ranije pesme dana i stvarna istorija emitovanja), stranice decenija, kvizovi sa rezultatima, retro arhiva omota i plakata.
+- Nove sekcije za početnu stranu, nove stavke menija sajta, sitemap, globalna pretraga u administraciji, API (`/song-of-the-day`, `/on-this-day`, `/events`), engleski prevod.
+- Nove dozvole `encyclopedia.manage` i `retro.manage`; oba modula se mogu isključiti i zavise od muzičke arhive.
+
 ## 1.3.0 – Premium Admin Control Center (faza 1 plana CMS 2.0)
 
 - **Plan arhitekture CMS 2.0** (`docs/ARCHITECTURE-2.0.md`): moduli, baza, integracije i faze 1–6.

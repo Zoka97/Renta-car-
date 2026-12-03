@@ -57,15 +57,15 @@ Sve tabele koriste `id` bigint, `timestamps`, strane ključeve sa `cascadeOnDele
 - Tok odobravanja: **bez tabele `workflows`** – koraci (kreira, pregleda, odobrava, objavljuje) su dozvole `articles.manage_own`, `articles.review`, `articles.approve`, `articles.publish` dodeljene ulogama; uključuje se podešavanjem `workflow.articles`; stanje članka je kolona `articles.review_status`.
 - `workflow_transitions` (subject_type, subject_id, from_step, to_step, user_id, note)
 
-**Enciklopedija**
-- `labels` (izdavačke kuće: name, slug, country, founded_year, defunct_year, description sr/en, logo_id)
-- `festivals` (name, slug, city, country, first_year, description)
-- `festival_editions` (festival_id, year, date, venue) i `festival_performances` (edition_id, artist_id, track_id, award)
-- `artist_members` (band_id → artists, member_id → artists, role/instrument, from_year, to_year)
-- `artist_relations` (artist_id, related_id, type `side_project|successor|collaboration`)
-- `album_label` (album_id, label_id, catalog_no, release_year, format)
-- `historical_events` (date, date_precision `day|month|year`, title sr/en, body sr/en, artist_id, album_id, festival_id, source_url, is_published)
-- `places` (name, country, lat, lng) za muzičku mapu; `artists.origin_place_id`
+**Enciklopedija** (implementirano u 1.4.0)
+- `places` (name, country, lat, lng) za muzičku mapu; `artists.origin_place_id`, `artists.kind` (`band|solo`)
+- `labels` (izdavačke kuće: name, slug, city, country, founded_year, defunct_year, website, logo_media_id, description sr/en)
+- `albums.label_id`, `albums.catalog_no`, `albums.format` (postojeća tekstualna kolona `albums.label` ostaje za kuće koje nisu u enciklopediji)
+- `artist_members` (band_id → artists, member_id → artists, role, from_year, to_year, sort_order)
+- `festivals` (name, slug, city, country, place_id, first_year, last_year, website, logo_media_id, description)
+- `festival_editions` (festival_id, year, starts_on, venue, poster_media_id, notes) i `festival_performances` (festival_edition_id, artist_id, track_id ili song_title, placement, award)
+- `historical_events` (event_year, event_month, event_day – preciznost se vidi po tome šta je popunjeno; title/body sr/en, artist_id, album_id, festival_id, place_id, media_id, **source obavezan**, source_url, is_published)
+- Veze između izvođača (`artist_relations`) nisu implementirane – članstva u bendovima pokrivaju glavnu potrebu.
 
 **Radio automation**
 - `rotation_rules` (name, decade, genre_id, weight, min_rating, is_enabled)
@@ -90,10 +90,11 @@ Sve tabele koriste `id` bigint, `timestamps`, strane ključeve sa `cascadeOnDele
 - `link_checks` (url, source morph, status_code, checked_at, error)
 - `search_console_stats` (date, page, query, clicks, impressions, ctr, position) – samo posle OAuth povezivanja
 
-**Retro funkcije**
-- `song_of_day` (date unique, track_id, note sr/en, chosen_by)
-- `quizzes`, `quiz_questions`, `quiz_answers`, `quiz_attempts`
-- `archive_items` (type `cover|poster|photo`, media_id, artist_id, album_id, festival_id, year, source, copyright note)
+**Retro funkcije** (implementirano u 1.4.0)
+- `songs_of_day` (day unique, track_id, note sr/en, is_auto, chosen_by) – automatski izbor (`exyu:song-of-day`, 00:05) samo ako je uključen u podešavanjima, samo pesme sa potvrđenim pravom emitovanja
+- `quizzes` (title, slug, description, decade, is_published), `quiz_questions` (question, options – jedan odgovor po redu, correct, explanation), `quiz_attempts` (score, total, ip_hash)
+- `archive_items` (type `cover|poster|photo|ticket`, title, media_id, artist_id, album_id, festival_id, year, source, copyright, is_published)
+- „Na današnji dan“, vremenska linija i stranice decenija nemaju sopstvene tabele: sastavljaju se iz događaja, albuma, festivala, pesama dana i istorije emitovanja.
 
 **Infrastruktura**
 - `monitor_checks` (check, status `ok|warning|fail`, message, checked_at)
@@ -128,8 +129,8 @@ Javni REST API `api/v1` se proširuje read-only krajnjim tačkama za enciklopedi
 
 | Faza | Sadržaj | Kriterijum prihvatanja |
 |---|---|---|
-| **1** | Modularno jezgro + Premium Admin Control Center (design system, nova navigacija, prilagodljiva kontrolna tabla, globalna pretraga, Quick Actions, Notification Center sa pravilima, radni tokovi za članke, sačuvani filteri, nedavne stranice, svetli/tamni režim, gustina, veličina teksta, mobilni admin) | Testovi zelenih, svi postojeći ekrani rade u novom okviru, nijedna stavka menija ne vodi u prazno |
-| **2** | Music Encyclopedia + Retro funkcije (pesma dana, na današnji dan, vremenska linija, decenije, arhiva omota/plakata, mapa, kvizovi) | CRUD + javne stranice + API, testovi |
+| **1** ✅ 1.3.0 | Modularno jezgro + Premium Admin Control Center (design system, nova navigacija, prilagodljiva kontrolna tabla, globalna pretraga, Quick Actions, Notification Center sa pravilima, radni tokovi za članke, sačuvani filteri, nedavne stranice, svetli/tamni režim, gustina, veličina teksta, mobilni admin) | Testovi zelenih, svi postojeći ekrani rade u novom okviru, nijedna stavka menija ne vodi u prazno |
+| **2** ✅ 1.4.0 | Music Encyclopedia + Retro funkcije (pesma dana, na današnji dan, vremenska linija, decenije, arhiva omota/plakata, mapa, kvizovi) | CRUD + javne stranice + API, testovi |
 | **3** | Radio Automation (rotacija, separacija, clock, generisanje, rezervne plejliste) + Analytics (snimci slušalaca, najslušanije, GeoIP) | Generator poštuje pravila (testovi), statistika samo iz stvarnih snimaka |
 | **4** | Listener Community (nalozi, omiljene, posvete, komentari, Top 20/50, newsletter kampanje) + Advertising dopune | Registracija sa potvrdom email-a, moderacija, testovi |
 | **5** | Advanced SEO + AI SEO & Website Manager (treći agent) + Search Console | Analiza, duplikati, linkovi, nedeljni izveštaj, kill switch |
