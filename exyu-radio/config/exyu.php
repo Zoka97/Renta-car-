@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'version' => '2.0.0',
+    'version' => '2.1.0',
 
     // "staging" = test copy of the site: banner, noindex, no real emails, no AI, no pushes to the streaming
     // server and no off-site backups (docs/STAGING.md). Optional HTTP password for the whole test site.
@@ -181,12 +181,13 @@ return [
             'system.update' => 'Ažuriranje sistema',
             'api.tokens' => 'API tokeni',
             'notifications.manage' => 'Pravila obaveštenja i radni tokovi',
+            'license.manage' => 'Licenca ove instalacije (aktivacija)',
             'monitoring.view' => 'Monitoring i performanse (pregled, provera)',
         ],
     ],
 
     'role_permissions' => [
-        'administrator' => ['*', '!roles.manage', '!system.update', '!ads.html', '!themes.install'],
+        'administrator' => ['*', '!roles.manage', '!system.update', '!license.manage', '!ads.html', '!themes.install'],
         'editor' => ['dashboard.view', 'pages.manage', 'pages.publish', 'articles.manage', 'articles.manage_own', 'articles.publish', 'articles.review', 'articles.approve', 'categories.manage', 'facts.manage', 'media.view', 'media.upload', 'galleries.manage', 'music.manage', 'encyclopedia.manage', 'retro.manage', 'ai.view', 'ai.review'],
         'moderator' => ['dashboard.view', 'messages.moderate', 'requests.moderate', 'comments.moderate', 'contact.view', 'ai.view', 'ai.moderation'],
         'advertising_manager' => ['dashboard.view', 'ads.manage', 'ads.reports', 'media.view', 'media.upload'],

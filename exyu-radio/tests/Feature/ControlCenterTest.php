@@ -19,6 +19,7 @@ class ControlCenterTest extends TestCase
     public function test_every_navigation_item_and_tab_opens_for_super_admin(): void
     {
         $user = $this->actingAsAdmin();
+        $user->forceFill(['is_owner' => true])->save(); // owner-only tabs (Licensing Manager) are included
         $nav = Navigation::for($user);
         $urls = [];
         foreach (config('admin_nav') as $items) {

@@ -42,6 +42,8 @@ class UserController extends Controller
     private function guardSuper(User $user): void
     {
         abort_if($user->isSuperAdmin() && ! auth()->user()->isSuperAdmin(), 403, 'Samo Super Admin može menjati Super Admin naloge.');
+        // The owner account can be changed only by the owner (not by other Super Admins).
+        abort_if($user->is_owner && $user->id !== auth()->id(), 403, 'Vlasnički nalog može menjati samo vlasnik.');
     }
 
     private function rules(?User $user): array
@@ -87,6 +89,9 @@ class UserController extends Controller
         if ($user->isSuperAdmin() && ! in_array($superId, $roles) && User::whereHas('roles', fn ($q) => $q->where('name', 'super_admin'))->count() <= 1) {
             $roles[] = $superId;
         }
+        if ($user->is_owner && ! in_array($superId, $roles)) {
+            $roles[] = $superId; // the owner always stays Super Admin
+        }
         $user->roles()->sync($roles);
 
         return back()->with('success', 'Korisnik je sačuvan.');
@@ -98,6 +103,9 @@ class UserController extends Controller
         if ($user->id === auth()->id()) {
             return back()->with('error', 'Ne možete obrisati sopstveni nalog.');
         }
+        if ($user->is_owner) {
+            return back()->with('error', 'Vlasnički nalog se ne može obrisati. Prvo prenesite vlasništvo.');
+        }
         if ($user->isSuperAdmin() && User::whereHas('roles', fn ($q) => $q->where('name', 'super_admin'))->count() <= 1) {
             return back()->with('error', 'Ovo je jedini Super Admin.');
         }
@@ -106,9 +114,27 @@ class UserController extends Controller
         return redirect()->route('admin.users.index')->with('success', 'Korisnik je obrisan. Njegovi članci ostaju (bez autora).');
     }
 
+    /** The owner hands ownership to another active Super Admin with 2FA (password confirmation). */
+    public function transferOwnership(Request $request, User $user)
+    {
+        $request->validate(['password' => 'required|current_password']);
+        if (! $user->isSuperAdmin() || ! $user->is_active || ! $user->hasTwoFactorEnabled() || $user->is_owner) {
+            return back()->with('error', 'Vlasništvo se može preneti samo na aktivan Super Admin nalog sa uključenom 2FA.');
+        }
+        \Illuminate\Support\Facades\DB::transaction(function () use ($user) {
+            User::where('is_owner', true)->update(['is_owner' => false]);
+            $user->forceFill(['is_owner' => true])->save();
+        });
+        SecurityLogger::log('ownership_transferred', 'warning', $user->id, $user->email, ['from' => auth()->id()]);
+        \App\Support\Audit::log('ownership_transferred', $user, 'Vlasništvo preneto na '.$user->email);
+
+        return redirect()->route('admin.users.index')->with('success', 'Vlasništvo je preneto na '.$user->name.'. Vi ostajete Super Admin.');
+    }
+
     public function resetTwoFactor(User $user)
     {
         $this->guardSuper($user);
+        abort_if($user->is_owner, 403, '2FA vlasnika se resetuje samo komandom na serveru (php artisan exyu:reset-2fa).');
         $user->forceFill(['two_factor_secret' => null, 'two_factor_recovery_codes' => null, 'two_factor_confirmed_at' => null])->save();
         SecurityLogger::log('2fa_reset', 'warning', $user->id, $user->email, ['by' => auth()->id()]);
 

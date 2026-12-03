@@ -21,7 +21,8 @@ class Navigation
             return true;
         }
 
-        return collect((array) $perm)->contains(fn ($p) => $this->user->hasPermission($p));
+        // "@owner": the system owner only (Licensing Manager).
+        return collect((array) $perm)->contains(fn ($p) => $p === '@owner' ? $this->user->isOwner() : $this->user->hasPermission($p));
     }
 
     private function visible(array $item): bool
@@ -167,6 +168,7 @@ class Navigation
             'requests' => $this->user->hasPermission('requests.moderate') ? \App\Models\MusicRequest::pending()->count() : 0,
             'comments' => $this->user->hasPermission('comments.moderate') && module_enabled('community') ? \App\Models\Comment::where('status', 'pending')->count() : 0,
             'seo_suggestions' => $this->user->hasPermission('seo.manage') && module_enabled('ai_seo') ? \App\Models\SeoSuggestion::pending()->count() : 0,
+            'license' => $this->user->hasPermission('license.manage') ? (int) ! in_array(rescue(fn () => app(\App\Services\Licensing\LicenseClient::class)->state()['status'], 'active', false), ['active', 'issuer'], true) : 0,
             'monitor' => $this->user->hasPermission('monitoring.view') && module_enabled('monitoring') ? rescue(fn () => app(\App\Services\Monitoring\Monitor::class)->failingCount(), 0, false) : 0,
             'notifications' => $this->user->exists ? $this->user->unreadNotifications()->count() : 0,
         ];

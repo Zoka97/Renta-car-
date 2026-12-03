@@ -27,6 +27,27 @@ echo "› Izvoz izvornog koda"
 git archive --format=tar HEAD -- . | tar -x -C "$STAGE"
 rm -rf "$STAGE/public/build" && cp -R public/build "$STAGE/public/build"   # freshly built assets
 
+echo "› Licencni server"
+# Packages for licensed installations embed the issuer (server URL + Ed25519 public key).
+# Without them the package is the owner's own build (it can start the Licensing Manager).
+LIC_SERVER="${EXYU_LICENSE_SERVER:-}"
+LIC_KEY="${EXYU_LICENSE_PUBLIC_KEY:-}"
+if [ -n "$LIC_SERVER$LIC_KEY" ]; then
+  php -r '
+    [$f, $server, $key] = [$argv[1], rtrim($argv[2], "/"), $argv[3]];
+    $raw = base64_decode($key, true);
+    if (! preg_match("#^https://[a-z0-9.-]+(:\\d+)?(/[\\w./-]*)?$#i", $server)) { fwrite(STDERR, "EXYU_LICENSE_SERVER mora biti https://adresa\n"); exit(1); }
+    if ($raw === false || strlen($raw) !== 32) { fwrite(STDERR, "EXYU_LICENSE_PUBLIC_KEY nije ispravan javni ključ (Upravljanje licencama)\n"); exit(1); }
+    $c = file_get_contents($f);
+    $c = preg_replace("/\x27server\x27 => \x27[^\x27]*\x27/", "\x27server\x27 => \x27".$server."\x27", $c, 1);
+    $c = preg_replace("/\x27public_key\x27 => \x27[^\x27]*\x27/", "\x27public_key\x27 => \x27".$key."\x27", $c, 1);
+    file_put_contents($f, $c);
+  ' "$STAGE/config/licensing.php" "$LIC_SERVER" "$LIC_KEY"
+  echo "  ugrađen: $LIC_SERVER"
+else
+  echo "! Paket BEZ licencnog servera (vlasnička verzija). Za kupce: EXYU_LICENSE_SERVER=… EXYU_LICENSE_PUBLIC_KEY=… build/release.sh" >&2
+fi
+
 echo "› Composer (bez dev paketa)"
 (cd "$STAGE" && composer install --no-dev --prefer-dist --no-interaction --no-progress --optimize-autoloader --no-scripts >/dev/null)
 (cd "$STAGE" && find vendor -type d -name .git -prune -exec rm -rf {} +)

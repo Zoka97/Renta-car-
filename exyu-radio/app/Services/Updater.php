@@ -72,6 +72,7 @@ class Updater
             throw new \RuntimeException('Neispravna ZIP arhiva.');
         }
         $manifest = json_decode((string) $zip->getFromName('exyu-update.json'), true);
+        $licensing = $zip->getFromName('files/config/licensing.php');
         $zip->close();
         if (! is_array($manifest) || ($manifest['app'] ?? null) !== 'exyu-radio' || empty($manifest['version'])) {
             throw new \RuntimeException('Arhiva nije ExYu Radio paket za ažuriranje (nedostaje exyu-update.json).');
@@ -81,6 +82,14 @@ class Updater
         }
         if (! empty($manifest['min_version']) && version_compare($this->currentVersion(), $manifest['min_version'], '<')) {
             throw new \RuntimeException('Za ovaj paket potrebna je verzija najmanje '.$manifest['min_version'].'.');
+        }
+        // A package must keep the licence server this installation trusts (it would otherwise replace config/licensing.php).
+        $current = trim((string) config('licensing.public_key'));
+        if ($current !== '' && $licensing !== false) {
+            preg_match("/'public_key'\\s*=>\\s*'([^']*)'/", $licensing, $m);
+            if (($m[1] ?? '') !== $current) {
+                throw new \RuntimeException('Paket je napravljen za drugi licencni server (ili bez njega). Zatražite paket za ažuriranje od izdavača vaše licence.');
+            }
         }
 
         return $manifest;

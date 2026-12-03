@@ -28,6 +28,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_active' => 'boolean',
+            'is_owner' => 'boolean',
             'two_factor_secret' => 'encrypted',
             'two_factor_recovery_codes' => 'encrypted:array',
             'two_factor_confirmed_at' => 'datetime',
@@ -55,6 +56,12 @@ class User extends Authenticatable
     public function hasRole(string ...$names): bool
     {
         return $this->roles->pluck('name')->intersect($names)->isNotEmpty();
+    }
+
+    /** The system owner: one account, above the other Super Admins (licences, owner settings, ownership transfer). */
+    public function isOwner(): bool
+    {
+        return (bool) $this->is_owner && $this->isSuperAdmin();
     }
 
     public function isSuperAdmin(): bool

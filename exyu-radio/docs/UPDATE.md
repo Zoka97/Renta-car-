@@ -15,6 +15,14 @@ Pristup imaju samo korisnici sa dozvolom „Ažuriranje sistema“ (podrazumevan
 
 Paketi se ne preuzimaju automatski sa interneta – sistem ne zavisi od spoljnog servera za ažuriranja; paket otpremate sami.
 
+## Ažuriranje na 2.1 (licenciranje)
+
+- Najstariji aktivni Super Admin postaje vlasnik sistema (promena: `php artisan exyu:owner email`).
+- Posle ažuriranja administracija je ograničena dok se ne podesi licenca:
+  - **Vaša (vlasnička) instalacija**: *Licenca → Upravljanje licencama → Pokreni Licensing Manager*. Odmah zatim preuzmite ključ izdavača.
+  - **Instalacija kupca**: *Licenca* → unos ključa.
+- Ažuriranje odbija paket sa drugim licencnim serverom od onog kome instalacija veruje – [LICENSING.md](LICENSING.md).
+
 ## Ažuriranje sa 1.x na 2.0
 
 - Paket za ažuriranje 2.0.0 zahteva najmanje verziju 1.7.0. Sa starijih verzija prvo primenite 1.7.0 (ili koristite ručno ažuriranje ispod – sve migracije se izvršavaju redom).

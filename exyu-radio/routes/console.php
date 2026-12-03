@@ -39,6 +39,10 @@ Artisan::command('exyu:create-admin {email?} {--name=} {--password=} {--role=sup
     $user = User::create(['name' => $name, 'email' => mb_strtolower($email), 'password' => $password, 'is_active' => true]);
     $user->forceFill(['password_changed_at' => now(), 'email_verified_at' => now()])->save();
     $user->roles()->sync([$role->id]);
+    if ($role->name === 'super_admin' && ! User::where('is_owner', true)->exists()) {
+        $user->forceFill(['is_owner' => true])->save();
+        $this->line('Nalog je postavljen kao vlasnik sistema (nije postojao vlasnik).');
+    }
     $this->info("Nalog {$user->email} je kreiran ({$role->label}). Prijava: ".url('/admin/login'));
     if ($role->requires_2fa) {
         $this->line('Napomena: pri prvoj prijavi biće zatraženo podešavanje dvofaktorske autentifikacije.');
@@ -151,6 +155,7 @@ if (Installer::isInstalled()) {
     Schedule::command('exyu:gsc-sync')->dailyAt('05:15')->withoutOverlapping(30);
     Schedule::command('exyu:seo-weekly')->weeklyOn(1, '07:10')->withoutOverlapping(60);
     Schedule::command('exyu:monitor')->everyFiveMinutes()->withoutOverlapping(10);
+    Schedule::command('exyu:license-check')->dailyAt('04:47')->withoutOverlapping(10);
     // Heartbeat so Admin → System can show whether the cron job runs.
     Schedule::call(fn () => cache()->forever('exyu:schedule_last_run', now()->toIso8601String()))->everyMinute()->name('exyu-heartbeat');
 }
@@ -390,3 +395,65 @@ Artisan::command('exyu:staging-prepare {--force}', function () {
     $this->info('Gotovo. Anonimizovano: '.json_encode($n).'. Obrisane tajne (AI ključ, SMTP i FTP lozinke, Google token, CAPTCHA, API tokeni), isključeni AI, backup van servera, CDN i slanje želja streamu.');
     $this->line('Administratorski nalozi su zadržani (prijava kao na pravom sajtu).');
 })->purpose('Priprema testne kopije posle vraćanja backup-a: anonimizacija i brisanje tajnih ključeva (samo staging)');
+
+// ---------------- Owner and licensing ----------------
+Artisan::command('exyu:owner {email}', function () {
+    $user = User::where('email', mb_strtolower($this->argument('email')))->first();
+    if (! $user) {
+        $this->error('Nalog sa tim emailom ne postoji. Kreirajte ga: php artisan exyu:create-admin '.$this->argument('email'));
+
+        return 1;
+    }
+    $current = User::where('is_owner', true)->first();
+    if ($current?->id === $user->id && $user->isSuperAdmin()) {
+        $this->info('Ovaj nalog je već vlasnik.');
+
+        return 0;
+    }
+    if (! $this->confirm('Postaviti '.$user->email.' za vlasnika sistema'.($current ? ' (umesto '.$current->email.')' : '').'?', true)) {
+        return 1;
+    }
+    \Illuminate\Support\Facades\DB::transaction(function () use ($user) {
+        User::where('is_owner', true)->update(['is_owner' => false]);
+        $user->forceFill(['is_owner' => true, 'is_active' => true])->save();
+        $user->roles()->syncWithoutDetaching([Role::where('name', 'super_admin')->value('id')]);
+    });
+    \App\Support\SecurityLogger::log('ownership_transferred', 'warning', $user->id, $user->email, ['by' => 'cli', 'from' => $current?->id]);
+    $this->info('Vlasnik sistema: '.$user->email.' (Super Admin). Pri prijavi je obavezna dvofaktorska autentifikacija.');
+
+    return 0;
+})->purpose('Postavlja vlasnika sistema (Super Admin sa upravljanjem licencama) – zahteva pristup serveru');
+
+Artisan::command('exyu:license-check', function () {
+    [$ok, $msg] = app(\App\Services\Licensing\LicenseClient::class)->refresh();
+    $this->line(($ok ? 'OK  ' : 'NE  ').$msg);
+
+    return $ok ? 0 : 1;
+})->purpose('Proverava licencu ove instalacije kod licencnog servera (cron, jednom dnevno)');
+
+Artisan::command('exyu:license-issuer-export {file}', function () {
+    $issuer = app(\App\Services\Licensing\Issuer::class);
+    if (! $issuer->exists()) {
+        $this->error('Licensing Manager nije pokrenut na ovoj instalaciji.');
+
+        return 1;
+    }
+    file_put_contents($this->argument('file'), $issuer->export()."\n");
+    @chmod($this->argument('file'), 0600);
+    $this->info('Ključ izdavača je sačuvan u '.$this->argument('file').'. Čuvajte ga van servera – ko ima ovaj fajl može izdavati licence.');
+
+    return 0;
+})->purpose('Rezervna kopija ključa izdavača licenci');
+
+Artisan::command('exyu:license-issuer-import {file} {--force}', function () {
+    try {
+        app(\App\Services\Licensing\Issuer::class)->import((string) @file_get_contents($this->argument('file')), (bool) $this->option('force'));
+    } catch (\Throwable $e) {
+        $this->error($e->getMessage());
+
+        return 1;
+    }
+    $this->info('Ključ izdavača je vraćen. Licensing Manager i postojeće licence rade na ovom serveru.');
+
+    return 0;
+})->purpose('Vraća ključ izdavača licenci (seljenje ili kvar servera)');

@@ -12,6 +12,16 @@ php artisan exyu:create-admin urednik@example.com --name="Urednik" --role=editor
 
 Lozinka se unosi skriveno; mora imati najmanje 12 znakova, velika i mala slova i broj.
 
+## Vlasnik sistema
+
+Jedan Super Admin nalog je **vlasnik sistema** (oznaka „Vlasnik“ u listi korisnika):
+
+- Postaje to prvi administrator iz instalacionog čarobnjaka. Na postojećim instalacijama to je najstariji aktivni Super Admin (pri ažuriranju na 2.1). Vlasnik se menja komandom na serveru `php artisan exyu:owner email@adresa`.
+- Samo vlasnik upravlja licencama (*Upravljanje licencama*) i može da prenese vlasništvo (*Korisnici → nalog drugog Super Admina → Prenos vlasništva*, uz lozinku). Vlasništvo se prenosi samo na aktivan Super Admin nalog sa uključenom 2FA.
+- Nijedan drugi administrator, ni drugi Super Admin, ne može da menja, deaktivira, obriše ili degradira vlasnički nalog niti da mu resetuje 2FA. 2FA vlasnika se resetuje samo na serveru (`php artisan exyu:reset-2fa email`).
+- Vlasnik ne može ukloniti sopstvenu ulogu Super Admin, a dvofaktorska autentifikacija mu je obavezna kao i svim administratorima.
+- Email vlasnika se zadaje pri instalaciji; nije upisan u izvorni kod.
+
 ## Ostali korisnici
 
 **Admin → Korisnici → Novi korisnik**: ime, email, lozinka, uloga, aktivan/neaktivan, kratka biografija i avatar (prikazuju se uz članke autora).

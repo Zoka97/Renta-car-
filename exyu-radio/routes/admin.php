@@ -19,7 +19,28 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('logout', [Admin\AuthController::class, 'logout'])->name('logout');
     });
 
-    Route::middleware(['auth', 'admin', 'admin.visit'])->group(function () {
+    Route::middleware(['auth', 'admin', 'license', 'admin.visit'])->group(function () {
+        // Licence of this installation (status for every admin, actions: license.manage)
+        Route::get('license', [Admin\LicenseController::class, 'index'])->name('license');
+        Route::middleware(['can:license.manage', 'throttle:10,1'])->group(function () {
+            Route::post('license', [Admin\LicenseController::class, 'activate'])->name('license.activate');
+            Route::post('license/refresh', [Admin\LicenseController::class, 'refresh'])->name('license.refresh');
+            Route::delete('license', [Admin\LicenseController::class, 'deactivate'])->name('license.deactivate');
+        });
+        // Licensing Manager (issuer) – owner only
+        Route::middleware('owner')->prefix('licensing')->name('licensing.')->controller(Admin\LicensingController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('events', 'events')->name('events');
+            Route::post('issuer', 'initIssuer')->name('issuer.init');
+            Route::post('issuer/export', 'exportIssuer')->name('issuer.export')->middleware('throttle:5,1');
+            Route::post('/', 'store')->name('store');
+            Route::get('{license}', 'show')->name('show');
+            Route::put('{license}', 'update')->name('update');
+            Route::post('{license}/action', 'action')->name('action');
+            Route::post('{license}/reveal', 'reveal')->name('reveal')->middleware('throttle:5,1');
+        });
+        Route::post('users/{user}/transfer-ownership', [Admin\UserController::class, 'transferOwnership'])->name('users.transfer-ownership')->middleware(['owner', 'throttle:5,1']);
+
         Route::get('/', [Admin\ControlCenterController::class, 'dashboard'])->name('dashboard')->middleware('can:dashboard.view');
         Route::post('dashboard/layout', [Admin\ControlCenterController::class, 'saveLayout'])->name('dashboard.layout')->middleware('can:dashboard.view');
 

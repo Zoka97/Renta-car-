@@ -23,6 +23,8 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(Settings::class);
+        $this->app->singleton(\App\Services\Licensing\Issuer::class);
+        $this->app->scoped(\App\Services\Licensing\LicenseClient::class);
         $this->app->singleton(\App\Services\Themes\ThemeManager::class);
         $this->app->singleton(\App\Modules\ModuleRegistry::class);
         $this->app->bind(\App\Services\Ai\AiGateway::class, \App\Services\Ai\AnthropicGateway::class);
@@ -53,6 +55,7 @@ class AppServiceProvider extends ServiceProvider
             Limit::perHour((int) setting('security.form_rate_per_hour', 20))->by('formsh|'.$r->ip()),
         ]);
         RateLimiter::for('api', fn (Request $r) => Limit::perMinute(120)->by($r->user()?->id ?: $r->ip()));
+        RateLimiter::for('license', fn (Request $r) => [Limit::perMinute(20)->by('lic|'.$r->ip()), Limit::perHour(200)->by('lich|'.$r->ip())]);
         RateLimiter::for('nowplaying', fn (Request $r) => Limit::perMinute(30)->by($r->ip()));
         RateLimiter::for('login', fn (Request $r) => [
             Limit::perMinute(5)->by(mb_strtolower((string) $r->input('email')).'|'.$r->ip()),

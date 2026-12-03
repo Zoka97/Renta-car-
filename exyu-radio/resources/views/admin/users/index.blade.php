@@ -12,11 +12,11 @@
             @foreach ($users as $u)
                 <tr>
                     <td><span class="font-semibold text-cream">{{ $u->name }}</span><br><span class="text-xs text-muted">{{ $u->email }}</span></td>
-                    <td>@foreach ($u->roles as $r)<span class="badge badge-blue mr-1">{{ $r->label }}</span>@endforeach</td>
+                    <td>@if ($u->is_owner)<span class="badge badge-gold mr-1" title="Vlasnik sistema">Vlasnik</span>@endif @foreach ($u->roles as $r)<span class="badge badge-blue mr-1">{{ $r->label }}</span>@endforeach</td>
                     <td>@if ($u->hasTwoFactorEnabled())<span class="badge badge-green">uključen</span>@elseif ($u->requiresTwoFactor())<span class="badge badge-red">obavezan – nije podešen</span>@else<span class="badge badge-gray">isključen</span>@endif</td>
                     <td><span class="badge {{ $u->is_active ? 'badge-green' : 'badge-red' }}">{{ $u->is_active ? 'aktivan' : 'deaktiviran' }}</span></td>
                     <td class="text-xs text-muted">{{ $u->last_login_at?->format('d.m.Y H:i') ?? 'nikad' }}</td>
-                    <td class="text-right"><a href="{{ route('admin.users.edit', $u) }}" class="a-btn a-btn-ghost a-btn-sm">Uredi</a></td>
+                    <td class="text-right">@if (! $u->is_owner || $u->id === auth()->id())<a href="{{ route('admin.users.edit', $u) }}" class="a-btn a-btn-ghost a-btn-sm">Uredi</a>@else<span class="text-xs text-muted">zaštićen</span>@endif</td>
                 </tr>
             @endforeach
             </tbody>

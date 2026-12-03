@@ -7,6 +7,10 @@ use Illuminate\Support\Facades\Route;
 | Public REST API v1 (read-only) + token protected endpoints (Laravel Sanctum).
 | Tokens are created in Admin → Sistem → API tokeni.
 */
+// Licence API (Licensing Manager on the issuer installation). Brute force: throttle + failure lockout in Issuer.
+Route::post('license/{action}', [Api\LicenseController::class, 'handle'])->whereIn('action', ['activate', 'check', 'release'])
+    ->middleware('throttle:license')->name('api.license');
+
 Route::prefix('v1')->name('api.')->group(function () {
     Route::middleware('throttle:nowplaying')->get('now-playing', [Api\RadioController::class, 'nowPlaying'])->name('now-playing');
     Route::middleware('throttle:api')->group(function () {

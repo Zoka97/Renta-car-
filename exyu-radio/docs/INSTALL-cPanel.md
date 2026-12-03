@@ -76,7 +76,8 @@ Ako u `.env` promenite `QUEUE_CONNECTION` sa `sync` na `database`, dodajte i dru
 
 ## 7. Posle instalacije
 
-1. Prijava: `https://vas-domen/admin` → obavezno podešavanje 2FA (Google Authenticator, Authy, 1Password…). Sačuvajte rezervne kodove.
+1. Prijava: `https://vas-domen/admin` → obavezno podešavanje 2FA (Google Authenticator, Authy, 1Password…). Sačuvajte rezervne kodove. Administrator iz čarobnjaka je **vlasnik sistema**.
+1. **Licenca**: unesite licencni ključ (*Licenca*). Na vlasničkoj verziji pokrenite *Upravljanje licencama* i preuzmite ključ izdavača – [LICENSING.md](LICENSING.md).
 2. **Globalna podešavanja → Email (SMTP)**: SMTP podaci (za obaveštenja moderatorima, reset lozinke, potvrdu naloga slušalaca i newsletter kampanje – bez SMTP-a te funkcije ne rade). Dugme „Pošalji test email“.
 3. **Globalna podešavanja → Bezbednost**: CAPTCHA (ugrađena matematička, ili Cloudflare Turnstile / hCaptcha).
 4. **Globalna podešavanja → SEO**: GA4 ID, Google Search Console verifikacija.

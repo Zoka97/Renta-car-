@@ -36,6 +36,7 @@ class Dashboard
         'stream' => ['title' => 'Streaming status', 'perm' => 'dashboard.view', 'module' => 'radio', 'width' => 1],
         'listeners' => ['title' => 'Aktivni slušaoci', 'perm' => 'dashboard.view', 'module' => 'radio', 'width' => 1],
         'now_playing' => ['title' => 'Trenutno emitovanje', 'perm' => 'dashboard.view', 'module' => 'radio', 'width' => 1],
+        'license' => ['title' => 'Licenca', 'perm' => 'license.manage', 'module' => null, 'width' => 1],
         'library' => ['title' => 'Muzička biblioteka', 'perm' => 'music.manage', 'module' => null, 'width' => 1],
         'requests' => ['title' => 'Muzičke želje na čekanju', 'perm' => 'requests.moderate', 'module' => 'requests', 'width' => 1],
         'messages' => ['title' => 'Poruke na moderaciji', 'perm' => 'messages.moderate', 'module' => null, 'width' => 1],
@@ -80,6 +81,7 @@ class Dashboard
         return match ($key) {
             'stream', 'listeners' => $this->stream(),
             'now_playing' => $this->nowPlaying(),
+            'license' => app(\App\Services\Licensing\LicenseClient::class)->state(),
             'library' => [
                 'tracks' => Track::count(), 'artists' => Artist::count(), 'albums' => Album::count(),
                 'no_rights' => Track::where('broadcast_rights', '!=', 'cleared')->count(),

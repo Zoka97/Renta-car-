@@ -19,12 +19,14 @@ abstract class TestCase extends BaseTestCase
     {
         parent::setUp();
         Installer::fake(true);
+        \App\Services\Licensing\LicenseClient::fake('active'); // LicensingTest uses the real check
         app(\App\Support\Settings::class)->flush();
     }
 
     protected function tearDown(): void
     {
         Installer::fake(null);
+        \App\Services\Licensing\LicenseClient::fake(null);
         parent::tearDown();
     }
 

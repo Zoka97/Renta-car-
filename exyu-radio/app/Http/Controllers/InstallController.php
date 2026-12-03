@@ -120,6 +120,9 @@ class InstallController extends Controller
         $user = User::updateOrCreate(['email' => mb_strtolower($data['email'])], ['name' => $data['name'], 'password' => $data['password'], 'is_active' => true]);
         $user->forceFill(['password_changed_at' => now(), 'email_verified_at' => now()])->save();
         $user->roles()->sync([$role->id]);
+        // The first administrator is the system owner (licences, ownership; protected from other admins).
+        User::where('is_owner', true)->where('id', '!=', $user->id)->update(['is_owner' => false]);
+        $user->forceFill(['is_owner' => true])->save();
 
         $settings = app(Settings::class);
         $settings->set('site.name', $data['site_name'], 'general');

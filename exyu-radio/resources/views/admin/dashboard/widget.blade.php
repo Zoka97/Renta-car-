@@ -43,6 +43,15 @@
         @endif
         @break
 
+    @case('license')
+        @php
+            $lb = ['active' => ['badge-green', 'Aktivna'], 'issuer' => ['badge-green', 'Izdavač licenci'], 'offline' => ['badge-orange', 'Offline period']][$d['status']] ?? ['badge-red', 'Nije važeća'];
+        @endphp
+        <p><span class="badge {{ $lb[0] }}">{{ $lb[1] }}</span></p>
+        <p class="mt-2 text-sm">{{ $d['message'] }}</p>
+        @if (! empty($d['payload']['customer']))<p class="mt-1 text-xs text-muted">{{ $d['payload']['customer'] }} · …{{ $d['payload']['hint'] }}</p>@endif
+        <a href="{{ route('admin.license') }}" class="mt-3 inline-block text-xs text-accent hover:underline">Detalji licence →</a>
+        @break
     @case('library')
         <p class="stat-value">{{ $num($d['tracks']) }}</p>
         <p class="text-xs text-muted">pesama · {{ $num($d['artists']) }} izvođača · {{ $num($d['albums']) }} albuma</p>

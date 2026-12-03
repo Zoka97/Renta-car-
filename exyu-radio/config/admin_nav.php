@@ -169,6 +169,8 @@ return [
             'tabs' => [['admin.integrations', 'Integracije', ['settings.manage', 'api.tokens', 'stream.manage']], ['admin.api-tokens.index', 'API tokeni', 'api.tokens']]],
         ['label' => 'Security', 'route' => 'admin.security.index', 'perm' => 'security.view', 'icon' => $i['lock'],
             'tabs' => [['admin.security.index', 'Bezbednost i IP blokada', 'security.view'], ['admin.privacy.index', 'Privatnost (GDPR)', 'settings.manage']]],
+        ['label' => 'Licenca', 'route' => 'admin.license', 'perm' => ['license.manage', '@owner'], 'icon' => $i['key'], 'badge' => 'license',
+            'tabs' => [['admin.license', 'Licenca ove instalacije', 'license.manage'], ['admin.licensing.index', 'Upravljanje licencama', '@owner'], ['admin.licensing.events', 'Istorija i pokušaji', '@owner']]],
         ['label' => 'Monitoring', 'route' => 'admin.monitoring', 'perm' => 'monitoring.view', 'module' => 'monitoring', 'icon' => $i['activity'], 'badge' => 'monitor',
             'tabs' => [['admin.monitoring', 'Provere sistema', 'monitoring.view'], ['admin.performance', 'Performanse, keš i CDN', 'monitoring.view']]],
         ['label' => 'Backups', 'route' => 'admin.backups.index', 'perm' => 'backups.manage', 'icon' => $i['database']],

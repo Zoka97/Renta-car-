@@ -1,5 +1,25 @@
 # Changelog
 
+## 2.1.0 – Vlasnički nalog i licenciranje (faza 2a plana završetka)
+
+- **Vlasnik sistema**: jedan Super Admin označen kao vlasnik (prvi administrator iz instalacije; na postojećim instalacijama najstariji Super Admin; komanda `exyu:owner`). Ostali administratori, uključujući druge Super Admine, ne mogu ga menjati, deaktivirati, obrisati, degradirati niti mu resetovati 2FA. Prenos vlasništva uz lozinku.
+- **Licenca ove instalacije** (*Sistem → Licenca*): aktivacija ključem, status, dnevna provera (cron), offline period 14 dana, uklanjanje radi seljenja. Bez važeće licence javni sajt i emitovanje rade, a admin je ograničen na licencu, profil, backup i pomoć. Kartica „Licenca“ na kontrolnoj tabli, obaveštenje „Licenca“.
+- **Upravljanje licencama** (Licensing Manager, samo vlasnik):
+  - izdavanje jedinstvenih ključeva `EXYU-GGGG-XXXX-XXXX-XXXX` sa kontrolnim znakom;
+  - trajanje, početak i istek, vezivanje za domen ili instalaciju;
+  - liste aktivnih, isteklih, deaktiviranih i opozvanih licenci;
+  - deaktivacija i ponovna aktivacija, opoziv, odobravanje prenosa, oslobađanje instalacije;
+  - istorija aktivacija i pokušaja.
+- **Bezbednost licenci**:
+  - Ed25519 potpisani odgovori, a javni ključ je ugrađen u paket (ne u `.env`);
+  - samo HTTPS;
+  - ključevi šifrovani;
+  - zaštita od pogađanja (ograničenje zahteva i blokada IP adrese posle 10 grešaka);
+  - zapis svih pokušaja;
+  - rezervna kopija i vraćanje ključa izdavača (`exyu:license-issuer-export/import`).
+- `build/release.sh` ugrađuje licencni server u pakete za kupce (`EXYU_LICENSE_SERVER`, `EXYU_LICENSE_PUBLIC_KEY`). Ažuriranje odbija paket sa drugim licencnim serverom.
+- Nova dozvola `license.manage` (Super Admin). Dokumentacija: LICENSING.md, ADMIN-ACCOUNTS (vlasnik), UPDATE, INSTALL.
+
 ## 2.0.0 – Monitoring, CDN, keš i staging (faza 6, završetak plana CMS 2.0)
 
 - **Monitoring**: 11 provera stvarnog stanja (streaming server, cron, red poslova, disk, backup, baza, greške aplikacije, SSL sertifikat, email, migracije, CDN) svakih 5 minuta (`exyu:monitor`), istorija 30 dana, istorija 24 h i problemi u 7 dana na stranici, „Proveri sada“. Nepodešena integracija je „Not Connected“, nikad „U redu“.
