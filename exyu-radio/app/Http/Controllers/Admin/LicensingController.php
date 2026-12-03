@@ -46,7 +46,7 @@ class LicensingController extends Controller
     {
         abort_unless($client->canBecomeIssuer(), 403, 'Ovaj paket ima ugrađen licencni server – Licensing Manager se ne može pokrenuti ovde.');
         $issuer->init();
-        $issuer->event(null, 'generated', true, null, null, null, 'Pokrenut Licensing Manager (novi ključ izdavača)');
+        $issuer->event(null, 'issuer_created', true, null, null, null, 'Pokrenut Licensing Manager (novi ključ izdavača)');
         Audit::log('licensing_issuer_created', null, 'Licensing Manager pokrenut');
 
         return back()->with('success', 'Licensing Manager je pokrenut. Odmah preuzmite rezervnu kopiju ključa izdavača i čuvajte je van servera.');

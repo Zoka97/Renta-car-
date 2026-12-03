@@ -10,7 +10,7 @@ class LicenseEvent extends Model
     public $timestamps = false;
 
     public const LABELS = [
-        'generated' => 'Licenca izdata', 'activated' => 'Aktivacija', 'activation_denied' => 'Aktivacija odbijena', 'checked' => 'Provera',
+        'generated' => 'Licenca izdata', 'issuer_created' => 'Licensing Manager pokrenut', 'activated' => 'Aktivacija', 'activation_denied' => 'Aktivacija odbijena', 'checked' => 'Provera',
         'check_denied' => 'Provera odbijena', 'released' => 'Instalacija oslobođena', 'suspended' => 'Deaktivirana', 'reactivated' => 'Ponovo aktivirana',
         'revoked' => 'Opozvana', 'transfer_allowed' => 'Prenos odobren', 'transferred' => 'Prenesena na drugu instalaciju', 'updated' => 'Izmenjena',
         'key_revealed' => 'Ključ prikazan', 'invalid_key' => 'Nepostojeći ili neispravan ključ', 'rate_limited' => 'Previše pokušaja',
