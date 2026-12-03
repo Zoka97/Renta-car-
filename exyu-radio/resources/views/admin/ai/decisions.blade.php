@@ -1,5 +1,4 @@
 <x-admin.layout title="AI odluke moderacije">
-    @include('admin.ai._tabs')
     @php $u = auth()->user(); @endphp
     <form class="mb-4 flex flex-wrap items-center gap-2" method="GET">
         <select name="type" class="a-input !w-auto"><option value="">Poruke i želje</option><option value="messages" @selected(request('type') === 'messages')>Poruke</option><option value="requests" @selected(request('type') === 'requests')>Muzičke želje</option></select>

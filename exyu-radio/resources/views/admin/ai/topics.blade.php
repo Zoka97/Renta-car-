@@ -1,5 +1,4 @@
 <x-admin.layout title="Registar tema (AI istoričar)">
-    @include('admin.ai._tabs')
     @php $u = auth()->user(); $blocked = app(\App\Services\Ai\AgentRunner::class)->blockReason(\App\Models\AiAgent::for('historian')); @endphp
     <p class="mb-4 max-w-3xl text-sm text-muted">Svaka tema koju agent predloži ili obradi ostaje ovde zauvek, pa se ista ili vrlo slična tema ne može ponoviti. Odbačene teme takođe ostaju u registru.</p>
     @if ($blocked)<div class="a-card mb-4 p-3 text-sm"><span class="badge badge-orange">Not Connected</span> Istoričar trenutno ne može da piše: {{ $blocked }}</div>@endif

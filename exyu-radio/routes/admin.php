@@ -19,8 +19,40 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('logout', [Admin\AuthController::class, 'logout'])->name('logout');
     });
 
-    Route::middleware(['auth', 'admin'])->group(function () {
-        Route::get('/', [Admin\DashboardController::class, 'index'])->name('dashboard')->middleware('can:dashboard.view');
+    Route::middleware(['auth', 'admin', 'admin.visit'])->group(function () {
+        Route::get('/', [Admin\ControlCenterController::class, 'dashboard'])->name('dashboard')->middleware('can:dashboard.view');
+        Route::post('dashboard/layout', [Admin\ControlCenterController::class, 'saveLayout'])->name('dashboard.layout')->middleware('can:dashboard.view');
+
+        // Premium Admin Control Center
+        Route::get('search', [Admin\ControlCenterController::class, 'search'])->name('search')->middleware('throttle:120,1');
+        Route::post('preferences', [Admin\ControlCenterController::class, 'preferences'])->name('preferences');
+        Route::get('activity', [Admin\ControlCenterController::class, 'activity'])->name('activity');
+        Route::get('quick-actions', [Admin\ControlCenterController::class, 'quickActions'])->name('quick-actions');
+        Route::get('coming-soon/{module}', [Admin\ControlCenterController::class, 'comingSoon'])->name('coming-soon');
+        Route::get('help/{doc?}', [Admin\ControlCenterController::class, 'help'])->name('help')->where('doc', '[A-Za-z0-9_.-]+');
+        Route::get('logs', [Admin\ControlCenterController::class, 'logs'])->name('logs');
+        Route::post('saved-filters', [Admin\ControlCenterController::class, 'storeFilter'])->name('filters.store');
+        Route::delete('saved-filters/{filter}', [Admin\ControlCenterController::class, 'destroyFilter'])->name('filters.destroy');
+        Route::get('notifications', [Admin\NotificationController::class, 'index'])->name('notifications.index');
+        Route::post('notifications/bulk', [Admin\NotificationController::class, 'bulk'])->name('notifications.bulk');
+        Route::post('notifications/test', [Admin\NotificationController::class, 'test'])->name('notifications.test')->middleware('throttle:6,1');
+        Route::middleware('can:notifications.manage')->group(function () {
+            Route::get('notification-rules', [Admin\NotificationController::class, 'rules'])->name('notifications.rules');
+            Route::put('notification-rules', [Admin\NotificationController::class, 'saveRules'])->name('notifications.rules.save');
+            Route::get('workflows', [Admin\WorkflowController::class, 'edit'])->name('workflows.edit');
+            Route::put('workflows', [Admin\WorkflowController::class, 'update'])->name('workflows.update');
+        });
+        Route::get('radio', [Admin\RadioController::class, 'radio'])->name('radio')->middleware('perm:stream.manage|playlists.manage|requests.moderate');
+        Route::get('library', [Admin\RadioController::class, 'library'])->name('library')->middleware('can:music.manage');
+        Route::get('magazine', [Admin\MagazineController::class, 'index'])->name('magazine')->middleware(['module:magazine', 'perm:articles.manage|articles.manage_own|articles.review|articles.approve']);
+        Route::get('integrations', [Admin\IntegrationController::class, 'index'])->name('integrations')->middleware('perm:settings.manage|api.tokens|stream.manage');
+        Route::get('permissions', [Admin\PermissionController::class, 'index'])->name('permissions')->middleware('can:roles.manage');
+        Route::put('permissions', [Admin\PermissionController::class, 'update'])->name('permissions.update')->middleware('can:roles.manage');
+        Route::get('page-builder', [Admin\PageController::class, 'builder'])->name('page-builder')->middleware('can:pages.manage');
+        Route::get('appearance', [Admin\ThemeController::class, 'appearance'])->name('appearance')->middleware('can:themes.manage');
+        Route::get('fonts-colors', [Admin\ThemeController::class, 'colors'])->name('colors')->middleware('can:themes.manage');
+        Route::get('moderation-queue', [Admin\ModerationController::class, 'queue'])->name('moderation.queue');
+        Route::post('moderation/{type}/{id}/quick', [Admin\ModerationController::class, 'quick'])->name('moderation.quick')->where(['type' => 'messages|requests', 'id' => '[0-9]+']);
 
         // Profile & 2FA
         Route::get('profile', [Admin\ProfileController::class, 'edit'])->name('profile');
@@ -48,6 +80,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::resource('articles', Admin\ArticleController::class)->except('show')->withTrashed(['destroy']);
             Route::post('articles/{id}/untrash', [Admin\ArticleController::class, 'untrash'])->name('articles.untrash');
             Route::post('articles/{article}/autosave', [Admin\ArticleController::class, 'autosave'])->name('articles.autosave');
+            Route::post('articles-bulk', [Admin\ArticleController::class, 'bulk'])->name('articles.bulk');
+            Route::post('articles/{article}/workflow', [Admin\ArticleController::class, 'workflow'])->name('articles.workflow');
             Route::get('articles/{article}/revisions', [Admin\ArticleController::class, 'revisions'])->name('articles.revisions');
             Route::post('articles/{article}/revisions/{revision}', [Admin\ArticleController::class, 'restore'])->name('articles.restore');
             Route::get('articles/{article}/preview/{locale}', [Admin\ArticleController::class, 'preview'])->name('articles.preview');
@@ -91,7 +125,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('translations', [Admin\TranslationController::class, 'index'])->name('translations.index')->middleware('can:translations.manage');
         Route::put('translations', [Admin\TranslationController::class, 'update'])->name('translations.update')->middleware('can:translations.manage');
         Route::get('modules', [Admin\ModuleController::class, 'index'])->name('modules.index')->middleware('can:modules.manage');
-        Route::put('modules', [Admin\ModuleController::class, 'update'])->name('modules.update')->middleware('can:modules.manage');
+        Route::post('modules/{module}', [Admin\ModuleController::class, 'toggle'])->name('modules.toggle')->middleware('can:modules.manage')->where('module', '[a-z_]+');
 
         // Listeners
         Route::get('moderation/{type}', [Admin\ModerationController::class, 'index'])->name('moderation.index')->where('type', 'messages|requests');
@@ -102,7 +136,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::put('contact/{message}', [Admin\ContactMessageController::class, 'update'])->name('contact.update');
             Route::delete('contact/{message}', [Admin\ContactMessageController::class, 'destroy'])->name('contact.destroy');
         });
-        Route::middleware('can:subscribers.manage')->group(function () {
+        Route::middleware(['can:subscribers.manage', 'module:newsletter'])->group(function () {
             Route::get('subscribers', [Admin\SubscriberController::class, 'index'])->name('subscribers.index');
             Route::get('subscribers/export', [Admin\SubscriberController::class, 'export'])->name('subscribers.export');
             Route::delete('subscribers/{subscriber}', [Admin\SubscriberController::class, 'destroy'])->name('subscribers.destroy');
@@ -126,7 +160,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::resource('playlists', Admin\PlaylistController::class)->except('show');
             Route::put('playlists/{playlist}/items', [Admin\PlaylistController::class, 'items'])->name('playlists.items');
         });
-        Route::middleware('can:charts.manage')->group(function () {
+        Route::middleware(['can:charts.manage', 'module:chart'])->group(function () {
             Route::get('chart', [Admin\ChartController::class, 'index'])->name('chart.index');
             Route::put('chart/votable', [Admin\ChartController::class, 'votable'])->name('chart.votable');
             Route::post('chart/snapshot', [Admin\ChartController::class, 'snapshot'])->name('chart.snapshot');
@@ -142,13 +176,13 @@ Route::prefix('admin')->name('admin.')->group(function () {
         });
 
         // Advertising
-        Route::middleware('can:ads.manage')->group(function () {
+        Route::middleware(['can:ads.manage', 'module:advertising'])->group(function () {
             Route::resource('advertisements', Admin\AdvertisementController::class)->except('show');
             Route::post('advertisements/{advertisement}/toggle', [Admin\AdvertisementController::class, 'toggle'])->name('advertisements.toggle');
             Route::resource('advertisers', Admin\AdvertiserController::class)->except('show');
             Route::resource('placements', Admin\PlacementController::class)->except('show');
         });
-        Route::middleware('can:ads.reports')->group(function () {
+        Route::middleware(['can:ads.reports', 'module:advertising'])->group(function () {
             Route::get('ad-reports', [Admin\AdReportController::class, 'index'])->name('ad-reports.index');
             Route::get('ad-reports/export', [Admin\AdReportController::class, 'export'])->name('ad-reports.export');
             Route::get('ad-reports/print', [Admin\AdReportController::class, 'print'])->name('ad-reports.print');
@@ -196,8 +230,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
         });
 
         // AI agents (Historian + Listener moderator / request manager)
-        Route::middleware('can:ai.view')->prefix('ai')->name('ai.')->group(function () {
+        Route::middleware(['can:ai.view', 'module:ai'])->prefix('ai')->name('ai.')->group(function () {
             Route::get('/', [Admin\AiController::class, 'index'])->name('index');
+            Route::get('costs', [Admin\AiController::class, 'costs'])->name('costs');
+            Route::get('rules', [Admin\AiController::class, 'rules'])->name('rules');
             Route::get('runs', [Admin\AiController::class, 'runs'])->name('runs.index');
             Route::get('runs/{run}', [Admin\AiController::class, 'showRun'])->name('runs.show');
             Route::get('decisions', [Admin\AiController::class, 'decisions'])->name('decisions.index');

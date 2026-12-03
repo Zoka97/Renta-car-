@@ -1,180 +1,191 @@
-@props(['title' => 'Administracija', 'actions' => null])
+@props(['title' => 'Administracija', 'actions' => null, 'subtitle' => null])
 @php
     $user = auth()->user();
-    $nav = [
-        'Pregled' => [
-            ['admin.dashboard', 'Kontrolna tabla', 'dashboard.view', 'M3 12l9-9 9 9M5 10v10h14V10'],
-        ],
-        'Sadržaj' => [
-            ['admin.homepage.index', 'Početna stranica', 'homepage.manage', 'M4 5h16v4H4zM4 11h10v8H4zM16 11h4v8h-4z'],
-            ['admin.pages.index', 'Stranice', 'pages.manage', 'M6 2h9l5 5v15H6zM14 2v6h6'],
-            ['admin.articles.index', 'Članci (magazin)', ['articles.manage', 'articles.manage_own'], 'M4 4h16v16H4zM8 8h8M8 12h8M8 16h5'],
-            ['admin.categories.index', 'Kategorije', 'categories.manage', 'M4 6h7v5H4zM13 6h7v5h-7zM4 13h7v5H4zM13 13h7v5h-7z'],
-            ['admin.tags.index', 'Tagovi', 'categories.manage', 'M3 12V3h9l9 9-9 9z'],
-            ['admin.facts.index', 'Zanimljivosti', 'facts.manage', 'M12 2a7 7 0 0 0-4 12.7V18h8v-3.3A7 7 0 0 0 12 2zM9 21h6'],
-            ['admin.media.index', 'Media Library', 'media.view', 'M3 5h18v14H3zM3 15l5-5 4 4 3-3 6 6'],
-            ['admin.galleries.index', 'Galerije', 'galleries.manage', 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],
-            ['admin.custom-fields.index', 'Prilagođena polja', 'custom_fields.manage', 'M4 7h16M4 12h10M4 17h7'],
-        ],
-        'Slušaoci' => [
-            ['admin.moderation.index', 'Poruke slušalaca', 'messages.moderate', 'M4 4h16v12H7l-3 3z', ['type' => 'messages']],
-            ['admin.moderation.index', 'Muzičke želje', 'requests.moderate', 'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z', ['type' => 'requests']],
-            ['admin.contact.index', 'Kontakt poruke', 'contact.view', 'M3 6h18v12H3zM3 6l9 7 9-7'],
-            ['admin.subscribers.index', 'Newsletter', 'subscribers.manage', 'M4 4h16v16H4zM4 8l8 5 8-5'],
-            ['admin.moderation.log', 'Evidencija moderacije', ['messages.moderate', 'requests.moderate'], 'M5 3h14v18H5zM9 7h6M9 11h6M9 15h4'],
-        ],
-        'Radio' => [
-            ['admin.stream.edit', 'Streaming', 'stream.manage', 'M2 12h3l3-8 4 16 4-12 2 4h4'],
-            ['admin.playlists.index', 'Plejliste / automation', 'playlists.manage', 'M4 6h12M4 12h12M4 18h8M18 14v6l4-3z'],
-            ['admin.history.index', 'Istorija emitovanja', 'music.manage', 'M12 7v5l3 3M21 12a9 9 0 1 1-9-9'],
-            ['admin.artists.index', 'Izvođači', 'music.manage', 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0'],
-            ['admin.albums.index', 'Albumi', 'music.manage', 'M12 12m-9 0a9 9 0 1 0 18 0 9 9 0 1 0-18 0M12 12m-2 0a2 2 0 1 0 4 0 2 2 0 1 0-4 0'],
-            ['admin.tracks.index', 'Pesme', 'music.manage', 'M9 18V5l11-2v13'],
-            ['admin.genres.index', 'Žanrovi', 'music.manage', 'M4 6h16M4 12h16M4 18h16'],
-            ['admin.chart.index', 'Top lista', 'charts.manage', 'M4 20V10M10 20V4M16 20v-7M22 20H2'],
-        ],
-        'Oglašavanje' => [
-            ['admin.advertisements.index', 'Kampanje i reklame', 'ads.manage', 'M3 11l15-6v14L3 13zM7 13v5'],
-            ['admin.advertisers.index', 'Oglašivači', 'ads.manage', 'M3 21h18M5 21V7l7-4 7 4v14'],
-            ['admin.placements.index', 'Reklamne pozicije', 'ads.manage', 'M3 3h18v18H3zM3 9h18M9 21V9'],
-            ['admin.ad-reports.index', 'Izveštaji (CTR)', 'ads.reports', 'M4 20V10M10 20V4M16 20v-7'],
-        ],
-        'SEO' => [
-            ['admin.seo.index', 'SEO pregled', 'seo.manage', 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4-4'],
-            ['admin.redirects.index', 'Redirect Manager', 'redirects.manage', 'M5 12h14M13 6l6 6-6 6'],
-            ['admin.not-found.index', '404 nadzor', 'redirects.manage', 'M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z'],
-        ],
-        'Izgled' => [
-            ['admin.themes.index', 'Izgled i teme', 'themes.manage', 'M12 3a9 9 0 1 0 0 18c1 0 1.5-.8 1.5-1.6 0-.5-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-4.1-4-7.6-9-7.6zM7.5 12a1 1 0 1 1 0-2 1 1 0 0 1 0 2zM10 8a1 1 0 1 1 0-2 1 1 0 0 1 0 2zM14 8a1 1 0 1 1 0-2 1 1 0 0 1 0 2z'],
-        ],
-        'AI agenti' => [
-            ['admin.ai.index', 'Kontrolna tabla agenata', 'ai.view', 'M12 2a4 4 0 0 1 4 4v1h1a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-6a3 3 0 0 1 3-3h1V6a4 4 0 0 1 4-4zM9 13h.01M15 13h.01'],
-            ['admin.ai.drafts.index', 'AI nacrti sadržaja', 'ai.review', 'M4 4h16v16H4zM8 8h8M8 12h8M8 16h5'],
-            ['admin.ai.topics.index', 'Registar tema', 'ai.review', 'M4 6h16M4 12h16M4 18h10'],
-            ['admin.ai.decisions.index', 'Odluke moderacije', ['ai.moderation', 'ai.manage'], 'M9 12l2 2 4-4M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z'],
-            ['admin.ai.queue.index', 'Red muzičkih želja', 'ai.view', 'M4 6h12M4 12h12M4 18h8M18 14v6l4-3z'],
-            ['admin.ai.runs.index', 'Aktivnost i greške', 'ai.view', 'M5 3h14v18H5zM9 7h6M9 11h6M9 15h4'],
-        ],
-        'Podešavanja' => [
-            ['admin.settings.edit', 'Globalna podešavanja', 'settings.manage', 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1A2 2 0 1 1 4.3 17l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.8l-.1-.1A2 2 0 1 1 7 4.3l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1A2 2 0 1 1 19.7 7l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z'],
-            ['admin.menus.index', 'Navigacija i footer', 'menus.manage', 'M4 6h16M4 12h16M4 18h16'],
-            ['admin.translations.index', 'Prevodi interfejsa', 'translations.manage', 'M4 5h8M8 3v2M6 5c0 4 3 7 6 8M10 5c0 4-3 7-6 8M13 21l4-10 4 10M14.5 17h5'],
-            ['admin.modules.index', 'Moduli', 'modules.manage', 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],
-            ['admin.privacy.index', 'Privatnost (GDPR)', 'settings.manage', 'M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z'],
-        ],
-        'Sistem' => [
-            ['admin.users.index', 'Korisnici', 'users.manage', 'M16 21v-2a4 4 0 0 0-8 0v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z'],
-            ['admin.roles.index', 'Uloge i dozvole', 'roles.manage', 'M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z'],
-            ['admin.security.index', 'Bezbednost', 'security.view', 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4'],
-            ['admin.audit.index', 'Audit log', 'audit.view', 'M5 3h14v18H5zM9 7h6M9 11h6M9 15h4'],
-            ['admin.backups.index', 'Backup i restore', 'backups.manage', 'M4 4h16v6H4zM4 14h16v6H4zM8 7h.01M8 17h.01'],
-            ['admin.api-tokens.index', 'API tokeni', 'api.tokens', 'M15 7a4 4 0 1 1-3.9 5H3v3h3v3h3v-3h2.1A4 4 0 0 1 15 7z'],
-            ['admin.system.index', 'Sistem i ažuriranja', 'system.update', 'M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5'],
-        ],
-    ];
-    $can = fn ($p) => collect((array) $p)->contains(fn ($x) => $user->hasPermission($x));
-    $pending = [
-        'messages' => $user->hasPermission('messages.moderate') ? \App\Models\ListenerMessage::pending()->count() : 0,
-        'requests' => $user->hasPermission('requests.moderate') ? \App\Models\MusicRequest::pending()->count() : 0,
-    ];
-    $unread = $user->unreadNotifications()->latest()->take(8)->get();
-    $unreadCount = $user->unreadNotifications()->count();
+    $navigation = \App\Admin\Navigation::for($user);
+    $groups = $navigation->groups();
+    $activeItem = $navigation->active();
+    $activeGroup = collect($groups)->search(fn ($items) => in_array($activeItem, $items, true));
+    $tabs = $navigation->tabs();
+    $badges = $navigation->badges();
+    $unread = $user->unreadNotifications()->latest()->take(6)->get();
+    $prefs = ['theme' => $user->adminPref('theme', 'dark'), 'density' => $user->adminPref('density', 'comfortable'), 'scale' => (float) $user->adminPref('scale', 1)];
+    request()->attributes->set('admin_title', $title);
+    $mobileBar = collect([
+        ['admin.dashboard', [], 'Pregled', 'dashboard.view', 'M3 12l9-9 9 9M5 10v10h14V10', null],
+        ['admin.moderation.queue', [], 'Moderacija', ['messages.moderate', 'requests.moderate'], 'M9 12l2 2 4-4M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z', $badges['messages'] + $badges['requests']],
+        ['admin.articles.index', [], 'Članci', ['articles.manage', 'articles.manage_own'], 'M4 4h16v16H4zM8 8h8M8 12h8M8 16h5', null],
+        ['admin.radio', [], 'Radio', ['stream.manage', 'playlists.manage', 'requests.moderate'], 'M4 9h16v11H4zM8 9l9-5M8 15h.01', null],
+    ])->filter(fn ($b) => $navigation->can($b[3]))->take(4);
 @endphp
 <!DOCTYPE html>
-<html lang="sr" class="h-full">
+<html lang="sr" class="h-full {{ $prefs['theme'] === 'light' ? 'a-light' : '' }} {{ $prefs['density'] === 'compact' ? 'a-compact' : '' }}" style="--a-scale: {{ max(.85, min(1.25, $prefs['scale'])) }}" data-theme-pref="{{ $prefs['theme'] }}">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="robots" content="noindex, nofollow">
-    <title>{{ $title }} · {{ setting('site.name', 'EXYU RADIO') }} Admin</title>
+    <title>{{ $title }} · {{ setting('site.name', 'EXYU RADIO') }} Control Center</title>
     <link rel="icon" href="{{ asset('brand/favicon.svg') }}" type="image/svg+xml">
-    <script>window.EXYU_ADMIN = { mediaPicker: @js(route('admin.media.picker')), mediaStore: @js(route('admin.media.store')) };</script>
+    <script>
+        (function () { var h = document.documentElement; if (h.dataset.themePref === 'system' && window.matchMedia('(prefers-color-scheme: light)').matches) h.classList.add('a-light'); })();
+        window.EXYU_ADMIN = { mediaPicker: @js(route('admin.media.picker')), mediaStore: @js(route('admin.media.store')), search: @js(route('admin.search')), prefs: @js(route('admin.preferences')) };
+    </script>
     @vite(['resources/css/admin.css', 'resources/js/admin.js'])
     @livewireStyles
 </head>
-<body class="h-full" x-data="{ side: false }">
+<body class="h-full" x-data="{ side: false }" @keydown.window.prevent.ctrl.k="$dispatch('open-search')" @keydown.window.prevent.meta.k="$dispatch('open-search')">
+<a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[100] focus:rounded focus:bg-accent focus:px-3 focus:py-2 focus:text-on-accent">Preskoči na sadržaj</a>
 <div class="flex min-h-full">
-    <aside :class="side ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'" class="fixed inset-y-0 left-0 z-40 w-64 overflow-y-auto border-r border-line bg-[#111112] pb-10 transition-transform lg:static lg:shrink-0">
-        <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2 px-5 py-5">
-            <img src="{{ asset('brand/logo-horizontal-dark.svg') }}" alt="EXYU RADIO" class="h-9">
-        </a>
-        <a href="{{ lroute('home', [], 'sr') }}" target="_blank" class="mx-4 mb-2 flex items-center justify-center gap-2 rounded-lg border border-line py-2 text-xs text-muted hover:text-white">Otvori sajt ↗</a>
-        <nav class="px-2">
-            @foreach ($nav as $group => $items)
-                @php $visible = collect($items)->filter(fn ($i) => $can($i[2])); @endphp
-                @if ($visible->isNotEmpty())
-                    <p class="nav-group">{{ $group }}</p>
-                    @foreach ($visible as $i)
-                        @php $params = $i[4] ?? []; $url = route($i[0], $params); $active = request()->url() === $url || (! $params && $i[0] !== 'admin.dashboard' && str_starts_with(request()->url(), preg_replace('~/(index)?$~', '', $url))); @endphp
-                        <a href="{{ $url }}" class="nav-link {{ $active ? 'active' : '' }}">
-                            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $i[3] }}"/></svg>
-                            <span class="flex-1">{{ $i[1] }}</span>
-                            @if (($params['type'] ?? null) && ($pending[$params['type']] ?? 0) > 0)<span class="badge badge-orange !py-0">{{ $pending[$params['type']] }}</span>@endif
+    {{-- Sidebar --}}
+    <aside :class="side ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'" class="fixed inset-y-0 left-0 z-40 flex w-[17rem] flex-col border-r border-line bg-[var(--a-sidebar)] transition-transform lg:sticky lg:top-0 lg:h-screen lg:shrink-0" aria-label="Glavna navigacija">
+        <div class="flex items-center gap-3 px-5 pb-3 pt-5">
+            <a href="{{ route('admin.dashboard') }}" class="flex min-w-0 flex-1 items-center gap-2">
+                <img src="{{ asset('brand/logo-horizontal-dark.svg') }}" alt="EXYU RADIO" class="h-8 [html.a-light_&]:hidden">
+                <img src="{{ asset('brand/logo-horizontal-light.svg') }}" alt="EXYU RADIO" class="hidden h-8 [html.a-light_&]:block">
+            </a>
+            <button type="button" class="a-icon-btn lg:hidden" @click="side = false" aria-label="Zatvori meni">✕</button>
+        </div>
+        <div class="px-5"><div class="retro-rule"></div><p class="eyebrow mt-2">Control Center</p></div>
+        <nav class="mt-1 flex-1 overflow-y-auto px-2 pb-6" x-data="{ closed: JSON.parse(localStorage.getItem('exyu.nav.closed') || '[]'), toggle(g) { this.closed = this.closed.includes(g) ? this.closed.filter(x => x !== g) : [...this.closed, g]; localStorage.setItem('exyu.nav.closed', JSON.stringify(this.closed)); } }">
+            @foreach ($groups as $group => $items)
+                <button type="button" class="nav-group flex w-[calc(100%-1.4rem)] items-center justify-between text-left" @click="toggle(@js($group))" :aria-expanded="!closed.includes(@js($group)) || {{ $activeGroup === $group ? 'true' : 'false' }}">
+                    <span>{{ $group }}</span><span class="text-[.6rem]" x-text="closed.includes(@js($group)) && !{{ $activeGroup === $group ? 'true' : 'false' }} ? '+' : '–'"></span>
+                </button>
+                <div x-show="!closed.includes(@js($group)) || {{ $activeGroup === $group ? 'true' : 'false' }}">
+                    @foreach ($items as $item)
+                        @php $isActive = $activeItem === $item; $count = isset($item['badge']) ? ($badges[$item['badge']] ?? 0) : 0; @endphp
+                        <a href="{{ $navigation->url($item) }}" class="nav-link {{ $isActive ? 'active' : '' }}" @if ($isActive) aria-current="page" @endif>
+                            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ $item['icon'] }}"/></svg>
+                            <span class="flex-1 truncate">{{ $item['label'] }}</span>
+                            @if (! empty($item['coming']))<span class="badge badge-gold !px-1.5 !py-0 !text-[.6rem]">Soon</span>@endif
+                            @if ($count > 0)<span class="badge badge-orange !py-0">{{ $count > 99 ? '99+' : $count }}</span>@endif
                         </a>
                     @endforeach
-                @endif
+                </div>
             @endforeach
         </nav>
+        <div class="border-t border-line p-3">
+            <a href="{{ lroute('home', [], 'sr') }}" target="_blank" rel="noopener" class="a-btn a-btn-ghost a-btn-sm w-full">Otvori sajt ↗</a>
+        </div>
     </aside>
-    <div x-cloak x-show="side" @click="side=false" class="fixed inset-0 z-30 bg-black/60 lg:hidden"></div>
+    <div x-cloak x-show="side" @click="side=false" class="fixed inset-0 z-30 bg-[var(--a-overlay)] lg:hidden"></div>
 
     <div class="flex min-w-0 flex-1 flex-col">
-        <header class="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-line bg-[#0F0F10]/90 px-4 backdrop-blur sm:px-6">
-            <button type="button" class="a-btn a-btn-ghost a-btn-sm lg:hidden" @click="side = !side" aria-label="Meni">☰</button>
-            <h1 class="truncate font-display text-2xl tracking-wide text-cream">{{ $title }}</h1>
-            <div class="ml-auto flex items-center gap-2">
+        {{-- Top bar --}}
+        <header class="sticky top-0 z-20 border-b border-line bg-[color-mix(in_srgb,var(--a-bg)_88%,transparent)] backdrop-blur">
+            <div class="flex h-16 items-center gap-2 px-3 sm:px-6">
+                <button type="button" class="a-icon-btn lg:hidden" @click="side = !side" aria-label="Otvori meni">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+                </button>
+                <div class="min-w-0 flex-1">
+                    @if ($activeGroup)<p class="hidden text-[11px] text-muted sm:block">{{ ucfirst(mb_strtolower($activeGroup)) }} @if ($activeItem) › {{ $activeItem['label'] }} @endif</p>@endif
+                    <h1 class="truncate font-display text-lg text-cream sm:text-xl">{{ $title }}</h1>
+                </div>
+                <button type="button" @click="$dispatch('open-search')" class="hidden h-9 min-w-56 items-center gap-2 rounded-lg border border-line bg-panel px-3 text-sm text-muted hover:border-accent md:flex" aria-label="Globalna pretraga">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4-4"/></svg>
+                    <span class="flex-1 text-left">Pretraga…</span><kbd class="rounded border border-line px-1.5 text-[10px]">Ctrl K</kbd>
+                </button>
+                <button type="button" @click="$dispatch('open-search')" class="a-icon-btn md:hidden" aria-label="Pretraga"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4-4"/></svg></button>
+
+                @include('admin.partials.quick-actions-menu')
+
+                <button type="button" class="a-icon-btn" x-data @click="$store.adminPrefs.toggleTheme()" :aria-label="document.documentElement.classList.contains('a-light') ? 'Tamni režim' : 'Svetli režim'" title="Svetli / tamni režim">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+                </button>
+
                 <div class="relative" x-data="{ open: false }">
-                    <button type="button" @click="open = !open" class="a-btn a-btn-ghost a-btn-sm relative" aria-label="Obaveštenja">
+                    <button type="button" @click="open = !open" class="a-icon-btn relative" aria-label="Obaveštenja ({{ $badges['notifications'] }} nepročitanih)">
                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg>
-                        @if ($unreadCount)<span class="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-accent px-1 text-[10px] font-bold text-black">{{ $unreadCount }}</span>@endif
+                        @if ($badges['notifications'])<span class="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-accent px-1 text-[10px] font-bold text-on-accent">{{ $badges['notifications'] > 99 ? '99+' : $badges['notifications'] }}</span>@endif
                     </button>
-                    <div x-cloak x-show="open" @click.outside="open=false" class="a-card absolute right-0 mt-2 w-80 p-2 shadow-2xl">
+                    <div x-cloak x-show="open" @click.outside="open=false" class="a-card fixed inset-x-3 top-16 p-2 sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-96">
                         <div class="flex items-center justify-between px-2 py-1"><span class="text-xs font-semibold text-muted">Obaveštenja</span>
-                            @if ($unreadCount)<form method="POST" action="{{ route('admin.notifications.read') }}">@csrf<button class="text-xs text-teal">Označi sve kao pročitano</button></form>@endif</div>
+                            @if ($badges['notifications'])<form method="POST" action="{{ route('admin.notifications.read') }}">@csrf<button class="text-xs text-teal">Označi sve kao pročitano</button></form>@endif</div>
                         @forelse ($unread as $n)
-                            <a href="{{ route('admin.notifications.open', $n->id) }}" class="block rounded-lg px-2 py-2 hover:bg-white/5">
-                                <p class="text-xs font-semibold {{ ($n->data['flagged'] ?? false) ? 'text-red-300' : 'text-cream' }}">{{ $n->data['title'] ?? 'Obaveštenje' }}</p>
-                                <p class="truncate text-xs text-muted">{{ $n->data['text'] ?? '' }}</p>
-                                <p class="text-[10px] text-muted">{{ $n->created_at->diffForHumans() }}</p>
-                            </a>
+                            @include('admin.notifications._item', ['n' => $n, 'compact' => true])
                         @empty
-                            <p class="px-2 py-4 text-center text-xs text-muted">Nema novih obaveštenja.</p>
+                            <p class="empty-state !py-6">Nema novih obaveštenja.</p>
                         @endforelse
+                        <a href="{{ route('admin.notifications.index') }}" class="mt-1 block rounded-lg px-2 py-2 text-center text-xs font-semibold text-accent hover:bg-panel-2">Notification Center →</a>
                     </div>
                 </div>
+
                 <div class="relative" x-data="{ open: false }">
-                    <button type="button" @click="open = !open" class="flex items-center gap-2 rounded-lg px-2 py-1 hover:bg-white/5">
-                        <span class="grid h-8 w-8 place-items-center rounded-full bg-accent font-bold text-black">{{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}</span>
-                        <span class="hidden text-left sm:block"><span class="block text-xs font-semibold">{{ $user->name }}</span><span class="block text-[10px] text-muted">{{ $user->roles->pluck('label')->implode(', ') }}</span></span>
+                    <button type="button" @click="open = !open" class="flex items-center gap-2 rounded-lg px-1.5 py-1 hover:bg-panel-2" aria-label="Korisnički meni">
+                        <span class="grid h-8 w-8 place-items-center rounded-full bg-accent text-sm font-bold text-on-accent">{{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}</span>
+                        <span class="hidden text-left xl:block"><span class="block text-xs font-semibold text-cream">{{ $user->name }}</span><span class="block text-[10px] text-muted">{{ $user->roles->pluck('label')->implode(', ') }}</span></span>
                     </button>
-                    <div x-cloak x-show="open" @click.outside="open=false" class="a-card absolute right-0 mt-2 w-52 p-1 shadow-2xl">
-                        <a href="{{ route('admin.profile') }}" class="block rounded-lg px-3 py-2 text-sm hover:bg-white/5">Moj profil</a>
-                        <a href="{{ route('admin.profile.2fa') }}" class="block rounded-lg px-3 py-2 text-sm hover:bg-white/5">Dvofaktorska zaštita</a>
-                        <form method="POST" action="{{ route('admin.logout') }}">@csrf<button class="w-full rounded-lg px-3 py-2 text-left text-sm text-red-300 hover:bg-white/5">Odjava</button></form>
+                    <div x-cloak x-show="open" @click.outside="open=false" class="a-card absolute right-0 mt-2 w-64 p-2" x-data>
+                        <a href="{{ route('admin.profile') }}" class="block rounded-lg px-3 py-2 text-sm hover:bg-panel-2">Moj profil</a>
+                        <a href="{{ route('admin.profile.2fa') }}" class="block rounded-lg px-3 py-2 text-sm hover:bg-panel-2">Dvofaktorska zaštita</a>
+                        <div class="my-2 border-t border-line"></div>
+                        <p class="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted">Prikaz</p>
+                        <div class="grid grid-cols-3 gap-1 px-2 pb-2 text-xs">
+                            @foreach (['dark' => 'Tamni', 'light' => 'Svetli', 'system' => 'Sistem'] as $k => $l)
+                                <button type="button" class="rounded-md border border-line px-2 py-1.5" :class="$store.adminPrefs.theme === '{{ $k }}' ? 'border-accent text-accent' : ''" @click="$store.adminPrefs.set({ theme: '{{ $k }}' })">{{ $l }}</button>
+                            @endforeach
+                        </div>
+                        <div class="grid grid-cols-2 gap-1 px-2 pb-2 text-xs">
+                            @foreach (['comfortable' => 'Udobno', 'compact' => 'Kompaktno'] as $k => $l)
+                                <button type="button" class="rounded-md border border-line px-2 py-1.5" :class="$store.adminPrefs.density === '{{ $k }}' ? 'border-accent text-accent' : ''" @click="$store.adminPrefs.set({ density: '{{ $k }}' })">{{ $l }}</button>
+                            @endforeach
+                        </div>
+                        <div class="flex items-center gap-2 px-3 pb-2 text-xs">
+                            <span class="text-muted">Tekst</span>
+                            <button type="button" class="a-btn a-btn-ghost a-btn-sm" @click="$store.adminPrefs.set({ scale: Math.max(.85, +($store.adminPrefs.scale - .05).toFixed(2)) })" aria-label="Manji tekst">A−</button>
+                            <span class="w-10 text-center" x-text="Math.round($store.adminPrefs.scale * 100) + '%'"></span>
+                            <button type="button" class="a-btn a-btn-ghost a-btn-sm" @click="$store.adminPrefs.set({ scale: Math.min(1.25, +($store.adminPrefs.scale + .05).toFixed(2)) })" aria-label="Veći tekst">A+</button>
+                        </div>
+                        <div class="my-1 border-t border-line"></div>
+                        <form method="POST" action="{{ route('admin.logout') }}">@csrf<button class="w-full rounded-lg px-3 py-2 text-left text-sm text-danger hover:bg-panel-2">Odjava</button></form>
                     </div>
                 </div>
             </div>
+            @if ($tabs)
+                <nav class="flex gap-1 overflow-x-auto px-3 pb-2 sm:px-6" aria-label="Odeljak">
+                    @foreach ($tabs as $t)<a href="{{ $t['url'] }}" class="tab {{ $t['active'] ? 'active' : '' }}" @if ($t['active']) aria-current="page" @endif>{{ $t['label'] }}</a>@endforeach
+                </nav>
+            @endif
         </header>
 
-        <main class="flex-1 p-4 sm:p-6">
-            @foreach (['success' => 'badge-green', 'warning' => 'badge-orange', 'error' => 'badge-red'] as $k => $cls)
-                @if (session($k))<div class="mb-4 rounded-xl border px-4 py-3 text-sm {{ $k === 'success' ? 'border-teal/40 bg-teal/10 text-teal-200' : ($k === 'warning' ? 'border-accent/40 bg-accent/10 text-orange-200' : 'border-red-400/40 bg-red-500/10 text-red-200') }}" role="status">{!! nl2br(e(session($k))) !!}</div>@endif
+        <main id="main" class="flex-1 p-3 pb-24 sm:p-6 lg:pb-6">
+            @if ($subtitle)<p class="-mt-1 mb-4 text-sm text-muted">{{ $subtitle }}</p>@endif
+            @foreach (['success' => 'success', 'warning' => 'gold', 'error' => 'danger'] as $k => $tone)
+                @if (session($k))
+                    <div class="mb-4 flex items-start gap-3 rounded-xl border px-4 py-3 text-sm" style="border-color: color-mix(in srgb, var(--a-{{ $tone }}) 45%, transparent); background: color-mix(in srgb, var(--a-{{ $tone }}) 10%, transparent); color: var(--a-heading)" role="{{ $k === 'error' ? 'alert' : 'status' }}">
+                        <span class="mt-1 dot" style="color: var(--a-{{ $tone }})"></span><span class="flex-1">{!! nl2br(e(session($k))) !!}</span>
+                    </div>
+                @endif
             @endforeach
             @if ($errors->any())
-                <div class="mb-4 rounded-xl border border-red-400/40 bg-red-500/10 px-4 py-3 text-sm text-red-200"><p class="font-semibold">Proverite unete podatke:</p><ul class="mt-1 list-disc pl-5">@foreach ($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div>
+                <div class="mb-4 rounded-xl border px-4 py-3 text-sm" style="border-color: color-mix(in srgb, var(--a-danger) 45%, transparent); background: color-mix(in srgb, var(--a-danger) 10%, transparent)" role="alert"><p class="font-semibold text-danger">Proverite unete podatke:</p><ul class="mt-1 list-disc pl-5">@foreach ($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div>
             @endif
             @if ($actions)<div class="mb-5 flex flex-wrap items-center justify-end gap-2">{{ $actions }}</div>@endif
             {{ $slot }}
         </main>
-        <footer class="border-t border-line px-6 py-4 text-[11px] text-muted">ExYu Radio CMS v{{ config('exyu.version') }} · Laravel {{ app()->version() }}</footer>
+        <footer class="hidden border-t border-line px-6 py-4 text-[11px] text-muted lg:block">ExYu Radio CMS v{{ config('exyu.version') }} · Laravel {{ app()->version() }} · <a href="{{ route('admin.help') }}" class="hover:text-accent">Pomoć i dokumentacija</a></footer>
     </div>
 </div>
 
+{{-- Mobile bottom bar: the most frequent operations --}}
+@if ($mobileBar->isNotEmpty())
+<nav class="fixed inset-x-0 bottom-0 z-30 grid border-t border-line bg-[var(--a-sidebar)] pb-[env(safe-area-inset-bottom)] lg:hidden" style="grid-template-columns: repeat({{ $mobileBar->count() + 1 }}, minmax(0, 1fr))" aria-label="Brze stavke">
+    @foreach ($mobileBar as [$r, $p, $l, $perm, $icon, $count])
+        <a href="{{ route($r, $p) }}" class="relative flex flex-col items-center gap-0.5 py-2 text-[10px] {{ request()->routeIs($r) ? 'text-accent' : 'text-muted' }}">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="{{ $icon }}"/></svg>{{ $l }}
+            @if ($count)<span class="absolute right-[calc(50%-1.4rem)] top-1 grid h-4 min-w-4 place-items-center rounded-full bg-accent px-1 text-[9px] font-bold text-on-accent">{{ $count > 99 ? '99+' : $count }}</span>@endif
+        </a>
+    @endforeach
+    <button type="button" @click="side = true" class="flex flex-col items-center gap-0.5 py-2 text-[10px] text-muted"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Meni</button>
+</nav>
+@endif
+
+@include('admin.partials.global-search')
 @include('admin.partials.media-modal')
-<div x-data="toasts" class="fixed bottom-4 right-4 z-[90] space-y-2">
-    <template x-for="t in list" :key="t.id"><div class="a-card px-4 py-3 text-sm shadow-xl" x-text="t.text"></div></template>
+<div x-data="toasts" class="fixed bottom-20 right-4 z-[90] space-y-2 lg:bottom-4" aria-live="polite">
+    <template x-for="t in list" :key="t.id"><div class="a-card px-4 py-3 text-sm" x-text="t.text"></div></template>
 </div>
+<script>window.EXYU_PREFS = @js($prefs);</script>
 @livewireScriptConfig
 </body>
 </html>

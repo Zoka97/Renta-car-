@@ -24,6 +24,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->singleton(Settings::class);
         $this->app->singleton(\App\Services\Themes\ThemeManager::class);
+        $this->app->singleton(\App\Modules\ModuleRegistry::class);
         $this->app->bind(\App\Services\Ai\AiGateway::class, \App\Services\Ai\AnthropicGateway::class);
         $this->app->scoped(SeoManager::class);
 

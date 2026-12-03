@@ -16,8 +16,9 @@ class NewContactMessage extends Notification
     public static function dispatchToStaff(ContactMessage $m): void
     {
         try {
-            $users = User::where('is_active', true)->with('roles.permissions')->get()->filter(fn ($u) => $u->hasPermission('contact.view'));
-            NotificationFacade::send($users, new static($m));
+            if (\App\Services\NotificationCenter::enabled('contact_new')) {
+                NotificationFacade::send(\App\Services\NotificationCenter::recipients('contact_new'), new static($m));
+            }
             $extra = array_filter(array_map('trim', explode(',', (string) setting('contact.notify_emails'))), fn ($e) => filter_var($e, FILTER_VALIDATE_EMAIL));
             if ($extra && config('mail.default') !== 'log') {
                 NotificationFacade::route('mail', $extra)->notify(new static($m));
@@ -29,7 +30,7 @@ class NewContactMessage extends Notification
 
     public function via(object $notifiable): array
     {
-        return $notifiable instanceof User ? (config('mail.default') !== 'log' ? ['database', 'mail'] : ['database']) : ['mail'];
+        return $notifiable instanceof User ? \App\Services\NotificationCenter::channels('contact_new') : ['mail'];
     }
 
     public function toMail(object $notifiable): MailMessage
@@ -44,6 +45,6 @@ class NewContactMessage extends Notification
 
     public function toArray(object $notifiable): array
     {
-        return ['kind' => 'contact', 'id' => $this->message->id, 'title' => 'Nova kontakt poruka', 'text' => $this->message->name.': '.Str::limit($this->message->message, 120), 'url' => route('admin.contact.show', $this->message)];
+        return ['event' => 'contact_new', 'priority' => \App\Services\NotificationCenter::rule('contact_new')['priority'], 'kind' => 'contact', 'id' => $this->message->id, 'title' => 'Nova kontakt poruka', 'text' => $this->message->name.': '.Str::limit($this->message->message, 120), 'url' => route('admin.contact.show', $this->message)];
     }
 }

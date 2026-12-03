@@ -1,0 +1,172 @@
+<?php
+
+namespace App\Admin;
+
+use App\Models\User;
+use Illuminate\Support\Facades\Route;
+
+/** Builds the Control Center sidebar and section tabs from config/admin_nav.php (permissions + modules applied). */
+class Navigation
+{
+    public function __construct(private User $user) {}
+
+    public static function for(?User $user): self
+    {
+        return new self($user ?? new User);
+    }
+
+    public function can(string|array|null $perm): bool
+    {
+        if ($perm === null) {
+            return true;
+        }
+
+        return collect((array) $perm)->contains(fn ($p) => $this->user->hasPermission($p));
+    }
+
+    private function visible(array $item): bool
+    {
+        if (! Route::has($item['route'])) {
+            return false;
+        }
+        if (! empty($item['module']) && ! module_enabled($item['module'])) {
+            return false;
+        }
+
+        return $this->can($item['perm'] ?? null);
+    }
+
+    public function url(array $item): string
+    {
+        return route($item['route'], $item['params'] ?? []);
+    }
+
+    /** @return array<string, array<int, array>> */
+    public function groups(): array
+    {
+        $out = [];
+        foreach (config('admin_nav', []) as $group => $items) {
+            $vis = array_values(array_filter($items, fn ($i) => $this->visible($i)));
+            if ($vis) {
+                $out[$group] = $vis;
+            }
+        }
+
+        return $out;
+    }
+
+    /** Flat list of visible items (used by global search and quick actions). */
+    public function items(): array
+    {
+        $flat = [];
+        foreach ($this->groups() as $group => $items) {
+            foreach ($items as $item) {
+                $flat[] = $item + ['group' => $group, 'url' => $this->url($item)];
+            }
+        }
+
+        return $flat;
+    }
+
+    /** True when the current request belongs to $item (its route, its tabs or nested routes of the same resource). */
+    public function isActive(array $item, bool $strict = false): bool
+    {
+        $req = request();
+        $current = $req->route()?->getName();
+        if (! $current) {
+            return false;
+        }
+        $params = $item['params'] ?? [];
+        $routes = array_merge([[$item['route'], $params]], array_map(fn ($t) => [$t[0], $t[3] ?? []], $item['tabs'] ?? []));
+        foreach ($routes as [$route, $p]) {
+            if ($p) {
+                if ($current === $route && collect($p)->every(fn ($v, $k) => (string) $req->route($k) === (string) $v)) {
+                    return true;
+                }
+
+                continue;
+            }
+            if ($current === $route) {
+                return true;
+            }
+            // nested resource routes: admin.articles.index → admin.articles.*
+            if (! $strict && str_ends_with($route, '.index') && $route !== 'admin.dashboard' && str_starts_with($current, substr($route, 0, -5))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public function active(): ?array
+    {
+        return $this->cachedActive ??= $this->findActive();
+    }
+
+    private ?array $cachedActive = null;
+
+    private function findActive(): ?array
+    {
+        $all = array_merge(...array_values($this->groups() ?: [[]]));
+        foreach ($all as $item) {
+            if ($this->isActive($item, true)) {
+                return $item;
+            }
+        }
+        // Loose match: prefer the item whose route prefix is the longest (admin.ai.drafts.* before admin.ai.*).
+        $best = null;
+        $len = -1;
+        foreach ($all as $item) {
+            if ($this->isActive($item)) {
+                $l = strlen($item['route']);
+                if ($l > $len) {
+                    [$best, $len] = [$item, $l];
+                }
+            }
+        }
+
+        return $best;
+    }
+
+    /** Section tabs for the current page (only tabs the user may open). */
+    public function tabs(): array
+    {
+        $item = $this->active();
+        if (! $item || empty($item['tabs'])) {
+            return [];
+        }
+        $tabs = [];
+        foreach ($item['tabs'] as $t) {
+            [$route, $label, $perm] = $t;
+            $p = $t[3] ?? [];
+            if (! Route::has($route) || ! $this->can($perm)) {
+                continue;
+            }
+            $sub = ['route' => $route, 'params' => $p, 'tabs' => []];
+            $tabs[] = ['label' => $label, 'url' => route($route, $p), 'active' => $this->isActive($sub, true) || (! $this->anyStrictTab($item) && $this->isActive($sub))];
+        }
+
+        return count($tabs) > 1 ? $tabs : [];
+    }
+
+    private function anyStrictTab(array $item): bool
+    {
+        foreach ($item['tabs'] ?? [] as $t) {
+            if ($this->isActive(['route' => $t[0], 'params' => $t[3] ?? []], true)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** Counters shown next to menu items – real database counts only. */
+    public function badges(): array
+    {
+        return [
+            'messages' => $this->user->hasPermission('messages.moderate') ? \App\Models\ListenerMessage::pending()->count() : 0,
+            'requests' => $this->user->hasPermission('requests.moderate') ? \App\Models\MusicRequest::pending()->count() : 0,
+            'notifications' => $this->user->exists ? $this->user->unreadNotifications()->count() : 0,
+        ];
+    }
+}

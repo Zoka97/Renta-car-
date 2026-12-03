@@ -1,5 +1,4 @@
 <x-admin.layout title="AI agenti – kontrolna tabla">
-    @include('admin.ai._tabs')
     @php $canManage = auth()->user()->hasPermission('ai.manage'); @endphp
 
     @unless ($configured && setting('ai.enabled'))

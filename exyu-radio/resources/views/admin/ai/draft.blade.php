@@ -1,5 +1,4 @@
 <x-admin.layout title="AI nacrt #{{ $draft->id }}: {{ $draft->title() }}">
-    @include('admin.ai._tabs')
     @php
         $canReview = auth()->user()->hasPermission('ai.review');
         $open = in_array($draft->status, ['pending_approval', 'needs_sources'], true);
@@ -38,7 +37,7 @@
                             @if ($type === 'text')
                                 <input id="{{ $id }}" name="content[{{ $loc }}][{{ $f }}]" value="{{ $v }}" class="a-input" @disabled(! $open || ! $canReview)>
                             @elseif ($type === 'html')
-                                <details class="mb-2"><summary class="cursor-pointer text-xs text-accent">Pregled teksta</summary><div class="prose prose-invert mt-2 max-w-none rounded bg-black/20 p-4 text-sm">{!! app(\App\Services\HtmlSanitizer::class)->clean($v) !!}</div></details>
+                                <details class="mb-2"><summary class="cursor-pointer text-xs text-accent">Pregled teksta</summary><div class="prose-admin mt-2 max-w-none rounded bg-black/20 p-4 text-sm">{!! app(\App\Services\HtmlSanitizer::class)->clean($v) !!}</div></details>
                                 <textarea id="{{ $id }}" name="content[{{ $loc }}][{{ $f }}]" rows="18" class="a-input font-mono text-xs" @disabled(! $open || ! $canReview)>{{ $v }}</textarea>
                             @else
                                 <textarea id="{{ $id }}" name="content[{{ $loc }}][{{ $f }}]" rows="4" class="a-input" @disabled(! $open || ! $canReview)>{{ $v }}</textarea>

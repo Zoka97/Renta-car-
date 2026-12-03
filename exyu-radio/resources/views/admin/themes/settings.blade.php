@@ -1,5 +1,11 @@
-<x-admin.layout :title="'Podešavanja teme: '.$theme->name">
-    <a href="{{ route('admin.themes.index') }}" class="mb-4 inline-block text-sm text-accent">← Sve teme</a>
+<x-admin.layout :title="$pageTitle ?? 'Podešavanja teme: '.$theme->name">
+    <div class="mb-4 flex flex-wrap items-center gap-3 text-sm">
+        <a href="{{ route('admin.themes.index') }}" class="text-accent">← Sve teme</a>
+        @if ($only !== null)<span class="text-muted">Aktivna tema: <strong class="text-cream">{{ $theme->name }}</strong>. Prikazana su samo podešavanja ovog odeljka.</span>@endif
+    </div>
+    @if ($only !== null && empty($schema))
+        <p class="a-card empty-state">Aktivna tema nema podešavanja u ovom odeljku.</p>
+    @endif
 
     @php
         $presets = $theme->presets();
@@ -9,7 +15,7 @@
         $byGroup = collect($schema)->groupBy(fn ($d) => $d['group'] ?? 'other', true);
     @endphp
 
-    @if ($presets)
+    @if ($presets && ($only === null || in_array('colors', $only, true)))
         <section class="mb-8 max-w-6xl" aria-labelledby="palettes">
             <div class="mb-3 flex flex-wrap items-end justify-between gap-2">
                 <div>
@@ -56,6 +62,7 @@
 
     <form method="POST" action="{{ route('admin.themes.settings.update', $theme) }}" class="max-w-6xl space-y-6">
         @csrf @method('PUT')
+        @foreach ((array) $only as $g)<input type="hidden" name="only[]" value="{{ $g }}">@endforeach
         <p class="text-sm text-muted">Podešavanja se čuvaju posebno za svaku temu. Promena ne utiče na posetioce dok tema nije aktivna. Dugme „Sačuvaj i pogledaj“ otvara pregled samo za vas.</p>
 
         @if ($palette)
@@ -128,7 +135,9 @@
         </section>
     @endif
 
-    <form method="POST" action="{{ route('admin.themes.settings.reset', $theme) }}" class="mt-4" onsubmit="return confirm('Vratiti podrazumevane vrednosti ove teme?')">@csrf
+    @if ($only === null)
+    <form method="POST" action="{{ route('admin.themes.settings.reset', $theme) }}" class="mt-4" data-confirm="Vratiti SVA podešavanja ove teme na podrazumevane vrednosti?">@csrf
         <button class="a-btn a-btn-ghost a-btn-sm">Vrati podrazumevane vrednosti</button>
     </form>
+    @endif
 </x-admin.layout>

@@ -1,5 +1,6 @@
 <x-admin.layout title="Korisnici">
     <x-slot:actions><a href="{{ route('admin.users.create') }}" class="a-btn a-btn-primary">+ Novi korisnik</a></x-slot:actions>
+    <x-admin.saved-filters :page="request()->route()->getName()" />
     <div class="a-card">
         <form method="GET" class="flex flex-wrap items-center gap-2 border-b border-line p-3">
             <input type="search" name="q" value="{{ request('q') }}" placeholder="Ime ili email…" class="a-input max-w-xs">

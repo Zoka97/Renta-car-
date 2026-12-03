@@ -44,12 +44,27 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin' => AdminAccess::class,
             'locale' => SetLocale::class,
             'module' => ModuleEnabled::class,
+            'perm' => \App\Http\Middleware\AnyPermission::class,
+            'admin.visit' => \App\Http\Middleware\RecordAdminVisit::class,
             'track' => TrackPageView::class,
         ]);
         $middleware->redirectGuestsTo(fn () => route('admin.login'));
         $middleware->validateCsrfTokens(except: ['api/*']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // Notification Center: unexpected server errors (same error at most once per hour).
+        $exceptions->report(function (\Throwable $e) {
+            static $busy = false;
+            if ($busy || ! \App\Support\Installer::isInstalled()) {
+                return;
+            }
+            $busy = true;
+            try {
+                \App\Services\NotificationCenter::send('system_error', 'Greška sistema', class_basename($e).': '.mb_substr($e->getMessage(), 0, 250), route('admin.logs'), $e::class.$e->getMessage(), 60);
+            } finally {
+                $busy = false;
+            }
+        });
         $exceptions->render(function (NotFoundHttpException $e, $request) {
             return NotFoundHandler::handle($request);
         });

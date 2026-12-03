@@ -2,9 +2,29 @@
 
 Administracija: `https://vas-domen/admin`. Meni sa leve strane prikazuje samo ono za šta vaša uloga ima dozvolu.
 
-## Kontrolna tabla
+## Admin Control Center (1.3)
 
-Posete (danas / 7 / 30 dana, grafikon), aktivni i najveći broj slušalaca (kada je stream povezan), status streaminga, nove poruke i želje na čekanju, broj članaka, aktivne kampanje, najposećenije stranice i članci, poslednje administratorske aktivnosti i neuspele prijave.
+**Izgled.** Tamni režim je podrazumevan; svetli režim, gustina prikaza (udobno/kompaktno) i veličina teksta menjaju se u meniju korisnika (gore desno) i čuvaju se za vaš nalog. Na telefonu je dole traka: Pregled, Moderacija, Članci, Radio, Meni.
+
+**Meni** je podeljen u grupe Dashboard, Radio Management, Content Management, Listener Management, AI Management, Business, Design i System. Grupe se skupljaju klikom na naslov. Stavke sa oznakom **Soon** su planirane (videti `ARCHITECTURE-2.0.md`) – njihova stranica objašnjava šta dolazi i vodi na funkcije koje već postoje. Meni prikazuje samo ono za šta vaša uloga ima dozvolu i samo uključene module.
+
+**Kontrolna tabla (Overview).** Kartice: streaming status, aktivni slušaoci, trenutno emitovanje, muzička biblioteka, želje i poruke na čekanju, članci koji čekaju, AI agenti, sistemska upozorenja, posete, statistika slušanja, oglašavanje, brze akcije, najnovije aktivnosti i najposećeniji sadržaj. Klik na **Prilagodi kontrolnu tablu** omogućava promenu redosleda (prevlačenjem) i skrivanje kartica. Svi brojevi su stvarni; kada stream ili druga integracija nije povezana, kartica piše **Not Connected** – sistem nikada ne prikazuje procene ni simulirane vrednosti.
+
+**Globalna pretraga** (dugme Pretraga ili `Ctrl+K`): stranice administracije, brze akcije, pesme, izvođači, albumi, članci, stranice, korisnici, poruke, želje, reklame, oglašivači i podešavanja. Bez upita prikazuje nedavno posećene stranice. Rezultati poštuju dozvole i uključene module.
+
+**Quick Actions** (ikonica munje): najčešće radnje; one koje nešto pokreću (test streama, backup baze, brisanje keša) traže potvrdu.
+
+**Filteri i masovne radnje.** Na listama (članci, audit, korisnici i dr.) trenutni filter može se sačuvati pod imenom („Sačuvani filteri“). Članci podržavaju masovno objavljivanje, vraćanje u nacrt, izdvajanje i premeštanje u otpad (svaka radnja se proverava po članku i traži potvrdu).
+
+**Notification Center** (zvonce): obaveštenja o novim željama i porukama, sadržaju koji je AI označio, člancima za odobravanje, problemima sa streamom, sistemskim greškama, neuspelim backup-ima i završenim AI zadacima. U **Notifications › Pravila** za svaki događaj birate da li je uključen, prioritet, kanal (u aplikaciji / e-mail, ako je e-mail podešen) i primaoce (uloge ili pojedinačni korisnici; bez izbora – svi koji imaju odgovarajuću dozvolu).
+
+**Tok odobravanja članaka** (System › Users & Roles › Tok rada): kada je uključen, članak prolazi korake kreira → pregleda → odobrava → objavljuje. Matrica određuje koja uloga sme koji korak. Članak se ne može objaviti dok nije odobren; svaki prelaz se beleži u istoriji članka i u audit logu.
+
+**Uloge i dozvole** (System › Permissions): matrica uloga × dozvola, prilagođene uloge; uloga Super Admin se ne može menjati. Sve izmene idu u audit log.
+
+**Moduli** (System › Moduli): svaki modul se uključuje/isključuje posebno, uz proveru zavisnosti. Isključen modul nestaje iz menija, kontrolne table, pretrage i javnog sajta; podaci ostaju u bazi.
+
+**Sistemski logovi** (System › System Logs): poslednje greške aplikacije i neuspeli pozadinski zadaci; **Recent Activity** prikazuje vaše (ili, uz dozvolu, sve) aktivnosti; **Help & Documentation** prikazuje ova uputstva u administraciji.
 
 ## Sadržaj
 

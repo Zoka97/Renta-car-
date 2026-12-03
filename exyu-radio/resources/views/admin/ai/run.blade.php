@@ -1,5 +1,4 @@
 <x-admin.layout title="AI aktivnost #{{ $run->id }}">
-    @include('admin.ai._tabs')
     <div class="a-card mb-5 p-5 text-sm">
         <dl class="grid gap-3 sm:grid-cols-3">
             <div><dt class="text-xs text-muted">Agent / zadatak</dt><dd class="text-cream">{{ $run->agent }} · {{ $run->task }}</dd></div>

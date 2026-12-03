@@ -44,6 +44,17 @@ class BackupService
 
     public function create(string $type = 'full', ?int $userId = null, ?string $notes = null): Backup
     {
+        try {
+            return $this->createArchive($type, $userId, $notes);
+        } catch (\Throwable $e) {
+            \App\Services\NotificationCenter::send('backup_failed', 'Backup nije uspeo', mb_substr($e->getMessage(), 0, 300), route('admin.backups.index'));
+
+            throw $e;
+        }
+    }
+
+    private function createArchive(string $type, ?int $userId, ?string $notes): Backup
+    {
         @set_time_limit(600);
         $filename = 'exyu-backup-'.now()->format('Y-m-d_His').'-'.Str::lower(Str::random(6)).'.zip';
         $path = $this->dir().'/'.$filename;
@@ -159,7 +170,7 @@ class BackupService
             return true;
         } catch (\Throwable $e) {
             $backup->update(['offsite_status' => 'failed', 'offsite_error' => mb_substr($e->getMessage(), 0, 250)]);
-            report($e);
+            \App\Services\NotificationCenter::send('backup_failed', 'Slanje backup-a van hostinga nije uspelo', $backup->filename.': '.mb_substr($e->getMessage(), 0, 250), route('admin.backups.index'));
 
             return false;
         }

@@ -1,4 +1,5 @@
 <x-admin.layout title="Audit log">
+    <x-admin.saved-filters :page="request()->route()->getName()" />
     <div class="a-card">
         <form method="GET" class="flex flex-wrap items-center gap-2 border-b border-line p-3">
             <input type="search" name="q" value="{{ request('q') }}" placeholder="Opis…" class="a-input max-w-xs">

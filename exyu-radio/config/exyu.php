@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'version' => '1.2.0',
+    'version' => '1.3.0',
 
     'locales' => [
         'sr' => ['name' => 'Srpski', 'native' => 'Srpski', 'hreflang' => 'sr-Latn', 'og' => 'sr_RS'],
@@ -37,19 +37,6 @@ return [
         'scheduled' => 'Zakazano',
         'published' => 'Objavljeno',
         'archived' => 'Arhivirano',
-    ],
-
-    // Modules that can be switched on/off from the admin panel.
-    'modules' => [
-        'magazine' => 'ExYu muzički magazin',
-        'music_archive' => 'Muzička arhiva',
-        'chart' => 'Top lista i glasanje',
-        'requests' => 'Muzičke želje',
-        'live_feed' => 'Live feed poruka',
-        'advertising' => 'Advertising Manager',
-        'newsletter' => 'Newsletter prijave',
-        'pwa' => 'PWA (instalacija aplikacije)',
-        'analytics' => 'Interna analitika poseta',
     ],
 
     'home_section_types' => [
@@ -110,6 +97,8 @@ return [
             'articles.manage' => 'Upravljanje svim člancima',
             'articles.manage_own' => 'Upravljanje sopstvenim člancima',
             'articles.publish' => 'Objavljivanje članaka',
+            'articles.review' => 'Radni tok – provera članaka',
+            'articles.approve' => 'Radni tok – odobravanje članaka',
             'categories.manage' => 'Kategorije i tagovi',
             'custom_fields.manage' => 'Prilagođena polja',
             'facts.manage' => 'Muzičke zanimljivosti',
@@ -165,12 +154,13 @@ return [
             'backups.manage' => 'Backup i restore',
             'system.update' => 'Ažuriranje sistema',
             'api.tokens' => 'API tokeni',
+            'notifications.manage' => 'Pravila obaveštenja i radni tokovi',
         ],
     ],
 
     'role_permissions' => [
         'administrator' => ['*', '!roles.manage', '!system.update', '!ads.html', '!themes.install'],
-        'editor' => ['dashboard.view', 'pages.manage', 'pages.publish', 'articles.manage', 'articles.manage_own', 'articles.publish', 'categories.manage', 'facts.manage', 'media.view', 'media.upload', 'galleries.manage', 'music.manage', 'ai.view', 'ai.review'],
+        'editor' => ['dashboard.view', 'pages.manage', 'pages.publish', 'articles.manage', 'articles.manage_own', 'articles.publish', 'articles.review', 'articles.approve', 'categories.manage', 'facts.manage', 'media.view', 'media.upload', 'galleries.manage', 'music.manage', 'ai.view', 'ai.review'],
         'moderator' => ['dashboard.view', 'messages.moderate', 'requests.moderate', 'contact.view', 'ai.view', 'ai.moderation'],
         'advertising_manager' => ['dashboard.view', 'ads.manage', 'ads.reports', 'media.view', 'media.upload'],
         'seo_manager' => ['dashboard.view', 'seo.manage', 'redirects.manage', 'media.view'],

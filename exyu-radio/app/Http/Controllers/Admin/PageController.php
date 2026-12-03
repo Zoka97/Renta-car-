@@ -32,6 +32,16 @@ class PageController extends Controller
         return view('admin.pages.index', ['pages' => $pages, 'trashedCount' => Page::onlyTrashed()->count()]);
     }
 
+    /** Design → Page Builder: start a new page in the drag & drop builder or continue a recent one. */
+    public function builder()
+    {
+        return view('admin.pages.builder', [
+            'recent' => Page::latest('updated_at')->limit(8)->get(),
+            'blockTypes' => config('exyu.page_block_types'),
+            'canHome' => auth()->user()->hasPermission('homepage.manage'),
+        ]);
+    }
+
     public function create()
     {
         return $this->form(new Page(['status' => 'draft', 'template' => 'default', 'show_in_sitemap' => true]));

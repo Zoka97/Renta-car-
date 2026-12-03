@@ -1,0 +1,174 @@
+@php
+    $u = auth()->user();
+    $nc = fn (string $text, ?string $url = null, ?string $cta = null) => '<div class="flex items-center gap-2"><span class="badge badge-gold">Not Connected</span></div><p class="mt-2 text-xs text-muted">'.e($text).'</p>'.($url ? '<a href="'.e($url).'" class="mt-2 inline-block text-xs font-semibold text-accent">'.e($cta ?? 'Podesi').' →</a>' : '');
+    $num = fn ($n) => number_format((float) $n, 0, ',', '.');
+@endphp
+@switch($key)
+    @case('stream')
+        @if (! $d['configured'])
+            {!! $nc('Stream nije podešen ili je isključen. Radio status, slušaoci i trenutna pesma prikazuju se tek kada se poveže streaming server.', $u->hasPermission('stream.manage') ? route('admin.stream.edit') : null, 'Poveži stream') !!}
+        @else
+            @php $st = $d['s']->status; @endphp
+            <p class="flex items-center gap-2 text-2xl font-bold {{ $st === 'online' ? 'text-success' : ($st === 'offline' ? 'text-danger' : 'text-muted') }}"><span class="dot"></span>{{ ['online' => 'ONLINE', 'offline' => 'OFFLINE', 'unknown' => 'NEPROVERENO'][$st] ?? strtoupper($st) }}</p>
+            <p class="mt-1 text-xs text-muted">{{ strtoupper($d['s']->stream_type) }}{{ $d['s']->bitrate ? ' · '.$d['s']->bitrate.' kbps' : '' }}{{ $d['s']->last_checked_at ? ' · provereno '.$d['s']->last_checked_at->diffForHumans() : ' · još nije provereno' }}</p>
+            @if ($d['s']->last_error)<p class="mt-2 text-xs text-danger">{{ $d['s']->last_error }}</p>@endif
+            @if ($u->hasPermission('stream.manage'))<form method="POST" action="{{ route('admin.stream.test') }}" class="mt-3">@csrf<button class="a-btn a-btn-ghost a-btn-sm">Proveri sada</button></form>@endif
+        @endif
+        @break
+
+    @case('listeners')
+        @if (! $d['configured'])
+            {!! $nc('Broj slušalaca dolazi isključivo sa streaming servera. Bez povezanog streama ne prikazujemo procene.') !!}
+        @elseif ($d['s']->status !== 'online' || $d['s']->current_listeners === null)
+            <p class="stat-value text-muted">—</p>
+            <p class="mt-1 text-xs text-muted">{{ $d['s']->status !== 'online' ? 'Stream trenutno nije online.' : 'Streaming server ne šalje broj slušalaca (proverite URL metapodataka).' }}</p>
+        @else
+            <p class="stat-value">{{ $num($d['s']->current_listeners) }}</p>
+            <p class="mt-1 text-xs text-muted">Rekord: {{ $num($d['s']->peak_listeners) }} · izvor: {{ strtoupper($d['s']->stream_type) }} metapodaci</p>
+        @endif
+        @break
+
+    @case('now_playing')
+        @if (! $d['configured'])
+            {!! $nc('Trenutna pesma se prikazuje kada streaming server ili automation softver šalje metapodatke.') !!}
+        @elseif ($d['current'])
+            <p class="truncate text-lg font-semibold text-cream">{{ $d['current']['title'] ?? '' }}</p>
+            <p class="truncate text-sm text-muted">{{ $d['current']['artist'] ?? '' }}</p>
+            <p class="mt-2 text-[11px] text-muted">Iz metapodataka streama{{ ($d['current']['track_id'] ?? null) ? ' · pesma je u bazi' : ' · pesma nije prepoznata u bazi' }}</p>
+        @elseif ($d['fallback_title'])
+            <p class="truncate text-base font-semibold text-cream">{{ $d['fallback_title'] }}</p>
+            <p class="mt-1 text-[11px] text-muted">Poslednji primljeni naslov{{ $d['checked'] ? ' ('.$d['checked']->diffForHumans().')' : '' }}. Ne znači da se trenutno emituje.</p>
+        @else
+            <p class="text-sm text-muted">Streaming server još nije poslao naziv pesme.</p>
+        @endif
+        @break
+
+    @case('library')
+        <p class="stat-value">{{ $num($d['tracks']) }}</p>
+        <p class="text-xs text-muted">pesama · {{ $num($d['artists']) }} izvođača · {{ $num($d['albums']) }} albuma</p>
+        <div class="mt-3 space-y-1 text-xs">
+            <a href="{{ route('admin.tracks.index', ['rights' => 'unknown']) }}" class="flex justify-between hover:text-accent"><span>Bez potvrđenih prava emitovanja</span><span class="{{ $d['no_rights'] ? 'text-gold' : 'text-muted' }}">{{ $num($d['no_rights']) }}</span></a>
+            <div class="flex justify-between"><span>Prava ističu za 30 dana</span><span class="{{ $d['expiring'] ? 'text-danger' : 'text-muted' }}">{{ $num($d['expiring']) }}</span></div>
+        </div>
+        @break
+
+    @case('requests')
+        <a href="{{ route('admin.moderation.index', 'requests') }}" class="stat-value block {{ $d['pending'] ? 'text-accent' : '' }}">{{ $num($d['pending']) }}</a>
+        <p class="text-xs text-muted">čeka obradu{{ $d['flagged'] ? ' · '.$d['flagged'].' označeno' : '' }}{{ $d['oldest'] ? ' · najstarija '.\Illuminate\Support\Carbon::parse($d['oldest'])->diffForHumans() : '' }}</p>
+        @break
+
+    @case('messages')
+        <a href="{{ route('admin.moderation.index', 'messages') }}" class="stat-value block {{ $d['pending'] ? 'text-accent' : '' }}">{{ $num($d['pending']) }}</a>
+        <p class="text-xs text-muted">čeka moderaciju{{ $d['flagged'] ? ' · '.$d['flagged'].' označeno' : '' }}@if ($d['contact'] !== null) · nove kontakt poruke: {{ $d['contact'] }}@endif</p>
+        @break
+
+    @case('articles')
+        <a href="{{ route('admin.magazine') }}" class="stat-value block {{ $d['review'] ? 'text-accent' : '' }}">{{ $num($d['review']) }}</a>
+        <p class="text-xs text-muted">na proveri / odobravanju</p>
+        <div class="mt-3 grid grid-cols-3 gap-2 text-center text-xs">
+            <div class="a-sunken p-2"><p class="font-bold text-cream">{{ $d['approved'] }}</p><p class="text-muted">odobreno</p></div>
+            <div class="a-sunken p-2"><p class="font-bold text-cream">{{ $d['drafts'] }}</p><p class="text-muted">nacrti</p></div>
+            <div class="a-sunken p-2"><p class="font-bold text-cream">{{ $d['scheduled'] }}</p><p class="text-muted">zakazano</p></div>
+        </div>
+        @break
+
+    @case('ai')
+        @if (! $d['enabled'])<p class="mb-2 text-xs"><span class="badge badge-gold">AI isključen</span> <span class="text-muted">Globalni prekidač je isključen u AI podešavanjima.</span></p>@endif
+        <ul class="divide-y divide-[var(--a-line)]">
+            @forelse ($d['agents'] as $row)
+                @php $a = $row['agent']; @endphp
+                <li class="flex items-center gap-3 py-2 text-sm">
+                    <span class="dot {{ $a->killed_at ? 'text-danger' : ($row['blocked'] ? 'text-gold' : 'text-success') }}"></span>
+                    <span class="min-w-0 flex-1"><span class="block truncate text-cream">{{ $a->name }}</span><span class="block truncate text-[11px] text-muted">{{ $row['blocked'] ?? 'Aktivan · režim: '.(\App\Models\AiAgent::MODES[$a->mode] ?? $a->mode) }}</span></span>
+                    <span class="text-right text-[11px] text-muted">{{ $row['today'] }} danas<br>${{ number_format($row['spend'], 2) }} / mes.</span>
+                </li>
+            @empty
+                <li class="py-2 text-sm text-muted">Agenti još nisu inicijalizovani. <a class="text-accent" href="{{ route('admin.ai.index') }}">Otvori AI kontrolnu tablu</a></li>
+            @endforelse
+        </ul>
+        @break
+
+    @case('alerts')
+        @forelse ($d['alerts'] as $al)
+            @php $tone = ['critical' => 'danger', 'high' => 'accent', 'normal' => 'gold'][$al['level']] ?? 'muted'; @endphp
+            <div class="mb-2 flex items-start gap-2 rounded-lg border border-line p-2 text-sm">
+                <span class="mt-1.5 dot shrink-0" style="color: var(--a-{{ $tone }})"></span>
+                <span class="flex-1">{{ $al['text'] }}</span>
+                @if ($al['url'])<a href="{{ $al['url'] }}" class="shrink-0 text-xs font-semibold text-accent">Otvori</a>@endif
+            </div>
+        @empty
+            <p class="flex items-center gap-2 text-sm text-success"><span class="dot"></span>Nema aktivnih sistemskih upozorenja.</p>
+        @endforelse
+        @break
+
+    @case('visits')
+        <div class="flex flex-wrap gap-6">
+            <div><p class="stat-value">{{ $num($d['views']) }}</p><p class="text-xs text-muted">poseta (30 dana)</p></div>
+            <div><p class="stat-value">{{ $num($d['visitors']) }}</p><p class="text-xs text-muted">jedinstvenih</p></div>
+            <div><p class="stat-value">{{ $num($d['today']) }}</p><p class="text-xs text-muted">danas</p></div>
+        </div>
+        @php $max = max(1, max($d['daily'] ?: [0])); @endphp
+        <div class="mt-4 flex h-28 items-end gap-[3px]" role="img" aria-label="Posete po danima, poslednjih 30 dana">
+            @foreach ($d['daily'] as $day => $c)
+                <div class="group relative flex-1 rounded-t bg-accent/60 hover:bg-accent" style="height: {{ max(2, round($c / $max * 100)) }}%" title="{{ \Carbon\Carbon::parse($day)->format('d.m.') }}: {{ $c }}"></div>
+            @endforeach
+        </div>
+        <p class="mt-2 text-[11px] text-muted">Sopstvena statistika bez kolačića i botova.</p>
+        @break
+
+    @case('listening')
+        <p class="stat-value">{{ $num($d['plays']) }}</p>
+        <p class="text-xs text-muted">emitovanja zabeleženo u istoriji</p>
+        @if ($d['with_listeners'])
+            <p class="mt-2 text-xs">Prosečno slušalaca po pesmi: <strong class="text-cream">{{ $num($d['avg_listeners']) }}</strong> · maksimum: <strong class="text-cream">{{ $num($d['max_listeners']) }}</strong></p>
+        @else
+            <p class="mt-2 text-xs text-muted">Broj slušalaca po pesmi nije dostupan (streaming server ga ne šalje).</p>
+        @endif
+        @if ($d['top']->isNotEmpty())
+            <ol class="mt-3 space-y-1 text-xs">
+                @foreach ($d['top'] as $i => $t)<li class="flex gap-2"><span class="w-4 text-muted">{{ $i + 1 }}.</span><span class="flex-1 truncate">{{ $t->artist_name }} – {{ $t->track_title }}</span><span class="text-muted">{{ $t->c }}×</span></li>@endforeach
+            </ol>
+        @endif
+        @break
+
+    @case('ads')
+        <p class="stat-value">{{ $num($d['running']) }}</p>
+        <p class="text-xs text-muted">aktivnih kampanja{{ $d['ending'] ? ' · '.$d['ending'].' ističe za 7 dana' : '' }}</p>
+        <div class="mt-3 grid grid-cols-3 gap-2 text-center text-xs">
+            <div class="a-sunken p-2"><p class="font-bold text-cream">{{ $num($d['impressions']) }}</p><p class="text-muted">prikaza</p></div>
+            <div class="a-sunken p-2"><p class="font-bold text-cream">{{ $num($d['clicks']) }}</p><p class="text-muted">klikova</p></div>
+            <div class="a-sunken p-2"><p class="font-bold text-cream">{{ $d['ctr'] !== null ? number_format($d['ctr'], 2, ',', '.').'%' : '—' }}</p><p class="text-muted">CTR</p></div>
+        </div>
+        @break
+
+    @case('quick')
+        <div class="grid gap-1">
+            @forelse ($d['actions'] as $a)
+                @include('admin.partials.quick-action', ['a' => $a, 'class' => 'flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-panel-2'])
+            @empty
+                <p class="text-sm text-muted">Nema dostupnih brzih akcija za vašu ulogu.</p>
+            @endforelse
+        </div>
+        @break
+
+    @case('activity')
+        <ul class="divide-y divide-[var(--a-line)] text-sm">
+            @forelse ($d['logs'] as $log)
+                <li class="flex gap-3 py-2"><span class="w-20 shrink-0 text-xs text-muted">{{ $log->created_at?->format('d.m. H:i') }}</span><span class="flex-1"><span class="text-cream">{{ $log->user?->name ?? 'Sistem' }}</span> <span class="text-muted">{{ $log->description ?: $log->event }}</span></span></li>
+            @empty
+                <li class="py-3 text-muted">Još nema zabeleženih aktivnosti.</li>
+            @endforelse
+        </ul>
+        <a href="{{ route('admin.activity') }}" class="mt-2 inline-block text-xs font-semibold text-accent">Sve aktivnosti →</a>
+        @break
+
+    @case('top_content')
+        <ol class="space-y-1.5 text-sm">
+            @forelse ($d['pages'] as $p)
+                <li class="flex gap-2"><span class="flex-1 truncate" title="{{ $p->path }}">{{ $p->title ?: $p->path }}</span><span class="text-muted">{{ $p->c }}</span></li>
+            @empty
+                <li class="text-muted">Još nema podataka o posetama.</li>
+            @endforelse
+        </ol>
+        @break
+@endswitch

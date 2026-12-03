@@ -69,7 +69,30 @@ class ThemeController extends Controller
 
     public function settings(Theme $theme)
     {
-        return view('admin.themes.settings', ['theme' => $theme, 'schema' => $theme->schema(), 'contrast' => $this->themes->contrastReport($theme)]);
+        return view('admin.themes.settings', ['theme' => $theme, 'schema' => $theme->schema(), 'contrast' => $this->themes->contrastReport($theme), 'only' => null, 'pageTitle' => null]);
+    }
+
+    /** Design → Fonts & Colors: palettes, colours, fonts and the contrast check of the active theme. */
+    public function colors()
+    {
+        return $this->section(['colors', 'fonts'], 'Fonts & Colors');
+    }
+
+    /** Design → Appearance: logo and images, player style and effects of the active theme. */
+    public function appearance()
+    {
+        return $this->section(['images', 'player', 'effects', 'other'], 'Appearance');
+    }
+
+    private function section(array $groups, string $title)
+    {
+        $theme = $this->themes->active();
+        $schema = array_filter($theme->schema(), fn ($d) => in_array($d['group'] ?? 'other', $groups, true));
+
+        return view('admin.themes.settings', [
+            'theme' => $theme, 'schema' => $schema, 'only' => $groups, 'pageTitle' => $title.' · '.$theme->name,
+            'contrast' => in_array('colors', $groups, true) ? $this->themes->contrastReport($theme) : [],
+        ]);
     }
 
     /** Shows the site with a palette applied – only to this administrator, nothing is saved. */
@@ -97,8 +120,8 @@ class ThemeController extends Controller
 
     public function saveSettings(Request $request, Theme $theme)
     {
-        $request->validate(['settings' => 'nullable|array']);
-        $this->themes->saveSettings($theme, (array) $request->input('settings', []), $request->user());
+        $request->validate(['settings' => 'nullable|array', 'only' => 'nullable|array', 'only.*' => 'in:colors,fonts,images,player,effects,other']);
+        $this->themes->saveSettings($theme, (array) $request->input('settings', []), $request->user(), $request->has('only') ? (array) $request->input('only') : null);
         $weak = collect($this->themes->contrastReport($theme->fresh()))->reject(fn ($c) => $c['ok']);
 
         if ($request->boolean('preview')) {

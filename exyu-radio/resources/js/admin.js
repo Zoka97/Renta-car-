@@ -219,4 +219,80 @@ Alpine.data('toasts', () => ({
     push(text) { const id = uid(); this.list.push({ id, text }); setTimeout(() => (this.list = this.list.filter((t) => t.id !== id)), 3500); },
 }));
 
+/* ---------------- Control Center: preferences (theme, density, text size) ---------------- */
+const postJson = (url, body, method = 'POST') => fetch(url, { method, headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf(), Accept: 'application/json' }, body: JSON.stringify(body) });
+Alpine.store('adminPrefs', {
+    theme: (window.EXYU_PREFS || {}).theme || 'dark',
+    density: (window.EXYU_PREFS || {}).density || 'comfortable',
+    scale: (window.EXYU_PREFS || {}).scale || 1,
+    apply() {
+        const h = document.documentElement;
+        const light = this.theme === 'light' || (this.theme === 'system' && window.matchMedia('(prefers-color-scheme: light)').matches);
+        h.classList.toggle('a-light', light);
+        h.classList.toggle('a-compact', this.density === 'compact');
+        h.style.setProperty('--a-scale', this.scale);
+        h.dataset.themePref = this.theme;
+    },
+    toggleTheme() { this.set({ theme: document.documentElement.classList.contains('a-light') ? 'dark' : 'light' }); },
+    async set(v) {
+        Object.assign(this, v); this.apply();
+        const r = await postJson(window.EXYU_ADMIN.prefs, { theme: this.theme, density: this.density, scale: this.scale });
+        if (!r.ok) window.dispatchEvent(new CustomEvent('toast', { detail: 'Podešavanje prikaza nije sačuvano.' }));
+    },
+});
+
+/* ---------------- Global search (Ctrl+K) ---------------- */
+Alpine.data('globalSearch', () => ({
+    open: false, q: '', loading: false, error: null, groups: [], active: 0, timer: null,
+    get flat() { return this.groups.flatMap((g) => g.items); },
+    show() { this.open = true; this.$nextTick(() => this.$refs.input?.focus()); if (!this.q) this.fetch(); },
+    close() { this.open = false; },
+    input() { clearTimeout(this.timer); this.timer = setTimeout(() => this.fetch(), 180); },
+    async fetch() {
+        this.loading = true; this.error = null;
+        try {
+            const r = await fetch(`${window.EXYU_ADMIN.search}?q=${encodeURIComponent(this.q)}`, { headers: { Accept: 'application/json' } });
+            if (!r.ok) throw new Error();
+            this.groups = (await r.json()).groups; this.active = 0;
+        } catch (e) { this.error = 'Pretraga trenutno nije dostupna.'; this.groups = []; }
+        this.loading = false;
+    },
+    move(d) { const n = this.flat.length; if (!n) return; this.active = (this.active + d + n) % n; this.$nextTick(() => this.$el.querySelector('[data-active="true"]')?.scrollIntoView({ block: 'nearest' })); },
+    go() { const it = this.flat[this.active]; if (it) window.location.href = it.url; },
+    indexOf(item) { return this.flat.indexOf(item); },
+}));
+
+/* ---------------- Dashboard customisation (order + visibility, drag & drop) ---------------- */
+Alpine.data('dashboardLayout', (url, order = [], hidden = []) => ({
+    editing: false, order, hidden, saving: false,
+    init() {
+        const el = this.$refs.grid; if (!el) return;
+        this.sortable = Sortable.create(el, { handle: '.widget-handle', draggable: '[data-widget]', animation: 150, disabled: true,
+            onEnd: () => { this.order = [...el.querySelectorAll('[data-widget]')].map((n) => n.dataset.widget); } });
+        this.$watch('editing', (v) => this.sortable.option('disabled', !v));
+    },
+    isHidden(k) { return this.hidden.includes(k); },
+    toggle(k) { this.hidden = this.isHidden(k) ? this.hidden.filter((x) => x !== k) : [...this.hidden, k]; },
+    async save() {
+        this.saving = true;
+        const r = await postJson(url, { order: this.order.length ? this.order : [...this.$refs.grid.querySelectorAll('[data-widget]')].map((n) => n.dataset.widget), hidden: this.hidden });
+        this.saving = false;
+        if (r.ok) { window.location.reload(); } else { window.dispatchEvent(new CustomEvent('toast', { detail: 'Raspored nije sačuvan.' })); }
+    },
+}));
+
+/* ---------------- Bulk selection for tables ---------------- */
+Alpine.data('bulkSelect', () => ({
+    ids: [],
+    get count() { return this.ids.length; },
+    all(e) { this.ids = e.target.checked ? [...this.$root.querySelectorAll('input[data-bulk-id]')].map((c) => c.value) : []; },
+}));
+
+/* Forms with data-confirm ask before submitting (destructive actions). */
+document.addEventListener('submit', (e) => {
+    const f = e.target;
+    const msg = f.dataset?.confirm || e.submitter?.dataset?.confirm;
+    if (msg && !window.confirm(msg)) { e.preventDefault(); e.stopImmediatePropagation(); }
+}, true);
+
 Livewire.start();

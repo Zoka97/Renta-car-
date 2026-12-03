@@ -160,6 +160,42 @@ class AiController extends Controller
         return back()->with('warning', 'Agent „'.$agent->name.'“ je odmah zaustavljen.');
     }
 
+    /** AI Costs & Usage – from the logged runs only (ai_runs). */
+    public function costs(Request $request)
+    {
+        $days = in_array((int) $request->query('days'), [7, 30, 90, 365], true) ? (int) $request->query('days') : 30;
+        $since = now()->subDays($days - 1)->startOfDay();
+        $base = AiRun::where('created_at', '>=', $since);
+        $daily = (clone $base)->selectRaw('DATE(created_at) as d, SUM(cost_usd) as cost, COUNT(*) as runs')->groupBy('d')->orderBy('d')->get()->keyBy('d');
+        $series = [];
+        for ($i = 0; $i < $days; $i++) {
+            $d = $since->copy()->addDays($i)->toDateString();
+            $series[$d] = (float) ($daily[$d]->cost ?? 0);
+        }
+
+        return view('admin.ai.costs', [
+            'days' => $days, 'series' => $series,
+            'byAgent' => (clone $base)->selectRaw('agent, COUNT(*) as runs, SUM(input_tokens) as tin, SUM(output_tokens) as tout, SUM(web_searches) as ws, SUM(cost_usd) as cost, SUM(CASE WHEN status = \'failed\' THEN 1 ELSE 0 END) as failed')->groupBy('agent')->orderByDesc('cost')->get(),
+            'byModel' => (clone $base)->whereNotNull('model')->where('model', '!=', '')->selectRaw('model, COUNT(*) as runs, SUM(cost_usd) as cost')->groupBy('model')->orderByDesc('cost')->get(),
+            'byTask' => (clone $base)->selectRaw('agent, task, COUNT(*) as runs, SUM(cost_usd) as cost')->groupBy('agent', 'task')->orderByDesc('cost')->limit(15)->get(),
+            'month' => $this->runner->monthSpend(), 'budget' => (float) setting('ai.monthly_budget_usd', 0),
+            'agents' => AiAgent::orderBy('id')->get()->keyBy('key'),
+        ]);
+    }
+
+    /** AI Rules & Permissions – what each agent may do, its limits and which roles control it. */
+    public function rules()
+    {
+        AiAgent::ensureDefaults();
+        $roles = \App\Models\Role::with('permissions')->orderBy('label')->get();
+        $perms = ['ai.view' => 'Pregled i kill switch', 'ai.manage' => 'Podešavanja, limiti, pravila', 'ai.review' => 'Odobravanje AI nacrta', 'ai.moderation' => 'Ručna promena AI odluka'];
+
+        return view('admin.ai.rules', [
+            'agents' => AiAgent::orderBy('id')->get(), 'perms' => $perms,
+            'matrix' => $roles->map(fn ($r) => ['role' => $r, 'has' => collect(array_keys($perms))->mapWithKeys(fn ($p) => [$p => $r->name === 'super_admin' || $r->permissions->contains('name', $p)])]),
+        ]);
+    }
+
     public function runs(Request $request)
     {
         $runs = AiRun::with('user')->when($request->agent, fn ($q, $a) => $q->where('agent', $a))

@@ -4,7 +4,7 @@ namespace App\Notifications;
 
 use App\Models\ListenerMessage;
 use App\Models\MusicRequest;
-use App\Models\User;
+use App\Services\NotificationCenter;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Facades\Notification as NotificationFacade;
@@ -18,9 +18,11 @@ class NewListenerSubmission extends Notification
     public static function dispatchToModerators(ListenerMessage|MusicRequest $item): void
     {
         try {
-            $perm = $item instanceof MusicRequest ? 'requests.moderate' : 'messages.moderate';
-            $users = User::where('is_active', true)->with('roles.permissions')->get()->filter(fn ($u) => $u->hasPermission($perm));
-            NotificationFacade::send($users, new static($item));
+            $event = $item instanceof MusicRequest ? 'request_new' : 'message_new';
+            if (! NotificationCenter::enabled($event)) {
+                return;
+            }
+            NotificationFacade::send(NotificationCenter::recipients($event), new static($item));
         } catch (\Throwable $e) {
             report($e);
         }
@@ -28,12 +30,10 @@ class NewListenerSubmission extends Notification
 
     public function via(object $notifiable): array
     {
-        $ch = ['database'];
-        if (setting('moderation.notify_email', true) && $this->item->status === 'pending' && config('mail.default') !== 'log') {
-            $ch[] = 'mail';
-        }
+        // Email only for items still waiting for moderation and when moderation emails are switched on.
+        $mail = setting('moderation.notify_email', true) && $this->item->status === 'pending';
 
-        return $ch;
+        return NotificationCenter::channels($this->item instanceof MusicRequest ? 'request_new' : 'message_new', $mail);
     }
 
     public function toMail(object $notifiable): MailMessage
@@ -54,6 +54,8 @@ class NewListenerSubmission extends Notification
 
         return [
             'kind' => $isReq ? 'request' : 'message',
+            'event' => $isReq ? 'request_new' : 'message_new',
+            'priority' => $this->item->is_flagged ? 'high' : NotificationCenter::rule($isReq ? 'request_new' : 'message_new')['priority'],
             'id' => $this->item->id,
             'title' => $isReq ? 'Nova muzička želja' : 'Nova poruka slušaoca',
             'text' => $isReq ? "{$this->item->name}: {$this->item->artist_name} – {$this->item->track_title}" : "{$this->item->name}: ".Str::limit($this->item->message, 120),

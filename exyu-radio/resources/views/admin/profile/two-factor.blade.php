@@ -31,7 +31,7 @@
                 <h2 class="font-display text-xl text-cream">Korak 2: skenirajte QR kod</h2>
                 <p class="mt-1 text-sm text-muted">Otvorite aplikaciju (Google Authenticator, Microsoft Authenticator, Authy, 1Password…) i skenirajte kod, ili ručno unesite ključ.</p>
                 <div class="mt-4 flex flex-wrap items-center gap-6">
-                    <div class="rounded-lg bg-white p-3">{!! $qr !!}</div>
+                    <div class="rounded-lg bg-[#fff] p-3">{!! $qr !!}</div>
                     <div><p class="a-label">Ključ za ručni unos</p><code class="break-all font-mono text-sm">{{ chunk_split($pendingSecret, 4, ' ') }}</code></div>
                 </div>
                 <form method="POST" action="{{ route('admin.profile.2fa.confirm') }}" class="mt-5 flex flex-wrap items-end gap-3">

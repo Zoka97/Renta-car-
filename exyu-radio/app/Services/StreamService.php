@@ -195,9 +195,13 @@ class StreamService
             if ($s->metadata_url || $this->guessMetadataUrl($s)) {
                 $meta = $this->fetchMetadata($s);
                 $s->forceFill(['status' => $meta['online'] ? 'online' : 'offline', 'last_checked_at' => now(), 'last_error' => null])->save();
+                if (! $meta['online']) {
+                    $this->alertDown($s, 'Streaming server javlja da stream nije aktivan.');
+                }
             }
         } catch (\Throwable $e) {
             $s->forceFill(['status' => 'offline', 'last_checked_at' => now(), 'last_error' => mb_substr($e->getMessage(), 0, 250)])->save();
+            $this->alertDown($s, 'Metapodaci nisu dostupni: '.mb_substr($e->getMessage(), 0, 200));
         }
 
         $base['status'] = $s->status;
@@ -237,6 +241,12 @@ class StreamService
         }
 
         return $base;
+    }
+
+    /** Notification Center: stream problem (at most once per hour for the same stream). */
+    private function alertDown(StreamSetting $s, string $why): void
+    {
+        \App\Services\NotificationCenter::send('stream_down', 'Problem sa streaming serverom', $why, route('admin.stream.edit'), 'stream:'.$s->stream_url, 60);
     }
 
     public function matchTrack(?string $artist, ?string $title): ?Track

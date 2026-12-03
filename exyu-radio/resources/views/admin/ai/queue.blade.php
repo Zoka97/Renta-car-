@@ -1,5 +1,4 @@
 <x-admin.layout title="Red muzičkih želja (Music Request Scheduler)">
-    @include('admin.ai._tabs')
     @php
         $u = auth()->user();
         $h = $driver->health();

@@ -33,7 +33,8 @@ Detaljno: [docs/INSTALL-cPanel.md](docs/INSTALL-cPanel.md).
 | [INSTALL-cPanel.md](docs/INSTALL-cPanel.md) | Instalacija na cPanel hosting, provera zahteva, SSL, cron |
 | [DATABASE.md](docs/DATABASE.md) | Konfiguracija baze, tabele, migracije, privatnost |
 | [ADMIN-ACCOUNTS.md](docs/ADMIN-ACCOUNTS.md) | Kreiranje administratora, uloge, 2FA, oporavak naloga |
-| [USER-GUIDE.md](docs/USER-GUIDE.md) | Rad u CMS-u: stranice, članci, početna, meniji, moderacija, reklame, SEO |
+| [USER-GUIDE.md](docs/USER-GUIDE.md) | Rad u CMS-u: Admin Control Center, kontrolna tabla, pretraga, obaveštenja, tok odobravanja, stranice, članci, moderacija, reklame, SEO |
+| [ARCHITECTURE-2.0.md](docs/ARCHITECTURE-2.0.md) | Plan CMS 2.0: moduli, baza, integracije i faze razvoja |
 | [STREAMING.md](docs/STREAMING.md) | Povezivanje Icecast/SHOUTcast strima, metapodaci, sledeća pesma, automation API |
 | [BACKUP-RESTORE.md](docs/BACKUP-RESTORE.md) | Automatski i ručni backup, backup van hostinga, vraćanje |
 | [UPDATE.md](docs/UPDATE.md) | Ažuriranje CMS-a i pravljenje paketa |

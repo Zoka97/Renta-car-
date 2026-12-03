@@ -13,6 +13,7 @@ use App\Models\Tag;
 use App\Models\User;
 use App\Services\HtmlSanitizer;
 use App\Services\SeoManager;
+use App\Services\Workflow\ArticleWorkflow;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 
@@ -84,6 +85,9 @@ class ArticleController extends Controller implements HasMiddleware
             'authors' => $this->canManageAll() ? User::whereHas('roles')->orderBy('name')->pluck('name', 'id')->all() : null,
             'seo' => $this->seoValues($article->exists ? $article : null),
             'customFields' => CustomField::for('article'),
+            'workflowActions' => $article->exists ? app(ArticleWorkflow::class)->available($article, auth()->user()) : [],
+            'workflowHistory' => $article->exists ? \App\Models\WorkflowTransition::with('user')->where('subject_type', $article->getMorphClass())->where('subject_id', $article->id)->latest('id')->limit(8)->get() : collect(),
+            'canPublish' => app(ArticleWorkflow::class)->canPublish($article, auth()->user()),
             'autosave' => $article->exists ? $article->revisions()->where('is_autosave', true)->where('user_id', auth()->id())->where('created_at', '>', $article->updated_at)->first() : null,
         ]);
     }
@@ -104,7 +108,7 @@ class ArticleController extends Controller implements HasMiddleware
 
     private function fill(Article $article, Request $request): void
     {
-        $this->fillCommon($article, $request, 'article', $request->user()->hasPermission('articles.publish'));
+        $this->fillCommon($article, $request, 'article', app(ArticleWorkflow::class)->canPublish($article, $request->user()));
         $san = app(HtmlSanitizer::class);
         $article->excerpt = array_map(fn ($v) => trim(strip_tags((string) $v)), array_intersect_key((array) $request->input('excerpt', []), array_flip(locales())));
         $article->body = array_map(fn ($v) => $san->clean((string) $v), array_intersect_key((array) $request->input('body', []), array_flip(locales())));
@@ -153,8 +157,10 @@ class ArticleController extends Controller implements HasMiddleware
         $this->authorizeArticle($article);
         $request->validate($this->rules());
         $this->fill($article, $request);
+        $contentChanged = $article->isDirty(['title', 'excerpt', 'body']);
         $article->version = (int) $article->version + 1;
         $article->save();
+        app(ArticleWorkflow::class)->afterEdit($article, $request->user(), $contentChanged);
         $this->syncRelations($article, $request);
         $this->saveSeoFrom($article, $request);
         $article->createRevision($request->input('revision_note') ?: null);
@@ -196,6 +202,66 @@ class ArticleController extends Controller implements HasMiddleware
             'excerpt' => array_map(fn ($v) => strip_tags((string) $v), (array) $r->input('excerpt', [])),
             'body' => array_map(fn ($v) => $san->clean((string) $v), (array) $r->input('body', [])),
         ]);
+    }
+
+    /** Bulk actions on the article list (each article is checked separately: ownership, publish permission, workflow). */
+    public function bulk(Request $request, ArticleWorkflow $workflow)
+    {
+        $data = $request->validate(['ids' => 'required|array|max:200', 'ids.*' => 'integer', 'action' => 'required|in:publish,draft,feature,unfeature,trash']);
+        $done = 0;
+        $skipped = 0;
+        foreach (Article::whereIn('id', $data['ids'])->get() as $a) {
+            if (! $this->canManageAll() && $a->author_id !== auth()->id()) {
+                $skipped++;
+
+                continue;
+            }
+            switch ($data['action']) {
+                case 'publish':
+                    if (! $workflow->canPublish($a, $request->user())) {
+                        $skipped++;
+
+                        continue 2;
+                    }
+                    $a->status = 'published';
+                    $a->published_at ??= now();
+                    break;
+                case 'draft':
+                    if (! $request->user()->hasPermission('articles.publish') && $a->status !== 'draft') {
+                        $skipped++;
+
+                        continue 2;
+                    }
+                    $a->status = 'draft';
+                    break;
+                case 'feature': $a->is_featured = true;
+                    break;
+                case 'unfeature': $a->is_featured = false;
+                    break;
+                case 'trash': $a->delete();
+                    $done++;
+
+                    continue 2;
+            }
+            $a->save();
+            $done++;
+        }
+        \Illuminate\Support\Facades\Cache::forget('exyu.sitemap');
+        \App\Support\Audit::log('articles_bulk_'.$data['action'], null, 'Masovna radnja nad člancima: '.$data['action'].' ('.$done.')');
+
+        return back()->with($skipped ? 'warning' : 'success', "Izvršeno: $done".($skipped ? ", preskočeno: $skipped (nema dozvole ili članak još nije odobren)." : '.'));
+    }
+
+    /** Editorial workflow step (submit / review / request changes / approve). */
+    public function workflow(Request $request, Article $article, ArticleWorkflow $workflow)
+    {
+        $data = $request->validate(['action' => 'required|in:'.implode(',', array_keys(ArticleWorkflow::ACTIONS)), 'note' => 'nullable|string|max:500']);
+        if ($data['action'] === 'submit') {
+            $this->authorizeArticle($article);
+        }
+        $workflow->transition($article, $request->user(), $data['action'], $data['note'] ?? null);
+
+        return back()->with('success', 'Radni tok: '.ArticleWorkflow::stateLabel($article->review_status).'.');
     }
 
     public function revisions(Article $article)

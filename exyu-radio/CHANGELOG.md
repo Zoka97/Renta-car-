@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.3.0 – Premium Admin Control Center (faza 1 plana CMS 2.0)
+
+- **Plan arhitekture CMS 2.0** (`docs/ARCHITECTURE-2.0.md`): moduli, baza, integracije i faze 1–6.
+- **Modularno jezgro**: manifesti modula, zavisnosti, uključivanje/isključivanje po modulu sa auditom; planirani moduli su označeni „Coming Soon“ i ne mogu se uključiti.
+- **Novi admin**: premium tamni i svetli režim, gustina i veličina teksta, grupisani meni (Dashboard, Radio, Content, Listener, AI, Business, Design, System), kartice sekcija, mobilna donja traka.
+- **Pametna kontrolna tabla** sa prilagodljivim karticama (redosled, skrivanje) – samo stvarni podaci ili „Not Connected“.
+- **Globalna pretraga** (Ctrl+K), **Quick Actions**, nedavno posećene stranice, sačuvani filteri, masovne radnje nad člancima.
+- **Notification Center**: događaji, prioritet, kanali, primaoci, obaveštenja o padu streama, neuspelom backup-u i sistemskim greškama.
+- **Tok odobravanja članaka** (kreira → pregleda → odobrava → objavljuje) sa istorijom.
+- **Matrica uloga i dozvola**, stranice Integracije, Radio Control, Music Library, Magazin (kanban), AI troškovi i pravila, red moderacije za telefon, sistemski logovi, pomoć i dokumentacija u administraciji.
+
 ## 1.2.0
 
 - **Proširena retro paleta boja** (15 imenovanih boja) i **5 gotovih paleta** za temu Retro Pop & Rock: Vintage Rock, Disco 80s, Yugo Pop, Classic Vinyl, Retro Summer.

@@ -14,7 +14,7 @@
             <div><label class="a-label">Fokus ključna reč</label><input name="seo[{{ $loc }}][focus_keyword]" x-model="k" maxlength="120" class="a-input"></div>
 
             {{-- Google preview --}}
-            <div class="rounded-lg bg-white p-3 text-left" x-data>
+            <div class="rounded-lg bg-[#fff] p-3 text-left" x-data>
                 <p class="truncate text-[13px] text-[#1a0dab]" x-text="t || (document.querySelector('[name=\'{{ $titleField }}[{{ $loc }}]\']')?.value || '') + ' | {{ setting('site.name', 'EXYU RADIO') }}'"></p>
                 <p class="truncate text-[11px] text-[#006621]">{{ url('/'.$loc) }}/…/<span x-text="document.querySelector('[name=\'slug[{{ $loc }}]\']')?.value || ''"></span></p>
                 <p class="line-clamp-2 text-[12px] text-[#545454]" x-text="d || 'Opis nije zadat – biće korišćen početak teksta.'"></p>

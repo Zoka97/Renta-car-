@@ -33,6 +33,7 @@ class User extends Authenticatable
             'two_factor_confirmed_at' => 'datetime',
             'password_changed_at' => 'datetime',
             'last_login_at' => 'datetime',
+            'admin_prefs' => 'array',
         ];
     }
 
@@ -103,5 +104,16 @@ class User extends Authenticatable
     {
         $this->permissionCache = null;
         $this->unsetRelation('roles');
+    }
+
+    /** Control Center preferences (theme, density, text size, dashboard layout). */
+    public function adminPref(string $key, mixed $default = null): mixed
+    {
+        return data_get($this->admin_prefs ?? [], $key, $default);
+    }
+
+    public function setAdminPrefs(array $values): void
+    {
+        $this->forceFill(['admin_prefs' => array_replace($this->admin_prefs ?? [], $values)])->save();
     }
 }

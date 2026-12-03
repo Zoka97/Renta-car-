@@ -3,6 +3,7 @@
         @if (Route::has("admin.$route.create"))<a href="{{ route("admin.$route.create") }}" class="a-btn a-btn-primary">+ Novi unos</a>@endif
         @isset($extraActions){!! $extraActions !!}@endisset
     </x-slot:actions>
+    <x-admin.saved-filters :page="request()->route()->getName()" />
     <div class="a-card">
         @if ($searchable || $filters)
             <form method="GET" class="flex flex-wrap items-center gap-2 border-b border-line p-3">

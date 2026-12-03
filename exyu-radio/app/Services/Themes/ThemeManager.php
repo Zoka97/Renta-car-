@@ -412,10 +412,19 @@ class ThemeManager
         return $prev;
     }
 
-    public function saveSettings(Theme $theme, array $input, ?User $user = null): void
+    /** @param  array|null  $onlyGroups  save only these setting groups (others keep their stored value) */
+    public function saveSettings(Theme $theme, array $input, ?User $user = null, ?array $onlyGroups = null): void
     {
         $clean = [];
+        $stored = $theme->settings ?? [];
         foreach ($theme->schema() as $key => $def) {
+            if ($onlyGroups !== null && ! in_array($def['group'] ?? 'other', $onlyGroups, true)) {
+                if (array_key_exists($key, $stored)) {
+                    $clean[$key] = $stored[$key];
+                }
+
+                continue;
+            }
             $v = $input[$key] ?? null;
             $clean[$key] = match ($def['type']) {
                 'color' => is_string($v) && preg_match('/^#[0-9a-fA-F]{3,8}$/', $v) ? $v : null,

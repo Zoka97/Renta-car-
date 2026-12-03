@@ -48,7 +48,7 @@ class CoreSeeder extends Seeder
                 }
             }
         }
-        foreach (array_keys(config('exyu.modules')) as $m) {
+        foreach (collect(config('modules'))->reject(fn ($m) => ($m['core'] ?? false) || ($m['status'] ?? 'ready') !== 'ready')->keys() as $m) {
             SiteSetting::firstOrCreate(['key' => 'modules.'.$m], ['value' => 'true', 'group' => 'modules']);
         }
     }

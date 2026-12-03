@@ -3,7 +3,7 @@
 namespace App\Notifications;
 
 use App\Models\AiAgent;
-use App\Models\User;
+use App\Services\NotificationCenter;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Facades\Notification as NotificationFacade;
@@ -19,17 +19,29 @@ class AiAgentAlert extends Notification
         if (! $agent->notify($event)) {
             return;
         }
+        $central = self::centralEvent($event);
+        if (! NotificationCenter::enabled($central)) {
+            return;
+        }
         try {
-            $users = User::where('is_active', true)->with('roles.permissions')->get()->filter(fn ($u) => $u->hasPermission($permission));
-            NotificationFacade::send($users, new static($agent->key, $event, $title, $text, $url));
+            NotificationFacade::send(NotificationCenter::recipients($central, $permission), new static($agent->key, $event, $title, $text, $url));
         } catch (\Throwable $e) {
             report($e);
         }
     }
 
+    /** Agent event → Notification Center event. */
+    public static function centralEvent(string $event): string
+    {
+        return match ($event) { 'escalation' => 'ai_flagged', 'drafts' => 'ai_task_done', default => 'ai_alert' };
+    }
+
     public function via(object $notifiable): array
     {
-        return setting('ai.notify_email', false) && config('mail.default') !== 'log' ? ['database', 'mail'] : ['database'];
+        $ch = NotificationCenter::channels(self::centralEvent($this->event));
+
+        // Email for AI alerts additionally requires the AI "notify by email" switch.
+        return setting('ai.notify_email', false) ? $ch : array_values(array_diff($ch, ['mail']));
     }
 
     public function toMail(object $notifiable): MailMessage
@@ -40,6 +52,8 @@ class AiAgentAlert extends Notification
 
     public function toArray(object $notifiable): array
     {
-        return ['kind' => 'ai_'.$this->event, 'agent' => $this->agent, 'title' => $this->title, 'text' => $this->text, 'url' => $this->url, 'flagged' => $this->event !== 'drafts'];
+        $central = self::centralEvent($this->event);
+
+        return ['event' => $central, 'priority' => NotificationCenter::rule($central)['priority'], 'kind' => 'ai_'.$this->event, 'agent' => $this->agent, 'title' => $this->title, 'text' => $this->text, 'url' => $this->url, 'flagged' => $this->event !== 'drafts'];
     }
 }

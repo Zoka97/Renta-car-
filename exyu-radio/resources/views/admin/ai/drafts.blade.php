@@ -1,5 +1,4 @@
 <x-admin.layout title="AI nacrti sadržaja">
-    @include('admin.ai._tabs')
     <p class="mb-4 max-w-3xl text-sm text-muted">Sav sadržaj koji napiše AI istoričar ovde čeka pregled. Svaki nacrt ima listu izvora koje je agent stvarno pronašao web pretragom, proveru tvrdnji i nivo pouzdanosti. Ništa od ovoga nije objavljeno dok ga urednik ne odobri (osim kratkih zanimljivosti, ako ste to izričito dozvolili).</p>
     <form class="mb-4 flex flex-wrap gap-2" method="GET">
         <select name="status" class="a-input !w-auto">

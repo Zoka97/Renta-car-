@@ -47,6 +47,7 @@ class AgentRunner
         return match (true) {
             (bool) $agent->killed_at => 'Agent je zaustavljen (kill switch).',
             ! $agent->is_enabled => 'Agent je isključen.',
+            ! module_enabled('ai') => 'Modul AI agenti je isključen (Moduli).',
             ! setting('ai.enabled', false) => 'AI je globalno isključen.',
             ! $this->gateway->configured() => 'AI API ključ nije podešen.',
             $this->todayRequests($agent->key) >= $agent->daily_request_limit => 'Dostignut dnevni limit AI zahteva ('.$agent->daily_request_limit.').',

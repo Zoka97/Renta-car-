@@ -58,7 +58,7 @@
             @case('checkbox')
                 <label class="flex items-center gap-3 pt-6 text-sm">
                     <input type="hidden" name="{{ $name }}" value="0">
-                    <input id="{{ $id }}" type="checkbox" name="{{ $name }}" value="1" @checked((bool) $old) class="h-4 w-4 accent-[#FF6B1A]">
+                    <input id="{{ $id }}" type="checkbox" name="{{ $name }}" value="1" @checked((bool) $old) class="h-4 w-4 accent-[var(--a-accent)]">
                     {{ $label }}
                 </label>
                 @break

@@ -1,5 +1,4 @@
 <x-admin.layout title="Pravila agenta: {{ $agent->name }}">
-    @include('admin.ai._tabs')
     @php
         $c = fn ($k) => old('config.'.$k, $agent->cfg($k, \App\Models\AiAgent::defaults()[$agent->key]['config'][$k] ?? null));
         $n = fn ($k) => (bool) data_get($agent->notifications, $k);

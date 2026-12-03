@@ -7,9 +7,35 @@
             <form method="POST" action="{{ route('admin.articles.restore', [$article, $autosave]) }}" class="inline">@csrf<button class="text-accent underline">Vrati taj nacrt</button></form>
         </div>
     @endif
-    @cannot('articles.publish')
-        <div class="mb-4 rounded-xl border border-line bg-white/5 p-3 text-sm text-muted">Vaša uloga nema pravo objavljivanja – članak ostaje nacrt dok ga urednik ne objavi.</div>
-    @endcannot
+    @if (\App\Services\Workflow\ArticleWorkflow::enabled() && $article->exists)
+        <div class="a-card mb-4 flex flex-wrap items-center gap-3 p-4">
+            <div class="min-w-0 flex-1">
+                <p class="stat-label">Radni tok</p>
+                <p class="mt-1 text-sm text-cream">{{ \App\Services\Workflow\ArticleWorkflow::stateLabel($article->review_status) }}</p>
+                @if ($workflowHistory->isNotEmpty())
+                    <details class="mt-1 text-xs text-muted"><summary class="cursor-pointer">Istorija koraka</summary>
+                        <ul class="mt-1 space-y-0.5">@foreach ($workflowHistory as $t)<li>{{ $t->created_at?->format('d.m. H:i') }} · {{ $t->user?->name ?? 'Sistem' }}: {{ \App\Services\Workflow\ArticleWorkflow::stateLabel($t->from_step) }} → {{ \App\Services\Workflow\ArticleWorkflow::stateLabel($t->to_step) }}@if ($t->note) – „{{ $t->note }}“@endif</li>@endforeach</ul>
+                    </details>
+                @endif
+            </div>
+            @foreach ($workflowActions as $action => $label)
+                <form method="POST" action="{{ route('admin.articles.workflow', $article) }}" class="flex items-center gap-2" @if ($action === 'request_changes') x-data="{ n: '' }" @endif>@csrf
+                    <input type="hidden" name="action" value="{{ $action }}">
+                    @if ($action === 'request_changes')<input name="note" maxlength="500" class="a-input !w-48 !py-1.5 text-xs" placeholder="Šta treba doraditi?">@endif
+                    <button class="a-btn {{ in_array($action, ['approve', 'submit', 'review']) ? 'a-btn-primary' : 'a-btn-ghost' }} a-btn-sm">{{ $label }}</button>
+                </form>
+            @endforeach
+        </div>
+    @endif
+    @unless ($canPublish)
+        <div class="mb-4 rounded-xl border border-line bg-panel p-3 text-sm text-muted">
+            @if (! auth()->user()->hasPermission('articles.publish'))
+                Vaša uloga nema pravo objavljivanja – članak ostaje nacrt dok ga urednik ne objavi.
+            @else
+                Uključen je urednički radni tok: članak se može objaviti tek kada bude odobren.
+            @endif
+        </div>
+    @endunless
     <form method="POST" action="{{ $article->exists ? route('admin.articles.update', $article) : route('admin.articles.store') }}"
           x-data="Object.assign(autosave(@js($article->exists ? route('admin.articles.autosave', $article) : null), {{ (int) setting('cms.autosave_seconds', 30) }}), { status: @js(old('status', $article->status)) })"
           class="grid gap-6 xl:grid-cols-[1fr_360px]">

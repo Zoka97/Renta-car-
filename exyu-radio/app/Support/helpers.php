@@ -72,7 +72,7 @@ if (! function_exists('locales')) {
 if (! function_exists('module_enabled')) {
     function module_enabled(string $module): bool
     {
-        return (bool) setting('modules.'.$module, true);
+        return app(\App\Modules\ModuleRegistry::class)->enabled($module);
     }
 }
 

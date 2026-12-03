@@ -3,38 +3,38 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Modules\ModuleRegistry;
+use App\Support\Audit;
 use App\Support\Settings;
 use Illuminate\Http\Request;
 
 class ModuleController extends Controller
 {
-    public const INFO = [
-        'magazine' => 'Stranice magazina, kategorije, tagovi i članci na sajtu. Isključivanjem se sakriva javni deo; članci ostaju u bazi.',
-        'music_archive' => 'Javna pretraga izvođača, albuma i pesama. Istorija emitovanja se i dalje beleži.',
-        'chart' => 'Glasanje i top lista (nedeljna/mesečna) sa arhivom rezultata.',
-        'requests' => 'Forma za muzičke želje i lista ispunjenih želja.',
-        'live_feed' => 'Forma za pozdrave/poruke i javni live feed odobrenih poruka.',
-        'advertising' => 'Prikaz reklama na sajtu. Isključeno = nijedna reklama se ne prikazuje.',
-        'newsletter' => 'Prijava na newsletter (double opt-in). Slanje kampanja nije deo ove verzije – izvezite listu (CSV).',
-        'pwa' => 'Instalacija sajta kao aplikacije (Android/iPhone), offline stranica.',
-        'analytics' => 'Sopstvena statistika poseta bez kolačića (kontrolna tabla).',
-    ];
+    public function __construct(private ModuleRegistry $modules) {}
 
     public function index()
     {
-        return view('admin.modules.index', ['modules' => config('exyu.modules'), 'info' => self::INFO]);
+        $all = collect($this->modules->all());
+
+        return view('admin.modules.index', [
+            'modules' => $all,
+            'health' => $all->filter(fn ($m) => $m['status'] === 'ready')->map(fn ($m, $k) => $this->modules->health($k)),
+            'groups' => ['content' => 'Sadržaj', 'radio' => 'Radio', 'listeners' => 'Slušaoci', 'business' => 'Poslovanje', 'ai' => 'AI', 'system' => 'Sistem'],
+        ]);
     }
 
-    public function update(Request $request, Settings $settings)
+    public function toggle(Request $request, string $module, Settings $settings)
     {
-        $values = [];
-        foreach (array_keys(config('exyu.modules')) as $m) {
-            $values["modules.$m"] = $request->boolean("modules.$m");
+        $on = $request->boolean('enabled');
+        if ($why = $this->modules->cannotSwitch($module, $on)) {
+            return back()->with('error', $why);
         }
-        $settings->setMany($values, 'modules');
+        $settings->set('modules.'.$module, $on, 'modules');
         flush_menu_cache();
         \Illuminate\Support\Facades\Cache::forget('exyu.sitemap');
+        $name = $this->modules->get($module)['name'];
+        Audit::log($on ? 'module_enabled' : 'module_disabled', null, 'Modul „'.$name.'“ '.($on ? 'uključen' : 'isključen'), ['enabled' => ! $on], ['enabled' => $on]);
 
-        return back()->with('success', 'Moduli su sačuvani.');
+        return back()->with('success', 'Modul „'.$name.'“ je '.($on ? 'uključen' : 'isključen').'.'.($on ? '' : ' Podaci ostaju sačuvani.'));
     }
 }
