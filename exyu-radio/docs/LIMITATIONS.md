@@ -33,6 +33,9 @@ Ovaj dokument navodi šta **nije** implementirano ili radi uz ograničenja. Sve 
 | Upload | Slike (JPG, PNG, WebP, GIF) i PDF; video i audio fajlovi se ne otpremaju u media library (koristite embed blok – YouTube, Vimeo, Spotify, SoundCloud, Mixcloud). |
 | Email | Zahteva SMTP podešavanje; bez njega obaveštenja ostaju samo u admin panelu (zvono), a reset lozinke ne radi. |
 | AI agenti | Rade samo uz Anthropic API ključ i plaćeni API nalog; bez ključa su označeni kao **Not Connected**. Kvalitet članaka zavisi od izvora koje web pretraga pronađe – urednik mora da pregleda svaki članak. |
+| Google Search Console | Zahteva OAuth klijent koji vlasnik napravi u Google Cloud-u i potvrđeno svojstvo. Google objavljuje podatke sa 2–3 dana zakašnjenja. Integracija je pokrivena automatskim testovima sa simuliranim Google serverom, ali nije proverena sa pravim nalogom – proverite je sa svojim. |
+| AI ALT tekstovi | Slika se šalje AI servisu (umanjena). Slanje slike je pokriveno testovima sa simuliranim AI servisom; na pravom API-ju proverite prvi predlog. Model ne prepoznaje osobe – imena dolaze samo iz konteksta sa sajta. |
+| Provera linkova | Sajtovi koji blokiraju automatske provere (401/403/429) prikazuju se kao „Nije moguće proveriti“, ne kao neispravni. Do 150 linkova dnevno (cron). |
 | Slanje želja streaming serveru | Bez podešene veze (**Not Connected**) želje čekaju u redu i puštaju se ručno. AzuraCast integracija je testirana samo simulacijom API-ja, ne na živom serveru. Za druge sisteme (RadioBOSS, mAirList…) potreban je mali dodatak koji koristi pull API. |
 | Prepoznavanje pesama | Radi nad internom arhivom; pesme bez unetog statusa prava („Nepoznato“) se nikada ne stavljaju u red – prava treba podesiti u Radio → Pesme (ili CSV uvozom). |
 | Jezici | Srpski (latinica) i engleski. Dodavanje trećeg jezika zahteva izmenu `config/exyu.php` i prevod interfejsa. |

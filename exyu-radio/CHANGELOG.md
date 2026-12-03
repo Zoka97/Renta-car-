@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.7.0 – Advanced SEO i AI SEO & Website Manager (faza 5 plana CMS 2.0)
+
+- **SEO analiza**: ocena 0–100 po sadržaju i jeziku sa merljivim primedbama (naslov, opis, ključna reč, dužina, podnaslovi, ALT, interni linkovi, slika, noindex, duplikati, neispravni linkovi); noćna analiza, filteri po oceni, tipu, jeziku i primedbi.
+- **Predlozi internih linkova** ka izvođačima, albumima i člancima koje tekst pominje.
+- **Provera linkova**: prikupljanje iz sadržaja, provera preko HTTP-a sa praćenjem preusmerenja, „neispravan“ tek posle dve greške, bez provere privatnih adresa, ignorisanje, obaveštenje o novim neispravnim linkovima.
+- **Duplikati**: slični članci (naslov i preklapanje teksta) i ponovljeni SEO naslovi/opisi.
+- **ALT tekstovi**: pregled slika bez ALT-a, ručni unos.
+- **Google Search Console** (OAuth, samo čitanje): povezivanje, izbor svojstva, noćni uvoz, upiti, strane, prilike; šifrovan token, odvezivanje i brisanje podataka.
+- **Nedeljni SEO izveštaj** sa obaveštenjem, ručno pravljenje i štampa.
+- **AI SEO & Website Manager** (treći AI agent): SEO naslov i opis, ALT tekst iz slike, teme iz praznina u sadržaju (u registar tema), procena duplikata, rezime izveštaja – sve na odobrenje; kill switch, limiti i budžet kao kod ostalih agenata. Jedini automatski upis (opciono, samo u automatskom režimu): prazan SEO naslov/opis.
+- SEO pregled prikazuje ocenu, neispravne linkove, status Search Console-a i AI predloge; ispravljeno isticanje kartica na stranama detalja.
+
 ## 1.6.0 – Zajednica slušalaca i dopune oglašavanja (faza 4 plana CMS 2.0)
 
 - **Nalozi slušalaca** (poseban guard, odvojen od administracije): registracija sa CAPTCHA zaštitom i potvrdom email-a, prijava sa ograničenjem pokušaja, zaboravljena lozinka (bez otkrivanja da li nalog postoji), profil, javni profil po izboru, izvoz podataka i brisanje naloga.

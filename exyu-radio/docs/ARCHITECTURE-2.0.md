@@ -89,10 +89,13 @@ Sve tabele koriste `id` bigint, `timestamps`, strane ključeve sa `cascadeOnDele
 - `newsletter_campaigns` (subject, preheader, body, locale, status draft/scheduled/sending/sent/failed, scheduled_at, started_at, sent_at, recipients, sent_count, failed_count, last_subscriber_id, last_error) – slanje u serijama iz cron-a (`exyu:newsletter`, nastavlja se posle prekida), samo potvrđenim (double opt-in) pretplatnicima, odbija se dok mailer nije pravi (log/array)
 - Oglašavanje: `advertisements.price_model` (cpm/cpc/flat), `price`, `budget` (reklama se gasi kad stvarni prikazi/klikovi potroše budžet); `sponsorships` (advertiser_id, target `section:*`/`category:id`/`page:id`, label sr/en, logo, target_url, starts_on, ends_on, is_active, impressions_count, clicks_count)
 
-**SEO**
-- `seo_audits` (subject morph, score, issues json, checked_at)
-- `link_checks` (url, source morph, status_code, checked_at, error)
-- `search_console_stats` (date, page, query, clicks, impressions, ctr, position) – samo posle OAuth povezivanja
+**SEO** (implementirano u 1.7.0)
+- `seo_audits` (auditable morph, locale, score 0–100, issues json `{code, level, message}`, word_count, internal_links, checked_at; jedinstveno po stavci i jeziku) – pravila u `App\Services\Seo\SeoAnalyzer`, bez AI-ja
+- `link_checks` (url_hash, url, is_internal, sources json – gde se link nalazi, status_code, result pending/ok/retry/broken/unverified, error, fail_count, is_ignored, checked_at) – „neispravan“ tek posle dve uzastopne greške; privatne/lokalne adrese se ne proveravaju
+- `search_console_stats` (date, row_hash, page, query, clicks, impressions, ctr, position) – red sa praznim page/query je dnevni zbir (uključuje anonimizovane upite); čuva se 16 meseci; samo posle OAuth povezivanja
+- `seo_suggestions` (kind meta/alt/duplicate, subject morph, locale, payload json, status pending/applied/dismissed, ai_run_id, decided_by, decided_at) – izlaz AI SEO agenta, ništa se ne menja bez odluke čoveka
+- `seo_reports` (period_start, period_end, data json, ai_summary, ai_run_id, created_by) – nedeljni izveštaj
+- Search Console OAuth podaci su podešavanja (`seo.gsc_client_id`, šifrovani `seo.gsc_client_secret` i `seo.gsc_refresh_token`, `seo.gsc_property`)
 
 **Retro funkcije** (implementirano u 1.4.0)
 - `songs_of_day` (day unique, track_id, note sr/en, is_auto, chosen_by) – automatski izbor (`exyu:song-of-day`, 00:05) samo ako je uključen u podešavanjima, samo pesme sa potvrđenim pravom emitovanja
@@ -137,7 +140,7 @@ Javni REST API `api/v1` se proširuje read-only krajnjim tačkama za enciklopedi
 | **2** ✅ 1.4.0 | Music Encyclopedia + Retro funkcije (pesma dana, na današnji dan, vremenska linija, decenije, arhiva omota/plakata, mapa, kvizovi) | CRUD + javne stranice + API, testovi |
 | **3** ✅ 1.5.0 | Radio Automation (rotacija, separacija, clock, generisanje, rezervne plejliste) + Analytics (snimci slušalaca, najslušanije, GeoIP) | Generator poštuje pravila (testovi), statistika samo iz stvarnih snimaka |
 | **4** ✅ 1.6.0 | Listener Community (nalozi, omiljene, posvete, komentari, Top 20/50, newsletter kampanje) + Advertising dopune | Registracija sa potvrdom email-a, moderacija, testovi |
-| **5** | Advanced SEO + AI SEO & Website Manager (treći agent) + Search Console | Analiza, duplikati, linkovi, nedeljni izveštaj, kill switch |
+| **5** ✅ 1.7.0 | Advanced SEO + AI SEO & Website Manager (treći agent) + Search Console | Analiza, duplikati, linkovi, nedeljni izveštaj, kill switch |
 | **6** | Monitoring, CDN, keš, staging, dokumentacija instalacije 2.0, release 2.0.0 | Provera na čistoj instalaciji, ZIP paketi |
 
 Svaka faza se završava commit-om, testovima i ažuriranom dokumentacijom. Verzije: 1.3 (faza 1) … 2.0.0 (faza 6).

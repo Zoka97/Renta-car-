@@ -134,6 +134,19 @@ Izvođači, albumi (omot, godina), pesme (trajanje mm:ss, žanr, godina, „dozv
 
 Na svakoj stranici, članku i kategoriji: SEO naslov, meta opis, fokus ključna reč, canonical URL, Open Graph slika, index/noindex, follow/nofollow i pregled kako će link izgledati na Google-u i društvenim mrežama. **SEO pregled** pokazuje sadržaj kome nedostaju SEO podaci. Automatski: XML sitemap (`/sitemap.xml`, sa hreflang), `robots.txt`, Schema.org (RadioStation, Organization, Article, BreadcrumbList, WebSite), breadcrumbs, hreflang. **Redirect Manager** (301/302), **404 nadzor** (broj pogodaka, jednim klikom napravite preusmerenje). GA4 i Search Console: *Globalna podešavanja → SEO*.
 
+### Advanced SEO (1.7)
+
+Modul **Advanced SEO** dodaje kartice u SEO Manager-u:
+- **Analiza** – SEO ocena 0–100 za svaki objavljeni članak i stranicu, po jeziku. Svaka primedba je merljiva: dužina SEO naslova i opisa, ključna reč (naslov, opis, uvod, adresa, prečesto ponavljanje), dužina teksta, podnaslovi, slike bez ALT-a, interni linkovi, naslovna slika, noindex, ponovljeni SEO naslov/opis, neispravni linkovi u tekstu. Računa se svake noći i posle čuvanja SEO podataka. Klik na primedbu filtrira listu.
+- **Detalji i SEO** (stranica pojedinačnog sadržaja) – ocena i primedbe za izabrani jezik, **predlozi internih linkova** (izvođači, albumi i članci koje tekst pominje, a nisu povezani – link dodajete sami) i AI predlog SEO naslova i opisa.
+- **Linkovi** – svi linkovi iz sadržaja sa statusom. Neispravan je tek posle dve uzastopne greške; „Nije moguće proveriti“ znači da sajt blokira automatske provere. Link se može ignorisati. Obaveštenje stiže kada se pojave novi neispravni linkovi.
+- **Duplikati** – članci sa skoro istim naslovom ili velikim preklapanjem teksta i ponovljeni SEO naslovi/opisi.
+- **ALT tekstovi** – slike bez ALT opisa, ručni unos ili AI predlozi na odobrenje.
+- **Search Console** – povezivanje preko OAuth-a (koraci su na ekranu), izbor svojstva, uvoz svake noći, klikovi, prikazi, CTR, pozicija, upiti, strane i „prilike“ (mnogo prikaza, malo klikova). Odvezivanje i brisanje uvezenih podataka uz potvrdu.
+- **Izveštaji** – nedeljni SEO izveštaj (ponedeljkom 07:10, isključuje se u Podešavanja › SEO) sa obaveštenjem; može se napraviti i ručno i odštampati. Ako je AI SEO agent uključen, dodaje rezime i prioritete.
+
+**SEO Assistant** (AI Management) – predlozi trećeg AI agenta: SEO naslov i opis, ALT tekst, mogući duplikati. Svaki predlog se pregleda, po potrebi izmeni i primeni ili odbaci. Vidi [AI-AGENTS.md](AI-AGENTS.md).
+
 ## Korisnici i sistem
 
 Korisnici, Uloge i dozvole, Bezbednost, Audit log, Backup i restore, API tokeni, Sistem i ažuriranja – vidi [ADMIN-ACCOUNTS.md](ADMIN-ACCOUNTS.md), [SECURITY.md](SECURITY.md), [BACKUP-RESTORE.md](BACKUP-RESTORE.md), [UPDATE.md](UPDATE.md), [API.md](API.md).

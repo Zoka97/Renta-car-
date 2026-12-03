@@ -1,6 +1,6 @@
 # AI agenti
 
-Sistem ima dva AI agenta. Oba su **podrazumevano isključena** i rade tek kada administrator unese API ključ i uključi ih u **AI agenti → Kontrolna tabla**. Dok ključ nije unet, sve što je u administraciji vezano za AI označeno je kao **Not Connected**, a sajt radi kao i ranije (ručna moderacija i ručni red želja).
+Sistem ima tri AI agenta. Svi su **podrazumevano isključeni** i rade tek kada administrator unese API ključ i uključi ih u **AI agenti → Kontrolna tabla**. Dok ključ nije unet, sve što je u administraciji vezano za AI označeno je kao **Not Connected**, a sajt radi kao i ranije (ručna moderacija i ručni red želja).
 
 Za AI se koristi Anthropic API (zvanični PHP SDK `anthropic-ai/sdk`). Modeli i cene po milionu tokena su u `config/exyu_ai.php`. API ključ se čuva šifrovan u bazi i nikada se ne prikazuje.
 
@@ -70,7 +70,24 @@ AI ne šalje ništa streaming serveru. Red obrađuje raspoređivač (`php artisa
 
 Emitovanje se potvrđuje iz stvarne istorije emitovanja (metapodaci streama ili automation API). Neuspešno slanje se ponavlja do 3 puta, a zatim stavka dobija status greške i šalje se obaveštenje.
 
+## Agent 3: AI SEO & Website Manager (1.7)
+
+Uključuje se kao i ostali (AI agenti → Kontrolna tabla), a radi samo dok su uključeni moduli **AI agenti**, **Advanced SEO** i **AI SEO & Website Manager**. Radni ekran: **AI Management › SEO Assistant**.
+
+Šta radi – **uvek kao predlog na odobrenje**:
+- **SEO naslov, meta opis i ključna reč** za članak ili stranicu (po jeziku). Ulaz: tekst, trenutni SEO podaci, primedbe automatske analize i, kada je povezan, stvarni Search Console upiti za tu stranu. Urednik može da izmeni predlog pre primene.
+- **ALT tekst slika** (sr/en). Modelu se šalje umanjena slika i kontekst sa sajta (naziv fajla, članak/album/izvođač uz koji je slika). Model ne prepoznaje osobe po licu – ime navodi samo kada ga sajt već navodi; nesiguran predlog je označen.
+- **Predlozi tema** iz stvarnih praznina: izvođači iz arhive bez članka i Google upiti na kojima sajt slabo stoji. Teme idu u postojeći registar tema (bez ponavljanja), a članke piše istoričar.
+- **Procena mogućih duplikata** koje pronađe automatska provera: isti ili različit sadržaj i preporuka (zadržati, različit ugao, spojiti, preusmeriti). Spajanje i preusmerenje radi čovek.
+- **Rezime nedeljnog SEO izveštaja** sa prioritetima, samo iz podataka izveštaja.
+
+Neispravne linkove, duplikate i SEO ocenu računa kod (bez AI-ja), pa rade i kada je AI isključen.
+
+Jedini automatski upis: u **automatskom režimu**, ako je izričito uključeno „popuni PRAZAN SEO naslov i opis“, agent sme da popuni samo prazna polja – postojeće nikad ne menja. Svaki upis ide u audit log.
+
+Nedeljni rad (ako je „Automatski rad: nedeljno“): ponedeljkom posle izveštaja – rezime, predlozi za najslabije ocenjen sadržaj, ALT predlozi, teme i procena duplikata, u okviru podešenih brojeva, dnevnog limita i budžeta. Kill switch zaustavlja agenta pre sledećeg poziva modelu.
+
 ## Pokretanje
 - Planirani zadaci: istoričar se proverava svakog sata (radi u podešeni sat, dnevno ili nedeljno), raspoređivač želja radi svakog minuta, a provera veze svakih 15 minuta. Potreban je cron: `* * * * * php artisan schedule:run`.
-- Ručno: `php artisan exyu:ai-historian topics|facts|scheduled`, `php artisan exyu:requests-tick`.
-- Hitno zaustavljanje iz konzole: `php artisan exyu:ai-kill` (svi agenti) ili `php artisan exyu:ai-kill moderator`.
+- Ručno: `php artisan exyu:ai-historian topics|facts|scheduled`, `php artisan exyu:requests-tick`, `php artisan exyu:seo-weekly` (SEO izveštaj + nedeljni rad SEO agenta).
+- Hitno zaustavljanje iz konzole: `php artisan exyu:ai-kill` (svi agenti) ili `php artisan exyu:ai-kill moderator` / `seo`.

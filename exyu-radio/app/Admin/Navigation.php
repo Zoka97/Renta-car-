@@ -143,21 +143,20 @@ class Navigation
                 continue;
             }
             $sub = ['route' => $route, 'params' => $p, 'tabs' => []];
-            $tabs[] = ['label' => $label, 'url' => route($route, $p), 'active' => $this->isActive($sub, true) || (! $this->anyStrictTab($item) && $this->isActive($sub))];
+            $tabs[] = ['label' => $label, 'url' => route($route, $p), 'active' => $this->isActive($sub, true), 'loose' => $this->isActive($sub), 'route' => $route];
         }
-
-        return count($tabs) > 1 ? $tabs : [];
-    }
-
-    private function anyStrictTab(array $item): bool
-    {
-        foreach ($item['tabs'] ?? [] as $t) {
-            if ($this->isActive(['route' => $t[0], 'params' => $t[3] ?? []], true)) {
-                return true;
+        // No exact match (e.g. a detail page): the tab whose route is the longest prefix of the current route wins.
+        if (! collect($tabs)->contains('active', true)) {
+            $current = (string) request()->route()?->getName();
+            $best = collect($tabs)->filter(fn ($t) => $t['loose'] || str_starts_with($current, $t['route'].'.'))
+                ->sortByDesc(fn ($t) => strlen(str_ends_with($t['route'], '.index') ? substr($t['route'], 0, -6) : $t['route']))->keys()->first();
+            if ($best !== null) {
+                $tabs[$best]['active'] = true;
             }
         }
+        $tabs = array_map(fn ($t) => array_diff_key($t, ['loose' => 1, 'route' => 1]), $tabs);
 
-        return false;
+        return count($tabs) > 1 ? $tabs : [];
     }
 
     /** Counters shown next to menu items – real database counts only. */

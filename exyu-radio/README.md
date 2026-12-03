@@ -2,7 +2,7 @@
 
 **„Zvuk koji nikada ne prolazi.“**
 
-Kompletan, samostalan sistem za internet radio stanicu EXYU RADIO: retro-premium sajt sa kasetofon playerom, namenski CMS (`/admin`), live feed poruka i muzičkih želja sa moderacijom, ExYu muzički magazin, muzička arhiva i enciklopedija, retro funkcije, radio automation (rotacija i generisanje rasporeda), analitika slušanosti, zajednica slušalaca (nalozi, omiljene pesme, posvete, komentari), newsletter kampanje, top lista sa glasanjem, Advertising Manager, SEO sistem, dvojezičnost (`/sr/`, `/en/`), PWA, bezbednosni sistem, backup/restore, sistem ažuriranja i instalacioni čarobnjak.
+Kompletan, samostalan sistem za internet radio stanicu EXYU RADIO: retro-premium sajt sa kasetofon playerom, namenski CMS (`/admin`), live feed poruka i muzičkih želja sa moderacijom, ExYu muzički magazin, muzička arhiva i enciklopedija, retro funkcije, radio automation (rotacija i generisanje rasporeda), analitika slušanosti, zajednica slušalaca (nalozi, omiljene pesme, posvete, komentari), newsletter kampanje, top lista sa glasanjem, Advertising Manager, SEO sistem sa SEO analizom, proverom linkova i Google Search Console-om, tri AI agenta (istoričar, moderator, SEO menadžer), dvojezičnost (`/sr/`, `/en/`), PWA, bezbednosni sistem, backup/restore, sistem ažuriranja i instalacioni čarobnjak.
 
 Sistem ne zavisi od razvojne platforme: radi na standardnom cPanel hostingu (PHP + MySQL/MariaDB), a sav sadržaj se menja kroz CMS.
 
@@ -42,7 +42,7 @@ Detaljno: [docs/INSTALL-cPanel.md](docs/INSTALL-cPanel.md).
 | [API.md](docs/API.md) | Javni i autentifikovani API |
 | [DEVELOPMENT.md](docs/DEVELOPMENT.md) | Razvojno okruženje, testovi, struktura koda |
 | [THEMES.md](docs/THEMES.md) | Teme: Retro Pop & Rock, podešavanja, pregled, format ZIP paketa teme |
-| [AI-AGENTS.md](docs/AI-AGENTS.md) | AI istoričar, AI moderator i red muzičkih želja, bezbednost, limiti |
+| [AI-AGENTS.md](docs/AI-AGENTS.md) | AI istoričar, AI moderator i red muzičkih želja, AI SEO menadžer, bezbednost, limiti |
 | [LIMITATIONS.md](docs/LIMITATIONS.md) | **Šta nije implementirano ili je ograničeno** |
 
 Brending (logo u SVG i PNG verzijama, ikonice, favicon, splash ekrani) nalazi se u `public/brand/`, a izvorni generator u `design/logo/`.
