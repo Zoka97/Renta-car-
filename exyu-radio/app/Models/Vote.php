@@ -9,7 +9,7 @@ class Vote extends Model
 {
     public $timestamps = false;
 
-    protected $fillable = ['track_id', 'voter_hash', 'ip_hash', 'period_week', 'period_month', 'created_at'];
+    protected $fillable = ['track_id', 'listener_id', 'voter_hash', 'ip_hash', 'period_week', 'period_month', 'created_at'];
 
     protected $casts = ['created_at' => 'datetime'];
 

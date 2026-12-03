@@ -16,4 +16,12 @@ class AdController extends Controller
 
         return redirect()->away($ad->target_url);
     }
+
+    public function sponsorClick(\App\Models\Sponsorship $sponsorship)
+    {
+        abort_unless($sponsorship->target_url && $sponsorship->is_active, 404);
+        $sponsorship->increment('clicks_count');
+
+        return redirect()->away($sponsorship->target_url);
+    }
 }

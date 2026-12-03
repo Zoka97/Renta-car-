@@ -103,6 +103,7 @@ class ArticleController extends Controller implements HasMiddleware
             'categories' => 'nullable|array', 'categories.*' => 'integer|exists:categories,id',
             'tags' => 'nullable|string|max:2000',
             'is_featured' => 'nullable|boolean',
+            'comments_open' => 'nullable|boolean',
         ];
     }
 
@@ -115,6 +116,9 @@ class ArticleController extends Controller implements HasMiddleware
         $article->cover_media_id = $request->input('cover_media_id') ?: null;
         $article->gallery_id = $request->input('gallery_id') ?: null;
         $article->is_featured = $request->boolean('is_featured');
+        if ($request->has('comments_open')) {
+            $article->comments_open = $request->boolean('comments_open');
+        }
         if ($this->canManageAll() && $request->filled('author_id')) {
             $article->author_id = (int) $request->input('author_id');
         } elseif (! $article->exists) {

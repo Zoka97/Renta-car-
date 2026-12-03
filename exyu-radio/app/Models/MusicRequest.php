@@ -10,7 +10,7 @@ class MusicRequest extends Model
 {
     use Moderatable;
 
-    protected $fillable = ['name', 'city', 'country', 'artist_name', 'track_title', 'track_id', 'dedicated_to', 'message', 'locale', 'status', 'processing_status', 'reply_key', 'match_score', 'public_token', 'is_fulfilled', 'fulfilled_at', 'fulfilled_by', 'is_flagged', 'flag_reason', 'ip_hash', 'user_agent', 'moderated_by', 'moderated_at'];
+    protected $fillable = ['listener_id', 'name', 'city', 'country', 'artist_name', 'track_title', 'track_id', 'dedicated_to', 'message', 'locale', 'status', 'processing_status', 'reply_key', 'match_score', 'public_token', 'is_fulfilled', 'fulfilled_at', 'fulfilled_by', 'is_flagged', 'flag_reason', 'ip_hash', 'user_agent', 'moderated_by', 'moderated_at'];
 
     public const PROCESSING = [
         'received' => 'Primljeno', 'escalated' => 'Kod moderatora', 'not_found' => 'Nije u biblioteci', 'unavailable' => 'Nije dostupno za emitovanje',
@@ -48,5 +48,10 @@ class MusicRequest extends Model
             'action' => $value ? 'fulfilled' : 'unfulfilled', 'from_status' => $this->status, 'to_status' => $this->status,
             'ip' => request()?->ip(), 'created_at' => now(),
         ]);
+    }
+
+    public function listener(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(Listener::class);
     }
 }

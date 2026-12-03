@@ -82,4 +82,9 @@ class Track extends Model
     {
         return $this->duration_seconds ? sprintf('%d:%02d', intdiv($this->duration_seconds, 60), $this->duration_seconds % 60) : null;
     }
+
+    public function favoritedBy(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    {
+        return $this->belongsToMany(Listener::class, 'listener_favorites');
+    }
 }

@@ -44,9 +44,19 @@ class ChartVote extends Component
         if (! request()->cookie('exyu_voter')) {
             cookie()->queue(cookie('exyu_voter', bin2hex(random_bytes(16)), 60 * 24 * 365));
         }
-        $res = $chart->vote($track, request());
+        $res = $chart->vote($track, request(), auth('listener')->user());
         $this->flash = $res['message'];
         $this->flashOk = $res['ok'];
+    }
+
+    public function mount(?int $limit = null): void
+    {
+        $this->limit = $limit ?: max(10, min(50, (int) setting('chart.size', 20)));
+    }
+
+    public function setSize(int $size): void
+    {
+        $this->limit = in_array($size, [10, 20, 50], true) ? $size : 20;
     }
 
     public function render(ChartService $chart)

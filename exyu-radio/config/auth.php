@@ -42,6 +42,11 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+        // Listener accounts (public site) – completely separate from administrators.
+        'listener' => [
+            'driver' => 'session',
+            'provider' => 'listeners',
+        ],
     ],
 
     /*
@@ -65,6 +70,10 @@ return [
         'users' => [
             'driver' => 'eloquent',
             'model' => env('AUTH_MODEL', User::class),
+        ],
+        'listeners' => [
+            'driver' => 'eloquent',
+            'model' => App\Models\Listener::class,
         ],
 
         // 'users' => [
@@ -96,6 +105,12 @@ return [
         'users' => [
             'provider' => 'users',
             'table' => env('AUTH_PASSWORD_RESET_TOKEN_TABLE', 'password_reset_tokens'),
+            'expire' => 60,
+            'throttle' => 60,
+        ],
+        'listeners' => [
+            'provider' => 'listeners',
+            'table' => 'listener_password_resets',
             'expire' => 60,
             'throttle' => 60,
         ],

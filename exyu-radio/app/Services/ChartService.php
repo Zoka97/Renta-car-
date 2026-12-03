@@ -31,25 +31,39 @@ class ChartService
     }
 
     /** @return array{ok:bool,message:string} */
-    public function vote(Track $track, Request $request): array
+    public function vote(Track $track, Request $request, ?\App\Models\Listener $listener = null): array
     {
         if (! $track->is_votable) {
             return ['ok' => false, 'message' => __('Za ovu pesmu trenutno nije moguće glasati.')];
         }
-        $week = self::weekKey();
-        $voter = $this->voterHash($request);
-        $ipHash = ip_hash($request->ip(), 'vote');
-
-        if (Vote::where('track_id', $track->id)->where('period_week', $week)->where(fn ($q) => $q->where('voter_hash', $voter)->orWhere('ip_hash', $ipHash))->exists()) {
-            return ['ok' => false, 'message' => __('Već ste glasali za ovu pesmu ove nedelje.')];
+        $listener = $listener && $listener->hasVerifiedEmail() && ! $listener->is_banned && module_enabled('community') ? $listener : null;
+        if (! $listener && module_enabled('community') && setting('community.votes_require_account', false)) {
+            return ['ok' => false, 'message' => __('Glasanje je dostupno prijavljenim slušaocima sa potvrđenim emailom.')];
         }
+        $week = self::weekKey();
+        $voter = $listener ? 'listener:'.$listener->id : $this->voterHash($request);
+        $ipHash = ip_hash($request->ip(), 'vote');
         $max = (int) setting('chart.votes_per_week', 5);
-        if (Vote::where('period_week', $week)->where('ip_hash', $ipHash)->count() >= $max) {
-            return ['ok' => false, 'message' => __('Iskoristili ste sve glasove za ovu nedelju (:max).', ['max' => $max])];
+
+        if ($listener) {
+            // Account votes: limits per account, so listeners behind a shared IP (family, office) can each vote.
+            if (Vote::where('track_id', $track->id)->where('period_week', $week)->where('listener_id', $listener->id)->exists()) {
+                return ['ok' => false, 'message' => __('Već ste glasali za ovu pesmu ove nedelje.')];
+            }
+            if (Vote::where('period_week', $week)->where('listener_id', $listener->id)->count() >= $max) {
+                return ['ok' => false, 'message' => __('Iskoristili ste sve glasove za ovu nedelju (:max).', ['max' => $max])];
+            }
+        } else {
+            if (Vote::where('track_id', $track->id)->where('period_week', $week)->whereNull('listener_id')->where(fn ($q) => $q->where('voter_hash', $voter)->orWhere('ip_hash', $ipHash))->exists()) {
+                return ['ok' => false, 'message' => __('Već ste glasali za ovu pesmu ove nedelje.')];
+            }
+            if (Vote::where('period_week', $week)->whereNull('listener_id')->where('ip_hash', $ipHash)->count() >= $max) {
+                return ['ok' => false, 'message' => __('Iskoristili ste sve glasove za ovu nedelju (:max).', ['max' => $max])];
+            }
         }
 
         Vote::create([
-            'track_id' => $track->id, 'voter_hash' => $voter, 'ip_hash' => $ipHash,
+            'track_id' => $track->id, 'listener_id' => $listener?->id, 'voter_hash' => $voter, 'ip_hash' => $ipHash,
             'period_week' => $week, 'period_month' => self::monthKey(), 'created_at' => now(),
         ]);
 

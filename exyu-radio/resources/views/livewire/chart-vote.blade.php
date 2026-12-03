@@ -8,7 +8,17 @@
         <div class="mb-4 flex gap-2" role="tablist">
             <button type="button" wire:click="$set('period', 'weekly')" class="chip {{ $period === 'weekly' ? 'border-accent bg-accent text-black' : '' }}" role="tab" aria-selected="{{ $period === 'weekly' ? 'true' : 'false' }}">{{ __('Nedeljna lista') }}</button>
             <button type="button" wire:click="$set('period', 'monthly')" class="chip {{ $period === 'monthly' ? 'border-accent bg-accent text-black' : '' }}" role="tab" aria-selected="{{ $period === 'monthly' ? 'true' : 'false' }}">{{ __('Mesečna lista') }}</button>
+            <span class="ml-auto flex gap-2" role="group" aria-label="{{ __('Broj mesta') }}">
+                @foreach ([20, 50] as $n)<button type="button" wire:click="setSize({{ $n }})" class="chip {{ $limit === $n ? 'border-accent text-accent' : '' }}" aria-pressed="{{ $limit === $n ? 'true' : 'false' }}">Top {{ $n }}</button>@endforeach
+            </span>
         </div>
+        @if (module_enabled('community'))
+            @php $me = auth('listener')->user(); @endphp
+            @if (! $me || ! $me->hasVerifiedEmail())
+                <p class="mb-4 text-xs text-muted">@if (setting('community.votes_require_account', false)){{ __('Glasanje je dostupno prijavljenim slušaocima sa potvrđenim emailom.') }}@else{{ __('Prijavljeni slušaoci glasaju preko naloga – glasovi ne zavise od deljene IP adrese.') }}@endif
+                    <a class="text-accent" href="{{ $me ? lroute('account') : lroute('account.login') }}">{{ $me ? __('Moj nalog') : __('Prijava') }}</a></p>
+            @endif
+        @endif
     @endif
 
     @if ($ranking->isEmpty())

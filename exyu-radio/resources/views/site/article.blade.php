@@ -44,6 +44,7 @@
                         <div><p class="panel-label">{{ __('Autor') }}</p><p class="font-semibold text-cream">{{ $article->author->name }}</p><p class="mt-1 text-sm text-muted">{{ $article->author->bio }}</p></div>
                     </div>
                 @endif
+                @include('site.partials.comments')
             </div>
             <aside class="space-y-8">
                 <x-ad-slot placement="sidebar" />

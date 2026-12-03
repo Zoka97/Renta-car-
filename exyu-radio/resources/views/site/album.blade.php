@@ -11,7 +11,7 @@
                 @if ($album->t('description'))<div class="prose-exyu mt-6">{!! nl2br(e($album->t('description'))) !!}</div>@endif
                 @if ($album->tracks->isNotEmpty())
                     <ol class="card mt-8 divide-y divide-line">
-                        @foreach ($album->tracks as $i => $t)<li class="flex items-center gap-4 p-3 text-sm"><span class="w-6 text-right font-mono text-xs text-muted">{{ $i + 1 }}</span><span class="flex-1 font-semibold text-cream">{{ $t->title }}</span><span class="font-mono text-xs text-muted">{{ $t->durationLabel() }}</span></li>@endforeach
+                        @foreach ($album->tracks as $i => $t)<li class="flex items-center gap-4 p-3 text-sm"><span class="w-6 text-right font-mono text-xs text-muted">{{ $i + 1 }}</span><x-favorite-button :track="$t" /><span class="flex-1 font-semibold text-cream">{{ $t->title }}</span><span class="font-mono text-xs text-muted">{{ $t->durationLabel() }}</span></li>@endforeach
                     </ol>
                 @endif
             </div>

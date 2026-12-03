@@ -184,4 +184,20 @@ return [
                 'help' => 'Prazno = storage/app/geoip/GeoLite2-City.mmdb. MaxMind GeoLite2 City preuzimate besplatno uz nalog na maxmind.com.'],
         ],
     ],
+    'community' => [
+        'label' => 'Zajednica slušalaca',
+        'fields' => [
+            'community.registration_open' => ['label' => 'Dozvoli registraciju novih slušalaca', 'type' => 'bool', 'default' => true],
+            'community.comments_enabled' => ['label' => 'Komentari na članke', 'type' => 'bool', 'default' => true],
+            'community.comments_premoderate' => ['label' => 'Komentari se objavljuju tek posle odobrenja moderatora', 'type' => 'bool', 'default' => true],
+            'community.trusted_after' => ['label' => 'Automatski objavi komentare slušaoca koji ima bar ovoliko odobrenih (0 = isključeno)', 'type' => 'number', 'default' => 0,
+                'help' => 'Komentari sa neprikladnim rečima uvek čekaju moderatora.'],
+            'community.comment_max_length' => ['label' => 'Maksimalna dužina komentara (znakova)', 'type' => 'number', 'default' => 1500],
+            'community.comments_per_hour' => ['label' => 'Najviše komentara po slušaocu na sat', 'type' => 'number', 'default' => 10],
+            'community.votes_require_account' => ['label' => 'Glasanje za top listu samo za prijavljene slušaoce sa potvrđenim emailom', 'type' => 'bool', 'default' => false],
+            'newsletter.from_name' => ['label' => 'Newsletter: ime pošiljaoca', 'type' => 'text', 'default' => ''],
+            'newsletter.batch_size' => ['label' => 'Newsletter: broj emailova po minutu', 'type' => 'number', 'default' => 50,
+                'help' => 'Hosting obično ograničava broj poslatih emailova na sat – podesite ispod tog limita.'],
+        ],
+    ],
 ];

@@ -29,6 +29,14 @@ class MessageForm extends Component
 
     public ?string $resultMessage = null;
 
+    public function mount(): void
+    {
+        if (module_enabled('community') && ($l = auth('listener')->user())) {
+            $this->name = $l->name;
+            $this->city = (string) $l->city;
+        }
+    }
+
     protected function formKey(): string
     {
         return 'message';
@@ -82,6 +90,7 @@ class MessageForm extends Component
         }
 
         $msg = ListenerMessage::create([
+            'listener_id' => module_enabled('community') ? auth('listener')->id() : null,
             'type' => $data['type'],
             'name' => Str::limit($data['name'], 80, ''),
             'city' => $data['city'] ?: null,
@@ -110,6 +119,7 @@ class MessageForm extends Component
         }
 
         $this->reset(['name', 'city', 'country', 'dedicated_to', 'message', 'accept']);
+        $this->mount();
         $this->type = 'greeting';
         $this->sent = true;
         $this->resultMessage = $status === 'approved' ? __('Hvala! Vaša poruka je objavljena.') : __('Hvala! Vaša poruka je primljena i biće objavljena nakon pregleda.');

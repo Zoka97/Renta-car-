@@ -19,6 +19,8 @@ return [
             'encyclopedia' => 'enciklopedija', 'label' => 'izdavac', 'festival' => 'festival', 'timeline' => 'vremenska-linija',
             'on_this_day' => 'na-danasnji-dan', 'decade' => 'decenija', 'song_of_day' => 'pesma-dana', 'quizzes' => 'kvizovi',
             'retro_archive' => 'retro-arhiva', 'map' => 'muzicka-mapa',
+            'account' => 'nalog', 'login' => 'prijava', 'register' => 'registracija', 'forgot' => 'zaboravljena-lozinka', 'reset' => 'nova-lozinka',
+            'verify' => 'potvrda', 'listener' => 'slusalac', 'dedications' => 'posvete',
         ],
         'en' => [
             'magazine' => 'magazine', 'category' => 'category', 'tag' => 'tag', 'archive' => 'music-archive',
@@ -28,6 +30,8 @@ return [
             'encyclopedia' => 'encyclopedia', 'label' => 'label', 'festival' => 'festival', 'timeline' => 'timeline',
             'on_this_day' => 'on-this-day', 'decade' => 'decade', 'song_of_day' => 'song-of-the-day', 'quizzes' => 'quizzes',
             'retro_archive' => 'retro-archive', 'map' => 'music-map',
+            'account' => 'account', 'login' => 'login', 'register' => 'register', 'forgot' => 'forgot-password', 'reset' => 'reset-password',
+            'verify' => 'verify', 'listener' => 'listener', 'dedications' => 'dedications',
         ],
     ],
 
@@ -140,6 +144,9 @@ return [
             'requests.moderate' => 'Moderacija muzičkih želja',
             'contact.view' => 'Kontakt poruke',
             'subscribers.manage' => 'Newsletter pretplatnici',
+            'community.manage' => 'Nalozi slušalaca i zajednica',
+            'comments.moderate' => 'Moderacija komentara',
+            'newsletter.send' => 'Newsletter kampanje (slanje)',
         ],
         'music' => [
             'music.manage' => 'Muzička arhiva (izvođači, albumi, pesme)',
@@ -174,7 +181,7 @@ return [
     'role_permissions' => [
         'administrator' => ['*', '!roles.manage', '!system.update', '!ads.html', '!themes.install'],
         'editor' => ['dashboard.view', 'pages.manage', 'pages.publish', 'articles.manage', 'articles.manage_own', 'articles.publish', 'articles.review', 'articles.approve', 'categories.manage', 'facts.manage', 'media.view', 'media.upload', 'galleries.manage', 'music.manage', 'encyclopedia.manage', 'retro.manage', 'ai.view', 'ai.review'],
-        'moderator' => ['dashboard.view', 'messages.moderate', 'requests.moderate', 'contact.view', 'ai.view', 'ai.moderation'],
+        'moderator' => ['dashboard.view', 'messages.moderate', 'requests.moderate', 'comments.moderate', 'contact.view', 'ai.view', 'ai.moderation'],
         'advertising_manager' => ['dashboard.view', 'ads.manage', 'ads.reports', 'media.view', 'media.upload'],
         'seo_manager' => ['dashboard.view', 'seo.manage', 'redirects.manage', 'media.view'],
     ],

@@ -66,7 +66,7 @@
         @if ($artist->tracks->isEmpty())<x-empty-state :text="__('Još nema pesama ovog izvođača u arhivi.')" />@else
         <ul class="card divide-y divide-line">
             @foreach ($artist->tracks->sortBy('title') as $t)
-                <li class="flex items-center gap-4 p-3 text-sm"><span class="flex-1 font-semibold text-cream">{{ $t->title }}</span><span class="text-muted">{{ $t->album?->title }}</span><span class="w-12 text-right text-muted">{{ $t->release_year }}</span><span class="w-12 text-right font-mono text-xs text-muted">{{ $t->durationLabel() }}</span></li>
+                <li class="flex items-center gap-4 p-3 text-sm"><x-favorite-button :track="$t" /><span class="flex-1 font-semibold text-cream">{{ $t->title }}</span><span class="hidden text-muted sm:inline">{{ $t->album?->title }}</span><span class="w-12 text-right text-muted">{{ $t->release_year }}</span><span class="w-12 text-right font-mono text-xs text-muted">{{ $t->durationLabel() }}</span></li>
             @endforeach
         </ul>@endif
     </section>

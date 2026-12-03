@@ -31,6 +31,7 @@ Route::get('/robots.txt', [Site\SeoController::class, 'robots'])->name('robots')
 Route::get('/manifest.webmanifest', [Site\PwaController::class, 'manifest'])->name('pwa.manifest');
 Route::get('/offline', [Site\PwaController::class, 'offline'])->name('pwa.offline');
 Route::get('/ad/{ad}/click', [Site\AdController::class, 'click'])->name('ads.click')->middleware('signed');
+Route::get('/sponsor/{sponsorship}/click', [Site\AdController::class, 'sponsorClick'])->name('sponsor.click')->middleware(['signed', 'throttle:60,1']);
 Route::get('/newsletter/confirm/{token}', [Site\NewsletterController::class, 'confirm'])->name('newsletter.confirm');
 Route::get('/newsletter/unsubscribe/{token}', [Site\NewsletterController::class, 'unsubscribe'])->name('newsletter.unsubscribe');
 
@@ -81,6 +82,36 @@ foreach (array_keys(config('exyu.locales')) as $locale) {
             Route::get($s('quizzes').'/{slug}', [Site\RetroController::class, 'quiz'])->name('quiz');
             Route::post($s('quizzes').'/{slug}', [Site\RetroController::class, 'submitQuiz'])->name('quiz.submit')->middleware('throttle:20,1');
             Route::get($s('retro_archive'), [Site\RetroController::class, 'archive'])->name('retro_archive');
+        });
+
+        // Listener Community (phase 4)
+        Route::middleware('module:community')->group(function () use ($s) {
+            $a = $s('account');
+            Route::get($a.'/'.$s('login'), [Site\AccountController::class, 'showLogin'])->name('account.login');
+            Route::post($a.'/'.$s('login'), [Site\AccountController::class, 'login'])->name('account.login.post')->middleware('throttle:20,1');
+            Route::get($a.'/'.$s('register'), [Site\AccountController::class, 'showRegister'])->name('account.register');
+            Route::post($a.'/'.$s('register'), [Site\AccountController::class, 'register'])->name('account.register.post')->middleware('throttle:10,1');
+            Route::get($a.'/'.$s('verify').'/{id}/{hash}', [Site\AccountController::class, 'verify'])->name('account.verify')->middleware(['signed', 'throttle:10,1'])->whereNumber('id');
+            Route::get($a.'/'.$s('forgot'), [Site\AccountController::class, 'showForgot'])->name('account.forgot');
+            Route::post($a.'/'.$s('forgot'), [Site\AccountController::class, 'forgot'])->name('account.forgot.post')->middleware('throttle:10,1');
+            Route::get($a.'/'.$s('reset').'/{token}', [Site\AccountController::class, 'showReset'])->name('account.reset');
+            Route::post($a.'/'.$s('reset'), [Site\AccountController::class, 'reset'])->name('account.reset.post')->middleware('throttle:10,1');
+            Route::get($s('listener').'/{id}', [Site\AccountController::class, 'profile'])->name('listener.profile')->whereNumber('id');
+            Route::get($s('dedications'), [Site\CommunityController::class, 'dedications'])->name('dedications');
+
+            Route::middleware('listener')->group(function () use ($a) {
+                Route::get($a, [Site\AccountController::class, 'show'])->name('account');
+                Route::post($a.'/logout', [Site\AccountController::class, 'logout'])->name('account.logout');
+                Route::post($a.'/verify-resend', [Site\AccountController::class, 'resend'])->name('account.resend')->middleware('throttle:6,1');
+                Route::put($a, [Site\AccountController::class, 'update'])->name('account.update');
+                Route::put($a.'/password', [Site\AccountController::class, 'password'])->name('account.password');
+                Route::get($a.'/export', [Site\AccountController::class, 'export'])->name('account.export');
+                Route::delete($a, [Site\AccountController::class, 'destroy'])->name('account.destroy');
+            });
+            Route::middleware(['listener:verified', 'throttle:60,1'])->group(function () use ($a) {
+                Route::post($a.'/favorites/{track}', [Site\AccountController::class, 'toggleFavorite'])->name('account.favorite')->whereNumber('track');
+                Route::post('comments/article/{article}', [Site\CommunityController::class, 'comment'])->name('comment.store')->whereNumber('article');
+            });
         });
 
         Route::get($s('chart'), [Site\ChartController::class, 'index'])->name('chart')->middleware('module:chart');

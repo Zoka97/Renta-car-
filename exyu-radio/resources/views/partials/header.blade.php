@@ -38,6 +38,13 @@
             <a href="{{ lroute('search') }}" wire:navigate class="key h-10 w-10" aria-label="{{ __('Pretraga') }}">
                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
             </a>
+            @if (module_enabled('community'))
+                @php $me = auth('listener')->user(); @endphp
+                <a href="{{ $me ? lroute('account') : lroute('account.login') }}" class="key h-10 w-10 {{ $me ? '!text-accent' : '' }}" aria-label="{{ $me ? __('Moj nalog') : __('Prijava') }}" title="{{ $me ? $me->name : __('Prijava') }}">
+                    @if ($me)<span class="text-xs font-bold">{{ $me->initials() }}</span>@else
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>@endif
+                </a>
+            @endif
             <div class="flex overflow-hidden rounded-lg border border-white/10 text-xs font-bold" role="group" aria-label="{{ __('Jezik') }}">
                 @foreach (config('exyu.locales') as $code => $info)
                     <a href="{{ $alts[$code] ?? lroute('home', [], $code) }}" hreflang="{{ $info['hreflang'] }}" lang="{{ $code }}"

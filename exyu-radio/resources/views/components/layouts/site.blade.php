@@ -124,6 +124,9 @@
                 </ol>
             </nav>
         @endif
+        @foreach (['success' => 'border-green-500/50 text-green-300', 'error' => 'border-red-500/50 text-red-300'] as $flash => $cls)
+            @if (session($flash))<div class="container-x pt-6"><p class="card border {{ $cls }} px-5 py-3 text-sm" role="status">{{ session($flash) }}</p></div>@endif
+        @endforeach
         {{ $slot ?? '' }}
         @yield('content')
     </main>

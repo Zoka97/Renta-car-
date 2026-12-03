@@ -40,6 +40,14 @@ class RequestForm extends Component
 
     public bool $compact = false;
 
+    public function mount(): void
+    {
+        if (module_enabled('community') && ($l = auth('listener')->user())) {
+            $this->name = $l->name;
+            $this->city = (string) $l->city;
+        }
+    }
+
     protected function formKey(): string
     {
         return 'request';
@@ -120,6 +128,7 @@ class RequestForm extends Component
         $status = $bad && $action === 'reject' ? 'rejected' : ((! $bad && setting('moderation.auto_approve', false)) ? 'approved' : 'pending');
 
         $req = MusicRequest::create([
+            'listener_id' => module_enabled('community') ? auth('listener')->id() : null,
             'name' => Str::limit($data['name'], 80, ''),
             'city' => $data['city'] ?: null,
             'country' => $data['country'] ?: null,
@@ -151,6 +160,7 @@ class RequestForm extends Component
         }
 
         $this->reset(['name', 'city', 'country', 'artist_name', 'track_title', 'track_id', 'dedicated_to', 'message', 'accept', 'search']);
+        $this->mount();
         $this->sent = true;
         $this->resultMessage = \App\Services\Requests\RequestReplies::text($reply);
         $this->statusUrl = lroute('requests.status', ['token' => $req->public_token]);

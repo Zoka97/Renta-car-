@@ -73,6 +73,7 @@
                 <x-admin.field :f="['name' => 'gallery_id', 'label' => 'Galerija na dnu članka', 'type' => 'select', 'options' => $galleries]" :value="$article->gallery_id" />
                 @if ($authors)<x-admin.field :f="['name' => 'author_id', 'label' => 'Autor', 'type' => 'select', 'options' => $authors]" :value="$article->author_id" />@endif
                 <x-admin.field :f="['name' => 'is_featured', 'label' => 'Izdvojen članak (prvi na početnoj i u magazinu)', 'type' => 'checkbox']" :value="$article->is_featured" />
+                @if (module_enabled('community'))<x-admin.field :f="['name' => 'comments_open', 'label' => 'Dozvoli komentare slušalaca', 'type' => 'checkbox']" :value="$article->exists ? $article->comments_open : true" />@endif
                 <x-admin.translation-status :value="$article->translation_status ?? []" />
             </div>
             @include('admin.content.seo-panel', ['titleField' => 'title', 'bodyField' => 'body'])

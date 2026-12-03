@@ -16,7 +16,7 @@ class Article extends Model
 {
     use Auditable, HasRevisions, HasSeo, HasTranslations, Publishable, SoftDeletes;
 
-    protected $fillable = ['title', 'slug', 'excerpt', 'body', 'cover_media_id', 'gallery_id', 'author_id', 'status', 'published_at', 'is_featured', 'custom_fields', 'translation_status', 'version'];
+    protected $fillable = ['title', 'slug', 'excerpt', 'body', 'cover_media_id', 'gallery_id', 'author_id', 'status', 'published_at', 'is_featured', 'custom_fields', 'translation_status', 'version', 'comments_open'];
 
     protected array $translatable = ['title', 'slug', 'excerpt', 'body'];
 
@@ -24,7 +24,7 @@ class Article extends Model
 
     protected array $auditExclude = ['body', 'views'];
 
-    protected $casts = ['published_at' => 'datetime', 'is_featured' => 'boolean', 'custom_fields' => 'array', 'translation_status' => 'array'];
+    protected $casts = ['published_at' => 'datetime', 'is_featured' => 'boolean', 'comments_open' => 'boolean', 'custom_fields' => 'array', 'translation_status' => 'array'];
 
     public function author(): BelongsTo
     {
@@ -72,5 +72,10 @@ class Article extends Model
     public function readingMinutes(?string $locale = null): int
     {
         return max(1, (int) ceil(str_word_count(strip_tags((string) $this->t('body', $locale))) / 200));
+    }
+
+    public function comments(): \Illuminate\Database\Eloquent\Relations\MorphMany
+    {
+        return $this->morphMany(Comment::class, 'commentable');
     }
 }

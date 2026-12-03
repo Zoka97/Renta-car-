@@ -47,6 +47,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'perm' => \App\Http\Middleware\AnyPermission::class,
             'admin.visit' => \App\Http\Middleware\RecordAdminVisit::class,
             'track' => TrackPageView::class,
+            'listener' => \App\Http\Middleware\ListenerAuth::class,
         ]);
         $middleware->redirectGuestsTo(fn () => route('admin.login'));
         $middleware->validateCsrfTokens(except: ['api/*']);
