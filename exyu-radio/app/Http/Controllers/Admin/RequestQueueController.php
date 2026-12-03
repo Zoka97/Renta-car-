@@ -1,0 +1,85 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\RequestQueueItem;
+use App\Models\StreamSetting;
+use App\Models\Track;
+use App\Services\Requests\RequestScheduler;
+use App\Support\Audit;
+use Illuminate\Http\Request;
+
+/** Admin → AI agenti → Red za emitovanje (Music Request Scheduler). */
+class RequestQueueController extends Controller
+{
+    public function index(Request $request, RequestScheduler $scheduler)
+    {
+        $status = $request->input('status', 'open');
+        $items = RequestQueueItem::with('track.artist', 'request')
+            ->when($status === 'open', fn ($q) => $q->open())
+            ->when(! in_array($status, ['open', 'all'], true), fn ($q) => $q->where('status', $status))
+            ->orderByDesc('priority')->orderBy('id')->paginate(40)->withQueryString();
+        $stream = StreamSetting::current();
+
+        return view('admin.ai.queue', [
+            'items' => $items, 'status' => $status, 'driver' => $scheduler->driver($stream), 'stream' => $stream,
+            'drivers' => RequestScheduler::DRIVERS, 'withinHours' => $scheduler->withinHours(),
+            'lastPull' => cache('exyu:automation_last_pull'),
+        ]);
+    }
+
+    /** Manual add by a moderator – the same hard rights check applies. */
+    public function store(Request $request)
+    {
+        $data = $request->validate(['track_id' => 'required|integer|exists:tracks,id', 'priority' => 'nullable|integer|min:-10|max:10']);
+        $track = Track::findOrFail($data['track_id']);
+        try {
+            $item = RequestQueueItem::enqueue($track, null, (int) ($data['priority'] ?? 0), $request->user());
+        } catch (\RuntimeException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+        Audit::log('request_queue_added', $item, 'Ručno dodato u red: '.$track->title);
+
+        return back()->with('success', 'Pesma je dodata u red.');
+    }
+
+    public function update(Request $request, RequestQueueItem $item, RequestScheduler $scheduler)
+    {
+        $request->validate(['action' => 'required|in:cancel,retry,priority,played', 'priority' => 'nullable|integer|min:-10|max:10']);
+        $action = $request->input('action');
+        $old = $item->status;
+        switch ($action) {
+            case 'cancel':
+                abort_unless(in_array($item->status, RequestQueueItem::OPEN, true), 422);
+                $item->update(['status' => 'cancelled', 'last_error' => 'Otkazao moderator']);
+                $scheduler->updateRequest($item, 'cancelled');
+                break;
+            case 'retry':
+                abort_unless(in_array($item->status, ['failed', 'expired', 'cancelled'], true), 422);
+                if (! RequestQueueItem::trackIsBroadcastable($item->track)) {
+                    return back()->with('error', 'Pesma više nema odobrena prava za emitovanje.');
+                }
+                $item->update(['status' => 'queued', 'attempts' => 0, 'last_error' => null, 'not_before' => null]);
+                break;
+            case 'priority':
+                $item->update(['priority' => (int) $request->input('priority', 0)]);
+                break;
+            case 'played':
+                abort_unless(in_array($item->status, ['sent', 'confirmed', 'ready'], true), 422);
+                $item->update(['status' => 'played', 'played_at' => now()]);
+                $scheduler->updateRequest($item, 'played');
+                break;
+        }
+        Audit::log('request_queue_'.$action, $item, 'Red za emitovanje #'.$item->id.': '.$action.' ('.$old.' → '.$item->status.')');
+
+        return back()->with('success', 'Stavka reda je ažurirana.');
+    }
+
+    public function health(RequestScheduler $scheduler)
+    {
+        $h = $scheduler->checkHealth();
+
+        return back()->with($h['state'] === 'connected' ? 'success' : 'warning', 'Streaming veza: '.$h['message']);
+    }
+}

@@ -142,3 +142,54 @@ if (Installer::isInstalled()) {
     // Heartbeat so Admin → System can show whether the cron job runs.
     Schedule::call(fn () => cache()->forever('exyu:schedule_last_run', now()->toIso8601String()))->everyMinute()->name('exyu-heartbeat');
 }
+
+// ---------------- AI agents & Music Request Scheduler ----------------
+Schedule::call(function () {
+    try {
+        app(\App\Services\Requests\RequestScheduler::class)->tick();
+    } catch (\Throwable $e) {
+        report($e);
+    }
+})->name('exyu-request-scheduler')->everyMinute()->withoutOverlapping();
+
+Schedule::call(fn () => app(\App\Services\Requests\RequestScheduler::class)->checkHealth())->name('exyu-request-driver-health')->everyFifteenMinutes();
+
+Schedule::call(function () {
+    try {
+        app(\App\Services\Ai\HistorianAgent::class)->runScheduled();
+    } catch (\Throwable $e) {
+        report($e);
+    }
+})->name('exyu-ai-historian')->hourly()->withoutOverlapping();
+
+Artisan::command('exyu:requests-tick', function () {
+    $this->info(json_encode(app(\App\Services\Requests\RequestScheduler::class)->tick()));
+})->purpose('Run the Music Request Scheduler once');
+
+Artisan::command('exyu:ai-historian {task=scheduled}', function (string $task) {
+    $agent = app(\App\Services\Ai\HistorianAgent::class);
+    $run = match ($task) {
+        'topics' => $agent->suggestTopics(),
+        'facts' => $agent->writeFacts(),
+        default => null,
+    };
+    $this->info($run ? $run->status.': '.($run->summary ?? $run->error) : (string) ($agent->runScheduled() ?? 'Nije na rasporedu.'));
+})->purpose('Run the AI historian (topics|facts|scheduled)');
+
+Artisan::command('exyu:ai-kill {agent?}', function (?string $agent = null) {
+    $q = \App\Models\AiAgent::query();
+    if ($agent) {
+        $q->where('key', $agent);
+    }
+    $n = $q->update(['is_enabled' => false, 'killed_at' => now()]);
+    $this->warn("Zaustavljeno agenata: $n");
+})->purpose('Emergency stop for AI agents (kill switch)');
+
+Artisan::command('exyu:themes-publish', function () {
+    $m = app(\App\Services\Themes\ThemeManager::class);
+    $slugs = $m->sync();
+    foreach (\App\Models\Theme::whereIn('slug', $slugs)->get() as $t) {
+        $m->publishAssets($t);
+    }
+    $this->info('Teme registrovane i javni fajlovi objavljeni: '.implode(', ', $slugs));
+})->purpose('Registers themes from /themes and (re)publishes their assets to public/themes (run after every update).');

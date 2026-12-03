@@ -26,6 +26,19 @@ Primer `/now-playing` kada stream nije povezan (bez lažnih podataka):
 
 `POST /automation/now-playing` sa `Authorization: Bearer <automation token>` – vidi [STREAMING.md](STREAMING.md#sledeća-pesma).
 
+### Red muzičkih želja za automation softver (pull API)
+
+Radi samo kada je u *Streaming → Slanje muzičkih želja* izabran način „Automation softver (pull API)“. Koristi isti automation token. Ograničenje je 60 zahteva u minuti.
+
+`GET /api/v1/automation/requests?limit=5` vraća spremne želje i označava ih kao poslate:
+
+```json
+{"ok":true,"items":[{"id":12,"track_id":340,"external_id":"RB-1234","artist":"Idoli","title":"Rusija","album":"Odbrana i poslednji dani",
+  "duration_seconds":214,"priority":0,"requested_by":"Ana","dedicated_to":"Marku"}]}
+```
+
+`POST /api/v1/automation/requests/{id}/ack` sa telom `{"status":"inserted"}`, `{"status":"played"}` ili `{"status":"failed","message":"…"}` potvrđuje ubacivanje, emitovanje ili grešku. Slušalac vidi status na svojoj stranici za praćenje želje. Neispravan token vraća `401` i beleži se u bezbednosni log.
+
 ## Autentifikovani (lični API tokeni)
 
 Token: **Admin → API tokeni** (naziv, ovlašćenja, rok važenja). Token se prikazuje samo jednom; u bazi se čuva heš. Ovlašćenja tokena ne mogu biti veća od dozvola korisnika.

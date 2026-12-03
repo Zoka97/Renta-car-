@@ -39,6 +39,11 @@ class Updater
     {
         Artisan::call('migrate', ['--force' => true]);
         $out = Artisan::output();
+        try {
+            Artisan::call('exyu:themes-publish'); // refresh public/themes with the theme files shipped in this version
+            $out .= Artisan::output();
+        } catch (\Throwable) {
+        }
         $this->clearCaches();
 
         return $out;

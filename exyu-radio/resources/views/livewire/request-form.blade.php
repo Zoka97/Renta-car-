@@ -3,6 +3,7 @@
         <div class="card flex flex-col items-start gap-4 p-6" role="status">
             <span class="led led-teal"></span>
             <p class="text-cream">{{ $resultMessage }}</p>
+            @if ($statusUrl)<a href="{{ $statusUrl }}" class="text-sm text-accent underline">{{ __('Pratite status vaše želje') }} →</a>@endif
             <button type="button" wire:click="again" class="btn btn-ghost px-4 py-2">{{ __('Nova muzička želja') }}</button>
         </div>
     @else

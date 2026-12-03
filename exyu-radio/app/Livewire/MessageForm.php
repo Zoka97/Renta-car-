@@ -99,6 +99,16 @@ class MessageForm extends Component
 
         NewListenerSubmission::dispatchToModerators($msg);
 
+        // AI moderator (if enabled) classifies the message after the response is sent.
+        if ($status === 'pending' && \App\Models\AiAgent::for(\App\Models\AiAgent::MODERATOR)->is_enabled) {
+            $id = $msg->id;
+            dispatch(function () use ($id) {
+                if ($m = ListenerMessage::find($id)) {
+                    app(\App\Services\Ai\ListenerModeratorAgent::class)->moderateMessage($m);
+                }
+            })->afterResponse();
+        }
+
         $this->reset(['name', 'city', 'country', 'dedicated_to', 'message', 'accept']);
         $this->type = 'greeting';
         $this->sent = true;

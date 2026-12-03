@@ -68,6 +68,7 @@ foreach (array_keys(config('exyu.locales')) as $locale) {
         Route::get($s('chart'), [Site\ChartController::class, 'index'])->name('chart')->middleware('module:chart');
         Route::get($s('chart').'/{type}/{period}', [Site\ChartController::class, 'archive'])->name('chart.archive')->middleware('module:chart')->where('type', 'weekly|monthly');
         Route::get($s('requests'), [Site\ListenerController::class, 'requests'])->name('requests')->middleware('module:requests');
+        Route::get($s('requests').'/status/{token}', [Site\ListenerController::class, 'requestStatus'])->name('requests.status')->middleware(['module:requests', 'throttle:30,1'])->where('token', '[A-Za-z0-9]{32}');
         Route::get($s('messages'), [Site\ListenerController::class, 'messages'])->name('messages')->middleware('module:live_feed');
         Route::get($s('history'), [Site\ListenerController::class, 'history'])->name('history');
         Route::get($s('facts'), [Site\HomeController::class, 'facts'])->name('facts');

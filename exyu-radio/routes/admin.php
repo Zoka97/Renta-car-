@@ -138,6 +138,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::put('stream', [Admin\StreamController::class, 'update'])->name('stream.update');
             Route::post('stream/test', [Admin\StreamController::class, 'test'])->name('stream.test');
             Route::post('stream/token', [Admin\StreamController::class, 'token'])->name('stream.token');
+            Route::put('stream/requests', [Admin\StreamController::class, 'requests'])->name('stream.requests');
         });
 
         // Advertising
@@ -190,6 +191,42 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::middleware('can:themes.install')->group(function () {
             Route::post('themes-install', [Admin\ThemeController::class, 'install'])->name('themes.install');
             Route::delete('themes/{theme}', [Admin\ThemeController::class, 'destroy'])->name('themes.destroy');
+        });
+
+        // AI agents (Historian + Listener moderator / request manager)
+        Route::middleware('can:ai.view')->prefix('ai')->name('ai.')->group(function () {
+            Route::get('/', [Admin\AiController::class, 'index'])->name('index');
+            Route::get('runs', [Admin\AiController::class, 'runs'])->name('runs.index');
+            Route::get('runs/{run}', [Admin\AiController::class, 'showRun'])->name('runs.show');
+            Route::get('decisions', [Admin\AiController::class, 'decisions'])->name('decisions.index');
+            Route::get('drafts', [Admin\AiContentController::class, 'drafts'])->name('drafts.index');
+            Route::get('drafts/{draft}', [Admin\AiContentController::class, 'showDraft'])->name('drafts.show');
+            Route::get('topics', [Admin\AiContentController::class, 'topics'])->name('topics.index');
+            Route::get('queue', [Admin\RequestQueueController::class, 'index'])->name('queue.index');
+            // Stopping an agent is always allowed to anyone who can see the panel; starting it again needs ai.manage.
+            Route::post('agents/{agent}/kill', [Admin\AiController::class, 'kill'])->name('agents.kill');
+
+            Route::middleware('can:ai.manage')->group(function () {
+                Route::put('settings', [Admin\AiController::class, 'updateSettings'])->name('settings');
+                Route::post('test', [Admin\AiController::class, 'test'])->name('test')->middleware('throttle:6,1');
+                Route::get('agents/{agent}', [Admin\AiController::class, 'edit'])->name('agents.edit');
+                Route::put('agents/{agent}', [Admin\AiController::class, 'update'])->name('agents.update');
+                Route::post('agents/{agent}/toggle', [Admin\AiController::class, 'toggle'])->name('agents.toggle');
+                Route::post('historian/run', [Admin\AiContentController::class, 'runTask'])->name('historian.run')->middleware('throttle:10,1');
+            });
+            Route::middleware('can:ai.review')->group(function () {
+                Route::put('drafts/{draft}', [Admin\AiContentController::class, 'updateDraft'])->name('drafts.update');
+                Route::post('drafts/{draft}/approve', [Admin\AiContentController::class, 'approve'])->name('drafts.approve');
+                Route::post('drafts/{draft}/reject', [Admin\AiContentController::class, 'reject'])->name('drafts.reject');
+                Route::post('topics', [Admin\AiContentController::class, 'storeTopic'])->name('topics.store');
+                Route::post('topics/{topic}/reject', [Admin\AiContentController::class, 'rejectTopic'])->name('topics.reject');
+            });
+            Route::middleware('can:ai.moderation')->group(function () {
+                Route::post('decisions/{decision}/override', [Admin\AiController::class, 'override'])->name('decisions.override');
+                Route::post('queue', [Admin\RequestQueueController::class, 'store'])->name('queue.store');
+                Route::put('queue/{item}', [Admin\RequestQueueController::class, 'update'])->name('queue.update');
+                Route::post('queue-health', [Admin\RequestQueueController::class, 'health'])->name('queue.health');
+            });
         });
 
         Route::middleware('can:backups.manage')->group(function () {

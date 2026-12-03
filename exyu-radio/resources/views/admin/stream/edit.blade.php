@@ -52,4 +52,35 @@ Content-Type: application/json
             </div>
         </div>
     </div>
+    <div id="requests" class="a-card mt-6 p-5">
+        @php $rs = $s->request_driver === 'none' ? 'not_connected' : ($s->request_driver_status ?: 'unknown'); @endphp
+        <div class="flex flex-wrap items-center gap-3">
+            <h2 class="font-display text-xl text-cream">Slanje muzičkih želja streaming sistemu</h2>
+            <span class="badge {{ ['connected' => 'badge-green', 'waiting' => 'badge-orange', 'error' => 'badge-red'][$rs] ?? 'badge-gray' }}">{{ ['not_connected' => 'Not Connected', 'connected' => 'Povezano', 'waiting' => 'Čeka automation softver', 'error' => 'Greška', 'unknown' => 'Nije provereno'][$rs] ?? $rs }}</span>
+        </div>
+        <p class="mt-1 text-xs text-muted">Odobrene želje (samo pesme iz baze sa odobrenim pravima za emitovanje) šalje isključivo Music Request Scheduler, nikad AI direktno. Dok veza nije podešena, želje čekaju u <a class="text-accent" href="{{ route('admin.ai.queue.index') }}">redu</a> i pušta ih urednik ručno.
+            @if ($s->request_driver_error)<br><span class="text-red-300">{{ $s->request_driver_error }}</span>@endif</p>
+        <form method="POST" action="{{ route('admin.stream.requests') }}" class="mt-4 grid gap-4 sm:grid-cols-2" x-data="{ d: '{{ old('request_driver', $s->request_driver ?: 'none') }}' }">@csrf @method('PUT')
+            <div class="sm:col-span-2">
+                <label class="a-label" for="request_driver">Način povezivanja</label>
+                <select id="request_driver" name="request_driver" x-model="d" class="a-input">
+                    @foreach (\App\Services\Requests\RequestScheduler::DRIVERS as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach
+                </select>
+            </div>
+            <div x-show="d === 'azuracast'" x-cloak class="sm:col-span-2 grid gap-4 sm:grid-cols-3">
+                <div><label class="a-label" for="request_api_url">URL AzuraCast servera (HTTPS)</label><input id="request_api_url" name="request_api_url" value="{{ old('request_api_url', $s->request_api_url) }}" class="a-input" placeholder="https://radio.example.com"></div>
+                <div><label class="a-label" for="request_station">ID ili skraćeni naziv stanice</label><input id="request_station" name="request_station" value="{{ old('request_station', $s->request_station) }}" class="a-input"></div>
+                <div><label class="a-label" for="request_api_key">API ključ</label><input id="request_api_key" type="password" name="request_api_key" class="a-input" autocomplete="off" placeholder="{{ $s->request_api_key ? '•••••••• (sačuvan, šifrovan)' : '' }}">
+                    @if ($s->request_api_key)<label class="mt-1 flex items-center gap-2 text-xs"><input type="checkbox" name="request_api_key_clear" value="1"> Obriši ključ</label>@endif</div>
+                <p class="sm:col-span-3 text-xs text-muted">Za svaku pesmu u arhivi unesite njen AzuraCast „request ID“ u polje „ID u streaming sistemu“. Integracija koristi zvanični AzuraCast API; testirajte je na svom serveru pre uključivanja AI automatike.</p>
+            </div>
+            <div x-show="d === 'automation_pull'" x-cloak class="sm:col-span-2 text-xs text-muted">
+                <p>Kompatibilan sistem za softvere koji ne mogu da primaju zahteve: vaš automation softver (ili mala skripta uz njega) periodično preuzima spremne želje i potvrđuje ubacivanje. Koristi isti Bearer token kao Automation API iznad.</p>
+                <pre class="mt-2 overflow-x-auto rounded-lg bg-black/50 p-3 text-[11px] leading-relaxed">GET  {{ url('/api/v1/automation/requests') }}
+POST {{ url('/api/v1/automation/requests') }}/&lt;id&gt;/ack   {"status":"inserted"|"played"|"failed","message":"…"}
+Authorization: Bearer &lt;token&gt;</pre>
+            </div>
+            <div class="sm:col-span-2"><button class="a-btn a-btn-primary">Sačuvaj i proveri vezu</button></div>
+        </form>
+    </div>
 </x-admin.layout>

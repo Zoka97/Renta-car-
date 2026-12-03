@@ -13,7 +13,8 @@ Ovaj dokument navodi šta **nije** implementirano ili radi uz ograničenja. Sve 
 | **ExYu Radio zajednica** (korisnički nalozi slušalaca, komentari) | Nije razvijena. Slušaoci učestvuju anonimno (poruke, želje, glasanje). |
 | **Posebne muzičke liste za javnost** | Plejliste postoje samo kao interni automation modul; javni prikaz tematskih lista nije razvijen. |
 | **Automatsko preuzimanje ažuriranja** | Ažuriranje radi otpremanjem paketa (bez provere novih verzija preko interneta). |
-| **Automatski prevod sadržaja** | Prevodi se unose ručno; CMS prati status prevoda. |
+| **Automatski prevod sadržaja** | Prevodi se unose ručno; CMS prati status prevoda. (AI istoričar piše svoje nacrte na oba jezika, ali postojeći sadržaj ne prevodi.) |
+| **Automatsko objavljivanje na društvenim mrežama** | AI istoričar priprema tekst objave, ali se objava **ne šalje** na mreže – tekst se kopira ručno. |
 
 ## Ograničenja
 
@@ -31,4 +32,7 @@ Ovaj dokument navodi šta **nije** implementirano ili radi uz ograničenja. Sve 
 | Vraćanje medija iz backupa | Vraćaju se samo slike i PDF (iz bezbednosnih razloga). |
 | Upload | Slike (JPG, PNG, WebP, GIF) i PDF; video i audio fajlovi se ne otpremaju u media library (koristite embed blok – YouTube, Vimeo, Spotify, SoundCloud, Mixcloud). |
 | Email | Zahteva SMTP podešavanje; bez njega obaveštenja ostaju samo u admin panelu (zvono), a reset lozinke ne radi. |
+| AI agenti | Rade samo uz Anthropic API ključ i plaćeni API nalog; bez ključa su označeni kao **Not Connected**. Kvalitet članaka zavisi od izvora koje web pretraga pronađe – urednik mora da pregleda svaki članak. |
+| Slanje želja streaming serveru | Bez podešene veze (**Not Connected**) želje čekaju u redu i puštaju se ručno. AzuraCast integracija je testirana samo simulacijom API-ja, ne na živom serveru. Za druge sisteme (RadioBOSS, mAirList…) potreban je mali dodatak koji koristi pull API. |
+| Prepoznavanje pesama | Radi nad internom arhivom; pesme bez unetog statusa prava („Nepoznato“) se nikada ne stavljaju u red – prava treba podesiti u Radio → Pesme (ili CSV uvozom). |
 | Jezici | Srpski (latinica) i engleski. Dodavanje trećeg jezika zahteva izmenu `config/exyu.php` i prevod interfejsa. |

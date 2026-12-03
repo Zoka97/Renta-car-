@@ -34,6 +34,8 @@ class ArtistController extends CrudController
             ['name' => 'active_from', 'label' => 'Aktivni od (godina)', 'type' => 'number', 'rules' => 'nullable|integer|min:1900|max:2100', 'span' => ''],
             ['name' => 'active_to', 'label' => 'Aktivni do (prazno = i dalje)', 'type' => 'number', 'rules' => 'nullable|integer|min:1900|max:2100', 'span' => ''],
             ['name' => 'website', 'label' => 'Zvanični sajt', 'type' => 'url', 'rules' => 'nullable|url:http,https|max:255'],
+            ['name' => 'aliases', 'label' => 'Alternativni nazivi (jedan po redu)', 'type' => 'textarea', 'rows' => 3, 'rules' => 'nullable|string|max:2000',
+                'help' => 'Skraćenice i varijante koje slušaoci pišu (npr. „EKV“, „Riblja“, ćirilica). Koristi se za prepoznavanje muzičkih želja.'],
             ['name' => 'image_media_id', 'label' => 'Fotografija', 'type' => 'media', 'rules' => 'nullable|exists:media,id'],
             ['name' => 'bio', 'label' => 'Biografija', 'type' => 'richtext', 'translatable' => true, 'sanitize' => true, 'max' => 60000],
         ];

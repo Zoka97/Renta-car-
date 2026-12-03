@@ -31,6 +31,8 @@ class CoreSeeder extends Seeder
             $this->pages();
             $this->menus();
             $this->homeSections();
+            static::addRetroSections();
+            \App\Models\AiAgent::ensureDefaults();
             $this->placements();
             StreamSetting::current();
         });
@@ -188,6 +190,55 @@ class CoreSeeder extends Seeder
             ['mobile', 'Mobile banner', 'Prikazuje se samo na mobilnim uređajima', 320, 100],
         ] as [$code, $name, $desc, $w, $h]) {
             AdPlacement::firstOrCreate(['code' => $code], ['name' => $name, 'description' => $desc, 'width' => $w, 'height' => $h, 'is_active' => true]);
+        }
+    }
+
+    /** Sections added in 1.1 (Retro Pop & Rock homepage). Idempotent: only types not present yet are added. */
+    public static function addRetroSections(): void
+    {
+        $defs = [
+            ['hero', -10, ['sr' => 'Radio koji pamti', 'en' => 'The radio that remembers'], null, []],
+            ['generations', 1, ['sr' => 'Muzika koja je obeležila generacije', 'en' => 'Music that defined generations'], ['sr' => '70-e · 80-e · 90-e', 'en' => '70s · 80s · 90s'], ['count' => 5]],
+            ['popular', 2, ['sr' => 'Najpopularniji izvođači i pesme', 'en' => 'Most popular artists and songs'], null, ['count' => 8, 'days' => 30]],
+            ['featured', 3, ['sr' => 'Priče i zanimljivosti', 'en' => 'Stories and facts'], null, ['count' => 3, 'facts_count' => 2]],
+            ['request_cta', 4, ['sr' => 'Pošalji muzičku želju', 'en' => 'Send a song request'], null, ['show_form' => true]],
+        ];
+        $added = [];
+        foreach ($defs as [$type, $offset, $title, $subtitle, $settings]) {
+            if (HomeSection::where('type', $type)->exists()) {
+                continue;
+            }
+            $added[$type] = HomeSection::create(['type' => $type, 'title' => $title, 'subtitle' => $subtitle, 'settings' => $settings, 'is_active' => true, 'sort_order' => 999])->id;
+        }
+        if (! $added) {
+            return;
+        }
+        // New order: hero, player, then the new sections, then everything else as before.
+        $existing = HomeSection::whereNotIn('id', array_values($added))->orderBy('sort_order')->orderBy('id')->get();
+        $order = [];
+        if (isset($added['hero'])) {
+            $order[] = $added['hero'];
+        }
+        $rest = [];
+        foreach ($existing as $sec) {
+            if ($sec->type === 'player' && ! in_array($sec->id, $order, true)) {
+                $order[] = $sec->id;
+                foreach (['generations', 'popular', 'featured', 'request_cta'] as $t) {
+                    if (isset($added[$t])) {
+                        $order[] = $added[$t];
+                    }
+                }
+            } else {
+                $rest[] = $sec->id;
+            }
+        }
+        foreach (['generations', 'popular', 'featured', 'request_cta'] as $t) {
+            if (isset($added[$t]) && ! in_array($added[$t], $order, true)) {
+                $order[] = $added[$t];
+            }
+        }
+        foreach (array_merge($order, $rest) as $i => $id) {
+            HomeSection::whereKey($id)->update(['sort_order' => $i]);
         }
     }
 }

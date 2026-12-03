@@ -1,0 +1,109 @@
+<x-admin.layout title="AI agenti – kontrolna tabla">
+    @include('admin.ai._tabs')
+    @php $canManage = auth()->user()->hasPermission('ai.manage'); @endphp
+
+    @unless ($configured && setting('ai.enabled'))
+        <div class="a-card mb-6 border border-orange-400/40 p-4 text-sm">
+            <span class="badge badge-orange">Not Connected</span>
+            AI agenti trenutno <strong>ne rade</strong>:
+            {{ ! $configured ? 'API ključ nije unet.' : 'AI je globalno isključen.' }}
+            Sve funkcije bez AI-ja (ručna moderacija, ručni red želja, pravila) rade normalno.
+        </div>
+    @endunless
+
+    <div class="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+        <div class="a-card p-4"><p class="text-xs text-muted">Potrošnja ovog meseca</p><p class="text-2xl font-bold text-cream">${{ number_format($monthTotal, 2) }}</p>
+            <p class="text-xs text-muted">globalni limit: {{ (float) setting('ai.monthly_budget_usd', 0) > 0 ? '$'.number_format((float) setting('ai.monthly_budget_usd'), 2) : 'nije postavljen' }}</p></div>
+        <a href="{{ route('admin.ai.drafts.index') }}" class="a-card p-4"><p class="text-xs text-muted">Nacrti čekaju odobrenje</p><p class="text-2xl font-bold text-cream">{{ $pendingDrafts }}</p></a>
+        <a href="{{ route('admin.ai.decisions.index', ['open' => 1]) }}" class="a-card p-4"><p class="text-xs text-muted">Prosleđeno moderatoru (7 dana)</p><p class="text-2xl font-bold text-cream">{{ $escalations }}</p></a>
+        <a href="{{ route('admin.ai.queue.index') }}" class="a-card p-4"><p class="text-xs text-muted">Otvoren red želja</p><p class="text-2xl font-bold text-cream">{{ $queueOpen }}</p></a>
+        <a href="{{ route('admin.ai.queue.index') }}" class="a-card p-4"><p class="text-xs text-muted">Streaming veza za želje</p>
+            @php $st = $stream->request_driver === 'none' ? 'not_connected' : ($stream->request_driver_status ?: 'unknown'); @endphp
+            <p class="mt-1"><span class="badge {{ ['connected' => 'badge-green', 'waiting' => 'badge-orange', 'error' => 'badge-red'][$st] ?? 'badge-gray' }}">{{ ['not_connected' => 'Not Connected', 'connected' => 'Povezano', 'waiting' => 'Čeka automation softver', 'error' => 'Greška', 'unknown' => 'Nije provereno'][$st] ?? $st }}</span></p>
+            <p class="mt-1 text-xs text-muted">{{ $driver->label() }}</p></a>
+    </div>
+
+    <div class="mb-6 grid gap-5 lg:grid-cols-2">
+        @foreach ($agents as $a)
+            @php $s = $stats[$a->key]; @endphp
+            <div class="a-card p-5">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <h2 class="font-display text-2xl text-cream">{{ $a->name }}</h2>
+                        <p class="text-xs text-muted">{{ \App\Models\AiAgent::MODES[$a->mode] ?? $a->mode }}</p>
+                    </div>
+                    @if ($a->killed_at)<span class="badge badge-red">Zaustavljen (kill switch)</span>
+                    @elseif (! $a->is_enabled)<span class="badge badge-gray">Isključen</span>
+                    @elseif ($s['blocked'])<span class="badge badge-orange">Ne radi</span>
+                    @else<span class="badge badge-green">Aktivan</span>@endif
+                </div>
+                @if ($s['blocked'])<p class="mt-2 text-sm text-orange-300">{{ $s['blocked'] }}</p>@endif
+                @if ($a->killed_at)<p class="mt-1 text-xs text-muted">Zaustavljen {{ $a->killed_at->format('d.m.Y H:i') }}</p>@endif
+                <dl class="mt-4 grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
+                    <div><dt class="text-xs text-muted">Model</dt><dd class="text-cream">{{ $models[$a->modelId()]['label'] ?? $a->modelId() }}</dd></div>
+                    <div><dt class="text-xs text-muted">Zahteva danas</dt><dd class="text-cream">{{ $s['today'] }} / {{ $a->daily_request_limit }}</dd></div>
+                    <div><dt class="text-xs text-muted">Mesec</dt><dd class="text-cream">${{ number_format($s['month_cost'], 2) }} / ${{ number_format((float) $a->monthly_budget_usd, 2) }}</dd></div>
+                    <div><dt class="text-xs text-muted">Greške (7 d)</dt><dd class="{{ $s['errors'] ? 'text-red-400' : 'text-cream' }}">{{ $s['errors'] }}</dd></div>
+                </dl>
+                <div class="mt-4 flex flex-wrap gap-2">
+                    @if (! $a->killed_at)
+                        <form method="POST" action="{{ route('admin.ai.agents.kill', $a) }}" onsubmit="return confirm('Odmah zaustaviti agenta?')">@csrf<button class="a-btn a-btn-danger a-btn-sm">■ Kill switch</button></form>
+                    @endif
+                    @if ($canManage)
+                        <form method="POST" action="{{ route('admin.ai.agents.toggle', $a) }}">@csrf
+                            <input type="hidden" name="enabled" value="{{ $a->is_enabled ? 0 : 1 }}">
+                            <button class="a-btn {{ $a->is_enabled ? 'a-btn-ghost' : 'a-btn-primary' }} a-btn-sm">{{ $a->is_enabled ? 'Isključi' : ($a->killed_at ? 'Ponovo pokreni' : 'Uključi') }}</button>
+                        </form>
+                        <a href="{{ route('admin.ai.agents.edit', $a) }}" class="a-btn a-btn-ghost a-btn-sm">Pravila, režim i limiti</a>
+                    @endif
+                    <a href="{{ route('admin.ai.runs.index', ['agent' => $a->key]) }}" class="a-btn a-btn-ghost a-btn-sm">Aktivnost</a>
+                </div>
+                @if ($a->key === 'historian' && $canManage)
+                    <div class="mt-4 border-t border-white/10 pt-4">
+                        <p class="mb-2 text-xs text-muted">Ručno pokretanje (koristi AI i web pretragu; rezultat ide u nacrte na odobrenje):</p>
+                        <div class="flex flex-wrap gap-2">
+                            <form method="POST" action="{{ route('admin.ai.historian.run') }}">@csrf<input type="hidden" name="task" value="topics"><button class="a-btn a-btn-ghost a-btn-sm" @disabled($s['blocked'])>Predloži nove teme</button></form>
+                            <form method="POST" action="{{ route('admin.ai.historian.run') }}">@csrf<input type="hidden" name="task" value="facts"><button class="a-btn a-btn-ghost a-btn-sm" @disabled($s['blocked'])>Napiši kratke zanimljivosti</button></form>
+                            <a href="{{ route('admin.ai.topics.index') }}" class="a-btn a-btn-ghost a-btn-sm">Napiši članak iz registra tema →</a>
+                        </div>
+                    </div>
+                @endif
+            </div>
+        @endforeach
+    </div>
+
+    @if ($canManage)
+        <form method="POST" action="{{ route('admin.ai.settings') }}" class="a-card mb-6 p-5">@csrf @method('PUT')
+            <h2 class="mb-4 font-display text-xl text-cream">Globalna AI podešavanja</h2>
+            <div class="grid gap-4 sm:grid-cols-2">
+                <label class="flex items-center gap-3 text-sm"><input type="hidden" name="enabled" value="0"><input type="checkbox" name="enabled" value="1" @checked(setting('ai.enabled'))> AI je uključen (glavni prekidač za oba agenta)</label>
+                <label class="flex items-center gap-3 text-sm"><input type="hidden" name="notify_email" value="0"><input type="checkbox" name="notify_email" value="1" @checked(setting('ai.notify_email'))> Obaveštenja i e-poštom (pored obaveštenja u adminu)</label>
+                <div>
+                    <label class="a-label" for="ai_key">Anthropic API ključ</label>
+                    <input id="ai_key" type="password" name="api_key" class="a-input" autocomplete="off" placeholder="{{ $configured ? '•••••••• (sačuvan, šifrovan – unesite novi da zamenite)' : 'sk-ant-…' }}">
+                    <p class="mt-1 text-xs text-muted">Ključ se čuva šifrovan u bazi i nikada se ne prikazuje niti šalje u pregledač.</p>
+                    @if ($configured)<label class="mt-1 flex items-center gap-2 text-xs"><input type="checkbox" name="api_key_clear" value="1"> Obriši sačuvan ključ</label>@endif
+                </div>
+                <div>
+                    <label class="a-label" for="ai_model">Podrazumevani model</label>
+                    <select id="ai_model" name="default_model" class="a-input">
+                        @foreach ($models as $id => $m)<option value="{{ $id }}" @selected(setting('ai.default_model', config('exyu_ai.default_model')) === $id)>{{ $m['label'] }} – ${{ $m['input'] }}/${{ $m['output'] }} po 1M tokena</option>@endforeach
+                    </select>
+                </div>
+                <div>
+                    <label class="a-label" for="ai_budget">Globalni mesečni budžet (USD, 0 = bez globalnog limita)</label>
+                    <input id="ai_budget" type="number" step="0.01" min="0" name="monthly_budget_usd" value="{{ (float) setting('ai.monthly_budget_usd', 0) }}" class="a-input">
+                </div>
+            </div>
+            <div class="mt-4 flex flex-wrap gap-2">
+                <button class="a-btn a-btn-primary">Sačuvaj</button>
+            </div>
+        </form>
+        <form method="POST" action="{{ route('admin.ai.test') }}" class="mb-6">@csrf<button class="a-btn a-btn-ghost a-btn-sm" @disabled(! $configured)>Testiraj vezu sa AI servisom (mali stvarni zahtev)</button></form>
+    @endif
+
+    <div class="a-card overflow-x-auto">
+        <div class="flex items-center justify-between p-4"><h2 class="font-display text-xl text-cream">Poslednje aktivnosti</h2><a href="{{ route('admin.ai.runs.index') }}" class="text-sm text-accent">Sve →</a></div>
+        @include('admin.ai._runs-table', ['runs' => $recent])
+    </div>
+</x-admin.layout>

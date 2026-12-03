@@ -36,6 +36,8 @@ class RequestForm extends Component
 
     public ?string $resultMessage = null;
 
+    public ?string $statusUrl = null;
+
     public bool $compact = false;
 
     protected function formKey(): string
@@ -132,13 +134,26 @@ class RequestForm extends Component
             'flag_reason' => $bad ? 'Neprikladna reč: '.$bad : null,
             'ip_hash' => ip_hash(null, 'listener'),
             'user_agent' => Str::limit((string) request()->userAgent(), 250, ''),
+            'public_token' => Str::random(32),
+            'processing_status' => $status === 'rejected' ? 'rejected' : 'received',
         ]);
 
-        NewListenerSubmission::dispatchToModerators($req);
+        // AI request manager (if enabled): match → rights → rules → queue, with an immediate reply.
+        $reply = 'received';
+        try {
+            $reply = app(\App\Services\Ai\ListenerModeratorAgent::class)->processRequest($req);
+        } catch (\Throwable $e) {
+            report($e);
+        }
+        $req->refresh();
+        if ($req->status === 'pending') {
+            NewListenerSubmission::dispatchToModerators($req);
+        }
 
         $this->reset(['name', 'city', 'country', 'artist_name', 'track_title', 'track_id', 'dedicated_to', 'message', 'accept', 'search']);
         $this->sent = true;
-        $this->resultMessage = __('Hvala! Vaša muzička želja je primljena. Pratite program!');
+        $this->resultMessage = \App\Services\Requests\RequestReplies::text($reply);
+        $this->statusUrl = lroute('requests.status', ['token' => $req->public_token]);
         $this->newChallenge();
     }
 
@@ -146,6 +161,7 @@ class RequestForm extends Component
     {
         $this->sent = false;
         $this->resultMessage = null;
+        $this->statusUrl = null;
     }
 
     public function render()

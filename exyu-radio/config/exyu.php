@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'version' => '1.0.0',
+    'version' => '1.1.0',
 
     'locales' => [
         'sr' => ['name' => 'Srpski', 'native' => 'Srpski', 'hreflang' => 'sr-Latn', 'og' => 'sr_RS'],
@@ -53,7 +53,12 @@ return [
     ],
 
     'home_section_types' => [
-        'player' => 'Radio player (kasetofon)',
+        'hero' => 'Hero: veliki logo, „Slušaj uživo“, trenutna i sledeća pesma',
+        'player' => 'Radio player (kasetofon / gramofon)',
+        'generations' => 'Muzika koja je obeležila generacije (70-e, 80-e, 90-e)',
+        'popular' => 'Najpopularniji izvođači i pesme',
+        'featured' => 'Izdvojeni članci i zanimljivosti',
+        'request_cta' => 'Pošalji muzičku želju (istaknuto)',
         'now_playing' => 'Trenutno / sledeće / istorija emitovanja',
         'requests' => 'Muzičke želje (forma)',
         'live_feed' => 'Live feed poruka slušalaca',

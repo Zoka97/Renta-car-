@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+<rect width="640" height="360" fill="#0B0B0D"/>
+<g transform="translate(470 180)" fill="#F26B1D" fill-opacity=".25"><polygon points="0,0 600,0 593,94"/><polygon points="0,0 571,185 535,272"/><polygon points="0,0 485,353 424,424"/><polygon points="0,0 353,485 272,535"/><polygon points="0,0 185,571 94,593"/><polygon points="0,0 0,600 -94,593"/><polygon points="0,0 -185,571 -272,535"/><polygon points="0,0 -353,485 -424,424"/><polygon points="0,0 -485,353 -535,272"/><polygon points="0,0 -571,185 -593,94"/><polygon points="0,0 -600,0 -593,-94"/><polygon points="0,0 -571,-185 -535,-272"/><polygon points="0,0 -485,-353 -424,-424"/><polygon points="0,0 -353,-485 -272,-535"/><polygon points="0,0 -185,-571 -94,-593"/><polygon points="0,0 -0,-600 94,-593"/><polygon points="0,0 185,-571 272,-535"/><polygon points="0,0 353,-485 424,-424"/><polygon points="0,0 485,-353 535,-272"/><polygon points="0,0 571,-185 593,-94"/></g>
+<rect y="300" width="640" height="12" fill="#E2342B"/><rect y="312" width="640" height="12" fill="#F26B1D"/><rect y="324" width="640" height="12" fill="#F7C331"/><rect y="336" width="640" height="24" fill="#F3E5C4"/>
+<text x="40" y="120" font-family="Georgia, serif" font-weight="bold" font-style="italic" font-size="64" fill="#F3E5C4">ExYu</text>
+<text x="40" y="180" font-family="Arial Black, Arial" font-size="46" fill="#F7C331" stroke="#E2342B" stroke-width="1.5">RETRO RADIO</text>
+<text x="40" y="215" font-family="Arial" font-size="16" fill="#F3E5C4" letter-spacing="4">POP · ROCK · NOVI TALAS</text>
+<rect x="40" y="240" width="150" height="40" rx="20" fill="#F26B1D"/><text x="115" y="266" text-anchor="middle" font-family="Arial Black, Arial" font-size="15" fill="#0B0B0D">SLUŠAJ UŽIVO</text>
+<circle cx="480" cy="170" r="105" fill="#14213D" stroke="#F3E5C4" stroke-width="4"/><circle cx="480" cy="170" r="36" fill="#E2342B"/><circle cx="480" cy="170" r="6" fill="#0B0B0D"/>
+</svg>

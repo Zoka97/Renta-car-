@@ -52,7 +52,7 @@
             ['admin.ai.drafts.index', 'AI nacrti sadržaja', 'ai.review', 'M4 4h16v16H4zM8 8h8M8 12h8M8 16h5'],
             ['admin.ai.topics.index', 'Registar tema', 'ai.review', 'M4 6h16M4 12h16M4 18h10'],
             ['admin.ai.decisions.index', 'Odluke moderacije', ['ai.moderation', 'ai.manage'], 'M9 12l2 2 4-4M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z'],
-            ['admin.ai.queue.index', 'Red muzičkih želja', ['ai.moderation', 'requests.moderate'], 'M4 6h12M4 12h12M4 18h8M18 14v6l4-3z'],
+            ['admin.ai.queue.index', 'Red muzičkih želja', 'ai.view', 'M4 6h12M4 12h12M4 18h8M18 14v6l4-3z'],
             ['admin.ai.runs.index', 'Aktivnost i greške', 'ai.view', 'M5 3h14v18H5zM9 7h6M9 11h6M9 15h4'],
         ],
         'Podešavanja' => [

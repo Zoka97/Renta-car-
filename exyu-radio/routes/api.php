@@ -21,6 +21,12 @@ Route::prefix('v1')->name('api.')->group(function () {
     // Radio automation software pushes "now playing / next" here (Bearer automation token).
     Route::post('automation/now-playing', [Api\RadioController::class, 'automation'])->middleware('throttle:60,1')->name('automation');
 
+    // Music request queue for automation software (pull + acknowledge). Bearer automation token.
+    Route::middleware('throttle:60,1')->group(function () {
+        Route::get('automation/requests', [Api\AutomationRequestController::class, 'index'])->name('automation.requests');
+        Route::post('automation/requests/{id}/ack', [Api\AutomationRequestController::class, 'ack'])->whereNumber('id')->name('automation.requests.ack');
+    });
+
     // Authenticated (Sanctum personal access tokens with abilities).
     Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
         Route::get('me', [Api\ManageController::class, 'me']);

@@ -38,12 +38,20 @@ class TrackController extends CrudController
             ['name' => 'slug', 'label' => 'URL (slug) – prazno = automatski', 'rules' => 'nullable|string|max:220', 'span' => ''],
             ['name' => 'cover_media_id', 'label' => 'Omot (prazno = omot albuma)', 'type' => 'media', 'rules' => 'nullable|exists:media,id'],
             ['name' => 'is_votable', 'label' => 'Uključena u glasanje za top listu', 'type' => 'checkbox'],
+            ['name' => 'broadcast_rights', 'label' => 'Prava za emitovanje', 'type' => 'select', 'required' => true, 'options' => Track::RIGHTS, 'rules' => 'required|in:'.implode(',', array_keys(Track::RIGHTS)), 'span' => '',
+                'help' => 'Samo pesme sa statusom „odobreno“ mogu ući u red muzičkih želja (ručno ili preko AI agenta).'],
+            ['name' => 'rights_expires_at', 'label' => 'Prava važe do (prazno = bez roka)', 'type' => 'date', 'rules' => 'nullable|date', 'span' => '',
+                'value' => $item?->rights_expires_at?->format('Y-m-d')],
+            ['name' => 'is_requestable', 'label' => 'Dostupna za muzičke želje slušalaca', 'type' => 'checkbox', 'default' => true],
+            ['name' => 'external_id', 'label' => 'ID u streaming / playout sistemu (npr. AzuraCast request ID)', 'rules' => 'nullable|string|max:120', 'span' => ''],
+            ['name' => 'aliases', 'label' => 'Alternativni nazivi pesme (jedan po redu)', 'type' => 'textarea', 'rows' => 3, 'rules' => 'nullable|string|max:2000',
+                'help' => 'Pomaže pri prepoznavanju želja: skraćeni nazivi, česte greške, ćirilica, naziv iz refrena…'],
         ];
     }
 
     protected function columns(): array
     {
-        return ['title' => 'Pesma', 'artist' => 'Izvođač', 'album' => 'Album', 'release_year' => 'God.', 'dur' => 'Trajanje', 'play_count' => 'Emitovano', 'is_votable' => 'Glasanje'];
+        return ['title' => 'Pesma', 'artist' => 'Izvođač', 'album' => 'Album', 'release_year' => 'God.', 'dur' => 'Trajanje', 'play_count' => 'Emitovano', 'is_votable' => 'Glasanje', 'rights' => 'Prava'];
     }
 
     protected function query(Request $request): \Illuminate\Database\Eloquent\Builder
@@ -55,6 +63,7 @@ class TrackController extends CrudController
 
         return $q->when($request->query('votable') !== null && $request->query('votable') !== '', fn ($q) => $q->where('is_votable', $request->boolean('votable')))
             ->when($request->query('artist'), fn ($q, $a) => $q->where('artist_id', $a))
+            ->when(array_key_exists((string) $request->query('rights'), Track::RIGHTS), fn ($q) => $q->where('broadcast_rights', $request->query('rights')))
             ->orderBy($request->query('sort') === 'plays' ? 'play_count' : 'id', 'desc');
     }
 
@@ -62,6 +71,7 @@ class TrackController extends CrudController
     {
         return [
             'votable' => ['label' => 'Glasanje', 'options' => ['1' => 'U glasanju', '0' => 'Nije u glasanju']],
+            'rights' => ['label' => 'Prava', 'options' => Track::RIGHTS],
             'sort' => ['label' => 'Sortiranje', 'options' => ['plays' => 'Najviše emitovane']],
         ];
     }
@@ -72,6 +82,7 @@ class TrackController extends CrudController
             'artist' => e($item->artist?->name),
             'album' => e($item->album?->title ?? '—'),
             'dur' => e($item->durationLabel() ?? '—'),
+            'rights' => '<span class="badge '.(['cleared' => 'badge-green', 'restricted' => 'badge-red'][$item->broadcast_rights] ?? 'badge-gray').'">'.e(Track::RIGHTS[$item->broadcast_rights] ?? $item->broadcast_rights).'</span>',
             default => parent::column($item, $key),
         };
     }
@@ -95,7 +106,7 @@ class TrackController extends CrudController
         return $view->with('extraActions', view('admin.tracks.import')->render());
     }
 
-    /** CSV import: artist;title;album;year;duration(mm:ss);genre — creates missing artists/albums. */
+    /** CSV import: artist;title;album;year;duration(mm:ss);genre;rights(cleared|restricted|unknown);external_id — creates missing artists/albums. */
     public function import(Request $request)
     {
         $request->validate(['csv' => 'required|file|mimes:csv,txt|max:5120']);
@@ -133,7 +144,9 @@ class TrackController extends CrudController
                 $dur = $m[1] * 60 + $m[2];
             }
             $t = new Track(['artist_id' => $artist->id, 'album_id' => $album?->id, 'genre_id' => $genre?->id, 'title' => mb_substr($title, 0, 200),
-                'release_year' => (int) ($row[3] ?? 0) ?: null, 'duration_seconds' => $dur]);
+                'release_year' => (int) ($row[3] ?? 0) ?: null, 'duration_seconds' => $dur,
+                'broadcast_rights' => array_key_exists(strtolower($row[6] ?? ''), Track::RIGHTS) ? strtolower($row[6]) : 'unknown',
+                'external_id' => ! empty($row[7]) ? mb_substr($row[7], 0, 120) : null]);
             $t->slug = unique_slug(Track::class, $artist->name.' '.$title);
             $t->save();
             $created++;

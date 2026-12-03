@@ -54,3 +54,7 @@ Primer (curl): `curl -X POST -H "Authorization: Bearer TOKEN" -d "artist=Azra&ti
 - Automatsko ponovno povezivanje posle prekida (razmak između pokušaja raste od 2 do 30 sekundi), naizmenično sa rezervnim streamom.
 - Mini player ostaje aktivan tokom navigacije po sajtu (stranice se učitavaju bez prekidanja zvuka).
 - Media Session API: naziv pesme i kontrole na zaključanom ekranu telefona i slušanje u pozadini, gde OS i pregledač to dozvoljavaju (iOS Safari ograničava pozadinsku reprodukciju u nekim režimima).
+
+## Slanje muzičkih želja streaming sistemu
+
+Podešava se u **Streaming → Slanje muzičkih želja**. Odobrene želje šalje isključivo Music Request Scheduler (cron), i to samo za pesme iz arhive sa odobrenim pravima za emitovanje. AI agent nikada ne kontroliše zvuk niti zaobilazi streaming sistem. Dok veza nije podešena, status je **Not Connected**: želje čekaju u redu (*AI agenti → Red želja*), a urednik ih pušta ručno. Detalji su u [AI-AGENTS.md](AI-AGENTS.md#music-request-scheduler-slanje-streaming-sistemu) i [API.md](API.md#red-muzičkih-želja-za-automation-softver-pull-api).

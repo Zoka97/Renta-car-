@@ -1,0 +1,200 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\AiAgent;
+use App\Models\AiDecision;
+use App\Models\AiDraft;
+use App\Models\AiRun;
+use App\Models\RequestQueueItem;
+use App\Services\Ai\AgentRunner;
+use App\Services\Ai\AiException;
+use App\Services\Ai\AiGateway;
+use App\Services\Ai\AiRequest;
+use App\Services\Ai\ListenerModeratorAgent;
+use App\Services\Requests\RequestScheduler;
+use App\Support\Audit;
+use App\Support\Settings;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Validation\Rule;
+
+/** Admin → AI agenti: central control panel for both agents. */
+class AiController extends Controller
+{
+    public function __construct(private AgentRunner $runner) {}
+
+    public function index(RequestScheduler $scheduler)
+    {
+        AiAgent::ensureDefaults();
+        $agents = AiAgent::orderBy('id')->get();
+        $stats = [];
+        foreach ($agents as $a) {
+            $stats[$a->key] = [
+                'today' => AiRun::where('agent', $a->key)->where('created_at', '>=', now()->startOfDay())->count(),
+                'month_cost' => $this->runner->monthSpend($a->key),
+                'errors' => AiRun::where('agent', $a->key)->where('status', 'failed')->where('created_at', '>=', now()->subDays(7))->count(),
+                'blocked' => $this->runner->blockReason($a),
+            ];
+        }
+
+        return view('admin.ai.index', [
+            'agents' => $agents, 'stats' => $stats, 'configured' => app(AiGateway::class)->configured(),
+            'monthTotal' => $this->runner->monthSpend(),
+            'pendingDrafts' => AiDraft::whereIn('status', ['pending_approval', 'needs_sources'])->count(),
+            'escalations' => AiDecision::where('decision', 'escalate')->whereNull('overridden_at')->where('created_at', '>=', now()->subDays(7))->count(),
+            'queueOpen' => RequestQueueItem::open()->count(),
+            'driver' => $scheduler->driver(), 'stream' => \App\Models\StreamSetting::current(),
+            'recent' => AiRun::latest('id')->limit(10)->get(),
+            'models' => config('exyu_ai.models'),
+        ]);
+    }
+
+    public function updateSettings(Request $request, Settings $settings)
+    {
+        $data = $request->validate([
+            'enabled' => 'nullable|boolean', 'api_key' => 'nullable|string|max:300', 'api_key_clear' => 'nullable|boolean',
+            'default_model' => ['required', Rule::in(array_keys(config('exyu_ai.models')))],
+            'monthly_budget_usd' => 'required|numeric|min:0|max:100000', 'notify_email' => 'nullable|boolean',
+        ]);
+        $settings->setMany([
+            'ai.enabled' => $request->boolean('enabled'),
+            'ai.default_model' => $data['default_model'],
+            'ai.monthly_budget_usd' => (float) $data['monthly_budget_usd'],
+            'ai.notify_email' => $request->boolean('notify_email'),
+        ], 'ai');
+        if ($request->boolean('api_key_clear')) {
+            $settings->set('ai.api_key', null, 'ai');
+        } elseif (filled($data['api_key'] ?? null)) {
+            $settings->set('ai.api_key', Crypt::encryptString(trim($data['api_key'])), 'ai');
+        }
+        Audit::log('ai_settings_updated', null, 'AI podešavanja: '.($request->boolean('enabled') ? 'uključeno' : 'isključeno').', model '.$data['default_model'].(filled($data['api_key'] ?? null) ? ', novi API ključ' : ''));
+
+        return back()->with('success', 'AI podešavanja su sačuvana.');
+    }
+
+    /** Minimal real API call to verify the key and model. */
+    public function test(AiGateway $gateway)
+    {
+        try {
+            $res = $gateway->send(new AiRequest((string) setting('ai.default_model', config('exyu_ai.default_model')), 'Reply with the single word OK.', 'Ping', 50, null, null, 'low'));
+            AiRun::create(['agent' => 'system', 'task' => 'connection_test', 'status' => 'success', 'model' => (string) $res->model, 'input_tokens' => $res->inputTokens, 'output_tokens' => $res->outputTokens,
+                'cost_usd' => $this->runner->cost((string) setting('ai.default_model', config('exyu_ai.default_model')), $res->inputTokens, $res->outputTokens), 'summary' => 'Test veze: '.mb_substr(trim($res->text), 0, 50), 'triggered_by' => auth()->id()]);
+
+            return back()->with('success', 'Veza sa AI servisom radi (model: '.$res->model.').');
+        } catch (AiException $e) {
+            return back()->with('error', 'Test nije uspeo: '.$e->getMessage());
+        }
+    }
+
+    public function edit(AiAgent $agent)
+    {
+        return view('admin.ai.agent', ['agent' => $agent, 'models' => config('exyu_ai.models'), 'categories' => config('exyu_ai.topic_categories')]);
+    }
+
+    public function update(Request $request, AiAgent $agent)
+    {
+        $request->validate([
+            'mode' => ['required', Rule::in(array_keys(AiAgent::MODES))],
+            'model' => ['nullable', Rule::in(array_keys(config('exyu_ai.models')))],
+            'daily_request_limit' => 'required|integer|min:0|max:100000',
+            'monthly_budget_usd' => 'required|numeric|min:0|max:100000',
+            'config' => 'nullable|array', 'notifications' => 'nullable|array',
+        ]);
+        $defaults = AiAgent::defaults()[$agent->key]['config'];
+        $in = (array) $request->input('config', []);
+        $cfg = [];
+        foreach ($defaults as $k => $def) {
+            $v = $in[$k] ?? null;
+            $cfg[$k] = match (true) {
+                is_bool($def) => (bool) $v,
+                is_int($def) => max(0, min(100000, (int) ($v ?? $def))),
+                is_float($def) => max(0, min(1, (float) ($v ?? $def))),
+                is_array($def) => array_values(array_filter((array) $v, 'is_string')),
+                default => is_string($v) ? mb_substr($v, 0, 50) : $def,
+            };
+        }
+        if ($agent->key === AiAgent::HISTORIAN) {
+            $cfg['frequency'] = in_array($cfg['frequency'], ['off', 'daily', 'weekly'], true) ? $cfg['frequency'] : 'off';
+            $cfg['run_hour'] = min(23, $cfg['run_hour']);
+            $cfg['categories'] = array_values(array_intersect($cfg['categories'], array_keys(config('exyu_ai.topic_categories'))));
+            $cfg['auto_publish_types'] = array_values(array_intersect($cfg['auto_publish_types'], ['fact'])); // articles never
+            $cfg['min_confidence'] = min(100, $cfg['min_confidence']);
+            $cfg['max_searches'] = max(1, min(20, $cfg['max_searches']));
+        } else {
+            $cfg['hours_from'] = min(23, $cfg['hours_from']);
+            $cfg['hours_to'] = max(1, min(24, $cfg['hours_to']));
+        }
+        $notif = [];
+        foreach (['escalation', 'errors', 'budget', 'drafts'] as $n) {
+            $notif[$n] = (bool) data_get($request->input('notifications'), $n);
+        }
+        $old = $agent->only(['mode', 'model', 'daily_request_limit', 'monthly_budget_usd']);
+        $agent->fill([
+            'mode' => $request->input('mode'), 'model' => $request->input('model') ?: null,
+            'daily_request_limit' => (int) $request->input('daily_request_limit'), 'monthly_budget_usd' => (float) $request->input('monthly_budget_usd'),
+            'config' => $cfg, 'notifications' => $notif,
+        ])->save();
+        Audit::log('ai_agent_updated', $agent, 'Agent '.$agent->key.': režim '.$agent->mode, $old, $agent->only(array_keys($old)));
+
+        return back()->with('success', 'Podešavanja agenta su sačuvana.');
+    }
+
+    public function toggle(Request $request, AiAgent $agent)
+    {
+        $on = $request->boolean('enabled');
+        $agent->forceFill(['is_enabled' => $on, 'killed_at' => $on ? null : $agent->killed_at, 'killed_by' => $on ? null : $agent->killed_by])->save();
+        Audit::log($on ? 'ai_agent_enabled' : 'ai_agent_disabled', $agent, 'Agent '.$agent->key.($on ? ' uključen' : ' isključen'));
+
+        return back()->with('success', 'Agent je '.($on ? 'uključen' : 'isključen').'.');
+    }
+
+    /** Kill switch: immediate stop. Running tasks check it before every AI call; the request scheduler pauses sending. */
+    public function kill(Request $request, AiAgent $agent)
+    {
+        $agent->forceFill(['is_enabled' => false, 'killed_at' => now(), 'killed_by' => $request->user()->id])->save();
+        Audit::log('ai_agent_killed', $agent, 'KILL SWITCH: agent '.$agent->key.' zaustavljen');
+        \App\Support\SecurityLogger::log('ai_agent_killed', 'warning', $request->user()->id, meta: ['agent' => $agent->key]);
+
+        return back()->with('warning', 'Agent „'.$agent->name.'“ je odmah zaustavljen.');
+    }
+
+    public function runs(Request $request)
+    {
+        $runs = AiRun::with('user')->when($request->agent, fn ($q, $a) => $q->where('agent', $a))
+            ->when($request->status, fn ($q, $s) => $q->where('status', $s))->latest('id')->paginate(40)->withQueryString();
+
+        return view('admin.ai.runs', compact('runs'));
+    }
+
+    public function showRun(AiRun $run)
+    {
+        return view('admin.ai.run', ['run' => $run, 'decisions' => AiDecision::where('ai_run_id', $run->id)->get(), 'drafts' => AiDraft::where('ai_run_id', $run->id)->get()]);
+    }
+
+    public function decisions(Request $request)
+    {
+        $decisions = AiDecision::with('subject', 'overrider')
+            ->when($request->decision, fn ($q, $d) => $q->where('decision', $d))
+            ->when($request->type, fn ($q, $t) => $q->where('subject_type', $t === 'requests' ? (new \App\Models\MusicRequest)->getMorphClass() : (new \App\Models\ListenerMessage)->getMorphClass()))
+            ->when($request->boolean('open'), fn ($q) => $q->whereNull('overridden_at')->whereIn('decision', ['escalate', 'suggest_approve', 'suggest_reject', 'suggest_queue']))
+            ->latest('id')->paginate(40)->withQueryString();
+
+        return view('admin.ai.decisions', compact('decisions'));
+    }
+
+    public function override(Request $request, AiDecision $decision, ListenerModeratorAgent $agent)
+    {
+        $request->validate(['action' => 'required|in:approve,reject,queue,restore', 'note' => 'nullable|string|max:490']);
+        $isRequest = $decision->subject instanceof \App\Models\MusicRequest;
+        abort_unless($request->user()->hasPermission($isRequest ? 'requests.moderate' : 'messages.moderate') || $request->user()->hasPermission('ai.manage'), 403);
+        try {
+            $agent->override($decision, $request->input('action'), $request->user(), $request->input('note'));
+        } catch (\RuntimeException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return back()->with('success', 'AI odluka je ručno promenjena.');
+    }
+}

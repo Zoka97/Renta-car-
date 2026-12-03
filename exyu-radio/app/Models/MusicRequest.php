@@ -10,13 +10,24 @@ class MusicRequest extends Model
 {
     use Moderatable;
 
-    protected $fillable = ['name', 'city', 'country', 'artist_name', 'track_title', 'track_id', 'dedicated_to', 'message', 'locale', 'status', 'is_fulfilled', 'fulfilled_at', 'fulfilled_by', 'is_flagged', 'flag_reason', 'ip_hash', 'user_agent', 'moderated_by', 'moderated_at'];
+    protected $fillable = ['name', 'city', 'country', 'artist_name', 'track_title', 'track_id', 'dedicated_to', 'message', 'locale', 'status', 'processing_status', 'reply_key', 'match_score', 'public_token', 'is_fulfilled', 'fulfilled_at', 'fulfilled_by', 'is_flagged', 'flag_reason', 'ip_hash', 'user_agent', 'moderated_by', 'moderated_at'];
 
-    protected $casts = ['is_fulfilled' => 'boolean', 'is_flagged' => 'boolean', 'fulfilled_at' => 'datetime', 'moderated_at' => 'datetime'];
+    public const PROCESSING = [
+        'received' => 'Primljeno', 'escalated' => 'Kod moderatora', 'not_found' => 'Nije u biblioteci', 'unavailable' => 'Nije dostupno za emitovanje',
+        'duplicate' => 'Već u redu', 'limited' => 'Odbijeno pravilom', 'queued' => 'U redu za emitovanje', 'sent' => 'Poslato u program',
+        'confirmed' => 'Potvrđeno u programu', 'played' => 'Emitovano', 'failed' => 'Greška pri slanju', 'rejected' => 'Odbijeno', 'expired' => 'Isteklo',
+    ];
+
+    protected $casts = ['match_score' => 'float', 'is_fulfilled' => 'boolean', 'is_flagged' => 'boolean', 'fulfilled_at' => 'datetime', 'moderated_at' => 'datetime'];
 
     public function track(): BelongsTo
     {
         return $this->belongsTo(Track::class);
+    }
+
+    public function queueItems(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(RequestQueueItem::class, 'music_request_id');
     }
 
     public function fulfiller(): BelongsTo

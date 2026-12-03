@@ -101,4 +101,28 @@ class StreamController extends Controller
 
         return back()->with('automation_token', $token)->with('success', 'Novi automation token je generisan. Stari više ne važi.');
     }
+
+    /** Connection used by the Music Request Scheduler to hand approved requests to the playout system. */
+    public function requests(Request $request, \App\Services\Requests\RequestScheduler $scheduler)
+    {
+        $data = $request->validate([
+            'request_driver' => ['required', Rule::in(array_keys(\App\Services\Requests\RequestScheduler::DRIVERS))],
+            'request_api_url' => 'nullable|required_if:request_driver,azuracast|url:http,https|max:255',
+            'request_station' => 'nullable|required_if:request_driver,azuracast|string|max:60|regex:/^[A-Za-z0-9_\-]+$/',
+            'request_api_key' => 'nullable|string|max:300',
+            'request_api_key_clear' => 'nullable|boolean',
+        ]);
+        $s = StreamSetting::current();
+        $s->fill(collect($data)->only(['request_driver', 'request_api_url', 'request_station'])->all());
+        if ($request->boolean('request_api_key_clear')) {
+            $s->request_api_key = null;
+        } elseif (filled($data['request_api_key'] ?? null)) {
+            $s->request_api_key = \Illuminate\Support\Facades\Crypt::encryptString(trim($data['request_api_key']));
+        }
+        $s->forceFill(['request_driver_status' => null, 'request_driver_error' => null])->save();
+        \App\Support\Audit::log('stream_requests_updated', $s, 'Veza za muzičke želje: '.$s->request_driver.(filled($data['request_api_key'] ?? null) ? ' (novi API ključ)' : ''));
+        $h = $scheduler->checkHealth();
+
+        return back()->with($h['state'] === 'connected' || $s->request_driver === 'none' ? 'success' : 'warning', 'Sačuvano. Stanje veze: '.$h['message']);
+    }
 }

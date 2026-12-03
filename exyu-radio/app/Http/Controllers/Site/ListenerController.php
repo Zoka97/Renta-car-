@@ -20,6 +20,15 @@ class ListenerController extends Controller
         return view('site.requests', compact('fulfilled'));
     }
 
+    /** Private status page for one request (unguessable token shown to the listener after sending). */
+    public function requestStatus(SeoManager $seo, string $token)
+    {
+        $req = MusicRequest::with('track.artist')->where('public_token', $token)->firstOrFail();
+        $seo->title(__('Status muzičke želje'))->noindex();
+
+        return view('site.request-status', ['req' => $req]);
+    }
+
     public function messages(SeoManager $seo)
     {
         $seo->title(__('Poruke slušalaca'))->description(__('Pozdravi, poruke i posvete slušalaca ExYu Radija – uživo.'))

@@ -101,6 +101,9 @@ class CmsTest extends TestCase
         $this->put("/admin/homepage/{$player->id}", ['title' => ['sr' => 'Uživo'], 'settings' => ['cover' => 1, 'artist' => 1, 'next' => 1, 'vu' => 1]])->assertRedirect();
         $this->assertFalse($player->fresh()->setting('live'));
         $this->assertFalse($player->fresh()->setting('eq'));
+        $hero = HomeSection::where('type', 'hero')->firstOrFail();
+        $this->put("/admin/homepage/{$hero->id}", ['settings' => ['show_logo' => 1, 'show_current' => 1]])->assertRedirect();
+        $this->assertFalse($hero->fresh()->setting('show_live'));
         $this->get('/sr')->assertDontSee('LIVE · ON AIR')->assertDontSee('equalizer(20)', false);
     }
 
