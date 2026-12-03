@@ -49,7 +49,7 @@ return [
     ],
     'newsletter' => [
         'name' => 'Newsletter prijave', 'group' => 'listeners', 'status' => 'ready',
-        'description' => 'Prijava na newsletter (double opt-in) i izvoz liste (CSV). Slanje kampanja dolazi u fazi 4.',
+        'description' => 'Prijava na newsletter (double opt-in), izvoz liste (CSV) i slanje kampanja u serijama sa linkom za odjavu.',
     ],
     'advertising' => [
         'name' => 'Advertising Manager', 'group' => 'business', 'status' => 'ready',

@@ -25,7 +25,7 @@ class NewsletterCampaignController extends CrudController
 
     protected function fields(?Model $item): array
     {
-        abort_if($item && ! $item->isEditable(), 403, 'Kampanja koja se šalje ili je poslata ne može se menjati.');
+        abort_if($item?->exists && ! $item->isEditable(), 403, 'Kampanja koja se šalje ili je poslata ne može se menjati.');
         $locales = ['' => 'Svi potvrđeni pretplatnici'] + collect(config('exyu.locales'))->mapWithKeys(fn ($l, $k) => [$k => 'Samo jezik: '.$l['native']])->all();
 
         return [
