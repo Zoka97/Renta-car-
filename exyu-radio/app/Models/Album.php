@@ -18,6 +18,14 @@ class Album extends Model
 
     protected $casts = ['verified_fields' => 'array', 'researched_at' => 'datetime'];
 
+    protected static function booted(): void
+    {
+        // 2.7.2: normalised key for the public archive search (diacritics, đ → dj, aliases).
+        static::saving(function (Album $m) {
+            $m->search_key = \App\Services\ArchiveSearch::key((string) $m->title);
+        });
+    }
+
     public function sources(): \Illuminate\Database\Eloquent\Relations\MorphMany
     {
         return $this->morphMany(EncyclopediaSource::class, 'subject')->orderByDesc('reliability');

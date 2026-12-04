@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.7.2 – Pretraga muzičke arhive za slušaoce
+
+- **Muzička arhiva na sajtu – nova pretraga**:
+  - nalazi bez obzira na kvačice, velika slova i redosled reči („riblja lutka“, „corba“, „djordje“ → Đorđe);
+  - pretražuje izvođače (i njihove druge nazive), pesme, albume i autore pesama (kompozitor, tekstopisac, aranžer);
+  - predlozi dok se kuca (izvođači, pesme, albumi), kartica sa brojem rezultata za pesme, izvođače i albume, istaknut izvođač kad pretraga pogodi njegovo ime;
+  - filteri: decenija (od 1950-ih), država, žanr, vrsta izvođača (grupa/solo), uloga (pevačice, kompozitori, gitaristi …), „emitovano na radiju“, sortiranje (relevantnost, naziv, najnovije, najstarije, najviše emitovane), izvođači po početnom slovu;
+  - uz pesmu autori (muzika/tekst), dugme za omiljene i „Zatraži“ za pesme koje se mogu poručiti (otvara formu za želje sa izabranom pesmom).
+- Stranice sa rezultatima pretrage i filtera nisu za indeksiranje (noindex); sama stranica arhive ostaje u pretraživačima.
+- Migracija `2027_10_20_000100_archive_search_keys` (samo dodaje): ključ za pretragu za izvođače, albume i autore pesama; popunjava se odmah.
+
 ## 2.7.1 – Uvoz enciklopedije iz MusicBrainz-a
 
 - **Uvoz iz MusicBrainz-a** (*Muzička enciklopedija → Uvoz (MusicBrainz)*): izvođači iz SFRJ i bivših republika sa članovima, albumima, izdavačkim kućama i pesmama (trajanje, kompozitor, tekstopisac, aranžer) iz otvorene baze MusicBrainz. Bez AI-ja i bez izmišljanja: uz svaki izvođač, album i izdavača ide link ka izvoru. Popunjavaju se samo prazna polja; ništa se ne duplira; radi postepeno u pozadini (1 zahtev u sekundi), podrazumevano isključeno.

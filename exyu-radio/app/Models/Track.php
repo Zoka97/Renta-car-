@@ -33,6 +33,7 @@ class Track extends Model
         static::saving(function (Track $t) {
             $artist = $t->artist ?? Artist::find($t->artist_id);
             $t->match_key = static::makeMatchKey($artist?->name ?? '', $t->title);
+            $t->search_credits = \App\Services\ArchiveSearch::credits($t->composer, $t->lyricist, $t->arranger, $t->aliases);
             if ($t->isDirty(['audio_path', 'external_id']) && ! $t->isDirty('audio_status')) {
                 $t->audio_status = filled($t->audio_path) || filled($t->external_id) ? 'linked' : 'none';
             }

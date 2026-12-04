@@ -28,6 +28,14 @@ class Artist extends Model
     ];
 
     /** @return string[] role keys */
+    protected static function booted(): void
+    {
+        // 2.7.2: normalised key for the public archive search (diacritics, đ → dj, aliases).
+        static::saving(function (Artist $m) {
+            $m->search_key = \App\Services\ArchiveSearch::key((string) $m->name, $m->aliases);
+        });
+    }
+
     public function roleList(): array
     {
         return array_values(array_intersect(array_map('trim', explode(',', (string) $this->roles)), array_keys(self::ROLES)));

@@ -46,6 +46,10 @@ class RequestForm extends Component
             $this->name = $l->name;
             $this->city = (string) $l->city;
         }
+        // 2.7.2: "Zatraži" from the music archive pre-selects the song (only songs that can really be requested).
+        if (($id = (int) request()->query('track')) && ($t = \App\Models\Track::find($id)) && \App\Models\RequestQueueItem::trackIsBroadcastable($t)) {
+            $this->pick($t->id);
+        }
     }
 
     protected function formKey(): string
