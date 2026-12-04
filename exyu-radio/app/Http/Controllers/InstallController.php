@@ -82,7 +82,9 @@ class InstallController extends Controller
 
         try {
             @set_time_limit(600);
-            Artisan::call('migrate', ['--force' => true]);
+            // Installer is only reachable before installation completes, so a leftover
+            // half-migrated schema from a failed earlier attempt is wiped and rebuilt.
+            Artisan::call('migrate:fresh', ['--force' => true]);
             Artisan::call('db:seed', ['--force' => true]);
         } catch (\Throwable $e) {
             report($e);
