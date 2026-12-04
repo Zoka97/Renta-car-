@@ -154,6 +154,19 @@ Ograničenja: provera originalnosti poredi tekst samo sa izvodima koje je vratil
 
 Konzola: `php artisan exyu:encyclopedia research --type=artist --id=12`, `discover --type=artist --country=Hrvatska --decade=1970`, `nightly`.
 
+### Uvoz iz MusicBrainz-a (2.7.1)
+
+*Muzička enciklopedija → Uvoz (MusicBrainz)*. Brzo popunjavanje enciklopedije stvarnim podacima, bez AI-ja: izvori su zapisi otvorene baze [MusicBrainz](https://musicbrainz.org) (osnovni podaci su CC0, slobodni za korišćenje).
+
+- **Šta se uvozi**: izvođači iz SFRJ i bivših republika (države i period se biraju; podrazumevano izvođači koji su počeli 1950–2000), vrsta (bend/solo), država, grad osnivanja ili mesto rođenja, godine rada, datum rođenja i smrti, alternativni nazivi, zvanični sajt, članovi bendova (i bivši, sa instrumentom i godinama, uloge gitarista/basista/bubnjar/klavijaturista/pevač(ica)), albumi i EP-ovi (godina), za svaki album najranije zvanično izdanje: izdavačka kuća, kataloški broj, format i spisak pesama sa trajanjem, kompozitorom, tekstopiscem i aranžerom kada ih MusicBrainz ima.
+- **Redosled**: prvo se postojeći izvođači povezuju sa MusicBrainz-om (samo kad postoji tačno jedan izvođač istog imena iz ex-Yu država; inače se preskače), zatim se uvoze izvođači po državama.
+- **Pravila**: popunjavaju se samo prazna polja; postojeći podaci i polja koja je urednik potvrdio se ne menjaju; ništa se ne duplira (provera po MusicBrainz ID-u i po imenu). Svaki izvođač, album i izdavač dobija link ka MusicBrainz zapisu kao izvor (vidi se na profilu). Uvezeni podaci nisu označeni kao „potvrđeni od urednika“, pa ih urednik i AI urednik i dalje mogu proveriti.
+- **Pesme iz uvoza su katalog**: nemaju audio fajl, imaju prava emitovanja „nepoznato“ i nisu dostupne za želje, pa nikad ne ulaze u program radija ni u muzičke želje. U *Biblioteka → Pesme* filter **Poreklo** razdvaja biblioteku radija od kataloga; statistika biblioteke broji samo pesme radija. Pesma koja već postoji u biblioteci dobija samo prazna polja (album, trajanje, autori).
+- **Brzina**: MusicBrainz dozvoljava jedan zahtev u sekundi; uvoz radi u pozadini svakih 10 minuta po 9 minuta (oko 450 zahteva), dok se red ne isprazni. Za kompletnu ex-Yu diskografiju to traje danima – napredak i greške se vide na stranici. Neuspeli korak se pokušava 3 puta.
+- **Podrazumevano isključeno**: uključuje se na stranici uvoza. Dugme *Pokreni sada* radi oko 2 minuta; pojedinačni izvođač se može staviti na početak reda (link sa musicbrainz.org).
+- Konzola: `php artisan exyu:import-musicbrainz --force --minutes=30` (ručno), `--seed` (samo napuni red), `--artist=<MusicBrainz ID>`.
+- Server mora da može da pristupi `musicbrainz.org` (na Railway-u je dozvoljeno).
+
 ## Agent 6: Ex-Yu Muzičke Zanimljivosti (2.7.0)
 
 *AI agenti → Ex-Yu Muzičke Zanimljivosti*. Svakog dana traži proverene priče sa ex-Yu muzičke scene i piše ih kao nacrte za Magazin.

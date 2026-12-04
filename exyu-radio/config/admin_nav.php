@@ -110,6 +110,7 @@ return [
             'tabs' => [
                 ['admin.encyclopedia', 'Pregled', ['encyclopedia.manage', 'retro.manage']],
                 ['admin.encyclopedia-ai.index', 'AI urednik i kompletnost', 'encyclopedia.manage', [], 'encyclopedia'],
+                ['admin.encyclopedia-import.index', 'Uvoz (MusicBrainz)', 'encyclopedia.manage', [], 'encyclopedia'],
                 ['admin.labels.index', 'Izdavačke kuće', 'encyclopedia.manage', [], 'encyclopedia'],
                 ['admin.festivals.index', 'Festivali', 'encyclopedia.manage', [], 'encyclopedia'],
                 ['admin.festival-editions.index', 'Izdanja', 'encyclopedia.manage', [], 'encyclopedia'],

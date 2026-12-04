@@ -214,6 +214,11 @@ Route::prefix('admin')->name('admin.')->middleware('admin.locale')->group(functi
             Route::resource('places', Admin\PlaceController::class)->except('show');
             // 2.7.0: AI encyclopedia editor – completeness, gaps, suggestions (nothing is written without an editor)
             Route::get('encyclopedia-ai', [Admin\EncyclopediaAiController::class, 'index'])->name('encyclopedia-ai.index');
+            Route::get('encyclopedia-import', [Admin\EncyclopediaImportController::class, 'index'])->name('encyclopedia-import.index');
+            Route::put('encyclopedia-import/settings', [Admin\EncyclopediaImportController::class, 'settings'])->name('encyclopedia-import.settings');
+            Route::post('encyclopedia-import/run', [Admin\EncyclopediaImportController::class, 'run'])->name('encyclopedia-import.run')->middleware('throttle:6,1');
+            Route::post('encyclopedia-import/artist', [Admin\EncyclopediaImportController::class, 'artist'])->name('encyclopedia-import.artist')->middleware('throttle:20,1');
+            Route::post('encyclopedia-import/retry', [Admin\EncyclopediaImportController::class, 'retry'])->name('encyclopedia-import.retry');
             Route::get('encyclopedia-ai/suggestions/{suggestion}', [Admin\EncyclopediaAiController::class, 'show'])->name('encyclopedia-ai.show');
             Route::post('encyclopedia-ai/suggestions/{suggestion}/apply', [Admin\EncyclopediaAiController::class, 'apply'])->name('encyclopedia-ai.apply');
             Route::post('encyclopedia-ai/suggestions/{suggestion}/reject', [Admin\EncyclopediaAiController::class, 'reject'])->name('encyclopedia-ai.reject');

@@ -297,6 +297,37 @@ Artisan::command('exyu:encyclopedia {task=report} {--type=artist} {--id=} {--cou
     return 0;
 })->purpose('Muzička enciklopedija: report|scores|duplicates|research|discover|nightly');
 
+// MusicBrainz import of the encyclopedia (2.7.1): open data, a source link on every entry, empty fields only.
+Artisan::command('exyu:import-musicbrainz {--minutes=9} {--items=} {--force} {--seed} {--artist=}', function () {
+    $imp = app(\App\Services\Encyclopedia\MusicBrainzImporter::class);
+    $cfg = \App\Services\Encyclopedia\MusicBrainzImporter::config();
+    if ($this->option('seed')) {
+        $this->info('Dodato u red: '.$imp->seed());
+
+        return 0;
+    }
+    if ($mbid = $this->option('artist')) {
+        $imp->enqueue('artist', $mbid, null, 1);
+    } elseif (! $cfg['enabled'] && ! $this->option('force')) {
+        $this->line('Uvoz iz MusicBrainz-a je isključen (Muzička enciklopedija → Uvoz). Za ručno pokretanje: --force');
+
+        return 0;
+    }
+    $r = $imp->run(max(1, min(55, (int) $this->option('minutes'))) * 60, $this->option('items') ? (int) $this->option('items') : null);
+    if (isset($r['skipped'])) {
+        $this->line($r['skipped']);
+
+        return 0;
+    }
+    $this->info("Koraka: {$r['items']}, novih izvođača: {$r['artists']}, albuma: {$r['albums']}, pesama: {$r['tracks']}, članova: {$r['members']}, izdavača: {$r['labels']}, dopunjenih polja: {$r['filled']}, grešaka: {$r['errors']}");
+
+    return 0;
+})->purpose('Uvoz enciklopedije iz MusicBrainz-a (otvoreni podaci, izvor uz svaki unos)');
+
+if (Installer::isInstalled()) {
+    Schedule::command('exyu:import-musicbrainz --minutes=9')->name('exyu-import-musicbrainz')->everyTenMinutes()->withoutOverlapping(15)->runInBackground();
+}
+
 Artisan::command('exyu:requests-tick', function () {
     $this->info(json_encode(app(\App\Services\Requests\RequestScheduler::class)->tick()));
 })->purpose('Run the Music Request Scheduler once');

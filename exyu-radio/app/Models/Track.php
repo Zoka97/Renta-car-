@@ -12,7 +12,7 @@ class Track extends Model
 {
     use Auditable;
 
-    protected $fillable = ['artist_id', 'album_id', 'genre_id', 'title', 'slug', 'release_year', 'duration_seconds', 'cover_media_id', 'match_key', 'is_votable', 'broadcast_rights', 'is_requestable', 'rights_expires_at', 'aliases', 'external_id', 'audio_path', 'composer', 'lyricist', 'arranger', 'verified_fields'];
+    protected $fillable = ['artist_id', 'album_id', 'genre_id', 'title', 'slug', 'release_year', 'duration_seconds', 'cover_media_id', 'match_key', 'is_votable', 'broadcast_rights', 'is_requestable', 'rights_expires_at', 'aliases', 'external_id', 'audio_path', 'composer', 'lyricist', 'arranger', 'verified_fields', 'musicbrainz_id', 'origin'];
 
     protected array $auditExclude = ['play_count', 'last_played_at', 'sync_status', 'synced_at', 'sync_error'];
 
@@ -51,6 +51,12 @@ class Track extends Model
     public static function codeFor(int $id): string
     {
         return sprintf('EXYU-TRACK-%06d', $id);
+    }
+
+    /** Songs of the radio library (not catalogue entries imported for the encyclopedia, 2.7.1). */
+    public function scopeLibrary($q)
+    {
+        return $q->whereNull('origin');
     }
 
     /** Decade filter, e.g. 1980 → 1980–1989. */

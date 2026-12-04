@@ -12,7 +12,7 @@ class Album extends Model
 {
     use Auditable, HasTranslations;
 
-    protected $fillable = ['artist_id', 'title', 'slug', 'release_year', 'label', 'label_id', 'catalog_no', 'format', 'genre_id', 'cover_media_id', 'description', 'verified_fields', 'completeness', 'researched_at'];
+    protected $fillable = ['musicbrainz_id', 'artist_id', 'title', 'slug', 'release_year', 'label', 'label_id', 'catalog_no', 'format', 'genre_id', 'cover_media_id', 'description', 'verified_fields', 'completeness', 'researched_at'];
 
     protected array $translatable = ['description'];
 

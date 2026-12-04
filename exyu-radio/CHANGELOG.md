@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.7.1 – Uvoz enciklopedije iz MusicBrainz-a
+
+- **Uvoz iz MusicBrainz-a** (*Muzička enciklopedija → Uvoz (MusicBrainz)*): izvođači iz SFRJ i bivših republika sa članovima, albumima, izdavačkim kućama i pesmama (trajanje, kompozitor, tekstopisac, aranžer) iz otvorene baze MusicBrainz. Bez AI-ja i bez izmišljanja: uz svaki izvođač, album i izdavača ide link ka izvoru. Popunjavaju se samo prazna polja; ništa se ne duplira; radi postepeno u pozadini (1 zahtev u sekundi), podrazumevano isključeno.
+- Pesme iz uvoza su katalog enciklopedije (bez audio fajla): ne ulaze u program radija ni u muzičke želje. Nov filter *Poreklo* u Biblioteci; statistika biblioteke broji samo pesme radija.
+- Migracija `2027_10_15_000100_musicbrainz_import` (samo dodaje): MusicBrainz ID za izvođače, albume, pesme i izdavače, poreklo pesme i red uvoza.
+
 ## 2.7.0 – AI urednik enciklopedije i „Ex-Yu Muzičke Zanimljivosti“
 
 - **AI urednik enciklopedije** (*Muzička enciklopedija → AI urednik i kompletnost*):
