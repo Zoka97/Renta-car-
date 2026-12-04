@@ -65,12 +65,26 @@
                 <form method="POST" action="{{ lroute('account.password') }}" class="card space-y-4 p-6">
                     @csrf @method('PUT')
                     <h2 class="text-xs font-bold uppercase tracking-widest text-muted">{{ __('Promena lozinke') }}</h2>
-                    <div><label class="form-label" for="cp">{{ __('Trenutna lozinka') }}</label><input id="cp" type="password" name="current_password" class="form-input" required autocomplete="current-password">@error('current_password')<p class="form-error">{{ $message }}</p>@enderror</div>
+                    @if ($l->has_password)<div><label class="form-label" for="cp">{{ __('Trenutna lozinka') }}</label><input id="cp" type="password" name="current_password" class="form-input" required autocomplete="current-password">@error('current_password')<p class="form-error">{{ $message }}</p>@enderror</div>
+                    @else<p class="text-sm text-silver" data-no-password>{{ __('Nalog je napravljen preko Google-a. Ovde možete postaviti lozinku da biste se prijavljivali i emailom.') }}</p>@endif
                     <div><label class="form-label" for="np">{{ __('Nova lozinka') }}</label><input id="np" type="password" name="password" class="form-input" required autocomplete="new-password">@error('password')<p class="form-error">{{ $message }}</p>@enderror</div>
                     <div><label class="form-label" for="np2">{{ __('Ponovite lozinku') }}</label><input id="np2" type="password" name="password_confirmation" class="form-input" required autocomplete="new-password"></div>
                     <button class="btn btn-primary px-6 py-2.5">{{ __('Promeni lozinku') }}</button>
                 </form>
                 <div class="space-y-4">
+                    @if ($l->google_id || \App\Services\Community\GoogleLogin::enabled())
+                        <section class="card p-6 text-sm" data-google-account>
+                            <h2 class="text-xs font-bold uppercase tracking-widest text-muted">{{ __('Google nalog') }}</h2>
+                            @if ($l->google_id)
+                                <p class="mt-2 text-silver">{{ __('Povezan – možete se prijaviti jednim klikom preko Google-a.') }}</p>
+                                @if ($l->has_password)<form method="POST" action="{{ lroute('account.google.unlink') }}" class="mt-3">@csrf @method('DELETE')<button class="btn btn-ghost px-4 py-2 text-sm">{{ __('Odvoji Google nalog') }}</button></form>
+                                @else<p class="mt-2 text-xs text-muted">{{ __('Da biste odvojili Google nalog, prvo postavite lozinku.') }}</p>@endif
+                            @else
+                                <p class="mt-2 text-silver">{{ __('Povežite Google nalog da biste se prijavljivali jednim klikom.') }}</p>
+                                <a href="{{ route('google.redirect', ['lang' => app()->getLocale(), 'link' => 1]) }}" class="btn btn-ghost mt-3 px-4 py-2 text-sm" data-google-link>{{ __('Poveži Google nalog') }}</a>
+                            @endif
+                        </section>
+                    @endif
                     <section class="card p-6 text-sm">
                         <h2 class="text-xs font-bold uppercase tracking-widest text-muted">{{ __('Moji podaci') }}</h2>
                         <p class="mt-2 text-silver">{{ __('Preuzmite sve podatke vezane za nalog (profil, omiljene pesme, komentari, poruke i želje) u JSON formatu.') }}</p>
@@ -80,7 +94,7 @@
                         @csrf @method('DELETE')
                         <h2 class="text-xs font-bold uppercase tracking-widest text-red-300">{{ __('Brisanje naloga') }}</h2>
                         <p class="text-silver">{{ __('Brišu se nalog, omiljene pesme i komentari. Već objavljene poruke i želje ostaju bez veze sa nalogom.') }}</p>
-                        <div><label class="form-label" for="dp">{{ __('Trenutna lozinka') }}</label><input id="dp" type="password" name="current_password" class="form-input" required autocomplete="current-password"></div>
+                        @if ($l->has_password)<div><label class="form-label" for="dp">{{ __('Trenutna lozinka') }}</label><input id="dp" type="password" name="current_password" class="form-input" required autocomplete="current-password"></div>@endif
                         <label class="flex items-center gap-2 text-silver"><input type="checkbox" name="confirm" value="1" required class="accent-[var(--c-accent)]"> {{ __('Razumem da je brisanje trajno.') }}</label>
                         <button class="btn px-4 py-2 text-sm !bg-red-600 !text-white">{{ __('Obriši nalog') }}</button>
                     </form>

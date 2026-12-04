@@ -4161,5 +4161,12 @@
     "Festival / takmičenje": "Festival / contest",
     "Mesto snimanja": "Recording location",
     "Zanimljivost (urednik)": "Fact (editor)",
-    "Sve vrste": "All kinds"
+    "Sve vrste": "All kinds",
+    "Prijava i registracija preko Google naloga": "Sign-in and registration with a Google account",
+    "Potrebni su Client ID i Client secret iz Google Cloud Console (APIs & Services → Credentials → OAuth client ID, tip „Web application“). U „Authorized redirect URIs“ upišite adresu sajta + /auth/google/callback (npr. https://vas-sajt.rs/auth/google/callback).": "Requires the Client ID and Client secret from Google Cloud Console (APIs & Services → Credentials → OAuth client ID, type “Web application”). Under “Authorized redirect URIs” enter the site address + /auth/google/callback (e.g. https://your-site.com/auth/google/callback).",
+    "Google Client ID": "Google Client ID",
+    "Google Client secret": "Google Client secret",
+    "Google nije potvrdio prijavu. Pokušajte ponovo.": "Google did not confirm the sign-in. Please try again.",
+    "Podaci Google naloga nisu dostupni. Pokušajte ponovo.": "Google account details are unavailable. Please try again.",
+    "Email adresa Google naloga nije potvrđena kod Google-a.": "The Google account's email address is not verified by Google."
 }

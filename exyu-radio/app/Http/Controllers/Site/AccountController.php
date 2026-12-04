@@ -196,7 +196,7 @@ class AccountController extends Controller
     {
         $request->validate(['token' => 'required', 'email' => 'required|email', 'password' => ['required', 'confirmed', PasswordRule::min(8)->letters()->numbers()]]);
         $status = Password::broker('listeners')->reset($request->only('email', 'password', 'password_confirmation', 'token'), function (Listener $l, string $password) {
-            $l->forceFill(['password' => $password, 'remember_token' => Str::random(60)])->save();
+            $l->forceFill(['password' => $password, 'has_password' => true, 'remember_token' => Str::random(60)])->save();
             if (! $l->hasVerifiedEmail()) {
                 $l->markEmailAsVerified(); // the reset link proves ownership of the address
             }
@@ -241,11 +241,12 @@ class AccountController extends Controller
     public function password(Request $request)
     {
         $l = $this->guard()->user();
-        $request->validate(['current_password' => 'required|string', 'password' => ['required', 'confirmed', PasswordRule::min(8)->letters()->numbers()]]);
-        if (! Hash::check($request->input('current_password'), $l->password)) {
+        // 2.7.6: an account created with Google has no own password yet – the first one is set without the current one
+        $request->validate(['current_password' => $l->has_password ? 'required|string' : 'nullable', 'password' => ['required', 'confirmed', PasswordRule::min(8)->letters()->numbers()]]);
+        if ($l->has_password && ! Hash::check($request->input('current_password'), $l->password)) {
             throw ValidationException::withMessages(['current_password' => __('Trenutna lozinka nije tačna.')]);
         }
-        $l->forceFill(['password' => $request->input('password'), 'remember_token' => Str::random(60)])->save();
+        $l->forceFill(['password' => $request->input('password'), 'has_password' => true, 'remember_token' => Str::random(60)])->save();
         $this->guard()->logoutOtherDevices($request->input('password'));
 
         return back()->with('success', __('Lozinka je promenjena.'));
@@ -269,8 +270,8 @@ class AccountController extends Controller
     public function destroy(Request $request)
     {
         $l = $this->guard()->user();
-        $request->validate(['current_password' => 'required|string', 'confirm' => 'accepted']);
-        if (! Hash::check($request->input('current_password'), $l->password)) {
+        $request->validate(['current_password' => $l->has_password ? 'required|string' : 'nullable', 'confirm' => 'accepted']);
+        if ($l->has_password && ! Hash::check($request->input('current_password'), $l->password)) {
             throw ValidationException::withMessages(['current_password' => __('Trenutna lozinka nije tačna.')]);
         }
         $this->guard()->logout();
@@ -279,6 +280,18 @@ class AccountController extends Controller
         $request->session()->regenerateToken();
 
         return redirect(lroute('home'))->with('success', __('Nalog je obrisan.'));
+    }
+
+    /** 2.7.6: disconnects the Google account (only when the account has its own password, so the listener can still sign in). */
+    public function unlinkGoogle()
+    {
+        $l = $this->guard()->user();
+        if (! $l->has_password) {
+            return back()->with('error', __('Prvo postavite lozinku – inače ne biste mogli da se prijavite bez Google-a.'));
+        }
+        $l->forceFill(['google_id' => null])->save();
+
+        return back()->with('success', __('Google nalog je odvojen od vašeg naloga.'));
     }
 
     public function toggleFavorite(Request $request, Track $track)

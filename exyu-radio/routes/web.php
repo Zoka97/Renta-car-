@@ -34,6 +34,9 @@ Route::get('/offline', [Site\PwaController::class, 'offline'])->name('pwa.offlin
 Route::get('/ad/{ad}/click', [Site\AdController::class, 'click'])->name('ads.click')->middleware('signed');
 Route::get('/sponsor/{sponsorship}/click', [Site\AdController::class, 'sponsorClick'])->name('sponsor.click')->middleware(['signed', 'throttle:60,1']);
 Route::get('/newsletter/confirm/{token}', [Site\NewsletterController::class, 'confirm'])->name('newsletter.confirm');
+// 2.7.6: listener sign-in with Google (one redirect address for all languages – entered in Google Cloud Console)
+Route::get('/auth/google', [Site\GoogleAuthController::class, 'redirect'])->name('google.redirect')->middleware('throttle:20,1');
+Route::get('/auth/google/callback', [Site\GoogleAuthController::class, 'callback'])->name('google.callback')->middleware('throttle:20,1');
 Route::get('/newsletter/unsubscribe/{token}', [Site\NewsletterController::class, 'unsubscribe'])->name('newsletter.unsubscribe');
 
 /*
@@ -112,6 +115,7 @@ foreach (array_keys(config('exyu.locales')) as $locale) {
                 Route::put($a.'/password', [Site\AccountController::class, 'password'])->name('account.password');
                 Route::get($a.'/export', [Site\AccountController::class, 'export'])->name('account.export');
                 Route::delete($a, [Site\AccountController::class, 'destroy'])->name('account.destroy');
+                Route::delete($a.'/google', [Site\AccountController::class, 'unlinkGoogle'])->name('account.google.unlink');
             });
             Route::middleware(['listener:verified', 'throttle:60,1'])->group(function () use ($a) {
                 Route::post($a.'/favorites/{track}', [Site\AccountController::class, 'toggleFavorite'])->name('account.favorite')->whereNumber('track');

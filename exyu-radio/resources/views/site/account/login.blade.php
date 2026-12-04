@@ -3,6 +3,7 @@
         <h1 class="section-title !text-[clamp(2.2rem,5vw,3.4rem)]">{{ __('Prijava') }}</h1>
         <p class="mt-2 text-silver">{{ __('Nalog slušaoca: omiljene pesme, komentari i pregled vaših poruka i želja.') }}</p>
         <form method="POST" action="{{ lroute('account.login.post') }}" class="card mt-8 space-y-4 p-6">
+            <x-google-button />
             @csrf
             <div><label class="form-label" for="email">{{ __('Email') }}</label><input id="email" type="email" name="email" value="{{ old('email') }}" class="form-input" required autocomplete="email" autofocus>@error('email')<p class="form-error">{{ $message }}</p>@enderror</div>
             <div><label class="form-label" for="password">{{ __('Lozinka') }}</label><input id="password" type="password" name="password" class="form-input" required autocomplete="current-password"></div>

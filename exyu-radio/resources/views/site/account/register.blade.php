@@ -3,6 +3,8 @@
         <h1 class="section-title !text-[clamp(2.2rem,5vw,3.4rem)]">{{ __('Registracija') }}</h1>
         <p class="mt-2 text-silver">{{ __('Posle registracije stiže email sa linkom za potvrdu adrese.') }}</p>
         <form method="POST" action="{{ lroute('account.register.post') }}" class="card mt-8 space-y-4 p-6">
+            <x-google-button :label="__('Registruj se preko Google naloga')" />
+            @if (\App\Services\Community\GoogleLogin::enabled())<p class="-mt-2 text-center text-xs text-muted">{{ __('Registracijom preko Google-a prihvatate uslove korišćenja i politiku privatnosti. Email je već potvrđen – nije potrebna lozinka.') }}</p>@endif
             @csrf
             <div><label class="form-label" for="name">{{ __('Ime ili nadimak') }}</label><input id="name" name="name" value="{{ old('name') }}" class="form-input" required maxlength="80" autocomplete="nickname">@error('name')<p class="form-error">{{ $message }}</p>@enderror</div>
             <div><label class="form-label" for="email">{{ __('Email') }}</label><input id="email" type="email" name="email" value="{{ old('email') }}" class="form-input" required autocomplete="email">@error('email')<p class="form-error">{{ $message }}</p>@enderror</div>

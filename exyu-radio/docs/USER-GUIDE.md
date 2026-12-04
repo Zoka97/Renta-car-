@@ -98,6 +98,7 @@ Modul **Listener Community** (Moduli) dodaje naloge slušalaca na sajtu: registr
 - **Profil slušaoca**: slušalac bira da li je javan (ime, grad, opis, omiljene pesme). U nalogu može da preuzme svoje podatke (JSON) i obriše nalog.
 - **Top lista**: prikaz Top 20 ili Top 50. Opcijom „Glasanje samo za prijavljene“ (Podešavanja › Zajednica) anonimno glasanje se isključuje.
 - Podešavanja › **Zajednica**: otvorena registracija, komentari, pre-moderacija, prag za pouzdane slušaoce, najveća dužina i broj komentara po satu.
+- **Prijava i registracija preko Google naloga (2.7.6)**: u Google Cloud Console (APIs & Services → Credentials) napravite *OAuth client ID* tipa **Web application**; u „Authorized redirect URIs“ upišite adresu sajta + `/auth/google/callback` (npr. `https://vas-sajt.rs/auth/google/callback`). Client ID i Client secret upišite u Podešavanja › **Zajednica** i uključite „Prijava i registracija preko Google naloga“. Na stranicama prijave i registracije pojavljuje se dugme „Nastavi sa Google nalogom“. Prihvataju se samo Google nalozi sa potvrđenom email adresom; ako nalog sa tom adresom već postoji, Google se povezuje sa njim (profil se ne menja). Novi nalog dobija već potvrđen email i nema lozinku – slušalac je može postaviti kasnije u „Lozinka i podaci“, gde može i da poveže ili odvoji Google nalog. Zatvorena registracija i blokirani nalozi važe i za Google prijavu. Client secret se čuva šifrovan i nikada ne ide u pregledač.
 
 ### Newsletter kampanje
 

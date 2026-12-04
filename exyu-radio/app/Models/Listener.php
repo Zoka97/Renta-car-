@@ -17,9 +17,11 @@ class Listener extends Authenticatable implements MustVerifyEmail
 
     protected $fillable = ['name', 'email', 'password', 'city', 'bio', 'locale', 'is_public'];
 
-    protected $hidden = ['password', 'remember_token'];
+    protected $hidden = ['password', 'remember_token', 'google_id'];
 
-    protected $casts = ['email_verified_at' => 'datetime', 'last_login_at' => 'datetime', 'password' => 'hashed', 'is_public' => 'boolean', 'is_banned' => 'boolean'];
+    protected $casts = ['email_verified_at' => 'datetime', 'last_login_at' => 'datetime', 'password' => 'hashed', 'is_public' => 'boolean', 'is_banned' => 'boolean', 'has_password' => 'boolean'];
+
+    protected $attributes = ['has_password' => true];
 
     public function favorites(): BelongsToMany
     {
