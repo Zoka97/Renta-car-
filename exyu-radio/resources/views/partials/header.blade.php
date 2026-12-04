@@ -39,7 +39,7 @@
                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
             </a>
             @if (module_enabled('community'))
-                @php $me = auth('listener')->user(); @endphp
+                @php $me = auth('listener')->user(); $me = $me instanceof \App\Models\Listener ? $me : null; @endphp
                 <a href="{{ $me ? lroute('account') : lroute('account.login') }}" class="key h-9 w-9 sm:h-10 sm:w-10 {{ $me ? '!text-accent' : '' }}" aria-label="{{ $me ? __('Moj nalog') : __('Prijava') }}" title="{{ $me ? $me->name : __('Prijava') }}">
                     @if ($me)<span class="text-xs font-bold">{{ $me->initials() }}</span>@else
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>@endif

@@ -25,12 +25,13 @@ Sistem ne zavisi od razvojne platforme: radi na standardnom cPanel hostingu (PHP
 5. Dodajte cron zadatak: `* * * * * cd /putanja/do/aplikacije && php artisan schedule:run >> /dev/null 2>&1`.
 6. Admin → Sistem → Monitoring → „Proveri sada“, i spoljni uptime monitor na `https://vas-domen/up`.
 
-Detaljno: [docs/INSTALL-cPanel.md](docs/INSTALL-cPanel.md).
+Detaljno: [docs/INSTALL-cPanel.md](docs/INSTALL-cPanel.md) (deljeni hosting) ili [docs/INSTALL-VPS.md](docs/INSTALL-VPS.md) (sopstveni server, Nginx).
 
 ## Dokumentacija
 
 | Dokument | Sadržaj |
 |---|---|
+| [INSTALL-VPS.md](docs/INSTALL-VPS.md) | Instalacija na VPS (Ubuntu, Nginx, PHP-FPM, MariaDB), šabloni u `deploy/vps/`, HTTPS, cron, ažuriranje preko SSH-a |
 | [INSTALL-cPanel.md](docs/INSTALL-cPanel.md) | Instalacija na cPanel hosting, zahtevi, SSL, cron, SMTP, moduli, kontrolna lista pre puštanja u rad |
 | [DATABASE.md](docs/DATABASE.md) | Konfiguracija baze, tabele, migracije, privatnost |
 | [ADMIN-ACCOUNTS.md](docs/ADMIN-ACCOUNTS.md) | Kreiranje administratora, uloge, 2FA, oporavak naloga |

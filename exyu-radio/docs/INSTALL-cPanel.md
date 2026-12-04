@@ -1,5 +1,7 @@
 # Instalacija na cPanel hosting (EXYU RADIO CMS 2.0)
 
+Za sopstveni server (VPS sa Nginx-om) pogledajte [INSTALL-VPS.md](INSTALL-VPS.md).
+
 Kratak redosled: zahtevi → fajlovi → baza → čarobnjak → cron → SMTP → moduli → monitoring → kontrolna lista.
 
 ## 1. Zahtevi hostinga
@@ -14,6 +16,7 @@ Kratak redosled: zahtevi → fajlovi → baza → čarobnjak → cron → SMTP �
 | Cron | Mogućnost dodavanja cron zadatka (svakog minuta) |
 | Prostor | ~150 MB za aplikaciju + mediji + backup fajlovi (preporuka 2 GB slobodno) |
 | Memorija | `memory_limit` 256M (uvoz CSV-a, backup, slike) |
+| Otpremanje | `upload_max_filesize` i `post_max_size` najmanje 64M (paket za ažuriranje ima ~40 MB) |
 | Odlazni HTTPS | Potreban za AI agente, Search Console, CDN proveru, proveru linkova i backup van servera (opciono) |
 
 Čarobnjak (`/install`) proverava PHP verziju, ekstenzije, dozvole foldera, `.env` i SSL pre nastavka. Isti spisak je kasnije dostupan u **Admin → Sistem i ažuriranja → Provera servera**.
@@ -102,7 +105,7 @@ Ako u `.env` promenite `QUEUE_CONNECTION` sa `sync` na `database`, dodajte i dru
 
 ## 8. Cloudflare
 
-Sistem prepoznaje stvarnu IP adresu posetioca iz `CF-Connecting-IP` samo kada zahtev zaista dolazi sa Cloudflare mreže. Preporuka: SSL režim **Full (strict)**, keširanje HTML-a isključeno za `/admin*`, `/api/*` i `/livewire/*`.
+Sistem prepoznaje stvarnu IP adresu posetioca iz `CF-Connecting-IP` samo kada zahtev zaista dolazi sa Cloudflare mreže. Preporuka: SSL režim **Full (strict)**, keširanje HTML-a isključeno za `/admin*`, `/api/*` i `/livewire*` (od 2.5.4 Livewire koristi putanju `/livewire-<heš>/…`, npr. `/livewire-a938f4b5/update`; pravilo neka pokriva sve što počinje sa `/livewire`).
 
 ## 9. Česti problemi
 

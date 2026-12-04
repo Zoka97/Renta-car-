@@ -62,6 +62,10 @@ class Updater
         if ($heartbeat) {
             rescue(fn () => cache()->forever('exyu:schedule_last_run', $heartbeat), null, false);
         }
+        // Package discovery cache: Laravel rebuilds it on the next request (a new version can add or rename providers).
+        foreach (['packages.php', 'services.php'] as $f) {
+            @unlink(base_path('bootstrap/cache/'.$f));
+        }
         app(\App\Support\Settings::class)->flush();
     }
 
@@ -105,6 +109,7 @@ class Updater
         $zip->open($zipPath);
         $written = 0;
         $root = base_path();
+        $shipped = [];
         for ($i = 0; $i < $zip->numFiles; $i++) {
             $name = str_replace('\\', '/', $zip->getNameIndex($i));
             if (! str_starts_with($name, 'files/') || str_ends_with($name, '/')) {
@@ -122,16 +127,49 @@ class Updater
             $dest = $root.'/'.$rel;
             @mkdir(dirname($dest), 0755, true);
             file_put_contents($dest, $zip->getFromIndex($i));
+            $shipped[$rel] = true;
             $written++;
         }
         $zip->close();
+        $pruned = $this->pruneVendor($shipped, $root);
         if (function_exists('opcache_reset')) {
             @opcache_reset();
         }
         $out = $this->migrate();
-        SecurityLogger::log('system_updated', 'notice', $userId, meta: ['to' => $manifest['version'], 'files' => $written]);
+        SecurityLogger::log('system_updated', 'notice', $userId, meta: ['to' => $manifest['version'], 'files' => $written, 'pruned' => $pruned]);
 
-        return ['version' => $manifest['version'], 'files' => $written, 'backup' => $backup->filename, 'migrate' => $out];
+        return ['version' => $manifest['version'], 'files' => $written, 'pruned' => $pruned, 'backup' => $backup->filename, 'migrate' => $out];
+    }
+
+    /**
+     * Removes files from vendor/ that the new package no longer ships (e.g. after a major
+     * dependency upgrade such as Livewire 3 → 4), so stale classes cannot be autoloaded.
+     * Runs only when the package carries a complete vendor/ (vendor/autoload.php and
+     * vendor/composer/installed.json); otherwise vendor/ is left untouched.
+     *
+     * @param  array<string, true>  $shipped  relative paths written from the package
+     */
+    public function pruneVendor(array $shipped, ?string $root = null): int
+    {
+        if (! isset($shipped['vendor/autoload.php'], $shipped['vendor/composer/installed.json'])) {
+            return 0;
+        }
+        $vendor = rtrim($root ?? base_path(), '/').'/vendor';
+        if (! is_dir($vendor)) {
+            return 0;
+        }
+        $removed = 0;
+        $it = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($vendor, \FilesystemIterator::SKIP_DOTS), \RecursiveIteratorIterator::CHILD_FIRST);
+        foreach ($it as $f) {
+            $rel = 'vendor/'.str_replace('\\', '/', substr($f->getPathname(), strlen($vendor) + 1));
+            if ($f->isDir() && ! $f->isLink()) {
+                @rmdir($f->getPathname()); // only succeeds when the directory is empty
+            } elseif (! isset($shipped[$rel])) {
+                @unlink($f->getPathname()) && $removed++;
+            }
+        }
+
+        return $removed;
     }
 
     public function environment(): array

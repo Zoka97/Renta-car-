@@ -1,0 +1,17 @@
+# EXYU RADIO – radnik reda (samo ako je u .env QUEUE_CONNECTION=database).
+# Kopirati u /etc/systemd/system/exyu-queue.service, pa:
+#   systemctl daemon-reload && systemctl enable --now exyu-queue
+[Unit]
+Description=EXYU RADIO queue worker
+After=network.target mariadb.service
+
+[Service]
+User=exyu
+Group=exyu
+WorkingDirectory=/var/www/exyu
+ExecStart=/usr/bin/php artisan queue:work --sleep=3 --tries=3 --max-time=3600
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

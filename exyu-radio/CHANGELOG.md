@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.5.4 – Faza 4: zavisnosti, CI, hosting
+
+- **Zavisnosti (BUG-24)**: Livewire 4.4, pragmarx/google2fa 9.1, laravel/tinker 3.2, Anthropic SDK 1.17, Vite 8, laravel-vite-plugin 3, Tailwind 4 (najnovija), concurrently 10. `composer audit` nema nalaza. `npm audit` prijavljuje samo 1 nalaz niske ozbiljnosti u Quill 2.0.3 (XSS u funkciji `getSemanticHTML`). Ta funkcija se u CMS-u ne koristi, sadržaj editora se čisti na serveru (`HtmlSanitizer`), a ispravljena verzija Quill-a još ne postoji.
+- **Livewire 4**: rute su sada `/livewire-<heš>/…`. Prilagođeni su prepoznavanje admin zahteva (tema) i 404 obrada. Polja izvođača i naslova u formi za želje koriste `wire:model.live.blur`. Tako ručna izmena, kao i ranije, poništava pesmu izabranu iz arhive, pa se želja ne vezuje za pogrešnu pesmu.
+- **CI (BUG-25)**: GitHub Actions radni tok je premešten u koren repozitorijuma (`.github/workflows/exyu-radio.yml`). Ranije je bio u podfolderu i GitHub ga nikad nije pokretao. Proverava PHP testove, `composer audit`, `npm audit` (moderate+) i Vite build.
+- **Testovi**: CI je otkrio dva testa zavisna od lokalnog `.env`-a: `APP_URL` i guard u pomoćnoj funkciji za prijavu administratora. Oba su ispravljena: `phpunit.xml` postavlja `APP_URL`, a `actingAsAdmin` koristi `web` guard. Zaglavlje sajta dodatno proverava da je prijavljeni nalog zaista slušalac.
+- **Ažuriranje**: updater iz `vendor/` uklanja fajlove koje nova verzija više ne isporučuje i briše keš otkrivenih paketa. Bez toga bi prelazak sa Livewire 3 na 4 ostavio zaostale fajlove. Ručno ažuriranje (UPDATE.md) dopunjeno je istim koracima.
+- **Hosting**: novo uputstvo [INSTALL-VPS.md](docs/INSTALL-VPS.md) i šabloni `deploy/vps/` (Nginx, PHP-FPM pool, cron, systemd radnik reda), provereni sa Nginx-om i PHP 8.3-FPM. cPanel uputstvo je dopunjeno (Livewire putanja za Cloudflare, minimalna veličina otpremanja).
+
 ## 2.5.3 – Popravke iz audita, faza 3 (P3)
 
 - **Brzina (BUG-23)**: JavaScript fajlovi su se slali nekomprimovani, jer Apache šalje `.js` kao `text/javascript`, a kompresija je bila podešena samo za `application/javascript`. Livewire skripta se sada šalje kao 73 KB umesto 210 KB. Komprimuju se i RSS, manifest i tekst. Naslovni font se unapred učitava. Lighthouse (mobilni): LCP 2,9–3,1 s umesto 3,7–4,0 s, Performance 82–91 umesto 72–82.

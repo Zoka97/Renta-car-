@@ -7,8 +7,9 @@
 3. Sistem:
    - proverava da je paket ispravan i **noviji** od instalirane verzije (i da je ispunjena minimalna verzija ako je paket zahteva),
    - automatski pravi backup baze,
-   - zamenjuje fajlove aplikacije – **nikada ne dira** `.env`, `storage/`, `public/uploads/`, `bootstrap/cache/` i `public/.htaccess.custom`,
-   - izvršava nove migracije baze i briše keš.
+   - zamenjuje fajlove aplikacije – **nikada ne dira** `.env`, `storage/`, `public/uploads/` i `public/.htaccess.custom`,
+   - iz `vendor/` uklanja fajlove koje nova verzija više ne isporučuje (od 2.5.4; samo kada paket sadrži ceo `vendor/`),
+   - izvršava nove migracije baze i briše keš, uključujući keš otkrivenih paketa (`bootstrap/cache/packages.php`, `services.php`).
 4. Verzija i neizvršene migracije vide se na istoj stranici. Akcija se beleži u bezbednosni log.
 
 Pristup imaju samo korisnici sa dozvolom „Ažuriranje sistema“ (podrazumevano samo Super Admin).
@@ -43,7 +44,7 @@ Najpre isprobajte ažuriranje na staging kopiji – [STAGING.md](STAGING.md).
 ## Ručno ažuriranje (FTP/SSH)
 
 1. Backup.
-2. Raspakujte instalacioni ZIP nove verzije preko postojećih fajlova, **osim** `.env`, `storage/` i `public/uploads/`.
+2. Raspakujte instalacioni ZIP nove verzije preko postojećih fajlova, **osim** `.env`, `storage/` i `public/uploads/`. Folder `vendor/` prethodno **obrišite** i zamenite novim, jer bi zaostali fajlovi starih verzija paketa (npr. Livewire 3 → 4 u 2.5.4) mogli da izazovu grešku. Obrišite i `bootstrap/cache/packages.php` i `bootstrap/cache/services.php`. Primer za VPS (rsync): [INSTALL-VPS.md](INSTALL-VPS.md#8-ažuriranje).
 3. `php artisan migrate --force && php artisan optimize:clear` (ili *Sistem → Izvrši migracije / Obriši keš*), zatim po želji `php artisan optimize` (*Performanse → Optimizuj*).
 
 ## Pravljenje paketa (za programera)

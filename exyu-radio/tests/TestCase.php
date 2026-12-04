@@ -45,7 +45,7 @@ abstract class TestCase extends BaseTestCase
     protected function actingAsAdmin(string $role = 'super_admin'): User
     {
         $user = $this->makeUser($role);
-        $this->actingAs($user)->withSession(['2fa_passed' => true]);
+        $this->actingAs($user, 'web')->withSession(['2fa_passed' => true]);
 
         return $user;
     }
