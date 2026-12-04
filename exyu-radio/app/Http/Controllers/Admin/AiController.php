@@ -90,11 +90,15 @@ class AiController extends Controller
 
     public function edit(AiAgent $agent)
     {
+        if ($agent->key === AiAgent::JOURNALIST) {
+            return redirect()->route('admin.ai.journalist.index');
+        }
         return view('admin.ai.agent', ['agent' => $agent, 'models' => config('exyu_ai.models'), 'categories' => config('exyu_ai.topic_categories')]);
     }
 
     public function update(Request $request, AiAgent $agent)
     {
+        abort_if($agent->key === AiAgent::JOURNALIST, 404); // has its own settings page
         $request->validate([
             'mode' => ['required', Rule::in(array_keys(AiAgent::MODES))],
             'model' => ['nullable', Rule::in(array_keys(config('exyu_ai.models')))],

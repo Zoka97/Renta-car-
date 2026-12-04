@@ -216,6 +216,9 @@ TXT;
         if (in_array($draft->status, ['published', 'rejected'], true)) {
             throw new \RuntimeException('Nacrt je već obrađen.');
         }
+        if ($draft->agent === AiAgent::JOURNALIST) {
+            throw new \RuntimeException('Članci AI novinara odobravaju se na stranici „AI novinar“.');
+        }
         if ($draft->type === 'fact') {
             $fact = $this->publishFact($draft);
             $draft->forceFill(['status' => 'published', 'published_type' => $fact->getMorphClass(), 'published_id' => $fact->id])->save();
@@ -298,7 +301,7 @@ TXT;
     // ------------------------------------------------------------------ verification
 
     /** @return array<string,array> url => source (only http(s) URLs that the web search returned) */
-    private function allowedSources(array $sources): array
+    public function allowedSources(array $sources): array
     {
         $out = [];
         foreach ($sources as $s) {
@@ -311,7 +314,7 @@ TXT;
         return $out;
     }
 
-    private function normUrl(string $url): string
+    public function normUrl(string $url): string
     {
         return rtrim(preg_replace('#^https?://(www\.)?#i', '', trim($url)), '/');
     }

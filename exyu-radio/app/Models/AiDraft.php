@@ -15,9 +15,27 @@ class AiDraft extends Model
 
     public const TYPES = ['article' => 'Članak', 'fact' => 'Kratka zanimljivost', 'social' => 'Objava za društvene mreže'];
 
-    protected $fillable = ['type', 'ai_topic_id', 'ai_run_id', 'status', 'content', 'sources', 'claims', 'related', 'confidence', 'uncertain', 'reviewed_by', 'reviewed_at', 'review_note', 'published_type', 'published_id'];
+    protected $fillable = ['agent', 'category', 'seo', 'quality', 'checked_at', 'type', 'ai_topic_id', 'ai_run_id', 'status', 'content', 'sources', 'claims', 'related', 'confidence', 'uncertain', 'reviewed_by', 'reviewed_at', 'review_note', 'published_type', 'published_id'];
 
-    protected $casts = ['content' => 'array', 'sources' => 'array', 'claims' => 'array', 'related' => 'array', 'reviewed_at' => 'datetime'];
+    protected $casts = ['content' => 'array', 'sources' => 'array', 'claims' => 'array', 'related' => 'array', 'reviewed_at' => 'datetime', 'seo' => 'array', 'quality' => 'array', 'checked_at' => 'datetime'];
+
+    public function scopeAgent($q, string $agent)
+    {
+        return $q->where('agent', $agent);
+    }
+
+    public function article(): ?Article
+    {
+        return $this->published_type === (new Article)->getMorphClass() && $this->published_id ? Article::withTrashed()->find($this->published_id) : null;
+    }
+
+    /** pass / warn / fail – worst state of the quality checks. */
+    public function qualityState(): ?string
+    {
+        $states = collect((array) data_get($this->quality, 'checks', []))->pluck('state');
+
+        return $states->isEmpty() ? null : ($states->contains('fail') ? 'fail' : ($states->contains('warn') ? 'warn' : 'pass'));
+    }
 
     public function topic(): BelongsTo
     {

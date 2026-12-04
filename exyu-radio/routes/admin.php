@@ -370,6 +370,8 @@ Route::prefix('admin')->name('admin.')->middleware('admin.locale')->group(functi
             Route::post('agents/{agent}/kill', [Admin\AiController::class, 'kill'])->name('agents.kill');
             Route::get('orchestration', [Admin\AiController::class, 'orchestration'])->name('orchestration');
             Route::post('orchestration/kill-all', [Admin\AiController::class, 'killAll'])->name('orchestration.kill-all');
+            Route::get('journalist', [Admin\JournalistController::class, 'index'])->name('journalist.index');
+            Route::get('journalist/articles/{draft}', [Admin\JournalistController::class, 'show'])->name('journalist.show');
 
             Route::middleware('can:ai.manage')->group(function () {
                 Route::put('settings', [Admin\AiController::class, 'updateSettings'])->name('settings');
@@ -380,11 +382,17 @@ Route::prefix('admin')->name('admin.')->middleware('admin.locale')->group(functi
                 Route::put('agents/{agent}', [Admin\AiController::class, 'update'])->name('agents.update');
                 Route::post('agents/{agent}/toggle', [Admin\AiController::class, 'toggle'])->name('agents.toggle');
                 Route::post('historian/run', [Admin\AiContentController::class, 'runTask'])->name('historian.run')->middleware('throttle:10,1');
+                Route::put('journalist/settings', [Admin\JournalistController::class, 'settings'])->name('journalist.settings');
+                Route::post('journalist/auto-publish', [Admin\JournalistController::class, 'autoPublish'])->name('journalist.auto-publish');
+                Route::post('journalist/run', [Admin\JournalistController::class, 'run'])->name('journalist.run')->middleware('throttle:6,1');
             });
             Route::middleware('can:ai.review')->group(function () {
                 Route::put('drafts/{draft}', [Admin\AiContentController::class, 'updateDraft'])->name('drafts.update');
                 Route::post('drafts/{draft}/approve', [Admin\AiContentController::class, 'approve'])->name('drafts.approve');
                 Route::post('drafts/{draft}/reject', [Admin\AiContentController::class, 'reject'])->name('drafts.reject');
+                Route::post('journalist/articles/{draft}/check', [Admin\JournalistController::class, 'check'])->name('journalist.check')->middleware('throttle:20,1');
+                Route::post('journalist/articles/{draft}/approve', [Admin\JournalistController::class, 'approve'])->name('journalist.approve');
+                Route::post('journalist/articles/{draft}/reject', [Admin\JournalistController::class, 'reject'])->name('journalist.reject');
                 Route::post('topics', [Admin\AiContentController::class, 'storeTopic'])->name('topics.store');
                 Route::post('topics/{topic}/reject', [Admin\AiContentController::class, 'rejectTopic'])->name('topics.reject');
             });

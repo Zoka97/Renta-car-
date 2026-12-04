@@ -53,10 +53,13 @@
                             <input type="hidden" name="enabled" value="{{ $a->is_enabled ? 0 : 1 }}">
                             <button class="a-btn {{ $a->is_enabled ? 'a-btn-ghost' : 'a-btn-primary' }} a-btn-sm">{{ $a->is_enabled ? __('Isključi') : ($a->killed_at ? __('Ponovo pokreni') : __('Uključi')) }}</button>
                         </form>
-                        <a href="{{ route('admin.ai.agents.edit', $a) }}" class="a-btn a-btn-ghost a-btn-sm">{{ __('Pravila, režim i limiti') }}</a>
+                        @if ($a->key !== 'journalist')<a href="{{ route('admin.ai.agents.edit', $a) }}" class="a-btn a-btn-ghost a-btn-sm">{{ __('Pravila, režim i limiti') }}</a>@endif
                     @endif
                     <a href="{{ route('admin.ai.runs.index', ['agent' => $a->key]) }}" class="a-btn a-btn-ghost a-btn-sm">{{ __('Aktivnost') }}</a>
                 </div>
+                @if ($a->key === 'journalist')
+                    <div class="mt-4 border-t border-white/10 pt-4 text-sm"><a href="{{ route('admin.ai.journalist.index') }}" class="a-btn a-btn-ghost a-btn-sm">{{ __('AI novinar – raspored, članci i odobravanje →') }}</a></div>
+                @endif
                 @if ($a->key === 'seo')
                     <div class="mt-4 border-t border-white/10 pt-4 text-sm">
                         @if (module_enabled('ai_seo') && module_enabled('seo_advanced'))

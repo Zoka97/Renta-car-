@@ -21,6 +21,19 @@ return [
 
     'timeout' => 120,
 
+    // AI music journalist (2.4.1) – themes for ExYu Magazine.
+    'journalist_categories' => [
+        'pop_rock' => 'ExYu pop i rok muzika',
+        'decades' => 'Muzička scena 1970-ih, 1980-ih i 1990-ih',
+        'legends' => 'Legendarni izvođači i bendovi',
+        'album_stories' => 'Istorija albuma i pesama',
+        'new_wave' => 'Novi talas i alternativna scena',
+        'festivals' => 'Muzički festivali i koncerti',
+        'trivia' => 'Zanimljivosti iz muzičke istorije',
+        'on_this_day' => 'Na današnji dan u ExYu muzičkoj istoriji',
+        'news' => 'Aktuelne vesti i događaji vezani za ExYu muziku',
+    ],
+
     'topic_categories' => [
         'history' => 'Istorija jugoslovenske pop i rok muzike',
         'bands' => 'Kultni bendovi i solo izvođači',

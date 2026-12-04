@@ -31,7 +31,7 @@
         @else
             <div class="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6 2xl:grid-cols-8">
                 @foreach ($items as $m)
-                    <button type="button" @click="sel = @js($m->toPickerArray() + ['folder' => $m->folder, 'alts' => (object) ($m->alt ?? []), 'titles' => (object) ($m->title ?? []), 'captions' => (object) ($m->caption ?? []), 'update' => route('admin.media.update', $m), 'destroy' => route('admin.media.destroy', $m), 'created' => $m->created_at->format('d.m.Y H:i')])"
+                    <button type="button" @click="sel = @js($m->toPickerArray() + ['folder' => $m->folder, 'alts' => (object) ($m->alt ?? []), 'titles' => (object) ($m->title ?? []), 'captions' => (object) ($m->caption ?? []), 'license' => $m->license, 'credit' => $m->credit, 'source_url' => $m->source_url, 'rights' => $m->rights_confirmed, 'update' => route('admin.media.update', $m), 'destroy' => route('admin.media.destroy', $m), 'created' => $m->created_at->format('d.m.Y H:i')])"
                         class="group relative aspect-square overflow-hidden rounded-xl border border-line bg-black/40 text-left hover:border-accent">
                         @if ($m->isImage())<img src="{{ $m->url(isset($m->variants['thumb']) ? 'thumb' : null) }}" alt="{{ $m->t('alt') }}" loading="lazy" class="h-full w-full object-cover">
                         @else<span class="grid h-full place-items-center p-2 text-center text-xs"><span class="block font-bold uppercase text-accent">{{ $m->extension }}</span>{{ \Illuminate\Support\Str::limit($m->original_name, 40) }}</span>@endif
@@ -64,6 +64,14 @@
                                     <div><label class="a-label">{{ __('Potpis (:loc)', ['loc' => strtoupper($loc)]) }}</label><input name="caption[{{ $loc }}]" :value="sel.captions?.{{ $loc }} || ''" class="a-input"></div>
                                 @endforeach
                                 <div><label class="a-label">{{ __('Folder') }}</label><input name="folder" :value="sel.folder || ''" list="folders" class="a-input"></div>
+                                <fieldset class="rounded-lg border border-line p-3 space-y-2">
+                                    <legend class="a-label px-1">{{ __('Prava korišćenja') }}</legend>
+                                    <select name="license" class="a-input"><option value="">—</option>@foreach (\App\Models\Media::LICENSES as $k => $l)<option value="{{ $k }}" :selected="sel.license === @js($k)">{{ __($l) }}</option>@endforeach</select>
+                                    <input name="credit" :value="sel.credit || ''" class="a-input" placeholder="{{ __('Autor / izvor fotografije') }}">
+                                    <input name="source_url" type="url" :value="sel.source_url || ''" class="a-input" placeholder="{{ __('Link ka licenci ili izvoru (opciono)') }}">
+                                    <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="rights_confirmed" value="1" :checked="sel.rights"> {{ __('Potvrđujem da radio ima pravo da koristi ovu fotografiju') }}</label>
+                                    <p class="a-help">{{ __('AI novinar sme da objavi članak samo sa fotografijom čija su prava potvrđena.') }}</p>
+                                </fieldset>
                                 <button class="a-btn a-btn-primary">{{ __('Sačuvaj') }}</button>
                             </form>
                             @endcan

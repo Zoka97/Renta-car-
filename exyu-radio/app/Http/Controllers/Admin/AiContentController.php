@@ -18,7 +18,7 @@ class AiContentController extends Controller
     public function drafts(Request $request)
     {
         $status = $request->input('status', 'open');
-        $drafts = AiDraft::with('topic', 'reviewer')
+        $drafts = AiDraft::agent(AiAgent::HISTORIAN)->with('topic', 'reviewer')
             ->when($status === 'open', fn ($q) => $q->whereIn('status', ['pending_approval', 'needs_sources']))
             ->when($status !== 'open' && $status !== 'all', fn ($q) => $q->where('status', $status))
             ->when($request->type, fn ($q, $t) => $q->where('type', $t))
@@ -29,6 +29,9 @@ class AiContentController extends Controller
 
     public function showDraft(AiDraft $draft)
     {
+        if ($draft->agent === AiAgent::JOURNALIST) {
+            return redirect()->route('admin.ai.journalist.show', $draft);
+        }
         return view('admin.ai.draft', ['draft' => $draft->load('topic', 'run', 'reviewer')]);
     }
 
@@ -88,12 +91,12 @@ class AiContentController extends Controller
         $topics = AiTopic::withCount('drafts')->when($request->status, fn ($q, $s) => $q->where('status', $s))
             ->when($request->q, fn ($q, $s) => $q->where('title', 'like', "%$s%"))->latest('id')->paginate(40)->withQueryString();
 
-        return view('admin.ai.topics', ['topics' => $topics, 'categories' => config('exyu_ai.topic_categories')]);
+        return view('admin.ai.topics', ['topics' => $topics, 'categories' => config('exyu_ai.topic_categories') + config('exyu_ai.journalist_categories')]);
     }
 
     public function storeTopic(Request $request)
     {
-        $data = $request->validate(['title' => 'required|string|max:255', 'category' => ['nullable', Rule::in(array_keys(config('exyu_ai.topic_categories')))], 'angle' => 'nullable|string|max:1000']);
+        $data = $request->validate(['title' => 'required|string|max:255', 'category' => ['nullable', Rule::in(array_keys(config('exyu_ai.topic_categories') + config('exyu_ai.journalist_categories')))], 'angle' => 'nullable|string|max:1000']);
         if (AiTopic::isDuplicate($data['title'])) {
             return back()->withInput()->with('error', __('Ova tema (ili vrlo slična) već postoji u registru tema.'));
         }

@@ -79,6 +79,15 @@ Meni **Broadcast History › Analitika slušanosti**. Broj slušalaca se svakog 
 - **Muzičke želje** imaju 7 statusa: Primljen, Na proveri, Odobren, Odbijen, U redu čekanja, Emitovan, Greška u obradi. Filter „Status želje“ na listi; slušalac vidi isti status na svojoj stranici statusa.
 - **Javne stranice** „Slušaj uživo“ i „Trenutno se emituje“ dodajete u meni (*Struktura sajta → Meniji*, vrsta „Sistemska stranica“).
 
+## AI novinar za ExYu Magazine (2.4.1)
+
+1. Unesite AI API ključ i uključite AI (AI agenti › Pregled AI agenata › Podešavanja).
+2. U **AI agenti › AI novinar** proverite raspored (podrazumevano 2 članka dnevno), teme, budžet i liste izvora.
+3. Članci stižu kao nacrti. Otvorite **Pregled** i proverite kontrolu kvaliteta, izvore i tvrdnje. Tekst menjate u CMS-u („Izmeni u CMS-u“), pa kliknite **Proveri ponovo**.
+4. Naslovnu fotografiju dodajte iz Media Library i u panelu fotografije popunite **Prava korišćenja**.
+5. **Odobri i objavi** ili **Odbij**.
+6. Automatsko objavljivanje može kasnije da uključi Super Admin (posle najmanje 3 pregledana članka).
+
 ## Zajednica slušalaca (1.6)
 
 Modul **Listener Community** (Moduli) dodaje naloge slušalaca na sajtu: registracija, prijava, zaboravljena lozinka, profil, omiljene pesme, komentari i strana **Posvete**. **Potreban je ispravan SMTP** (Globalna podešavanja › Email): bez potvrde email adrese nalog ne može da čuva omiljene pesme, komentariše niti glasa kao nalog. Nepotvrđeni nalozi se brišu posle 30 dana.

@@ -60,13 +60,20 @@ class MediaController extends Controller
             'title' => 'nullable|array', 'title.*' => 'nullable|string|max:255',
             'caption' => 'nullable|array', 'caption.*' => 'nullable|string|max:1000',
             'folder' => 'nullable|string|max:100',
+            'license' => ['nullable', \Illuminate\Validation\Rule::in(array_keys(Media::LICENSES))],
+            'credit' => 'nullable|string|max:255', 'source_url' => 'nullable|url|max:500', 'rights_confirmed' => 'nullable|boolean',
         ]);
         $media->fill([
             'alt' => array_filter($data['alt'] ?? []),
             'title' => array_filter($data['title'] ?? []),
             'caption' => array_filter($data['caption'] ?? []),
-            'folder' => $data['folder'] ? exyu_slug($data['folder'], 100) : null,
-        ])->save();
+            'folder' => ! empty($data['folder']) ? exyu_slug($data['folder'], 100) : null,
+        ]);
+        if ($request->has('license')) {
+            $media->fill(['license' => $data['license'] ?? null, 'credit' => $data['credit'] ?? null, 'source_url' => $data['source_url'] ?? null,
+                'rights_confirmed' => $request->boolean('rights_confirmed') && ($data['license'] ?? 'unknown') !== 'unknown']);
+        }
+        $media->save();
 
         return $request->expectsJson() ? response()->json($media->toPickerArray()) : back()->with('success', __('Podaci o fajlu su sačuvani.'));
     }

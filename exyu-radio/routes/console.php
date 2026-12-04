@@ -180,6 +180,28 @@ Schedule::call(function () {
     }
 })->name('exyu-ai-historian')->hourly()->withoutOverlapping();
 
+Schedule::call(function () {
+    try {
+        $j = app(\App\Services\Ai\JournalistAgent::class);
+        $j->autoPublishTick();
+        $j->runScheduled();
+    } catch (\Throwable $e) {
+        report($e);
+    }
+})->name('exyu-ai-journalist')->everyFiveMinutes()->withoutOverlapping(30);
+
+Artisan::command('exyu:ai-journalist {task=scheduled} {--category=}', function (string $task) {
+    $j = app(\App\Services\Ai\JournalistAgent::class);
+    if ($task === 'write') {
+        $run = $j->write($this->option('category') ?: $j->nextCategory());
+        $this->info($run->status.': '.($run->summary ?? $run->error));
+    } elseif ($task === 'publish') {
+        $this->info('Automatski objavljeno: '.$j->autoPublishTick());
+    } else {
+        $this->info((string) ($j->runScheduled() ?? 'Nijedan termin nije na redu.'));
+    }
+})->purpose('Run the AI journalist (scheduled|write|publish)');
+
 Artisan::command('exyu:requests-tick', function () {
     $this->info(json_encode(app(\App\Services\Requests\RequestScheduler::class)->tick()));
 })->purpose('Run the Music Request Scheduler once');

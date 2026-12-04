@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.4.1 – ExYu AI muzički novinar (dodatni modul)
+
+- **AI novinar** (AI agenti › AI novinar (ExYu Magazine)): novi, četvrti AI agent koji svakog dana istražuje, piše i proverava članke za ExYu Magazine. Podrazumevano piše 2 članka dnevno (07:00 i 12:00) i čuva ih kao **nacrte**. Radi tek kada su uneti AI ključ i uključen AI globalno.
+- **Teme** (smenjuju se redom): ExYu pop i rok, scena 70-ih/80-ih/90-ih, legendarni izvođači, istorija albuma i pesama, novi talas i alternativa, festivali i koncerti, zanimljivosti, „Na današnji dan“ i aktuelne vesti (samo izvori iz poslednjih 30 dana; bez pouzdanih vesti članak se ne piše).
+- **Istraživanje i pouzdanost**: web pretraga sa prednošću enciklopedija, arhiva, medija i diskografskih baza. Kao izvor važi samo URL koji je pretraga stvarno vratila. Svaka tvrdnja je vezana za izvor, nepotvrđeno se navodi u tekstu ili na listi za proveru, a lista izvora je na kraju članka. Teme se ne ponavljaju (registar tema + postojeći članci).
+- **Dvojezično**: srpski (latinica) i engleski tekst, pisani za svoje čitaoce, ne doslovno prevedeni.
+- **SEO**: SEO naslov, meta opis, URL slug (jedinstven), ključne reči (prva postaje fokusna), kategorija Magazina, predlog naslovne fotografije sa uputstvom gde se nabavlja uz prava, alt tekst i interni linkovi („Pročitajte i“) samo na postojeće objavljene članke.
+- **Kontrola kvaliteta** pre objave, na članku kakav je u CMS-u (uključuje izmene urednika): duplikati i sličnost sa postojećim člancima, originalnost (poklapanje sa izvodima izvora), pouzdanost izvora (lista pouzdanih i nepouzdanih domena, najmanji broj izvora), činjenice (druga provera sa web pretragom: potvrđeno / osporeno / nejasno), jezik (dužina, latinica, jezička recenzija), SEO polja i prava korišćenja fotografije.
+- **Prava fotografija**: Media Library dobija polja „Prava korišćenja“ (vrsta licence, autor, link i potvrda). AI ne preuzima fotografije; članak sa fotografijom bez potvrđenih prava ne prolazi kontrolu.
+- **Administracija**: uključivanje i isključivanje, kill switch, broj članaka dnevno (1–5), termini, teme, kategorija, model, mesečni budžet i dnevni limit, pravila izvora i sličnosti, pregled članaka sa izvorima i proverama, „Odobri i objavi“ (blokirano ako provera ne prođe, osim uz izričitu potvrdu urednika), „Odbij“ (nacrt ide u otpad), ručno „Napiši članak sada“ i dnevnik AI aktivnosti.
+- **Automatsko objavljivanje** je podrazumevano isključeno. Uključuje ga samo Super Admin, posle najmanje 3 ručno pregledana članka i uz izričitu potvrdu. Članak se tada objavljuje posle podešenog vremena (podrazumevano 3 h), samo ako prođe sve provere i ima dovoljnu pouzdanost, najviše onoliko dnevno koliko se piše.
+- Ažuriranje: migracija dodaje AI nacrtima agenta, kategoriju, SEO paket i izveštaj kontrole, a medijima prava korišćenja. Postojeći podaci se ne menjaju.
+
 ## 2.4.0 – AI orkestracija i bezbednost, GA4 izveštaji, dopune oglašavanja (faza 4 plana završetka)
 
 - **AI orkestracija i bezbednost** (AI agenti › AI orkestracija i bezbednost): globalni kill switch za sve agente (uz potvrdu; otpuštanje vraća samo agente koje je on zaustavio), ograničenje AI zadataka po minuti za sve agente, automatska pauza agenta posle uzastopnih grešaka (audit, bezbednosni dnevnik i obaveštenje), pregled agenata sa limitima, budžetom i razlogom zašto ne rade, i greške u poslednjih 7 dana.

@@ -135,6 +135,7 @@ return [
     'AI agenti' => [
         ['label' => 'Pregled AI agenata', 'route' => 'admin.ai.index', 'perm' => 'ai.view', 'module' => 'ai', 'icon' => $i['robot']],
         ['label' => 'AI orkestracija i bezbednost', 'route' => 'admin.ai.orchestration', 'perm' => 'ai.view', 'module' => 'ai', 'icon' => $i['shield-check']],
+        ['label' => 'AI novinar (ExYu Magazine)', 'route' => 'admin.ai.journalist.index', 'perm' => 'ai.view', 'module' => 'ai', 'icon' => $i['pen']],
         ['label' => 'Kreator sadržaja', 'route' => 'admin.ai.drafts.index', 'perm' => 'ai.review', 'module' => 'ai', 'icon' => $i['pen'],
             'tabs' => [['admin.ai.drafts.index', 'Nacrti', 'ai.review'], ['admin.ai.topics.index', 'Registar tema', 'ai.review']]],
         ['label' => 'AI moderator slušalaca', 'route' => 'admin.ai.decisions.index', 'perm' => ['ai.moderation', 'ai.manage'], 'module' => 'ai', 'icon' => $i['shield-check'],

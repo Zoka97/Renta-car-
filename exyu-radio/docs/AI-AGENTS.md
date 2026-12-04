@@ -1,6 +1,6 @@
 # AI agenti
 
-Sistem ima tri AI agenta. Svi su **podrazumevano isključeni** i rade tek kada administrator unese API ključ i uključi ih u **AI agenti → Kontrolna tabla**. Dok ključ nije unet, sve što je u administraciji vezano za AI označeno je kao **Not Connected**, a sajt radi kao i ranije (ručna moderacija i ručni red želja).
+Sistem ima četiri AI agenta. Svi su **podrazumevano isključeni** i rade tek kada administrator unese API ključ i uključi ih u **AI agenti → Kontrolna tabla**. Dok ključ nije unet, sve što je u administraciji vezano za AI označeno je kao **Not Connected**, a sajt radi kao i ranije (ručna moderacija i ručni red želja).
 
 Za AI se koristi Anthropic API (zvanični PHP SDK `anthropic-ai/sdk`). Modeli i cene po milionu tokena su u `config/exyu_ai.php`. API ključ se čuva šifrovan u bazi i nikada se ne prikazuje.
 
@@ -86,6 +86,34 @@ Neispravne linkove, duplikate i SEO ocenu računa kod (bez AI-ja), pa rade i kad
 Jedini automatski upis: u **automatskom režimu**, ako je izričito uključeno „popuni PRAZAN SEO naslov i opis“, agent sme da popuni samo prazna polja – postojeće nikad ne menja. Svaki upis ide u audit log.
 
 Nedeljni rad (ako je „Automatski rad: nedeljno“): ponedeljkom posle izveštaja – rezime, predlozi za najslabije ocenjen sadržaj, ALT predlozi, teme i procena duplikata, u okviru podešenih brojeva, dnevnog limita i budžeta. Kill switch zaustavlja agenta pre sledećeg poziva modelu.
+
+## Agent 4: ExYu AI muzički novinar (2.4.1)
+
+Stranica: **AI agenti › AI novinar (ExYu Magazine)**. Za razliku od ostalih agenata, novinar je posle instalacije uključen. Ipak ne radi i ne troši ništa dok nisu uneti API ključ i uključen AI globalno.
+
+**Raspored:** podrazumevano 2 članka dnevno, u 07:00 i 12:00 (1–5 članaka, do 5 termina). Raspoređivač proverava svakih 5 minuta i piše jedan članak po terminu, u roku od 90 minuta od termina. Teme se smenjuju tako da prvo dođe ona sa najmanje članaka u poslednjih 30 dana. Ručno: dugme „Napiši članak sada“ ili `php artisan exyu:ai-journalist write --category=new_wave`.
+
+**Jedan članak:**
+1. Istraživanje web pretragom. Ako nema pouzdanog materijala (npr. nema svežih vesti), članak se ne piše.
+2. Tekst na srpskom i engleskom, samo iz beleški istraživanja. Uz tekst se prave i SEO paket, predlog fotografije i interni linkovi.
+3. Druga provera činjenica sa web pretragom i jezička recenzija (može se isključiti).
+4. Članak se čuva kao **nacrt** u CMS-u, sa listom izvora, i pokreće se kontrola kvaliteta. Urednik dobija obaveštenje.
+
+**Kontrola kvaliteta** (prošlo / upozorenje / nije prošlo):
+- duplikati: sličnost teksta (granica je podesiva) i isti naslov;
+- originalnost: tekst se poredi sa izvodima iz izvora;
+- izvori: najmanji broj različitih domena, liste pouzdanih i nepouzdanih domena;
+- činjenice: tvrdnje sa izvorom i rezultat druge provere (svaka osporena tvrdnja = nije prošlo);
+- jezik: dužina obe verzije, latinica, primedbe recenzije;
+- SEO: naslov, opis, slug, ključna reč i kategorija;
+- fotografija: potvrđena prava korišćenja (Media Library › Prava korišćenja).
+
+**Objavljivanje:**
+- Urednik sa dozvolom za objavu članaka bira „Odobri i objavi“. Ako provera nije prošla, mora izričito da potvrdi da objavljuje uprkos tome, i to se upisuje u audit.
+- „Odbij“ premešta nacrt u otpad.
+- **Automatsko objavljivanje** može da uključi samo Super Admin, posle 3 ručno pregledana članka i uz potvrdu. Članak se objavljuje posle podešenog odlaganja, samo ako sve provere prođu i pouzdanost je dovoljna. Opciono se dozvoljava objava bez naslovne fotografije.
+
+Ograničenja: provera originalnosti poredi tekst samo sa izvodima koje je vratila pretraga, ne sa celim tuđim člancima. Jezička recenzija i druga provera su takođe AI, pa ne zamenjuju urednika.
 
 ## AI orkestracija i bezbednost (2.4)
 Stranica **AI agenti › AI orkestracija i bezbednost** objedinjuje pravila za sve agente:

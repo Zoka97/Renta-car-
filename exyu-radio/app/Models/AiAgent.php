@@ -12,6 +12,8 @@ class AiAgent extends Model
 
     public const SEO = 'seo';
 
+    public const JOURNALIST = 'journalist';
+
     public const MODES = [
         'manual' => 'Ručno – AI samo predlaže, čovek odlučuje',
         'semi' => 'Poluautomatski – jednostavni i sigurni slučajevi automatski, nejasni idu moderatoru',
@@ -75,13 +77,39 @@ class AiAgent extends Model
                     'auto_fill_empty_meta' => false, // automatic mode only: fill EMPTY SEO title/description; never overwrite
                 ],
             ],
+            self::JOURNALIST => [
+                'name' => 'ExYu AI muzički novinar',
+                'enabled' => true,                 // default: writes 2 articles a day as drafts once the AI key is set and AI is enabled globally
+                'budget' => 15,
+                'daily_limit' => 30,
+                'config' => [
+                    'schedule_on' => true,
+                    'articles_per_day' => 2,       // 1–5
+                    'times' => ['07:00', '12:00', '17:00', '20:00', '22:00'], // the first N are used
+                    'categories' => array_keys(config('exyu_ai.journalist_categories')),
+                    'magazine_category_id' => null, // CMS category for new articles (null = AI picks from existing categories)
+                    'max_searches' => 8,
+                    'fact_check' => true,          // second pass: fact and language check with web search
+                    'min_sources' => 3,            // distinct reliable domains
+                    'min_confidence' => 85,
+                    'similarity_limit' => 35,      // % – above this the article is too similar to an existing one
+                    'trusted_domains' => "wikipedia.org\ndiscogs.com\nrts.rs\nhrt.hr\nrtvslo.si\nb92.net\npolitika.rs\nnovosti.rs\nvreme.com\nnin.rs\njutarnji.hr\nvecernji.hr\nindex.hr\ndelo.si\nrockovnik.com\nmusicbrainz.org\nallmusic.com\nbritannica.com\nnb.rs\nnsk.hr\nyugopapir.com",
+                    'blocked_domains' => "facebook.com\ninstagram.com\ntiktok.com\nx.com\ntwitter.com\npinterest.com\nreddit.com\nquora.com\nblogspot.com\nwordpress.com\nforum",
+                    'auto_publish' => false,       // only a Super Admin may enable it, after reviewing articles
+                    'auto_publish_by' => null,
+                    'auto_publish_at' => null,
+                    'auto_publish_delay_hours' => 3, // time for an editor to stop an article before it goes live
+                    'auto_publish_without_photo' => false,
+                ],
+            ],
         ];
     }
 
     public static function ensureDefaults(): void
     {
         foreach (static::defaults() as $key => $def) {
-            static::firstOrCreate(['key' => $key], ['name' => $def['name'], 'config' => $def['config'], 'mode' => 'manual', 'is_enabled' => false,
+            static::firstOrCreate(['key' => $key], ['name' => $def['name'], 'config' => $def['config'], 'mode' => 'manual', 'is_enabled' => $def['enabled'] ?? false,
+                'monthly_budget_usd' => $def['budget'] ?? 10, 'daily_request_limit' => $def['daily_limit'] ?? 50,
                 'notifications' => ['escalation' => true, 'errors' => true, 'budget' => true]]);
         }
     }

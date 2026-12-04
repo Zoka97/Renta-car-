@@ -14,11 +14,19 @@ class Media extends Model
 
     protected $table = 'media';
 
-    protected $fillable = ['disk', 'path', 'filename', 'original_name', 'mime_type', 'extension', 'size', 'width', 'height', 'folder', 'alt', 'title', 'caption', 'variants', 'uploaded_by'];
+    protected $fillable = ['disk', 'path', 'filename', 'original_name', 'mime_type', 'extension', 'size', 'width', 'height', 'folder', 'alt', 'title', 'caption', 'variants', 'uploaded_by', 'license', 'credit', 'source_url', 'rights_confirmed'];
+
+    /** Usage rights of a file (2.4.1). A photo may be used by the AI journalist only when the rights are confirmed. */
+    public const LICENSES = ['own' => 'Sopstvena fotografija / arhiva radija', 'licensed' => 'Licencirana (kupljena ili ustupljena uz dozvolu)', 'press' => 'Promo / press fotografija za medije', 'cc' => 'Creative Commons (uz navođenje autora)', 'public_domain' => 'Javno dobro', 'unknown' => 'Nepoznato – ne koristiti bez provere'];
+
+    public function hasUsageRights(): bool
+    {
+        return $this->rights_confirmed && in_array($this->license, ['own', 'licensed', 'press', 'cc', 'public_domain'], true);
+    }
 
     protected array $translatable = ['alt', 'title', 'caption'];
 
-    protected $casts = ['variants' => 'array'];
+    protected $casts = ['variants' => 'array', 'rights_confirmed' => 'boolean'];
 
     public function uploader(): BelongsTo
     {
