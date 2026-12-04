@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.7.4 – Slike izvođača i omoti albuma (bez AI slika)
+
+- **Omoti albuma** iz Cover Art Archive-a (arhiva omota povezana sa MusicBrainz-om), po MusicBrainz ID-u albuma – tačno taj album, ništa se ne pogađa. Uzima se prednja strana omota. Prava zadržava izdavač: fajl je označen kao „Omot izdanja“, prikazuje se samo uz album sa izvorom i AI novinar ga ne koristi kao slobodnu fotografiju.
+- **Fotografije izvođača** sa Wikimedia Commons-a – samo fotografija koju Wikidata navodi za tog izvođača (svojstvo P18) i samo pod slobodnom licencom (CC0, javno dobro, CC BY, CC BY-SA). NC/ND i nepoznate licence se nikada ne preuzimaju. Autor, licenca i link ka izvoru se čuvaju i ispisuju ispod fotografije.
+- Slike se preuzimaju tokom uvoza (novi koraci u redu) ili dugmetom **„Preuzmi slike za uvezene izvođače i albume“** – sa trakom napretka, radom u pozadini i obaveštenjem na kraju (broj omota i fotografija).
+- Podešavanje **„Preuzete slike“**: *Odmah na sajt* ili *Prvo ih odobravam ja* (pregled sa „Odobri“, „Odbij“, „Odobri sve“; odbijena slika se briše).
+- Sajt: stranice izvođača i albuma prikazuju potpis „Foto: autor, licenca · izvor“ / „Omot: Cover Art Archive · izvor“; bez slike – inicijali izvođača ili znak ploče.
+- Slike prolaze iste provere kao otpremanje (stvarni tip fajla, veličina, ponovno kodiranje, WebP veličine) i čuvaju se u Medijima, folder „enciklopedija“.
+
 ## 2.7.3 – Uvoz iz MusicBrainz-a: traka napretka, rad u pozadini do kraja, obaveštenje
 
 - *Muzička enciklopedija → Uvoz (MusicBrainz)*: traka napretka sa procentom urađenog i preostalog, brojem preostalih koraka i procenom vremena do kraja; osvežava se sama na 5 sekundi.

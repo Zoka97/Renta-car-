@@ -1,9 +1,13 @@
 <x-layouts.site>
     <section class="container-x py-10">
         <div class="grid gap-8 md:grid-cols-[260px_1fr]">
-            <div class="aspect-square overflow-hidden rounded-3xl border border-line bg-surface-2">
-                @if ($artist->image)<img src="{{ $artist->image->url(isset($artist->image->variants['medium']) ? 'medium' : null) }}" alt="{{ $artist->name }}" class="h-full w-full object-cover">@endif
-            </div>
+            <figure>
+                <div class="flex aspect-square items-center justify-center overflow-hidden rounded-3xl border border-line bg-surface-2">
+                    @if ($artist->image)<img src="{{ $artist->image->url(isset($artist->image->variants['medium']) ? 'medium' : null) }}" alt="{{ $artist->image->altText() ?: $artist->name }}" class="h-full w-full object-cover" data-artist-photo>
+                    @else<span class="font-display text-7xl text-line" aria-hidden="true">{{ \Illuminate\Support\Str::upper(collect(preg_split('/\s+/u', trim($artist->name)))->filter()->take(2)->map(fn ($w) => mb_substr($w, 0, 1))->implode('')) }}</span>@endif
+                </div>
+                @if ($artist->image?->credit)<figcaption class="mt-2 text-xs text-muted" data-photo-credit>{{ __('Foto:') }} {{ $artist->image->credit }}@if ($artist->image->source_url) · <a href="{{ $artist->image->source_url }}" target="_blank" rel="noopener" class="text-accent hover:underline">{{ __('izvor') }}</a>@endif</figcaption>@endif
+            </figure>
             <div>
                 <p class="section-kicker mb-3">{{ __('Izvođač') }}</p>
                 <h1 class="section-title !text-[clamp(2.8rem,6vw,5rem)]">{{ $artist->name }}</h1>
@@ -61,7 +65,7 @@
             <h2 class="mt-14 mb-6 font-display text-4xl text-cream">{{ __('Albumi') }}</h2>
             <div class="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5">
                 @foreach ($artist->albums as $al)
-                    <a href="{{ $al->url() }}" wire:navigate class="group"><div class="aspect-square overflow-hidden rounded-xl border border-line bg-surface-2">@if($al->cover)<img src="{{ $al->cover->url(isset($al->cover->variants['small']) ? 'small' : null) }}" alt="{{ $al->title }}" class="h-full w-full object-cover" loading="lazy">@endif</div><p class="mt-2 truncate text-sm font-semibold text-cream">{{ $al->title }}</p><p class="text-xs text-muted">{{ $al->release_year }}</p></a>
+                    <a href="{{ $al->url() }}" wire:navigate class="group"><div class="flex aspect-square items-center justify-center overflow-hidden rounded-xl border border-line bg-surface-2">@if($al->cover)<img src="{{ $al->cover->url(isset($al->cover->variants['small']) ? 'small' : null) }}" alt="{{ $al->title }}" class="h-full w-full object-cover" loading="lazy">@else<svg class="h-12 w-12 text-line" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>@endif</div><p class="mt-2 truncate text-sm font-semibold text-cream">{{ $al->title }}</p><p class="text-xs text-muted">{{ $al->release_year }}</p></a>
                 @endforeach
             </div>
         @endif

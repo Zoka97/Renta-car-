@@ -49,6 +49,8 @@
                 <div><p class="stat-label">{{ __('Pesme iz biblioteke povezane') }}</p><p class="text-2xl text-cream">{{ number_format($imp['tracks_linked'], 0, ',', '.') }}</p></div>
                 <div><p class="stat-label">{{ __('Izdavačke kuće') }}</p><p class="text-2xl text-cream">{{ number_format($imp['labels'], 0, ',', '.') }}</p></div>
                 <div><p class="stat-label">{{ __('Članstva u bendovima') }}</p><p class="text-2xl text-cream">{{ number_format($imp['members'], 0, ',', '.') }}</p></div>
+                <div><p class="stat-label">{{ __('Omoti albuma') }}</p><p class="text-2xl text-cream" data-imported-covers>{{ number_format($imp['covers'], 0, ',', '.') }}</p></div>
+                <div><p class="stat-label">{{ __('Fotografije izvođača') }}</p><p class="text-2xl text-cream" data-imported-photos>{{ number_format($imp['photos'], 0, ',', '.') }}</p></div>
             </div>
             <p class="mt-4 text-sm text-muted">{{ __('Koraka na čekanju: :n', ['n' => number_format($st['pending'], 0, ',', '.')]) }}
                 @if ($st['last'])· {{ __('Poslednji rad: :t – :i koraka, :a izvođača, :b albuma, :s pesama, :f dopunjenih polja, :e grešaka', ['t' => \Illuminate\Support\Carbon::parse($st['last']['at'])->format('d.m.Y H:i'), 'i' => $st['last']['items'] ?? 0, 'a' => $st['last']['artists'] ?? 0, 'b' => $st['last']['albums'] ?? 0, 's' => $st['last']['tracks'] ?? 0, 'f' => $st['last']['filled'] ?? 0, 'e' => $st['last']['errors'] ?? 0]) }}@endif
@@ -84,6 +86,15 @@
                     <li>{{ __('MusicBrainz dozvoljava jedan zahtev u sekundi, pa uvoz radi postepeno, u pozadini, dok se red ne isprazni.') }}</li>
                 </ul>
             </div>
+            <div class="a-card p-5" data-images-card>
+                <h2 class="font-display text-xl text-cream">{{ __('Slike izvođača i albuma') }}</h2>
+                <ul class="mt-2 list-disc space-y-1 pl-5 text-sm text-muted">
+                    <li>{{ __('Omoti albuma: Cover Art Archive (arhiva omota povezana sa MusicBrainz-om), tačno za taj album. Prava na omot zadržava izdavač – omot se prikazuje samo uz album, sa izvorom.') }}</li>
+                    <li>{{ __('Fotografije izvođača: fotografija koju Wikidata navodi za tog izvođača, sa Wikimedia Commons-a, samo pod slobodnom licencom (CC0, javno dobro, CC BY, CC BY-SA). Autor i licenca se ispisuju ispod fotografije.') }}</li>
+                    <li>{{ __('Nikada AI-generisane slike. Gde slike nema, ostaje neutralni znak.') }}</li>
+                </ul>
+                <form method="POST" action="{{ route('admin.encyclopedia-import.images') }}" class="mt-3">@csrf<button class="a-btn a-btn-primary a-btn-sm" data-images-start>{{ __('Preuzmi slike za uvezene izvođače i albume') }}</button></form>
+            </div>
             <div class="a-card p-5">
                 <h2 class="font-display text-xl text-cream">{{ __('Uvezi jednog izvođača') }}</h2>
                 <form method="POST" action="{{ route('admin.encyclopedia-import.artist') }}" class="mt-3 space-y-2">@csrf
@@ -93,6 +104,34 @@
             </div>
         </div>
     </div>
+
+
+    @if ($review->isNotEmpty())
+        <div class="a-card mb-6 p-5" data-images-review>
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <h2 class="font-display text-2xl text-cream">{{ __('Slike koje čekaju odobrenje') }} <span class="text-base text-muted">({{ number_format($reviewCount, 0, ',', '.') }})</span></h2>
+                <div class="flex gap-2">
+                    <form method="POST" action="{{ route('admin.encyclopedia-import.images.approve-all') }}">@csrf<button class="a-btn a-btn-primary a-btn-sm" data-images-approve-all>{{ __('Odobri sve na ovoj strani') }}</button>
+                        @foreach ($review as $it)<input type="hidden" name="ids[]" value="{{ $it->id }}">@endforeach</form>
+                </div>
+            </div>
+            <div class="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+                @foreach ($review as $it)
+                    @php $m = $reviewMedia[$it->result['media_id'] ?? 0] ?? null; @endphp
+                    <div class="rounded-xl border border-line p-2" data-review-item="{{ $it->id }}">
+                        <div class="aspect-square overflow-hidden rounded-lg bg-surface-2">@if ($m)<img src="{{ $m->url(isset($m->variants['small']) ? 'small' : null) }}" alt="" class="h-full w-full object-cover" loading="lazy">@endif</div>
+                        <p class="mt-2 truncate text-sm font-semibold text-cream" title="{{ $it->label }}">{{ $it->label }}</p>
+                        <p class="text-xs text-muted">{{ __(\App\Models\EncyclopediaImportItem::TYPES[$it->type]) }}</p>
+                        @if ($m)<p class="truncate text-xs text-muted" title="{{ $m->credit }}">{{ $m->credit }}@if ($m->source_url) · <a href="{{ $m->source_url }}" target="_blank" rel="noopener" class="text-accent hover:underline">{{ __('izvor') }}</a>@endif</p>@endif
+                        <div class="mt-2 flex gap-1">
+                            <form method="POST" action="{{ route('admin.encyclopedia-import.images.approve', $it) }}">@csrf<button class="a-btn a-btn-primary a-btn-sm" data-review-approve>{{ __('Odobri') }}</button></form>
+                            <form method="POST" action="{{ route('admin.encyclopedia-import.images.reject', $it) }}">@csrf<button class="a-btn a-btn-ghost a-btn-sm" data-review-reject>{{ __('Odbij') }}</button></form>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    @endif
 
     <form method="POST" action="{{ route('admin.encyclopedia-import.settings') }}" class="a-card mb-6 p-5">@csrf @method('PUT')
         <h2 class="font-display text-2xl text-cream">{{ __('Podešavanja uvoza') }}</h2>
@@ -113,6 +152,14 @@
             <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="tracks" value="1" @checked($cfg['tracks'])> {{ __('Spisak pesama, izdavač, format i autori pesama') }}</label>
             <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="live" value="1" @checked($cfg['live'])> {{ __('Albumi uživo') }}</label>
             <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="compilations" value="1" @checked($cfg['compilations'])> {{ __('Kompilacije') }}</label>
+            <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="images_covers" value="1" @checked($cfg['images_covers'])> {{ __('Omoti albuma (Cover Art Archive)') }}</label>
+            <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="images_artists" value="1" @checked($cfg['images_artists'])> {{ __('Fotografije izvođača (Wikidata / Wikimedia Commons)') }}</label>
+        </div>
+        <p class="a-label mt-4">{{ __('Preuzete slike') }}</p>
+        <div class="mt-1 flex flex-wrap gap-4" data-images-mode>
+            @foreach (\App\Services\Encyclopedia\MusicBrainzImporter::IMAGE_MODES as $k => $l)
+                <label class="flex items-center gap-2 text-sm"><input type="radio" name="images_mode" value="{{ $k }}" @checked($cfg['images_mode'] === $k)> {{ __($l) }}</label>
+            @endforeach
         </div>
         <button class="a-btn a-btn-primary mt-4">{{ __('Sačuvaj') }}</button>
     </form>
