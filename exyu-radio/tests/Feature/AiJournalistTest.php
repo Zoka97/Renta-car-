@@ -231,7 +231,7 @@ class AiJournalistTest extends TestCase
         $this->actingAsAdmin();
 
         $this->get(route('admin.ai.journalist.index'))->assertOk()->assertSee('data-journalist-state="active"', false)->assertSee('Bijelo dugme i album Bitanga i princeza sr')->assertSee('data-auto-publish="off"', false);
-        $this->get(route('admin.ai.journalist.show', $draft))->assertOk()->assertSee('Kontrola kvaliteta')->assertSee('Press kit izdavača')->assertSee('sr.wikipedia.org');
+        $this->get(route('admin.ai.journalist.show', $draft))->assertOk()->assertSee('Kontrola kvaliteta')->assertSee('data-ai-photos="0"', false)->assertSee('sr.wikipedia.org');
         $this->get(route('admin.ai.drafts.show', $draft))->assertRedirect(route('admin.ai.journalist.show', $draft));
         $this->get(route('admin.ai.agents.edit', 'journalist'))->assertRedirect(route('admin.ai.journalist.index'));
 

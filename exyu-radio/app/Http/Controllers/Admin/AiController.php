@@ -48,7 +48,40 @@ class AiController extends Controller
             'driver' => $scheduler->driver(), 'stream' => \App\Models\StreamSetting::current(),
             'recent' => AiRun::latest('id')->limit(10)->get(),
             'models' => config('exyu_ai.models'),
+            'retention' => \App\Services\Ai\ArticleRetention::config(),
+            'retentionDue' => rescue(fn () => app(\App\Services\Ai\ArticleRetention::class)->due()->count(), 0, false),
+            'retentionLast' => json_decode((string) setting('ai.retention_last', ''), true) ?: null,
+            'photoSources' => \App\Services\Ai\PhotoFinder::enabledSources(),
         ]);
+    }
+
+    /** 2.6.0: photo sources for the AI writers and automatic removal of old AI articles. */
+    public function updateContentSettings(Request $request, Settings $settings)
+    {
+        $data = $request->validate([
+            'photo_sources' => 'nullable|array', 'photo_sources.*' => [Rule::in(array_keys(\App\Services\Ai\PhotoFinder::SOURCES))],
+            'retention_days' => 'required|integer|min:1|max:'.\App\Services\Ai\ArticleRetention::MAX_DAYS,
+            'retention_mode' => ['required', Rule::in(array_keys(\App\Services\Ai\ArticleRetention::MODES))],
+            'retention_protect_views' => 'required|integer|min:0|max:100000000',
+        ]);
+        $settings->set('ai.photo_sources', array_values($data['photo_sources'] ?? []), 'ai');
+        $before = \App\Services\Ai\ArticleRetention::config();
+        // Deleting content automatically is a Super Admin decision; other managers only see the rules.
+        if ($request->user()->isSuperAdmin()) {
+            $settings->setMany([
+                'ai.retention_enabled' => $request->boolean('retention_enabled'),
+                'ai.retention_days' => (int) $data['retention_days'],
+                'ai.retention_mode' => $data['retention_mode'],
+                'ai.retention_protect_featured' => $request->boolean('retention_protect_featured'),
+                'ai.retention_protect_views' => (int) $data['retention_protect_views'],
+            ], 'ai');
+        }
+        $after = \App\Services\Ai\ArticleRetention::config();
+        Audit::log('ai_settings_updated', null, sr_text('AI fotografije i čišćenje: izvori :src; brisanje :state, :days dana, :mode', [
+            'src' => implode(', ', $data['photo_sources'] ?? []) ?: '—', 'state' => $after['enabled'] ? sr_text('uključeno') : sr_text('isključeno'), 'days' => $after['days'], 'mode' => $after['mode'],
+        ]), $before, $after);
+
+        return back()->with('success', __('Podešavanja fotografija i čišćenja su sačuvana.'));
     }
 
     public function updateSettings(Request $request, Settings $settings)
@@ -126,6 +159,13 @@ class AiController extends Controller
             $cfg['auto_publish_types'] = array_values(array_intersect($cfg['auto_publish_types'], ['fact'])); // articles never
             $cfg['min_confidence'] = min(100, $cfg['min_confidence']);
             $cfg['max_searches'] = max(1, min(20, $cfg['max_searches']));
+            $cfg['photos_max'] = max(1, min(5, $cfg['photos_max']));
+            // 2.6.0: publishing articles without approval is the owner's decision only.
+            if (! $request->user()->isOwner()) {
+                $cfg['auto_publish_articles'] = (bool) $agent->cfg('auto_publish_articles', false);
+            } elseif ($cfg['auto_publish_articles'] !== (bool) $agent->cfg('auto_publish_articles', false)) {
+                Audit::log($cfg['auto_publish_articles'] ? 'ai_auto_publish_enabled' : 'ai_auto_publish_disabled', $agent, $cfg['auto_publish_articles'] ? sr_text('Automatsko objavljivanje članaka AI istoričara uključeno') : sr_text('Automatsko objavljivanje članaka AI istoričara isključeno'));
+            }
         } elseif ($agent->key === AiAgent::SEO) {
             $cfg['frequency'] = in_array($cfg['frequency'], ['off', 'weekly'], true) ? $cfg['frequency'] : 'off';
             foreach (['meta_per_run', 'alt_per_run', 'topics_per_run'] as $k) {
@@ -134,6 +174,9 @@ class AiController extends Controller
         } else {
             $cfg['hours_from'] = min(23, $cfg['hours_from']);
             $cfg['hours_to'] = max(1, min(24, $cfg['hours_to']));
+        }
+        if (isset($cfg['writing_style']) && ! isset(\App\Services\Ai\WritingStyle::OPTIONS[$cfg['writing_style']])) {
+            $cfg['writing_style'] = 'auto';
         }
         $notif = [];
         foreach (['escalation', 'errors', 'budget', 'drafts'] as $n) {

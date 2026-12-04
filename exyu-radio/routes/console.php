@@ -190,6 +190,28 @@ Schedule::call(function () {
     }
 })->name('exyu-ai-journalist')->everyFiveMinutes()->withoutOverlapping(30);
 
+Schedule::call(function () {
+    try {
+        app(\App\Services\Ai\ArticleRetention::class)->run();
+    } catch (\Throwable $e) {
+        report($e);
+    }
+})->name('exyu-ai-retention')->dailyAt('04:35')->withoutOverlapping(60);
+
+// 2.6.0: removal of old AI articles (rules: AI → Pregled AI agenata → Fotografije i čišćenje). --dry-run only lists them.
+Artisan::command('exyu:ai-retention {--dry-run}', function () {
+    $r = app(\App\Services\Ai\ArticleRetention::class);
+    $cfg = \App\Services\Ai\ArticleRetention::config();
+    if (! $cfg['enabled'] && ! $this->option('dry-run')) {
+        $this->warn('Automatsko brisanje AI članaka je isključeno. Pregled bez izmena: --dry-run');
+
+        return;
+    }
+    $out = $r->run((bool) $this->option('dry-run'));
+    $this->info(($this->option('dry-run') ? 'Za uklanjanje' : 'Uklonjeno').' ('.$out['mode'].', starije od '.$cfg['days'].' dana): '.$out['articles'].' članaka'
+        .($this->option('dry-run') ? ' ['.implode(', ', $out['ids']).']' : ', '.$out['photos'].' fotografija, '.round($out['bytes'] / 1048576, 2).' MB'));
+});
+
 Artisan::command('exyu:ai-journalist {task=scheduled} {--category=}', function (string $task) {
     $j = app(\App\Services\Ai\JournalistAgent::class);
     if ($task === 'write') {

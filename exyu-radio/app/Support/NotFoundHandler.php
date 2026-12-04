@@ -21,6 +21,19 @@ class NotFoundHandler
             if (isset($map[$path])) {
                 $r = $map[$path];
                 Redirect::whereKey($r->id)->update(['hits' => \DB::raw('hits + 1'), 'last_hit_at' => now()]);
+                if ((int) $r->status_code === 410) {
+                    // 2.6.0: "permanently removed" – search engines drop the URL faster than with a 404.
+                    $seg = $request->segment(1);
+                    if (array_key_exists((string) $seg, config('exyu.locales'))) {
+                        app()->setLocale($seg);
+                    }
+                    try {
+                        app(\App\Services\Themes\ThemeManager::class)->applyViews();
+                    } catch (\Throwable) {
+                    }
+
+                    return response()->view('errors.410', [], 410);
+                }
                 $to = str_starts_with($r->to_url, '/') ? url($r->to_url) : $r->to_url;
 
                 return redirect()->away($to, in_array((int) $r->status_code, [301, 302, 307, 308], true) ? (int) $r->status_code : 301);

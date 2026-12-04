@@ -112,20 +112,47 @@
     .form-input:focus { border-color: var(--c-accent2); box-shadow: inset 0 2px 6px rgba(0,0,0,.6), 0 0 0 3px color-mix(in srgb, var(--c-accent2) 25%, transparent); }
     .form-error { @apply mt-1 text-xs text-red-400; }
 
-    .prose-exyu { @apply text-[1.05rem] leading-8 ; color: var(--c-prose, #ddd8ce); }
-    .prose-exyu h2 { @apply mt-10 mb-3 font-display text-4xl text-cream; }
-    .prose-exyu h3 { @apply mt-8 mb-2 font-display text-3xl text-cream; }
+    /* Article text (2.6.0): readable on phones, long words/URLs never leave the screen. */
+    .prose-exyu { @apply text-[1.0625rem] leading-[1.8] sm:text-[1.125rem]; color: var(--c-prose, #ddd8ce); overflow-wrap: anywhere; hyphens: auto; }
+    .prose-exyu > :first-child { @apply mt-0; }
+    .prose-exyu > p:first-of-type { @apply text-[1.15rem] leading-[1.75] text-cream sm:text-[1.25rem]; }
+    .prose-exyu h2 { @apply mt-10 mb-3 font-display text-[2rem] leading-none text-cream sm:mt-12 sm:text-4xl; overflow-wrap: break-word; }
+    .prose-exyu h3 { @apply mt-8 mb-2 font-display text-[1.6rem] leading-none text-cream sm:text-3xl; }
     .prose-exyu h4 { @apply mt-6 mb-2 text-lg font-bold text-cream; }
-    .prose-exyu p { @apply my-4; }
+    .prose-exyu p { @apply my-4 sm:my-5; }
     .prose-exyu a { color: var(--c-accent); text-decoration: underline; text-underline-offset: 3px; }
     .prose-exyu ul { @apply my-4 list-disc pl-6; }
     .prose-exyu ol { @apply my-4 list-decimal pl-6; }
+    .prose-exyu li { @apply my-1.5; }
+    .prose-exyu li::marker { color: var(--c-accent); }
     .prose-exyu blockquote { @apply my-6 border-l-4 pl-5 font-display text-2xl text-cream italic; border-color: var(--c-accent); }
-    .prose-exyu img { @apply my-6 rounded-2xl; }
+    .prose-exyu img { @apply my-6 h-auto max-w-full rounded-2xl; }
     .prose-exyu iframe { @apply my-6 aspect-video h-auto w-full rounded-2xl; }
-    .prose-exyu pre { @apply my-4 overflow-x-auto rounded-xl bg-black/50 p-4 text-sm; }
+    .prose-exyu pre { @apply my-4 overflow-x-auto rounded-xl bg-black/50 p-4 text-sm; overflow-wrap: normal; }
+    .prose-exyu table { @apply my-6 block max-w-full overflow-x-auto text-sm; }
     .prose-exyu .ql-align-center { text-align: center; }
     .prose-exyu .ql-align-right { text-align: right; }
+    /* Photos in the text: full width on phones, caption + author/license under the photo. */
+    .prose-exyu figure { @apply my-8 -mx-4 sm:mx-0; }
+    .prose-exyu figure img { @apply my-0 w-full cursor-zoom-in rounded-none bg-surface-2 sm:rounded-2xl; }
+    .prose-exyu figcaption { @apply mt-2 px-4 text-sm leading-snug text-muted sm:px-0; }
+    .exyu-credit { @apply mt-0.5 block text-xs text-silver; }
+    .exyu-credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+    /* Sources: short links, small type. */
+    .prose-exyu .exyu-sources { @apply list-none pl-0 text-sm leading-6; }
+    .prose-exyu .exyu-sources li { @apply my-0 border-b border-white/5 py-2; }
+    .prose-exyu .exyu-sources a::after { content: " ↗"; text-decoration: none; display: inline-block; margin-left: .15em; }
+    .exyu-source-host { @apply ml-1 text-xs text-muted; }
+
+    .article-title { font-size: clamp(2.15rem, 8.5vw, 5rem); line-height: .98; overflow-wrap: break-word; hyphens: auto; text-wrap: balance; }
+    .article-cover { @apply mx-auto w-full max-w-6xl sm:px-6 lg:px-8; }
+    .article-cover img { @apply block max-h-[78vh] w-full bg-surface-2 object-cover sm:rounded-3xl sm:border sm:border-line; }
+    .article-cover.article-zoom img { cursor: zoom-in; }
+    .article-cover.is-category img { @apply max-h-[38vh] opacity-80; }
+    .article-cover figcaption { @apply mx-auto mt-2 max-w-4xl px-4 text-center text-xs leading-snug text-muted sm:px-0; }
+    .article-cover-fallback { @apply grid aspect-[21/6] place-items-center overflow-hidden sm:rounded-3xl; max-width: calc(72rem - 4rem); background: radial-gradient(120% 140% at 15% 10%, color-mix(in srgb, var(--c-accent) 55%, #111) 0%, #151517 55%), #151517; }
+    .article-cover-fallback span { @apply font-display text-[clamp(2rem,9vw,5rem)] leading-none text-cream/80 uppercase; letter-spacing: .04em; }
+    .article-progress { position: fixed; left: 0; top: 0; z-index: 60; height: 3px; width: var(--p, 0%); background: var(--c-accent); transition: width .1s linear; pointer-events: none; }
 }
 
 /* ---------- Cassette deck player ---------- */

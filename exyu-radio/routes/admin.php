@@ -375,6 +375,7 @@ Route::prefix('admin')->name('admin.')->middleware('admin.locale')->group(functi
 
             Route::middleware('can:ai.manage')->group(function () {
                 Route::put('settings', [Admin\AiController::class, 'updateSettings'])->name('settings');
+                Route::put('content-settings', [Admin\AiController::class, 'updateContentSettings'])->name('content-settings');
                 Route::put('orchestration', [Admin\AiController::class, 'saveOrchestration'])->name('orchestration.save');
                 Route::post('orchestration/resume-all', [Admin\AiController::class, 'resumeAll'])->name('orchestration.resume-all');
                 Route::post('test', [Admin\AiController::class, 'test'])->name('test')->middleware('throttle:6,1');

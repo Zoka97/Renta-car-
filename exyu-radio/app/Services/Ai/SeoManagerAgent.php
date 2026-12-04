@@ -72,7 +72,7 @@ TXT;
                 'seo_title' => ['type' => 'string'], 'meta_description' => ['type' => 'string'], 'focus_keyword' => ['type' => 'string'],
                 'recommendations' => ['type' => 'array', 'items' => ['type' => 'string']],
             ]];
-            $res = $call(new AiRequest($agent->modelId(), self::SYSTEM, $prompt, 2000, null, $schema, 'low'));
+            $res = $call(new AiRequest($agent->modelId(), self::SYSTEM."\n".WritingStyle::instruction(WritingStyle::of($agent))." (Here the style applies to the tone of the SEO title and meta description only.)", $prompt, 2000, null, $schema, 'low'));
             $j = (array) $res->json;
             $payload = [
                 'seo_title' => Str::limit(trim(strip_tags((string) ($j['seo_title'] ?? ''))), 70, ''),
