@@ -67,6 +67,9 @@ class JournalistController extends Controller
             'min_confidence' => 'required|integer|min:0|max:100',
             'similarity_limit' => 'required|integer|min:5|max:95',
             'auto_publish_delay_hours' => 'required|integer|min:0|max:168',
+            'discard_failed_after_days' => 'nullable|integer|min:0|max:60',
+            'writing_style' => ['nullable', Rule::in(array_keys(\App\Services\Ai\WritingStyle::OPTIONS))],
+            'photos_max' => 'nullable|integer|min:1|max:5',
             'trusted_domains' => 'nullable|string|max:5000', 'blocked_domains' => 'nullable|string|max:5000',
         ]);
         $times = array_values(array_unique(array_filter($data['times'])));
@@ -82,6 +85,11 @@ class JournalistController extends Controller
             'max_searches' => (int) $data['max_searches'], 'fact_check' => $request->boolean('fact_check'),
             'min_sources' => (int) $data['min_sources'], 'min_confidence' => (int) $data['min_confidence'],
             'similarity_limit' => (int) $data['similarity_limit'], 'auto_publish_delay_hours' => (int) $data['auto_publish_delay_hours'],
+            // 2.6.0 fields – a form without them keeps the saved values
+            'discard_failed_after_days' => (int) ($data['discard_failed_after_days'] ?? $agent->cfg('discard_failed_after_days', 7)),
+            'writing_style' => $data['writing_style'] ?? $agent->cfg('writing_style', 'auto'),
+            'photos' => $request->has('photos_max') ? $request->boolean('photos') : (bool) $agent->cfg('photos', true),
+            'photos_max' => (int) ($data['photos_max'] ?? $agent->cfg('photos_max', 4)),
             'trusted_domains' => $request->has('trusted_domains') ? trim((string) $data['trusted_domains']) : $agent->cfg('trusted_domains'),
             'blocked_domains' => $request->has('blocked_domains') ? trim((string) $data['blocked_domains']) : $agent->cfg('blocked_domains'),
         ]);

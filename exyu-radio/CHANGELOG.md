@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.6.0 – AI fotografije, stil pisanja, samostalno objavljivanje, čišćenje, novi izgled članka
+
+- **Prave fotografije u AI člancima**: AI novinar i AI istoričar dodaju naslovnu fotografiju i 2–4 fotografije u tekstu, samo iz izvora sa dozvolom korišćenja: Media Library (fotografije sa potvrđenim pravima), Wikimedia Commons i Openverse (Creative Commons, uključujući Flickr).
+  - Koriste se samo CC0, javno dobro, CC BY i CC BY-SA; NC, ND i ostale licence odbacuje kod.
+  - AI pregleda svaku kandidat-fotografiju (vision) i prihvata je samo kada se vidi da prikazuje traženo. Kad ništa ne odgovara, ne koristi se nijedna fotografija, a članak prikazuje grafiku kategorije.
+  - Fotografije se obrađuju kao otpremanja (GD, WebP verzije) i čuvaju u Media Library (folder „ai-foto“) sa licencom, autorom, izvorom i alt tekstom. Na sajtu se ispod fotografije prikazuju opis, autor, licenca i link ka izvoru.
+  - Izvori se biraju u *AI agenti → Pregled AI agenata*; broj fotografija i uključivanje po agentu.
+- **Stil pisanja**: AI bira stil prema temi (podrazumevano), profesionalno ili opušteno. Za AI novinara, AI istoričara i AI SEO asistenta. Pravila o činjenicama važe u svakom stilu.
+- **Samostalno objavljivanje**: vlasnik sistema može odmah da uključi automatsko objavljivanje AI novinara (bez uslova o 3 pregledana članka; drugi Super Admin i dalje ima taj uslov) i, novo, automatsko objavljivanje članaka AI istoričara. Kontrola kvaliteta ostaje: objavljuje se samo članak koji prođe sve provere. Članci koji ne prođu automatski se odbacuju posle podešenog broja dana (podrazumevano 7).
+- **Automatsko brisanje starih AI članaka**: posle 1–180 dana (podrazumevano 180), samo članci AI agenata, uz zaštitu istaknutih i popularnih. Obrisan članak ide u otpad, adresa vraća 410, nestaje iz mape sajta i RSS-a, a njegove fotografije se brišu sa servera samo ako ih ništa drugo ne koristi. Režim „Arhiviraj“ zadržava tekst i briše samo fotografije. Oslobođen prostor se upisuje u audit. Podrazumevano isključeno; komanda `exyu:ai-retention [--dry-run]`.
+- **Ispravka – preusmerenja 410**: zapis „410 – trajno uklonjeno“ u *Preusmerenjima* je ranije vraćao preusmerenje 301; sada vraća stranicu 410.
+- **Novi izgled članka u Magazinu**:
+  - **Ispravka**: na telefonu je tekst izlazio van ekrana. Uzrok su bile duge adrese izvora ispisane u tekstu i tekst bez prelamanja dugih reči. Izvori su sada kratki linkovi („Discogs ↗“, „sr.wikipedia.org“), a duge reči i adrese se prelamaju. Provereno na 360, 390, 768 i 1366 px: ništa ne izlazi van ekrana.
+  - Naslovna fotografija preko cele širine na telefonu, sa opisom i autorom; fotografije u tekstu sa opisom; prikaz fotografije preko celog ekrana na klik.
+  - Veća slova i razmak za čitanje na telefonu, istaknut uvodni pasus, traka napretka čitanja, deljenje preko menija telefona, povezani članci uvek popunjeni (najnoviji, kad kategorija nema dovoljno), grafika kategorije umesto prazne slike.
+  - Lighthouse (telefon): Performance 88, Accessibility 100, Best Practices 100, SEO 100.
+- **Dokumentacija**: [AI-AGENTS.md](docs/AI-AGENTS.md) – fotografije, stil pisanja, automatsko objavljivanje i brisanje; ispravljen naziv menija („Pregled AI agenata“).
+
 ## 2.5.5 – Railway / Docker
 
 - **Railway**: Docker slika (`exyu-radio/Dockerfile`, PHP 8.3 + Apache), `railway.json` i `.dockerignore` u korenu repozitorijuma, i uputstvo [RAILWAY.md](docs/RAILWAY.md).

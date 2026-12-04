@@ -107,12 +107,13 @@ TXT;
             }
 
             $compose = $call(new AiRequest(
-                $agent->modelId(), self::SYSTEM,
+                $agent->modelId(), self::SYSTEM."\n".WritingStyle::instruction(WritingStyle::of($agent)),
                 "Write a magazine article about \"{$topic->title}\" using ONLY the research notes below.\n\n"
                 ."RESEARCH NOTES:\n".Str::limit($research->text, 30000)."\n\nALLOWED SOURCE URLS (use only these, copied exactly):\n".implode("\n", array_keys($allowed))
                 ."\n\nRequirements:\n- Serbian (sr) and English (en) versions with the same facts; 600–1100 words each.\n"
-                ."- body_html: simple HTML using <p>, <h2>, <h3>, <ul>, <li>, <strong>, <em> only. No links, no images, no quotes in quotation marks.\n"
-                ."- title (max 90 chars), subtitle (one sentence), excerpt (max 300 chars), seo_title (max 60 chars), seo_description (max 155 chars), social_post (max 280 chars, no hashtags spam, max 3 hashtags).\n"
+                ."- body_html: simple HTML using <p>, <h2>, <h3>, <ul>, <li>, <strong>, <em> only; 3–5 sections, each starting with an <h2>. No links, no images, no quotes in quotation marks.\n"
+                ."- title (max 90 chars), subtitle (one sentence), excerpt (max 300 chars), seo_title (max 60 chars), seo_description (120–155 chars), keywords (3–8, the first is the focus keyword), social_post (max 280 chars, no hashtags spam, max 3 hashtags).\n"
+                ."- photos: plan 3–5 real photos, the cover first (role \"cover\"), then photos for other people, places or events in the text (role \"inline\"): subject (exactly what must be visible), queries (1–3 short archive search terms, names in original spelling), caption_sr, caption_en. Photos are found only in licensed collections and checked by the system; no URLs.\n"
                 ."- claims: every factual statement used in the article (dates, names, places, albums, events) with the source URL(s) supporting it.\n"
                 ."- related: artists, albums and songs mentioned.\n- confidence: your honest 0–100 estimate that every statement is correct.\n- uncertain: anything the editor should double-check.",
                 16000, null, $this->articleSchema(), 'medium',
@@ -120,6 +121,10 @@ TXT;
 
             $draft = $this->storeDraft('article', $compose->json, $allowed, $agent, $run, $topic);
             $topic->update(['status' => 'drafted']);
+            $this->planPhotos($draft, (array) $compose->json, $agent, $call);
+            if ($published = $this->autoPublishArticle($draft, $agent, $call)) {
+                return "Članak #{$published->id} automatski objavljen (prošao sve provere kvaliteta, {$draft->confidence}% pouzdanost).";
+            }
             AiAgentAlert::send($agent, 'drafts', 'Novi AI nacrt članka čeka odobrenje', $draft->title(), route('admin.ai.drafts.show', $draft), 'ai.review');
 
             return "Nacrt članka #{$draft->id} ({$draft->confidence}% pouzdanost, ".count($draft->sources ?? []).' izvora) – '.AiDraft::STATUSES[$draft->status];
@@ -253,22 +258,103 @@ TXT;
             $excerpt[$loc] = $c['excerpt'] ?? '';
             $body[$loc] = $this->sanitizer->clean(($c['body_html'] ?? '').$this->sourcesHtml($draft, $loc));
             $tstatus[$loc] = $publish ? 'published' : 'draft';
-            $seo[$loc] = ['title' => Str::limit($c['seo_title'] ?? '', 70, ''), 'description' => Str::limit($c['seo_description'] ?? '', 170, '')];
+            $seo[$loc] = ['title' => Str::limit($c['seo_title'] ?? '', 70, ''), 'description' => Str::limit($c['seo_description'] ?? '', 170, ''),
+                'focus_keyword' => Str::limit(trim(strip_tags((string) (((array) data_get($draft->seo, "keywords.$loc", []))[0] ?? ''))), 60, '') ?: null];
         }
         $article = Article::create([
             'title' => $title, 'slug' => $slug, 'excerpt' => $excerpt, 'body' => $body, 'author_id' => $user->id,
             'status' => $publish ? 'published' : 'draft', 'published_at' => $publish ? now() : null, 'translation_status' => $tstatus,
         ]);
         $article->saveSeo($seo);
+        $catId = $this->agent()->cfg('magazine_category_id') ?: AiAgent::for(AiAgent::JOURNALIST)->cfg('magazine_category_id')
+            ?: \App\Models\Category::where('is_active', true)->orderBy('sort_order')->value('id');
+        if ($catId && \App\Models\Category::whereKey($catId)->exists()) {
+            $article->categories()->sync([(int) $catId]);
+        }
+        if ($photos = (array) data_get($draft->seo, 'photos', [])) {
+            app(PhotoFinder::class)->applyToArticle($article, $photos);
+        }
+
+        return $article;
+    }
+
+    /** Photo plan from the AI → real licensed photos checked by the AI (2.6.0). Stored on the draft; used when the article is created. */
+    private function planPhotos(AiDraft $draft, array $json, AiAgent $agent, callable $call): void
+    {
+        $seo = (array) $draft->seo;
+        foreach (['sr', 'en'] as $loc) {
+            $seo['keywords'][$loc] = array_values(array_slice(array_filter(array_map(fn ($k) => Str::limit(trim(strip_tags((string) $k)), 60, ''), (array) data_get($json, "$loc.keywords", []))), 0, 8));
+        }
+        $plan = array_values(array_map(fn ($p) => [
+            'role' => ($p['role'] ?? '') === 'cover' ? 'cover' : 'inline', 'subject' => Str::limit(strip_tags((string) ($p['subject'] ?? '')), 300, ''),
+            'queries' => array_values(array_slice(array_map(fn ($q) => Str::limit(strip_tags((string) $q), 80, ''), (array) ($p['queries'] ?? [])), 0, 3)),
+            'caption_sr' => Str::limit(strip_tags((string) ($p['caption_sr'] ?? '')), 250, ''), 'caption_en' => Str::limit(strip_tags((string) ($p['caption_en'] ?? '')), 250, ''),
+        ], array_slice((array) ($json['photos'] ?? []), 0, 6)));
+        $seo['photo_plan'] = $plan;
+        if ($agent->cfg('photos', true) && $plan && PhotoFinder::enabledSources()) {
+            try {
+                $seo['photos'] = app(PhotoFinder::class)->illustrate($plan, $agent, $call, max(1, min(5, (int) $agent->cfg('photos_max', 4))));
+            } catch (AiException $e) {
+                if ($e->kind === 'blocked') {
+                    throw $e;
+                }
+                $seo['photos_error'] = Str::limit($e->getMessage(), 200);
+            } catch (\Throwable $e) {
+                report($e);
+                $seo['photos_error'] = Str::limit($e->getMessage(), 200);
+            }
+        }
+        $draft->forceFill(['seo' => $seo])->save();
+    }
+
+    /**
+     * Automatic publishing of historian articles (2.6.0, only when the owner enabled it): the same fact check
+     * and the same quality checks as the AI journalist. An article that does not pass is NOT published – the
+     * draft waits for an editor as before.
+     */
+    private function autoPublishArticle(AiDraft $draft, AiAgent $agent, callable $call): ?Article
+    {
+        $owner = User::where('is_owner', true)->first();
+        if (! $agent->cfg('auto_publish_articles', false) || ! $owner || $draft->status !== 'pending_approval' || $draft->confidence < (int) $agent->cfg('min_confidence', 80) || is_staging()) {
+            return null;
+        }
+        $journalist = app(JournalistAgent::class);
+        $rules = $journalist->agent();
+        try {
+            $fc = $journalist->factCheck($draft, $call, $agent);
+        } catch (AiException $e) {
+            if ($e->kind === 'blocked') {
+                throw $e;
+            }
+
+            return null;
+        }
+        $draft->forceFill(['quality' => ['fact_check' => $fc]])->save();
+        $article = $this->createArticle($draft, $owner, false);
+        $draft->forceFill(['published_type' => $article->getMorphClass(), 'published_id' => $article->id])->save();
+        $report = app(ArticleQuality::class)->run($draft, $rules);
+        $draft->forceFill(['quality' => $report, 'checked_at' => now()])->save();
+        if (! ArticleQuality::readyForAutoPublish($report, (bool) $rules->cfg('auto_publish_without_photo', false))) {
+            $article->forceDelete(); // never public; the editor approves the draft later as usual
+            $draft->forceFill(['published_type' => null, 'published_id' => null])->save();
+
+            return null;
+        }
+        $status = [];
+        foreach (array_keys((array) $article->title) as $loc) {
+            $status[$loc] = 'published';
+        }
+        $article->forceFill(['status' => 'published', 'published_at' => now(), 'translation_status' => $status])->save();
+        $draft->forceFill(['status' => 'published', 'reviewed_at' => now(), 'review_note' => 'Automatski objavljeno po pravilima vlasnika.'])->save();
+        $draft->topic?->update(['status' => 'used', 'article_id' => $article->id, 'used_at' => now()]);
+        Audit::log('ai_auto_published', $article, sr_text('AI članak #:id automatski objavljen (prošao sve provere kvaliteta)', ['id' => $article->id]));
 
         return $article;
     }
 
     private function sourcesHtml(AiDraft $draft, string $loc): string
     {
-        $items = collect($draft->sources ?? [])->filter(fn ($s) => ! empty($s['used']))->map(fn ($s) => '<li>'.e($s['title'] ?: parse_url($s['url'], PHP_URL_HOST)).' – '.e($s['url']).'</li>');
-
-        return $items->isEmpty() ? '' : '<h3>'.($loc === 'sr' ? 'Izvori' : 'Sources').'</h3><ul>'.$items->implode('').'</ul>';
+        return JournalistAgent::sourcesList((array) ($draft->sources ?? []), $loc);
     }
 
     private function publishFact(AiDraft $draft): MusicFact
@@ -408,11 +494,15 @@ TXT;
 
     private function articleSchema(): array
     {
-        $loc = ['type' => 'object', 'additionalProperties' => false, 'required' => ['title', 'subtitle', 'excerpt', 'body_html', 'seo_title', 'seo_description', 'social_post'],
-            'properties' => array_fill_keys(['title', 'subtitle', 'excerpt', 'body_html', 'seo_title', 'seo_description', 'social_post'], ['type' => 'string'])];
+        $loc = ['type' => 'object', 'additionalProperties' => false, 'required' => ['title', 'subtitle', 'excerpt', 'body_html', 'seo_title', 'seo_description', 'keywords', 'social_post'],
+            'properties' => array_fill_keys(['title', 'subtitle', 'excerpt', 'body_html', 'seo_title', 'seo_description', 'social_post'], ['type' => 'string'])
+                + ['keywords' => ['type' => 'array', 'items' => ['type' => 'string']]]];
 
-        return ['type' => 'object', 'additionalProperties' => false, 'required' => ['sr', 'en', 'claims', 'related', 'confidence', 'uncertain'], 'properties' => [
+        return ['type' => 'object', 'additionalProperties' => false, 'required' => ['sr', 'en', 'photos', 'claims', 'related', 'confidence', 'uncertain'], 'properties' => [
             'sr' => $loc, 'en' => $loc,
+            'photos' => ['type' => 'array', 'items' => ['type' => 'object', 'additionalProperties' => false, 'required' => ['role', 'subject', 'queries', 'caption_sr', 'caption_en'],
+                'properties' => ['role' => ['type' => 'string', 'enum' => ['cover', 'inline']], 'subject' => ['type' => 'string'], 'queries' => ['type' => 'array', 'items' => ['type' => 'string']],
+                    'caption_sr' => ['type' => 'string'], 'caption_en' => ['type' => 'string']]]],
             'claims' => ['type' => 'array', 'items' => ['type' => 'object', 'additionalProperties' => false, 'required' => ['text', 'source_urls'],
                 'properties' => ['text' => ['type' => 'string'], 'source_urls' => ['type' => 'array', 'items' => ['type' => 'string']]]]],
             'related' => ['type' => 'object', 'additionalProperties' => false, 'required' => ['artists', 'albums', 'tracks'], 'properties' => [

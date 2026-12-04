@@ -110,6 +110,36 @@
                 <button class="a-btn a-btn-primary">{{ __('Sačuvaj') }}</button>
             </div>
         </form>
+        <form method="POST" action="{{ route('admin.ai.content-settings') }}" class="a-card mb-6 p-5" id="ai-content-settings">@csrf @method('PUT')
+            <h2 class="mb-1 font-display text-xl text-cream">{{ __('Fotografije i čišćenje AI članaka') }}</h2>
+            <p class="mb-4 text-sm text-muted">{{ __('Važi za AI novinara i AI istoričara.') }}</p>
+            <div class="grid gap-6 lg:grid-cols-2">
+                <fieldset>
+                    <legend class="a-label">{{ __('Izvori fotografija (samo sa dozvolom korišćenja)') }}</legend>
+                    @foreach (\App\Services\Ai\PhotoFinder::SOURCES as $k => $l)
+                        <label class="mt-1 flex items-center gap-2 text-sm"><input type="checkbox" name="photo_sources[]" value="{{ $k }}" @checked(in_array($k, $photoSources, true))> {{ __($l) }}</label>
+                    @endforeach
+                    <p class="a-help mt-2">{{ __('Koriste se samo licence koje dozvoljavaju upotrebu na sajtu sa reklamama i smanjivanje slike (CC0, javno dobro, CC BY, CC BY-SA). Licence „NC“ i „ND“ se nikad ne koriste. AI pregleda svaku fotografiju pre upotrebe; autor i licenca se prikazuju ispod fotografije. Fotografije se čuvaju u Media Library (folder „ai-foto“) kao WebP verzije.') }}</p>
+                </fieldset>
+                <fieldset data-retention="{{ $retention['enabled'] ? 'on' : 'off' }}">
+                    <legend class="a-label">{{ __('Automatsko brisanje starih AI članaka') }}</legend>
+                    @php $sa = auth()->user()->isSuperAdmin(); @endphp
+                    <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="retention_enabled" value="1" @checked($retention['enabled']) @disabled(! $sa)> {{ __('Uključeno') }}</label>
+                    <div class="mt-3 grid gap-3 sm:grid-cols-2">
+                        <div><label class="a-label" for="rd">{{ __('Posle koliko dana (1–180)') }}</label><input id="rd" type="number" min="1" max="180" name="retention_days" value="{{ $retention['days'] }}" class="a-input" @readonly(! $sa)></div>
+                        <div class="sm:col-span-2"><label class="a-label" for="rm">{{ __('Šta se radi') }}</label>
+                            <select id="rm" name="retention_mode" class="a-input">@foreach (\App\Services\Ai\ArticleRetention::MODES as $k => $l)<option value="{{ $k }}" @selected($retention['mode'] === $k) @disabled(! $sa && $retention['mode'] !== $k)>{{ __($l) }}</option>@endforeach</select></div>
+                        <div><label class="a-label" for="rv">{{ __('Sačuvaj popularne: najmanje pregleda (0 = isključeno)') }}</label><input id="rv" type="number" min="0" name="retention_protect_views" value="{{ $retention['protect_views'] }}" class="a-input" @readonly(! $sa)></div>
+                        <label class="flex items-center gap-2 self-end text-sm"><input type="checkbox" name="retention_protect_featured" value="1" @checked($retention['protect_featured']) @disabled(! $sa)> {{ __('Ne briši istaknute članke') }}</label>
+                    </div>
+                    <p class="a-help mt-2">{{ __('Briše samo članke koje su napisali AI agenti. Obrisan članak ide u otpad, njegova adresa vraća „410 – uklonjeno“ (nestaje iz pretrage, mape sajta i RSS-a), a njegove fotografije se brišu sa servera – samo ako ih ništa drugo na sajtu ne koristi. Radi jednom dnevno (04:35).') }}</p>
+                    @if (! $sa)<p class="mt-1 text-xs text-orange-300">{{ __('Pravila brisanja može da menja samo Super Admin.') }}</p>@endif
+                    <p class="mt-2 text-sm">{{ __('Po trenutnim pravilima za uklanjanje: :n članaka.', ['n' => $retentionDue]) }}</p>
+                    @if ($retentionLast)<p class="text-xs text-muted">{{ __('Poslednje čišćenje :at: :a članaka, :p fotografija, oslobođeno :mb MB.', ['at' => \Illuminate\Support\Carbon::parse($retentionLast['at'])->format('d.m.Y H:i'), 'a' => $retentionLast['articles'] ?? 0, 'p' => $retentionLast['photos'] ?? 0, 'mb' => round(($retentionLast['bytes'] ?? 0) / 1048576, 2)]) }}</p>@endif
+                </fieldset>
+            </div>
+            <button class="a-btn a-btn-primary mt-4">{{ __('Sačuvaj') }}</button>
+        </form>
         <form method="POST" action="{{ route('admin.ai.test') }}" class="mb-6">@csrf<button class="a-btn a-btn-ghost a-btn-sm" @disabled(! $configured)>{{ __('Testiraj vezu sa AI servisom (mali stvarni zahtev)') }}</button></form>
     @endif
 

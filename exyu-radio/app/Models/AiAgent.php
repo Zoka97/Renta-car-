@@ -42,6 +42,10 @@ class AiAgent extends Model
                     'min_sources' => 2,
                     'max_searches' => 6,
                     'languages' => ['sr', 'en'],
+                    'writing_style' => 'auto',     // 2.6.0: auto (AI picks per topic), professional, relaxed
+                    'photos' => true,              // 2.6.0: real photos from licensed sources (PhotoFinder)
+                    'photos_max' => 4,             // cover + inline photos
+                    'auto_publish_articles' => false, // 2.6.0: owner only – articles that pass every quality check are published
                 ],
             ],
             self::MODERATOR => [
@@ -74,6 +78,7 @@ class AiAgent extends Model
                     'alt_per_run' => 10,           // ALT suggestions for images without ALT (the image is sent to the model)
                     'topics_per_run' => 5,         // topic ideas from content gaps → topic registry
                     'review_duplicates' => true,   // AI opinion on possible duplicate articles
+                    'writing_style' => 'auto',     // 2.6.0: tone of suggested SEO titles and descriptions
                     'auto_fill_empty_meta' => false, // automatic mode only: fill EMPTY SEO title/description; never overwrite
                 ],
             ],
@@ -95,11 +100,15 @@ class AiAgent extends Model
                     'similarity_limit' => 35,      // % – above this the article is too similar to an existing one
                     'trusted_domains' => "wikipedia.org\ndiscogs.com\nrts.rs\nhrt.hr\nrtvslo.si\nb92.net\npolitika.rs\nnovosti.rs\nvreme.com\nnin.rs\njutarnji.hr\nvecernji.hr\nindex.hr\ndelo.si\nrockovnik.com\nmusicbrainz.org\nallmusic.com\nbritannica.com\nnb.rs\nnsk.hr\nyugopapir.com",
                     'blocked_domains' => "facebook.com\ninstagram.com\ntiktok.com\nx.com\ntwitter.com\npinterest.com\nreddit.com\nquora.com\nblogspot.com\nwordpress.com\nforum",
-                    'auto_publish' => false,       // only a Super Admin may enable it, after reviewing articles
+                    'auto_publish' => false,       // the owner may enable it at once; another Super Admin after reviewing 3 articles
                     'auto_publish_by' => null,
                     'auto_publish_at' => null,
                     'auto_publish_delay_hours' => 3, // time for an editor to stop an article before it goes live
                     'auto_publish_without_photo' => false,
+                    'discard_failed_after_days' => 7, // 2.6.0: with automatic publishing, drafts that still fail the checks go to the trash (0 = never)
+                    'writing_style' => 'auto',     // 2.6.0: auto (AI picks per topic), professional, relaxed
+                    'photos' => true,              // 2.6.0: real photos from licensed sources (PhotoFinder)
+                    'photos_max' => 4,             // cover + inline photos (1–5)
                 ],
             ],
         ];

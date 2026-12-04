@@ -14,7 +14,7 @@
                         <label class="mt-1 flex items-start gap-2 text-sm"><input type="radio" name="mode" value="{{ $k }}" @checked(old('mode', $agent->mode) === $k) class="mt-1"> {{ __((string) ($l)) }}</label>
                     @endforeach
                     @if ($agent->key === 'historian')
-                        <p class="mt-2 text-xs text-muted">{{ __('Dugački članci se u svakom režimu čuvaju kao „Čeka odobrenje“. Automatski se mogu objaviti samo kratke zanimljivosti, i to samo ako ih ispod izričito dozvolite.') }}</p>
+                        <p class="mt-2 text-xs text-muted">{{ __('Dugački članci čekaju odobrenje, osim ako vlasnik ispod ne uključi automatsko objavljivanje članaka. Kratke zanimljivosti se objavljuju automatski samo u automatskom režimu i samo ako ih ispod izričito dozvolite.') }}</p>
                     @elseif ($agent->key === 'seo')
                         <p class="mt-2 text-xs text-muted">{{ __('SEO agent u svakom režimu samo predlaže. Jedini izuzetak: u automatskom režimu, ako to ispod izričito dozvolite, sme da popuni') }} <strong>{{ __('prazan') }}</strong> {{ __('SEO naslov i opis – nikada ne menja postojeće.') }}</p>
                     @else
@@ -49,7 +49,24 @@
                 </fieldset>
                 <fieldset class="mt-5"><legend class="a-label">{{ __('Unapred odobreni tipovi za automatsku objavu (samo u automatskom režimu)') }}</legend>
                     <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="config[auto_publish_types][]" value="fact" @checked(in_array('fact', (array) $c('auto_publish_types'), true))> {{ __('Kratke zanimljivosti (sa izvorom i pouzdanošću iznad minimuma)') }}</label>
-                    <p class="mt-1 text-xs text-muted">{{ __('Dugački članci i objave za društvene mreže se nikada ne objavljuju automatski.') }}</p>
+                    <p class="mt-1 text-xs text-muted">{{ __('Objave za društvene mreže se nikada ne objavljuju automatski.') }}</p>
+                </fieldset>
+                <div class="mt-5 grid gap-4 sm:grid-cols-2">
+                    <div><label class="a-label" for="c_ws">{{ __('Stil pisanja') }}</label>
+                        <select id="c_ws" name="config[writing_style]" class="a-input">@foreach (\App\Services\Ai\WritingStyle::OPTIONS as $k => $l)<option value="{{ $k }}" @selected($c('writing_style') === $k)>{{ __($l) }}</option>@endforeach</select>
+                        <p class="a-help">{{ __('Stil menja samo ton teksta. Pravila o činjenicama važe u svakom stilu.') }}</p></div>
+                </div>
+                <div class="mt-4 grid gap-4 sm:grid-cols-2">
+                    <label class="flex items-start gap-2 text-sm"><input type="hidden" name="config[photos]" value="0"><input type="checkbox" name="config[photos]" value="1" class="mt-1" @checked($c('photos'))> <span>{{ __('Prave fotografije uz članak (naslovna + fotografije u tekstu)') }}<span class="a-help block">{{ __('Samo iz izvora sa dozvolom: vaša Media Library, Wikimedia Commons, Openverse (Creative Commons). AI pregleda svaku fotografiju; ako nijedna ne odgovara temi, članak dobija grafiku kategorije.') }}</span></span></label>
+                    <div><label class="a-label" for="c_photos_max">{{ __('Najviše fotografija po članku (1–5)') }}</label><input id="c_photos_max" type="number" min="1" max="5" name="config[photos_max]" value="{{ $c('photos_max') }}" class="a-input"></div>
+                </div>
+                <fieldset class="mt-5" data-historian-auto="{{ $c('auto_publish_articles') ? 'on' : 'off' }}"><legend class="a-label">{{ __('Automatsko objavljivanje članaka (bez odobrenja)') }}</legend>
+                    @if (auth()->user()->isOwner())
+                        <label class="flex items-start gap-2 text-sm"><input type="hidden" name="config[auto_publish_articles]" value="0"><input type="checkbox" name="config[auto_publish_articles]" value="1" class="mt-1" @checked($c('auto_publish_articles'))> <span>{{ __('AI istoričar sam objavljuje članke koji prođu SVE provere kvaliteta (druga provera činjenica, originalnost, izvori, jezik, SEO, fotografija) i imaju pouzdanost iznad minimuma. Članak koji ne prođe čeka urednika.') }}</span></label>
+                    @else
+                        <input type="hidden" name="config[auto_publish_articles]" value="{{ $c('auto_publish_articles') ? 1 : 0 }}">
+                        <p class="text-sm text-muted">{{ $c('auto_publish_articles') ? __('Uključeno.') : __('Isključeno.') }} {{ __('Ovo podešavanje može da menja samo vlasnik sistema.') }}</p>
+                    @endif
                 </fieldset>
                 @foreach ((array) $c('languages') as $l)<input type="hidden" name="config[languages][]" value="{{ __((string) ($l)) }}">@endforeach
             @elseif ($agent->key === 'seo')
@@ -64,6 +81,11 @@
                     @foreach (['weekly_summary' => __('AI rezime i prioriteti u nedeljnom izveštaju'), 'review_duplicates' => __('AI procena mogućih duplikata'), 'auto_fill_empty_meta' => __('Samo u automatskom režimu: popuni PRAZAN SEO naslov i opis (postojeći se nikad ne menjaju)')] as $k => $l)
                         <label class="flex items-center gap-2 text-sm"><input type="hidden" name="config[{{ $k }}]" value="0"><input type="checkbox" name="config[{{ $k }}]" value="1" @checked($c($k))> {{ __((string) ($l)) }}</label>
                     @endforeach
+                </div>
+                <div class="mt-5 grid gap-4 sm:grid-cols-2">
+                    <div><label class="a-label" for="c_ws">{{ __('Stil pisanja') }}</label>
+                        <select id="c_ws" name="config[writing_style]" class="a-input">@foreach (\App\Services\Ai\WritingStyle::OPTIONS as $k => $l)<option value="{{ $k }}" @selected($c('writing_style') === $k)>{{ __($l) }}</option>@endforeach</select>
+                        <p class="a-help">{{ __('Stil menja samo ton teksta. Pravila o činjenicama važe u svakom stilu.') }}</p></div>
                 </div>
                 <p class="mt-3 text-xs text-muted">{{ __('ALT predlozi šalju sliku modelu (umanjenu verziju). Model ne prepoznaje osobe po licu – imena navodi samo kada ih sajt već navodi uz sliku.') }}</p>
             @else

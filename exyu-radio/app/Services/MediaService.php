@@ -98,6 +98,27 @@ class MediaService
         }
     }
 
+    /**
+     * Stores downloaded image bytes (2.6.0, AI photos) through the same checks as an upload:
+     * real MIME check, size limit, GD re-encode and WebP variants.
+     */
+    public function storeFromString(string $bytes, string $name, ?string $folder = null, ?int $userId = null): Media
+    {
+        $tmp = tempnam(sys_get_temp_dir(), 'exyu-img');
+        file_put_contents($tmp, $bytes);
+        try {
+            $mime = (new \finfo(FILEINFO_MIME_TYPE))->file($tmp) ?: '';
+            $ext = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'][$mime] ?? null;
+            if (! $ext) {
+                throw ValidationException::withMessages(['file' => 'Tip fajla nije dozvoljen ('.$mime.').']);
+            }
+
+            return $this->store(new UploadedFile($tmp, Str::limit(Str::slug($name) ?: 'foto', 60, '').'.'.$ext, $mime, null, true), $folder, $userId);
+        } finally {
+            @unlink($tmp);
+        }
+    }
+
     public function delete(Media $media): void
     {
         $disk = Storage::disk($media->disk);

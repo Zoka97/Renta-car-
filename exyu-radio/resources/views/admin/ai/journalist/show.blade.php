@@ -135,13 +135,7 @@
                 </p>
             </div>
 
-            <div class="a-card space-y-2 p-5 text-sm">
-                <h2 class="font-display text-2xl text-cream">{{ __('Predlog naslovne fotografije') }}</h2>
-                <p>{{ data_get($seo, 'photo.description') ?: '—' }}</p>
-                @if (data_get($seo, 'photo.where_to_find'))<p class="text-xs text-muted">{{ __('Gde nabaviti:') }} {{ data_get($seo, 'photo.where_to_find') }}</p>@endif
-                @if (data_get($seo, 'photo.rights_note'))<p class="text-xs text-muted">{{ __('Prava:') }} {{ data_get($seo, 'photo.rights_note') }}</p>@endif
-                <p class="a-help">{{ __('AI ne preuzima fotografije. Dodajte fotografiju u Media Library, upišite prava korišćenja i postavite je kao naslovnu u CMS-u.') }}</p>
-            </div>
+            @include('admin.ai._photos', ['seo' => $seo])
         </div>
     </div>
 </x-admin.layout>

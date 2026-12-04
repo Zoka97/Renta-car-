@@ -6,7 +6,7 @@
         $qBadge = ['pass' => ['badge-green', __('Prošla')], 'warn' => ['badge-orange', __('Upozorenja')], 'fail' => ['badge-red', __('Nije prošla')]];
     @endphp
 
-    <p class="mb-5 max-w-4xl text-sm text-muted">{{ __('AI novinar istražuje teme web pretragom, piše originalne članke na srpskom i engleskom sa SEO poljima i izvorima, proverava činjenice i jezik i čuva članke kao nacrte u ExYu Magazine. Objavljuje čovek – automatski samo ako to izričito uključi Super Admin.') }}</p>
+    <p class="mb-5 max-w-4xl text-sm text-muted">{{ __('AI novinar istražuje teme web pretragom, piše originalne članke na srpskom i engleskom sa SEO poljima, izvorima i pravim fotografijama sa dozvolom, proverava činjenice i jezik i čuva članke kao nacrte u ExYu Magazine. Objavljuje urednik – ili sam AI, ako vlasnik uključi automatsko objavljivanje.') }}</p>
 
     <div class="mb-6 grid gap-5 lg:grid-cols-3">
         <div class="a-card p-5 lg:col-span-2" data-journalist-state="{{ $state }}">
@@ -121,6 +121,16 @@
                 <div><label class="a-label" for="sim">{{ __('Najveća dozvoljena sličnost sa postojećim člankom (%)') }}</label><input id="sim" type="number" min="5" max="95" name="similarity_limit" value="{{ $c('similarity_limit') }}" class="a-input"></div>
                 <div><label class="a-label" for="delay">{{ __('Automatsko objavljivanje posle (sati)') }}</label><input id="delay" type="number" min="0" max="168" name="auto_publish_delay_hours" value="{{ $c('auto_publish_delay_hours') }}" class="a-input"><p class="a-help">{{ __('Vreme da urednik zaustavi članak pre objave.') }}</p></div>
             </div>
+            <div class="grid gap-4 sm:grid-cols-2">
+                <div><label class="a-label" for="ws">{{ __('Stil pisanja') }}</label>
+                    <select id="ws" name="writing_style" class="a-input">@foreach (\App\Services\Ai\WritingStyle::OPTIONS as $k => $l)<option value="{{ $k }}" @selected($c('writing_style') === $k)>{{ __($l) }}</option>@endforeach</select>
+                    <p class="a-help">{{ __('Stil menja samo ton teksta. Pravila o činjenicama važe u svakom stilu.') }}</p></div>
+                <div><label class="a-label" for="dfa">{{ __('Odbaci članke koji ne prođu kontrolu posle (dana)') }}</label><input id="dfa" type="number" min="0" max="60" name="discard_failed_after_days" value="{{ $c('discard_failed_after_days') }}" class="a-input"><p class="a-help">{{ __('Samo uz automatsko objavljivanje. 0 = nikad; takvi članci čekaju urednika.') }}</p></div>
+            </div>
+            <div class="grid gap-4 sm:grid-cols-2">
+                <label class="flex items-start gap-2 text-sm"><input type="checkbox" name="photos" value="1" class="mt-1" @checked($c('photos'))> <span>{{ __('Prave fotografije uz članak (naslovna + fotografije u tekstu)') }}<span class="a-help block">{{ __('Samo iz izvora sa dozvolom: vaša Media Library, Wikimedia Commons, Openverse (Creative Commons). AI pregleda svaku fotografiju; ako nijedna ne odgovara temi, članak dobija grafiku kategorije.') }}</span></span></label>
+                <div><label class="a-label" for="pmax">{{ __('Najviše fotografija po članku (1–5)') }}</label><input id="pmax" type="number" min="1" max="5" name="photos_max" value="{{ $c('photos_max') }}" class="a-input"></div>
+            </div>
             <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="fact_check" value="1" @checked($c('fact_check'))> {{ __('Druga provera činjenica i jezika (dodatni AI poziv sa web pretragom)') }}</label>
             <div class="grid gap-4 sm:grid-cols-2">
                 <div><label class="a-label" for="td">{{ __('Pouzdani izvori (domen po redu)') }}</label><textarea id="td" name="trusted_domains" rows="6" class="a-input font-mono text-xs">{{ $c('trusted_domains') }}</textarea></div>
@@ -131,7 +141,7 @@
 
         <div class="a-card space-y-3 p-5" data-auto-publish="{{ $agent->cfg('auto_publish') ? 'on' : 'off' }}">
             <h2 class="font-display text-2xl text-cream">{{ __('Automatsko objavljivanje') }}</h2>
-            <p class="text-sm text-muted">{{ __('Podrazumevano isključeno: svi članci čekaju urednika. Kada je uključeno, članak se objavljuje posle podešenog vremena samo ako prođe SVE provere kvaliteta i ima dovoljnu pouzdanost; inače čeka urednika.') }}</p>
+            <p class="text-sm text-muted">{{ __('Podrazumevano isključeno: svi članci čekaju urednika. Kada je uključeno, AI objavljuje članak sam, bez vašeg odobrenja, posle podešenog vremena – ali samo ako prođe SVE provere kvaliteta i ima dovoljnu pouzdanost. Članak koji ne prođe ne objavljuje se; čeka urednika ili se odbacuje posle podešenog broja dana.') }}</p>
             @if ($agent->cfg('auto_publish'))
                 <p class="text-sm">{{ __('Uključio: :name, :at', ['name' => \App\Models\User::find($agent->cfg('auto_publish_by'))?->name ?? '—', 'at' => $agent->cfg('auto_publish_at') ? \Illuminate\Support\Carbon::parse($agent->cfg('auto_publish_at'))->format('d.m.Y H:i') : '—']) }}</p>
                 <p class="text-sm">{{ $agent->cfg('auto_publish_without_photo') ? __('Dozvoljeno i bez naslovne fotografije.') : __('Samo sa naslovnom fotografijom čija su prava potvrđena.') }}</p>

@@ -1,6 +1,6 @@
 # AI agenti
 
-Sistem ima četiri AI agenta. Svi su **podrazumevano isključeni** i rade tek kada administrator unese API ključ i uključi ih u **AI agenti → Kontrolna tabla**. Dok ključ nije unet, sve što je u administraciji vezano za AI označeno je kao **Not Connected**, a sajt radi kao i ranije (ručna moderacija i ručni red želja).
+Sistem ima četiri AI agenta. Svi su **podrazumevano isključeni** i rade tek kada administrator unese API ključ i uključi ih u **AI agenti → Pregled AI agenata** (kartica *Globalna AI podešavanja*: polje *Anthropic API ključ* i prekidač *AI je uključen*). Dok ključ nije unet, sve što je u administraciji vezano za AI označeno je kao **Not Connected**, a sajt radi kao i ranije (ručna moderacija i ručni red želja).
 
 Za AI se koristi Anthropic API (zvanični PHP SDK `anthropic-ai/sdk`). Modeli i cene po milionu tokena su u `config/exyu_ai.php`. API ključ se čuva šifrovan u bazi i nikada se ne prikazuje.
 
@@ -31,8 +31,10 @@ Kako se sprečava izmišljanje:
 3. Kod proverava svaku tvrdnju: kao izvor važi **samo URL koji je web pretraga stvarno vratila**. Izmišljeni linkovi se odbacuju, a tvrdnja bez izvora označava se kao nepotvrđena.
 4. **Pouzdanost** je manja od dve vrednosti: procene modela i udela potvrđenih tvrdnji. Nacrt sa izvorima sa manje od podešenog broja domena dobija status *Nedovoljno izvora*. Takav nacrt urednik može da odobri tek kada potvrdi da je tvrdnje ručno proverio.
 5. Tekst pod navodnicima (mogući citat) označava se za proveru. Modelu je zabranjeno da izmišlja citate, intervjue, datume i događaje.
-6. **Dugački članci se nikada ne objavljuju automatski.** Uvek su „Čeka odobrenje“, a pri odobrenju postaju nacrt članka u CMS-u, sa listom izvora na kraju teksta. Automatski se mogu objaviti samo kratke zanimljivosti, i to samo u automatskom režimu i samo ako je taj tip izričito dozvoljen.
+6. **Dugački članci** podrazumevano čekaju odobrenje („Čeka odobrenje“); pri odobrenju postaju nacrt članka u CMS-u, sa listom izvora na kraju teksta. Od verzije 2.6.0 **vlasnik sistema** može da uključi *Automatsko objavljivanje članaka* (stranica pravila istoričara). Tada se članak posle pisanja još jednom proverava (druga provera činjenica sa web pretragom) i prolazi istu kontrolu kvaliteta kao članci AI novinara; objavljuje se samo ako prođu SVE provere i pouzdanost je iznad minimuma. Inače čeka urednika kao ranije. Kratke zanimljivosti se automatski objavljuju samo u automatskom režimu i samo ako je taj tip izričito dozvoljen.
 7. Objave za društvene mreže se **ne objavljuju automatski**: tekst je spreman za kopiranje.
+
+Istoričar od 2.6.0 ima i **stil pisanja** i **prave fotografije**, isto kao AI novinar (vidi [Fotografije](#fotografije-260) i [Stil pisanja](#stil-pisanja-260)).
 
 ## Agent 2: Moderator slušalaca i menadžer muzičkih želja
 
@@ -72,7 +74,7 @@ Emitovanje se potvrđuje iz stvarne istorije emitovanja (metapodaci streama ili 
 
 ## Agent 3: AI SEO & Website Manager (1.7)
 
-Uključuje se kao i ostali (AI agenti → Kontrolna tabla), a radi samo dok su uključeni moduli **AI agenti**, **Advanced SEO** i **AI SEO & Website Manager**. Radni ekran: **AI Management › SEO Assistant**.
+Uključuje se kao i ostali (AI agenti → Pregled AI agenata), a radi samo dok su uključeni moduli **AI agenti**, **Advanced SEO** i **AI SEO & Website Manager**. Radni ekran: **AI Management › SEO Assistant**.
 
 Šta radi – **uvek kao predlog na odobrenje**:
 - **SEO naslov, meta opis i ključna reč** za članak ili stranicu (po jeziku). Ulaz: tekst, trenutni SEO podaci, primedbe automatske analize i, kada je povezan, stvarni Search Console upiti za tu stranu. Urednik može da izmeni predlog pre primene.
@@ -95,9 +97,10 @@ Stranica: **AI agenti › AI novinar (ExYu Magazine)**. Za razliku od ostalih ag
 
 **Jedan članak:**
 1. Istraživanje web pretragom. Ako nema pouzdanog materijala (npr. nema svežih vesti), članak se ne piše.
-2. Tekst na srpskom i engleskom, samo iz beleški istraživanja. Uz tekst se prave i SEO paket, predlog fotografije i interni linkovi.
-3. Druga provera činjenica sa web pretragom i jezička recenzija (može se isključiti).
-4. Članak se čuva kao **nacrt** u CMS-u, sa listom izvora, i pokreće se kontrola kvaliteta. Urednik dobija obaveštenje.
+2. Tekst na srpskom i engleskom, samo iz beleški istraživanja, u izabranom stilu. Uz tekst se prave i SEO paket, plan fotografija i interni linkovi.
+3. Prave fotografije iz izvora sa dozvolom: naslovna i 2–4 u tekstu, sa opisom, autorom i licencom (vidi [Fotografije](#fotografije-260)).
+4. Druga provera činjenica sa web pretragom i jezička recenzija (može se isključiti).
+5. Članak se čuva kao **nacrt** u CMS-u, sa listom izvora, i pokreće se kontrola kvaliteta. Urednik dobija obaveštenje.
 
 **Kontrola kvaliteta** (prošlo / upozorenje / nije prošlo):
 - duplikati: sličnost teksta (granica je podesiva) i isti naslov;
@@ -111,9 +114,58 @@ Stranica: **AI agenti › AI novinar (ExYu Magazine)**. Za razliku od ostalih ag
 **Objavljivanje:**
 - Urednik sa dozvolom za objavu članaka bira „Odobri i objavi“. Ako provera nije prošla, mora izričito da potvrdi da objavljuje uprkos tome, i to se upisuje u audit.
 - „Odbij“ premešta nacrt u otpad.
-- **Automatsko objavljivanje** može da uključi samo Super Admin, posle 3 ručno pregledana članka i uz potvrdu. Članak se objavljuje posle podešenog odlaganja, samo ako sve provere prođu i pouzdanost je dovoljna. Opciono se dozvoljava objava bez naslovne fotografije.
+- **Automatsko objavljivanje (bez odobrenja)**: AI sam objavljuje članak posle podešenog odlaganja (0–168 sati), **samo ako prođu SVE provere kvaliteta** i pouzdanost je dovoljna. Članak koji ne prođe se ne objavljuje: čeka urednika, a posle podešenog broja dana (*Odbaci članke koji ne prođu kontrolu posle*, podrazumevano 7, 0 = nikad) sam ide u otpad.
+  - **Vlasnik sistema** ga uključuje odmah, uz potvrdu (od 2.6.0 bez uslova o 3 pregledana članka).
+  - Drugi Super Admin može da ga uključi tek posle 3 ručno pregledana članka.
+  - Opciono se dozvoljava objava bez naslovne fotografije; tada članak na sajtu dobija grafiku kategorije.
 
 Ograničenja: provera originalnosti poredi tekst samo sa izvodima koje je vratila pretraga, ne sa celim tuđim člancima. Jezička recenzija i druga provera su takođe AI, pa ne zamenjuju urednika.
+
+## Fotografije (2.6.0)
+
+AI novinar i AI istoričar uz članak dodaju **prave fotografije** – nikada izmišljene ili generisane, i nikada fotografije bez dozvole korišćenja.
+
+**Izvori** (*AI agenti → Pregled AI agenata → Fotografije i čišćenje AI članaka*):
+- **Media Library** – vaše fotografije kojima ste upisali prava korišćenja (*Prava korišćenja* u Media Library). Imaju prednost.
+- **Wikimedia Commons** – slobodne licence.
+- **Openverse** – pretraga Creative Commons fotografija (uključuje i Flickr fotografije sa CC licencom).
+
+Koriste se samo licence koje dozvoljavaju upotrebu na sajtu sa reklamama i smanjivanje slike: **CC0, javno dobro, CC BY i CC BY-SA**. Licence sa oznakom **NC** (nekomercijalno) i **ND** (bez izmena), „fair use“ i „sva prava zadržana“ se odbacuju u kodu, pre nego što ih AI uopšte vidi.
+
+**Kako se bira fotografija:**
+1. AI pri pisanju pravi plan: šta svaka fotografija treba da prikaže (npr. bend na sceni, dvorana, izvođač) i kratke pojmove za pretragu.
+2. Sistem pretražuje izvore i za svaku stavku plana uzima do 4 kandidata.
+3. **AI pregleda same fotografije** (umanjene verzije), uz naslov iz arhive. Fotografija se prihvata samo ako se vidi da prikazuje traženo, sa pouzdanošću od najmanje 70%. Naslovi u arhivama mogu biti pogrešni, pa odlučuje slika. Kad nije siguran, odbija.
+4. Ako ništa ne odgovara, fotografija se ne koristi. Članak bez naslovne fotografije na sajtu prikazuje **grafiku kategorije** (fotografiju kategorije, ako je postavljena, ili grafiku sa nazivom kategorije). Pogrešna fotografija se nikad ne stavlja.
+
+**Šta se čuva:** fotografija se preuzima (samo HTTPS, bez lokalnih i privatnih adresa, do veličine dozvoljene za otpremanje) i obrađuje kao svako otpremanje: provera tipa, nova obrada (GD), WebP verzije za telefon, tablet i računar. U Media Library je u folderu **ai-foto**, sa licencom, autorom (*Foto: Autor, CC BY-SA 4.0 (Wikimedia Commons)*), adresom izvora i alt tekstom na oba jezika. Na sajtu se ispod fotografije prikazuju opis, autor, licenca i link ka izvoru, kako licence zahtevaju.
+
+**Raspored u članku:** prva fotografija je naslovna; ostale se stavljaju između delova teksta (ispred podnaslova), nikad među izvore. Broj fotografija se podešava (1–5, podrazumevano 4), a fotografije se mogu isključiti po agentu. Na stranici članka AI novinara (kartica *Fotografije*) vidi se koje su izabrane, odakle su i šta je AI planirao.
+
+**Mreža:** server sajta mora da može da pristupi adresama `commons.wikimedia.org`, `upload.wikimedia.org` i `api.openverse.org` (i serverima slika koje Openverse vraća, npr. Flickr). Na Railway-u, VPS-u i običnom hostingu to je podrazumevano dozvoljeno.
+
+## Stil pisanja (2.6.0)
+
+Za AI novinara (stranica novinara), AI istoričara i AI SEO asistenta (stranica pravila agenta):
+- **AI bira stil prema temi** (podrazumevano): opušteno i toplo, kao radijski voditelj, za anegdote, godišnjice hitova i zabavne priče; profesionalno i odmereno za vesti, istoriju, smrt i ozbiljne teme;
+- **Profesionalno** – novinski, jasno, bez slenga;
+- **Opušteno** – kao voditelj ili kolumnista koji priča slušaocima.
+
+Stil menja **samo ton**. Pravila o činjenicama važe u svakom stilu: bez izmišljenih činjenica, citata, brojki i anegdota, a nepotvrđeno se i dalje označava kao nepotvrđeno. Kod SEO asistenta stil utiče samo na SEO naslov i opis.
+
+## Automatsko brisanje starih AI članaka (2.6.0)
+
+*AI agenti → Pregled AI agenata → Fotografije i čišćenje AI članaka*. Podrazumevano **isključeno**; pravila menja samo Super Admin.
+
+- **Posle koliko dana:** 1–180 (podrazumevano i najviše 180), računa se od datuma objave.
+- **Šta se radi:**
+  - *Obriši članak i njegove fotografije* – članak ide u otpad, a njegove adrese (srpska i engleska) vraćaju **410 – uklonjeno**, pa ga pretraživači brzo uklanjaju. Nestaje iz mape sajta, RSS-a i Magazina. Iz otpada se može vratiti, ali bez fotografija. Zapis „410“ je u *SEO menadžer → Preusmerenja* i može se obrisati.
+  - *Arhiviraj* – tekst ostaje na sajtu, brišu se samo fotografije (naslovna i one u tekstu).
+- **Briše se samo ono što su napisali AI agenti** (članak vezan za AI nacrt). Članke koje su pisali ljudi ovo nikada ne dira.
+- **Zaštita:** istaknuti članci (podrazumevano) i, po želji, popularni članci sa najmanje N pregleda.
+- **Fotografije se brišu samo ako ih ništa drugo ne koristi:** proveravaju se drugi članci (naslovna i tekst, i u otpadu), stranice i sva polja koja pokazuju na Media Library (kategorije, izvođači, albumi, galerije, reklame, SEO slike, korisnici …). Briše se original i sve WebP verzije.
+- Radi jednom dnevno u 04:35, najviše 50 članaka po pokretanju. Svaki obrisan članak i ukupno oslobođen prostor upisuju se u audit; poslednje čišćenje se vidi na istoj kartici.
+- Pregled bez izmena: `php artisan exyu:ai-retention --dry-run`. Ručno pokretanje: `php artisan exyu:ai-retention`.
 
 ## AI orkestracija i bezbednost (2.4)
 Stranica **AI agenti › AI orkestracija i bezbednost** objedinjuje pravila za sve agente:

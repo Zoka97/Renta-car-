@@ -12,7 +12,7 @@ class ArticleController extends Controller
 {
     private function base()
     {
-        return Article::visibleIn()->with(['cover', 'categories', 'author'])->latest('published_at');
+        return Article::visibleIn()->with(['cover', 'categories.image', 'author'])->latest('published_at');
     }
 
     public function index(SeoManager $seo)
@@ -60,7 +60,7 @@ class ArticleController extends Controller
     public function show(string $slug, SeoManager $seo)
     {
         $locale = app()->getLocale();
-        $article = Article::visibleIn()->whereTranslation('slug', $slug)->with(['cover', 'categories', 'tags', 'author.avatar', 'gallery.media', 'seo'])->first();
+        $article = Article::visibleIn()->whereTranslation('slug', $slug)->with(['cover', 'categories.image', 'tags', 'author.avatar', 'gallery.media', 'seo'])->first();
         if (! $article) {
             // Slug may belong to the other language – redirect to the right URL if the translation is visible.
             $other = Article::published()->where(function ($q) use ($slug) {
@@ -91,6 +91,10 @@ class ArticleController extends Controller
         $related = Article::visibleIn()->with('cover', 'categories')->whereKeyNot($article->id)
             ->whereHas('categories', fn ($q) => $q->whereIn('categories.id', $article->categories->pluck('id')))
             ->latest('published_at')->take(3)->get();
+        if ($related->count() < 3) { // 2.6.0: always a few further reads, the newest ones when the category has too few
+            $related = $related->merge(Article::visibleIn()->with('cover', 'categories')->whereKeyNot($article->id)->whereNotIn('id', $related->pluck('id'))
+                ->latest('published_at')->take(3 - $related->count())->get());
+        }
 
         return view('site.article', compact('article', 'related'));
     }
