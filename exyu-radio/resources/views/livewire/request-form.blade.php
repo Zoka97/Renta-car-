@@ -22,12 +22,12 @@
             <div class="grid gap-4 sm:grid-cols-2">
                 <div>
                     <label class="form-label" for="rf-artist">{{ __('Izvođač') }} *</label>
-                    <input id="rf-artist" type="text" wire:model.blur="artist_name" maxlength="150" class="form-input" required>
+                    <input id="rf-artist" type="text" wire:model.live.blur="artist_name" maxlength="150" class="form-input" required>
                     @error('artist_name')<p class="form-error">{{ $message }}</p>@enderror
                 </div>
                 <div>
                     <label class="form-label" for="rf-title">{{ __('Pesma') }} *</label>
-                    <input id="rf-title" type="text" wire:model.blur="track_title" maxlength="150" class="form-input" required>
+                    <input id="rf-title" type="text" wire:model.live.blur="track_title" maxlength="150" class="form-input" required>
                     @error('track_title')<p class="form-error">{{ $message }}</p>@enderror
                 </div>
             </div>

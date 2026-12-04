@@ -12,7 +12,7 @@ class NotFoundHandler
 {
     public static function handle(Request $request)
     {
-        if (! Installer::isInstalled() || $request->is('admin/*', 'api/*', 'livewire/*', 'install/*')) {
+        if (! Installer::isInstalled() || $request->is('admin/*', 'api/*', 'livewire/*', 'livewire-*/*', 'install/*')) {
             return null;
         }
         try {

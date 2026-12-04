@@ -20,7 +20,7 @@ class ApplyTheme
             return $next($request);
         }
         // Livewire round-trips from the admin panel must keep the core views.
-        if ($request->is('livewire/*') && str_contains((string) parse_url((string) $request->headers->get('referer'), PHP_URL_PATH), '/admin')) {
+        if ($request->is('livewire/*', 'livewire-*/*') && str_contains((string) parse_url((string) $request->headers->get('referer'), PHP_URL_PATH), '/admin')) {
             return $next($request);
         }
 
