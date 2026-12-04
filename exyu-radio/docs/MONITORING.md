@@ -12,7 +12,7 @@ Cron svakih 5 minuta pokreće `php artisan exyu:monitor` i čuva rezultate 30 da
 | Prostor na disku | Slobodan prostor | manje od 5 % ili 500 MB |
 | Backup | Starost poslednjeg uspešnog backup-a prema rasporedu | stariji od dvostrukog roka |
 | Baza podataka | Vreme odgovora | baza ne odgovara |
-| Greške aplikacije | Broj grešaka u `storage/logs/laravel.log` za 24 h | 50 ili više |
+| Greške aplikacije | Broj grešaka za 24 h u `storage/logs/laravel.log` (kanal `single`) i u dnevnim fajlovima `laravel-YYYY-MM-DD.log` (kanal `daily`, preporučen za produkciju) | 50 ili više |
 | SSL sertifikat | Datum isteka sertifikata domena iz `APP_URL` | ističe za manje od 3 dana |
 | Slanje emaila | Podešen mailer | (upozorenje ako je `log`) |
 | Migracije baze | Neizvršene migracije | postoje |

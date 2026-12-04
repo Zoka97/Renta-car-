@@ -5,6 +5,7 @@
 | Oblast | Mera |
 |---|---|
 | Lozinke | Argon2id heš (automatski bcrypt ako PHP nema Argon2), min. 12 znakova, velika/mala slova, broj |
+| Promena emaila naloga | Samo uz trenutnu lozinku; upis u bezbednosni dnevnik („Promena emaila naloga“) i obaveštenje na staru adresu (od 2.5.2) |
 | 2FA | TOTP (RFC 6238), obavezna za administratorske uloge, 8 jednokratnih rezervnih kodova, zaštita od ponovne upotrebe istog koda |
 | Brute-force | 5 pokušaja/min po nalogu+IP, 30/h po IP; auto-blokada IP posle N neuspeha (podešivo); poruke ne otkrivaju da li nalog postoji |
 | RBAC | Uloge + granularne dozvole, provera na svakoj ruti i u kontrolerima/Livewire komponentama |

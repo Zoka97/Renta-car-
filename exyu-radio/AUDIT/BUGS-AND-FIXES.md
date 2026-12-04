@@ -6,7 +6,7 @@ Verzija 2.5.0 · audit 2026-12-04
 | Faza | Greške | Status |
 |---|---|---|
 | Faza 1 – P1 | BUG-01, BUG-02, BUG-03 | ✅ Ispravljeno u **2.5.1**: regresioni testovi, ceo skup testova i provera na staging serveru (Apache sa oba docroot-a, pravi Icecast) |
-| Faza 2 – P2 | BUG-04 – BUG-09 | ⏳ Čeka odobrenje |
+| Faza 2 – P2 | BUG-04 – BUG-09 | ✅ Ispravljeno u **2.5.2**: regresioni testovi (`tests/Feature/AuditFixesPhase2Test.php`), ceo skup testova i provera na staging serveru |
 | Faza 3 – P3 | BUG-10 – BUG-25 | ⏳ Čeka odobrenje |
 
 Prioriteti:
@@ -22,12 +22,12 @@ Prioriteti:
 | BUG-01 ✅ 2.5.1 | P1 | Kategorije magazina – greška 500 | `resources/views/site/magazine.blade.php:6` |
 | BUG-02 ✅ 2.5.1 | P1 | Root `.htaccess` blokira `/build` (bez CSS/JS) | `.htaccess` (koren aplikacije) |
 | BUG-03 ✅ 2.5.1 | P1 | Icecast metapodaci sa dijakritikom (mojibake / HTML entiteti) | `app/Services/StreamService.php` |
-| BUG-04 | P2 | Monitor i sistemski log čitaju samo `laravel.log` | `app/Services/Monitoring/Monitor.php`, `SystemController::index` |
-| BUG-05 | P2 | Promena emaila bez trenutne lozinke | `app/Http/Controllers/Admin/ProfileController.php` |
-| BUG-06 | P2 | Now playing limit 30/min po IP adresi | `app/Providers/AppServiceProvider.php:75` |
-| BUG-07 | P2 | Odobrena želja ne ulazi u red bez AI | `ModerationController.php`, `RequestQueueController.php` |
-| BUG-08 | P2 | Zapis `backup_restored` se gubi posle restore-a | `app/Http/Controllers/Admin/BackupController.php:127` |
-| BUG-09 | P2 | Mobilno zaglavlje – preliv, meni odsečen | `resources/views/components/layouts/site.blade.php` |
+| BUG-04 ✅ 2.5.2 | P2 | Monitor i sistemski log čitaju samo `laravel.log` | `app/Services/Monitoring/Monitor.php`, `SystemController::index` |
+| BUG-05 ✅ 2.5.2 | P2 | Promena emaila bez trenutne lozinke | `app/Http/Controllers/Admin/ProfileController.php` |
+| BUG-06 ✅ 2.5.2 | P2 | Now playing limit 30/min po IP adresi | `app/Providers/AppServiceProvider.php:75` |
+| BUG-07 ✅ 2.5.2 | P2 | Odobrena želja ne ulazi u red bez AI | `ModerationController.php`, `RequestQueueController.php` |
+| BUG-08 ✅ 2.5.2 | P2 | Zapis `backup_restored` se gubi posle restore-a | `app/Http/Controllers/Admin/BackupController.php:127` |
+| BUG-09 ✅ 2.5.2 | P2 | Mobilno zaglavlje – preliv, meni odsečen | `resources/views/components/layouts/site.blade.php` |
 | BUG-10 | P3 | Nedostaju indeksi | migracije |
 | BUG-11 | P3 | StreamController::test bez zaštite od privatnih IP adresa (SSRF, samo admin) | `app/Http/Controllers/Admin/StreamController.php` |
 | BUG-12 | P3 | `/api/v1/*` bez `Accept: application/json` → 302 na admin login | API middleware / exception handler |
@@ -93,7 +93,8 @@ Prioriteti:
 
 ## P2
 
-### BUG-04 – Monitor uvek prikazuje „Nema grešaka“
+### BUG-04 – Monitor uvek prikazuje „Nema grešaka“ · ✅ ispravljeno u 2.5.2
+- **Primenjeno (2.5.2):** nova klasa `App\Support\LogFiles` čita `laravel.log` i `laravel-YYYY-MM-DD.log`; Monitor i *Sistem* je koriste, a *Sistem* prikazuje ime fajla. Staging: prikazuje `laravel-2026-12-04.log`.
 - **Koraci:** proizvesti grešku sa `LOG_CHANNEL=daily`, pa otvoriti Monitoring i Sistem.
 - **Očekivano:** greška se vidi u oba prikaza.
 - **Stvarno:** „Nema grešaka“, i prazan prikaz loga.
@@ -101,7 +102,8 @@ Prioriteti:
 - **Popravka:** čitati najnoviji fajl po šablonu `laravel*.log`.
 - **Fajlovi:** `app/Services/Monitoring/Monitor.php::checkErrors()`, `SystemController::index`.
 
-### BUG-05 – Email admin naloga se menja bez trenutne lozinke
+### BUG-05 – Email admin naloga se menja bez trenutne lozinke · ✅ ispravljeno u 2.5.2
+- **Primenjeno (2.5.2):** `current_password` je obavezan kada se email menja; zapis `email_changed` u bezbednosnom logu i `EmailChangedNotice` na staru adresu. Audit test `test_profile_email_change_requires_password` sada prolazi. Staging UI: bez lozinke → „Polje trenutna lozinka je obavezno.“, a email u bazi ostaje isti.
 - **Koraci:** prijavljen admin → Profil → promeniti email → Sačuvaj.
 - **Očekivano:** traži se trenutna lozinka, promena se beleži u bezbednosnom logu, a stara adresa dobija obaveštenje.
 - **Stvarno:** email se menja odmah, bez lozinke, bez zapisa i bez obaveštenja. Ko preuzme otvorenu sesiju, može da preuzme i nalog preko „Zaboravljena lozinka“.
@@ -113,7 +115,8 @@ Prioriteti:
 - **Fajl:** `app/Http/Controllers/Admin/ProfileController.php::update`.
 - **Test:** `tests/Audit/SecurityProbeAuditTest::test_profile_email_change_requires_password` (trenutno FAIL, namerno dokumentuje grešku).
 
-### BUG-06 – Now playing limit 30/min po IP adresi
+### BUG-06 – Now playing limit 30/min po IP adresi · ✅ ispravljeno u 2.5.2
+- **Primenjeno (2.5.2):** limit od 300/min po IP adresi, podesiv (`security.nowplaying_rate_per_minute`, najmanje 60); odgovor je već keširan na serveru (`stream.cache_seconds`). Staging crawl na 360 px: 0 grešaka 429 (ranije 25).
 - **Stvarno:** plejer šalje zahtev na svakih 15 s i pri svakom učitavanju stranice. Iza deljene IP adrese (CGNAT mobilnih operatera, firme, škole) već ~7 slušalaca dobija 429. Tokom testa 429 je i primećen.
 - **Uzrok:** `RateLimiter::for('nowplaying', … Limit::perMinute(30)->by(ip))`.
 - **Popravka:**
@@ -121,7 +124,8 @@ Prioriteti:
   2. Podići limit na ~300/min po IP adresi, ili ga vezati za sesiju.
 - **Fajl:** `app/Providers/AppServiceProvider.php:75`.
 
-### BUG-07 – Odobrena muzička želja ne ulazi u red bez AI moderatora
+### BUG-07 – Odobrena muzička želja ne ulazi u red bez AI moderatora · ✅ ispravljeno u 2.5.2
+- **Primenjeno (2.5.2):** `MusicRequest::moderate()` posle ručnog odobravanja poziva `queueForBroadcast()`. Ta metoda nalazi pesmu (`track_id` ili `match_key`), proverava prava i duplikate i stavlja želju u red, povezanu sa slušaocem. Dodato je dugme „U red“ i polje „ID želje“ u *Red za emitovanje*. AI odluke i AI poništavanja rade kao i ranije.
 - **Koraci:** slušalac pošalje želju → admin u moderaciji klikne „Odobri“.
 - **Očekivano:** želja ulazi u red za emitovanje, a posle emitovanja slušalac vidi status „Emitovano“.
 - **Stvarno:** menja se samo `music_requests.status=approved`; `request_queue` se ne kreira. „Dodaj u red“ dodaje pesmu bez veze sa željom. Bez AI-ja status ostaje „Odobren“ zauvek.
@@ -131,14 +135,19 @@ Prioriteti:
   2. Pozivati je iz `ModerationController` (kada se odobri i pesma postoji u arhivi) i iz `RequestQueueController` (opcioni `music_request_id`).
 - **Fajlovi:** `app/Http/Controllers/Admin/ModerationController.php:47`, `RequestQueueController.php`.
 
-### BUG-08 – Zapis `backup_restored` se gubi
+### BUG-08 – Zapis `backup_restored` se gubi · ✅ ispravljeno u 2.5.2
+- **Primenjeno (2.5.2):** zapis se vezuje za nalog sa istim emailom u vraćenoj bazi (ili `null`). `meta` čuva ko je vratio backup, fajl i sigurnosni snapshot, a sve se piše i u log fajl. `SecurityLogger` ponavlja upis bez `user_id` ako strani ključ ne prođe.
 - **Stvarno:** posle restore-a `SecurityLogger::log('backup_restored', …, $userId)` pada na stranom ključu, jer korisnik iz trenutne sesije možda ne postoji u vraćenoj bazi. SecurityLogger tiho „proguta“ izuzetak, pa se gubi najvažniji zapis.
 - **Popravka:**
   1. Proveriti da korisnik postoji; ako ne postoji, upisati `user_id=null` sa imenom i emailom u `meta`.
   2. Pisati i u fajl log.
 - **Fajl:** `app/Http/Controllers/Admin/BackupController.php::doRestore`, linija 127.
 
-### BUG-09 – Mobilno zaglavlje izlazi van ekrana
+### BUG-09 – Mobilno zaglavlje izlazi van ekrana · ✅ ispravljeno u 2.5.2
+- **Primenjeno (2.5.2):**
+  - Zaglavlje: manji razmaci, logo i dugmad na uskim ekranima; pretraga se ispod 360 px premešta u mobilni meni.
+  - Kartice „Najpopularniji“ i „Trenutno se emituje“ dobile su `min-w-0`.
+  - Staging: 0 od 7 stranica sa prelivom na 320, 360, 390 i 1440 px; ceo crawl na 360 px: 0 od 54 (ranije 51).
 - **Koraci:** otvoriti bilo koju javnu stranicu na širini 360 ili 390 px.
 - **Stvarno:** dugme menija je odsečeno za ~11 px, a stranica ima horizontalni skrol (51 od 54 stranice).
 - **Popravka:**

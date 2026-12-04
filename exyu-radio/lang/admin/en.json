@@ -3644,5 +3644,17 @@
     "Članci AI novinara odobravaju se na stranici „AI novinar“.": "AI journalist articles are approved on the “AI journalist” page.",
     "Vrati i ako je backup sa drugim APP_KEY (2FA i sačuvane lozinke treba ponovo podesiti)": "Restore even if the backup was made with a different APP_KEY (2FA and saved passwords must be set up again)",
     "drugi APP_KEY": "different APP_KEY",
-    "Backup je napravljen sa drugim APP_KEY ključem. Posle vraćanja dvofaktorska prijava i sačuvane lozinke servisa ne bi radile. Prepišite APP_KEY iz .env stare instalacije u .env ove instalacije i pokušajte ponovo – ili potvrdite vraćanje uprkos tome.": "This backup was made with a different APP_KEY. After restoring, two-factor login and saved service passwords would not work. Copy APP_KEY from the old installation's .env into this installation's .env and try again – or confirm the restore anyway."
+    "Backup je napravljen sa drugim APP_KEY ključem. Posle vraćanja dvofaktorska prijava i sačuvane lozinke servisa ne bi radile. Prepišite APP_KEY iz .env stare instalacije u .env ove instalacije i pokušajte ponovo – ili potvrdite vraćanje uprkos tome.": "This backup was made with a different APP_KEY. After restoring, two-factor login and saved service passwords would not work. Copy APP_KEY from the old installation's .env into this installation's .env and try again – or confirm the restore anyway.",
+    "Trenutna lozinka (samo za promenu emaila)": "Current password (only to change the e-mail)",
+    "Promena emaila naloga": "Account e-mail changed",
+    "Maks. zahteva „Trenutno svira“ u minuti (po IP; slušaoci iza iste IP adrese dele limit)": "Max. “Now playing” requests per minute (per IP; listeners behind the same IP share the limit)",
+    "ID želje (opciono)": "Request ID (optional)",
+    "Povezuje stavku sa željom slušaoca, pa slušalac vidi status „U redu čekanja“ i „Emitovan“": "Links the item to the listener’s request, so the listener sees “In queue” and “Played”",
+    "Dodaje pesmu u red za emitovanje, povezano sa željom slušaoca": "Adds the song to the broadcast queue, linked to the listener’s request",
+    "Zatvori": "Close",
+    "Pesma je dodata u red za emitovanje.": "The song was added to the broadcast queue.",
+    "Ista pesma je već u redu za emitovanje – želja je označena kao „Već u redu“.": "The same song is already in the broadcast queue – the request is marked “Already queued”.",
+    "Želja je već u redu za emitovanje.": "The request is already in the broadcast queue.",
+    "Pesma nema odobrena prava za emitovanje ili nije dostupna za želje – nije dodata u red.": "The song has no cleared broadcast rights or is not available for requests – it was not queued.",
+    "Pesma nije pronađena u muzičkoj arhivi – nije dodata u red. Dodajte je ručno u „Red za emitovanje“ (ID pesme iz arhive + ID želje).": "The song was not found in the music archive – it was not queued. Add it manually in “Broadcast queue” (archive track ID + request ID)."
 }

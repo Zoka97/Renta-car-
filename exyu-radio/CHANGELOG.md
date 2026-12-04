@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.5.2 – Popravke iz audita, faza 2 (P2)
+
+- **Bezbednost (BUG-05)**: email administratorskog naloga menja se samo uz trenutnu lozinku. Promena se upisuje u bezbednosni dnevnik („Promena emaila naloga“), a na staru adresu stiže obaveštenje. Ime, biografija i fotografija i dalje se menjaju bez lozinke.
+- **Bezbednost (BUG-08)**: zapis „Vraćen backup“ više se ne gubi kada nalog koji vraća backup ne postoji u vraćenoj bazi. Zapis čuva ko je i iz kog fajla vratio backup i ime sigurnosne kopije, a upisuje se i u log fajl. Bezbednosni dnevnik generalno zadržava događaj i kada korisnik više ne postoji.
+- **Monitoring (BUG-04)**: provera „Greške aplikacije“ i prikaz loga u *Sistem* čitaju i dnevne log fajlove (`LOG_CHANNEL=daily`). Ranije je Monitor tada uvek prijavljivao „Nema grešaka“. *Sistem* prikazuje ime log fajla.
+- **Radio (BUG-06)**: ograničenje za `/api/v1/now-playing` podignuto je sa 30 na 300 zahteva u minuti po IP adresi (podešava se u *Podešavanja › Bezbednost*). Slušaoci iza iste IP adrese (mobilni operateri, firme) više ne dobijaju grešku 429.
+- **Muzičke želje (BUG-07)**: ručno odobrena želja (red za moderaciju, brzo odobravanje, grupna akcija, API) dodaje se u red za emitovanje, povezana sa željom. Slušalac vidi „U redu čekanja“, a posle emitovanja „Emitovan“, i bez AI moderatora. Ako pesma nije u arhivi ili nema prava, moderator dobija objašnjenje. Novo dugme **U red** i opciono polje „ID želje“ pri ručnom dodavanju u *Red za emitovanje*.
+- **Mobilni prikaz (BUG-09)**: zaglavlje sajta staje na ekrane od 320 px i više (dugme menija više nije odsečeno). Kartice „Najpopularniji“ i „Trenutno se emituje“ na naslovnoj više ne šire stranicu kod dugih naslova. Na užim ekranima pretraga je u mobilnom meniju.
+- Ažuriranje: bez migracija; postojeći podaci se ne menjaju.
+
 ## 2.5.1 – Popravke iz audita, faza 1 (P1)
 
 - **Ispravka (BUG-01)**: stranice kategorija Magazina (sve, na srpskom i engleskom) vraćale su grešku 500. Uzrok je bila nepostojeća Blade direktiva u šablonu. Na stranicama tagova naslov je sada „#tag“ umesto „Magazin“. Dodat je test koji otvara svaku kategoriju i tag.

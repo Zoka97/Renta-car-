@@ -65,7 +65,7 @@ php artisan test        # automatski testovi
 | Player pokazuje OFF AIR | Streaming server radi? *Admin → Streaming → Testiraj sada*; HTTPS stream |
 | „Cron ne radi“ u Monitoringu | cPanel Cron Jobs, putanja do PHP-a ([INSTALL-cPanel.md](INSTALL-cPanel.md#6-cron-obavezno)) |
 | Emailovi ne stižu | SMTP podešavanja → Test email; SPF/DKIM za domen |
-| Greška 500 | *Sistem → Logovi* ili `storage/logs/laravel.log` |
+| Greška 500 | *Sistem → Logovi* ili `storage/logs/laravel-YYYY-MM-DD.log` (uz `LOG_CHANNEL=daily`; inače `laravel.log`) |
 | Greška 500 posle selidbe | Različit `APP_KEY` ([BACKUP-RESTORE.md](BACKUP-RESTORE.md)) |
 | AI agent ne radi | *AI orkestracija*: razlog (ključ, budžet, limit, pauza, kill switch) |
 | Licenca traži aktivaciju | [LICENSING.md](LICENSING.md) |

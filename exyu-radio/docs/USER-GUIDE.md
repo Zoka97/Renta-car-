@@ -137,7 +137,7 @@ Otpremanje prevlačenjem (JPG, PNG, WebP, GIF, PDF), automatske WebP veličine, 
 
 ## Slušaoci
 
-- **Poruke slušalaca** i **Muzičke želje**: kartice Na čekanju / Odobreno / Odbijeno / Arhiva, pretraga, filteri (označene, realizovane želje), grupne akcije, obaveštenje zvukom i u pregledaču za nove poruke (lista se osvežava sama), email obaveštenje moderatorima. Želje imaju oznaku **realizovano**. Objavljena poruka se uklanja promenom statusa ili brisanjem.
+- **Poruke slušalaca** i **Muzičke želje**: kartice Na čekanju / Odobreno / Odbijeno / Arhiva, pretraga, filteri (označene, realizovane želje), grupne akcije, obaveštenje zvukom i u pregledaču za nove poruke (lista se osvežava sama), email obaveštenje moderatorima. Želje imaju oznaku **realizovano**. Kada moderator **odobri** želju (i bez AI moderatora), pesma se pronalazi u arhivi i dodaje u **red za emitovanje**, povezana sa željom – slušalac zatim vidi „U redu čekanja“, a posle emitovanja „Emitovan“. Ako pesma nije u arhivi ili nema odobrena prava, želja ostaje „Odobren“ i moderator dobija objašnjenje; dugme **U red** ponovo pokušava (npr. posle odobrenja prava), a u *Red za emitovanje* pesma se može dodati ručno sa ID-jem pesme i ID-jem želje (#broj u listi želja). Objavljena poruka se uklanja promenom statusa ili brisanjem.
 - **Evidencija moderacije**: ko je, kada i šta promenio.
 - **Kontakt poruke**, **Newsletter** (pretplatnici, CSV izvoz), **Privatnost (GDPR)**.
 

@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Notifications\EmailChangedNotice;
 use App\Services\TwoFactor;
 use App\Support\SecurityLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
@@ -25,9 +27,17 @@ class ProfileController extends Controller
             'email' => ['required', 'email', 'max:191', Rule::unique('users')->ignore($user->id)],
             'bio' => 'nullable|string|max:2000',
             'avatar_media_id' => 'nullable|exists:media,id',
+            // Changing the login e-mail requires the current password (protects an unattended open session).
+            'current_password' => [Rule::requiredIf(fn () => mb_strtolower((string) $request->input('email')) !== mb_strtolower((string) $user->email)), 'nullable', 'current_password'],
         ]);
+        unset($data['current_password']);
         $data['email'] = mb_strtolower($data['email']);
+        $oldEmail = $user->email;
         $user->update($data);
+        if ($oldEmail !== $user->email) {
+            SecurityLogger::log('email_changed', 'warning', $user->id, $user->email, ['old_email' => $oldEmail]);
+            rescue(fn () => Notification::route('mail', $oldEmail)->notify(new EmailChangedNotice($user->name, $user->email, (string) $request->ip())), report: false);
+        }
 
         return back()->with('success', __('Profil je sačuvan.'));
     }

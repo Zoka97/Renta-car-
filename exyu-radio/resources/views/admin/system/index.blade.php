@@ -40,7 +40,7 @@
         </div>
     </div>
     <div class="a-card mt-6">
-        <h2 class="border-b border-line p-4 font-display text-xl text-cream">{{ __('Poslednje linije log fajla') }}</h2>
+        <h2 class="border-b border-line p-4 font-display text-xl text-cream">{{ __('Poslednje linije log fajla') }}@if($logName) <span class="font-mono text-xs text-muted">({{ $logName }})</span>@endif</h2>
         <pre class="max-h-96 overflow-auto p-4 text-xs text-muted">{{ $log ?: __('Log je prazan.') }}</pre>
     </div>
 </x-admin.layout>

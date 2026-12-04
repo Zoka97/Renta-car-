@@ -191,15 +191,12 @@ class Monitor
 
     private function checkErrors(): array
     {
-        $file = storage_path('logs/laravel.log');
-        if (! is_file($file)) {
+        // laravel.log ("single") and laravel-YYYY-MM-DD.log ("daily"): today's and yesterday's files cover the last 24 h.
+        $files = \App\Support\LogFiles::recent(3);
+        if ($files === []) {
             return $this->r('ok', __('Nema zabeleženih grešaka.'), 0);
         }
-        $size = filesize($file);
-        $fh = fopen($file, 'r');
-        fseek($fh, max(0, $size - 2_000_000));
-        $chunk = (string) stream_get_contents($fh);
-        fclose($fh);
+        $chunk = implode("\n", array_map(fn ($f) => \App\Support\LogFiles::tailBytes($f, 2_000_000), $files));
         // Only entries of this environment (a log copied with a backup or written by tests is ignored).
         preg_match_all('/^\[(\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2})[^\]]*\] '.preg_quote(app()->environment(), '/').'\.(ERROR|CRITICAL|ALERT|EMERGENCY):/m', $chunk, $m);
         $since = now()->subDay();

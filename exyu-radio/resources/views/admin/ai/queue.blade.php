@@ -34,6 +34,7 @@
         @if ($canMod)
             <form method="POST" action="{{ route('admin.ai.queue.store') }}" class="flex flex-wrap items-end gap-2">@csrf
                 <div><label class="a-label" for="q_track">{{ __('ID pesme iz arhive') }}</label><input id="q_track" type="number" name="track_id" required class="a-input !w-32"></div>
+                <div><label class="a-label" for="q_req">{{ __('ID želje (opciono)') }}</label><input id="q_req" type="number" name="music_request_id" min="1" class="a-input !w-28" title="{{ __('Povezuje stavku sa željom slušaoca, pa slušalac vidi status „U redu čekanja“ i „Emitovan“') }}"></div>
                 <div><label class="a-label" for="q_pr">{{ __('Prioritet') }}</label><input id="q_pr" type="number" name="priority" value="0" min="-10" max="10" class="a-input !w-20"></div>
                 <button class="a-btn a-btn-primary a-btn-sm">{{ __('Dodaj u red') }}</button>
             </form>

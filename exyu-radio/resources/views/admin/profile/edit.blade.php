@@ -6,6 +6,7 @@
             <h2 class="font-display text-xl text-cream">{{ __('Podaci') }}</h2>
             <x-admin.field :f="['name' => 'name', 'label' => __('Ime i prezime (prikazuje se kao autor)'), 'required' => true]" :value="$user->name" />
             <x-admin.field :f="['name' => 'email', 'label' => __('Email'), 'type' => 'email', 'required' => true]" :value="$user->email" />
+            <div><label class="a-label" for="profile_current_password">{{ __('Trenutna lozinka (samo za promenu emaila)') }}</label><input id="profile_current_password" type="password" name="current_password" class="a-input" autocomplete="current-password">@error('current_password')<p class="a-error">{{ $message }}</p>@enderror</div>
             <x-admin.field :f="['name' => 'bio', 'label' => __('Kratka biografija autora'), 'type' => 'textarea']" :value="$user->bio" />
             <x-admin.field :f="['name' => 'avatar_media_id', 'label' => __('Fotografija'), 'type' => 'media']" :value="$user->avatar_media_id" />
             <p class="text-xs text-muted">{{ __('Uloge:') }} {{ $user->roles->pluck('label')->join(', ') }}</p>

@@ -14,7 +14,7 @@
         <div class="grid gap-6 lg:grid-cols-3">
             @foreach ([[__('Izvođači'), $artists, 'artist'], [__('Najviše emitovano'), $played, 'played'], [__('Najviše glasova'), $voted, 'voted']] as [$label, $rows, $kind])
                 @continue($rows->isEmpty())
-                <div class="pop-card card p-6">
+                <div class="pop-card card min-w-0 p-6">
                     <h3 class="pop-title font-display text-3xl text-cream">{{ $label }}</h3>
                     <ol class="mt-4 space-y-2">
                         @foreach ($rows as $i => $r)

@@ -47,8 +47,9 @@ class ModerationController extends Controller
         $data = $request->validate(['status' => 'required|in:approved,rejected,archived']);
         $item = ($type === 'messages' ? ListenerMessage::class : MusicRequest::class)::findOrFail($id);
         $item->moderate($data['status'], $request->user());
+        $queued = $item instanceof MusicRequest && $item->queueResult ? ' '.__(MusicRequest::QUEUE_RESULTS[$item->queueResult]) : '';
 
-        return back()->with('success', ($type === 'messages' ? 'Poruka' : 'Želja').': '.(ListenerMessage::STATUSES[$data['status']] ?? $data['status']).'.');
+        return back()->with('success', ($type === 'messages' ? 'Poruka' : 'Želja').': '.(ListenerMessage::STATUSES[$data['status']] ?? $data['status']).'.'.$queued);
     }
 
     public function log(Request $request)

@@ -41,6 +41,6 @@ class ManageController extends Controller
         $item = $type === 'requests' ? MusicRequest::findOrFail($id) : ListenerMessage::findOrFail($id);
         $item->moderate($data['status'], $r->user(), $data['note'] ?? null, 'api');
 
-        return ['ok' => true, 'status' => $item->status];
+        return ['ok' => true, 'status' => $item->status] + ($item instanceof MusicRequest && $item->queueResult ? ['queue' => $item->queueResult] : []);
     }
 }

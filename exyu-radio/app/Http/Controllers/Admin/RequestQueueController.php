@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\MusicRequest;
 use App\Models\RequestQueueItem;
 use App\Models\StreamSetting;
 use App\Models\Track;
@@ -32,12 +33,20 @@ class RequestQueueController extends Controller
     /** Manual add by a moderator – the same hard rights check applies. */
     public function store(Request $request)
     {
-        $data = $request->validate(['track_id' => 'required|integer|exists:tracks,id', 'priority' => 'nullable|integer|min:-10|max:10']);
+        $data = $request->validate(['track_id' => 'required|integer|exists:tracks,id', 'priority' => 'nullable|integer|min:-10|max:10', 'music_request_id' => 'nullable|integer|exists:music_requests,id']);
         $track = Track::findOrFail($data['track_id']);
+        // Optional link to a listener request, so the listener sees "U redu čekanja" and later "Emitovan".
+        $musicRequest = ! empty($data['music_request_id']) ? MusicRequest::findOrFail($data['music_request_id']) : null;
         try {
-            $item = RequestQueueItem::enqueue($track, null, (int) ($data['priority'] ?? 0), $request->user());
+            $item = RequestQueueItem::enqueue($track, $musicRequest, (int) ($data['priority'] ?? 0), $request->user());
         } catch (\RuntimeException $e) {
             return back()->with('error', $e->getMessage());
+        }
+        if ($musicRequest) {
+            $musicRequest->forceFill(['track_id' => $track->id, 'processing_status' => 'queued', 'reply_key' => 'accepted'])->save();
+            if ($musicRequest->status !== 'approved') {
+                $musicRequest->moderate('approved', $request->user(), 'Ručno: dodato u red', 'queue');
+            }
         }
         Audit::log('request_queue_added', $item, sr_text('Ručno dodato u red: :title', ['title' => $track->title]));
 

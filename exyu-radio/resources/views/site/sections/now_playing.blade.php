@@ -3,7 +3,7 @@
     @php $cur = $section->setting('show_current', true); $nxt = $section->setting('show_next', true); $hist = $section->setting('show_history', true); @endphp
     <div x-data class="grid gap-5 {{ ($cur || $nxt) && $hist ? 'lg:grid-cols-3' : '' }}">
         @if ($cur || $nxt)
-        <div class="card p-6 lg:col-span-1">
+        <div class="card min-w-0 p-6 lg:col-span-1">
             @if ($cur)
             <p class="panel-label">{{ __('Trenutno') }}</p>
             <template x-if="$store.radio.np.current">
@@ -30,7 +30,7 @@
         </div>
         @endif
         @if ($hist)
-        <div class="card p-6 {{ $cur || $nxt ? 'lg:col-span-2' : '' }}">
+        <div class="card min-w-0 p-6 {{ $cur || $nxt ? 'lg:col-span-2' : '' }}">
             <p class="panel-label">{{ __('Prethodno emitovano') }}</p>
             <template x-if="!$store.radio.np.history || !$store.radio.np.history.length"><p class="mt-4 text-sm text-muted">{{ __('Istorija emitovanja biće dostupna kada stream bude povezan.') }}</p></template>
             <ol class="mt-3 divide-y divide-line">

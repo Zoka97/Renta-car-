@@ -4,9 +4,9 @@
     $alts = app(\App\Services\SeoManager::class)->alternates;
 @endphp
 <header x-data="{ open: false, scrolled: false }" @scroll.window="scrolled = window.scrollY > 10" :class="scrolled ? 'bg-bg/90 backdrop-blur-md border-line' : 'bg-transparent border-transparent'" class="sticky top-0 z-50 border-b transition-colors">
-    <div class="container-x flex h-[72px] items-center gap-6">
-        <a href="{{ lroute('home') }}" wire:navigate class="flex shrink-0 items-center" aria-label="{{ setting('site.name', 'EXYU RADIO') }} – {{ __('Početna') }}">
-            <img src="{{ (theme_setting('logo') ? media_url((int) theme_setting('logo')) : null) ?? brand_asset('brand.logo_horizontal', 'brand/logo-horizontal-dark.svg') }}" alt="{{ setting('site.name', 'EXYU RADIO') }}" class="h-10 w-auto sm:h-11" width="220" height="64">
+    <div class="container-x flex h-[72px] items-center gap-3 sm:gap-6">
+        <a href="{{ lroute('home') }}" wire:navigate class="flex min-w-0 shrink items-center" aria-label="{{ setting('site.name', 'EXYU RADIO') }} – {{ __('Početna') }}">
+            <img src="{{ (theme_setting('logo') ? media_url((int) theme_setting('logo')) : null) ?? brand_asset('brand.logo_horizontal', 'brand/logo-horizontal-dark.svg') }}" alt="{{ setting('site.name', 'EXYU RADIO') }}" class="h-8 w-auto max-w-full min-[400px]:h-10 sm:h-11" width="220" height="64">
         </a>
 
         <nav class="ml-4 hidden flex-1 items-center gap-1 lg:flex" aria-label="{{ __('Glavna navigacija') }}">
@@ -34,13 +34,13 @@
             @endforeach
         </nav>
 
-        <div class="ml-auto flex items-center gap-2">
-            <a href="{{ lroute('search') }}" wire:navigate class="key h-10 w-10" aria-label="{{ __('Pretraga') }}">
+        <div class="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <a href="{{ lroute('search') }}" wire:navigate class="key h-9 w-9 max-[359px]:hidden sm:h-10 sm:w-10" aria-label="{{ __('Pretraga') }}">
                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
             </a>
             @if (module_enabled('community'))
                 @php $me = auth('listener')->user(); @endphp
-                <a href="{{ $me ? lroute('account') : lroute('account.login') }}" class="key h-10 w-10 {{ $me ? '!text-accent' : '' }}" aria-label="{{ $me ? __('Moj nalog') : __('Prijava') }}" title="{{ $me ? $me->name : __('Prijava') }}">
+                <a href="{{ $me ? lroute('account') : lroute('account.login') }}" class="key h-9 w-9 sm:h-10 sm:w-10 {{ $me ? '!text-accent' : '' }}" aria-label="{{ $me ? __('Moj nalog') : __('Prijava') }}" title="{{ $me ? $me->name : __('Prijava') }}">
                     @if ($me)<span class="text-xs font-bold">{{ $me->initials() }}</span>@else
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>@endif
                 </a>
@@ -48,7 +48,7 @@
             <div class="flex overflow-hidden rounded-lg border border-white/10 text-xs font-bold" role="group" aria-label="{{ __('Jezik') }}">
                 @foreach (config('exyu.locales') as $code => $info)
                     <a href="{{ $alts[$code] ?? lroute('home', [], $code) }}" hreflang="{{ $info['hreflang'] }}" lang="{{ $code }}"
-                       class="px-2.5 py-2 uppercase tracking-wider {{ $code === $locale ? 'bg-accent text-on-accent' : 'text-silver hover:text-(--c-nav-active)' }}"
+                       class="px-2 py-2 uppercase tracking-wider sm:px-2.5 {{ $code === $locale ? 'bg-accent text-on-accent' : 'text-silver hover:text-(--c-nav-active)' }}"
                        @if($code === $locale) aria-current="true" @endif title="{{ $info['native'] }}">{{ $code }}</a>
                 @endforeach
             </div>
@@ -57,7 +57,7 @@
                 <span class="led" :class="$store.radio.playing && 'led-on'"></span>
                 <span x-text="$store.radio.wantPlay ? '{{ __('Pauza') }}' : '{{ __('Slušaj uživo') }}'">{{ __('Slušaj uživo') }}</span>
             </button>
-            <button type="button" @click="open = !open" class="key h-10 w-10 lg:hidden" :aria-expanded="open" aria-controls="mobile-nav" aria-label="{{ __('Meni') }}">
+            <button type="button" @click="open = !open" class="key h-9 w-9 sm:h-10 sm:w-10 lg:hidden" :aria-expanded="open" aria-controls="mobile-nav" aria-label="{{ __('Meni') }}">
                 <svg x-show="!open" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
                 <svg x-cloak x-show="open" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
             </button>
@@ -66,6 +66,7 @@
 
     <div id="mobile-nav" x-cloak x-show="open" x-transition class="border-t border-line bg-bg/95 backdrop-blur lg:hidden" @click.outside="open = false">
         <nav class="container-x grid gap-1 py-4" aria-label="{{ __('Mobilna navigacija') }}">
+            <a href="{{ lroute('search') }}" @click="open=false" wire:navigate class="rounded-lg px-3 py-3 text-base font-medium text-cream hover:bg-white/5 min-[360px]:hidden">{{ __('Pretraga') }}</a>
             @foreach ($menu as $item)
                 @if ($item['url'] && $item['url'] !== '#')
                     <a href="{{ $item['url'] }}" @click="open=false" @unless($item['new_tab']) wire:navigate @endunless class="rounded-lg px-3 py-3 text-base font-medium text-cream hover:bg-white/5">{{ $item['label'] }}</a>

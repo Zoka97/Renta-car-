@@ -112,7 +112,7 @@ class BackupController extends Controller
             }
             // Safety net: snapshot the current state before overwriting it.
             $safety = $this->service->create('database', auth()->id(), 'Automatski pre vraćanja '.$label);
-            $userId = auth()->id();
+            $actor = ['id' => auth()->id(), 'email' => auth()->user()?->email, 'name' => auth()->user()?->name];
             $restored = $this->service->restore($path, $files);
         } catch (\Throwable $e) {
             report($e);
@@ -124,7 +124,12 @@ class BackupController extends Controller
             }
         }
         // The backups table is excluded from archives, so the safety snapshot survives the restore.
-        SecurityLogger::log('backup_restored', 'critical', $userId, meta: ['file' => $label, 'tables' => count($restored)]);
+        // The restored database may not contain the restoring account (or the same id may belong to someone else):
+        // link the entry only to the account with the same e-mail, and keep who did it in meta and in the file log.
+        $restoredUserId = $actor['email'] ? \App\Models\User::where('email', $actor['email'])->value('id') : null;
+        $meta = ['file' => $label, 'tables' => count($restored), 'restored_by' => $actor['name'], 'restored_by_email' => $actor['email'], 'restored_by_id_before' => $actor['id'], 'safety_snapshot' => $safety->filename];
+        SecurityLogger::log('backup_restored', 'critical', $restoredUserId, $actor['email'], $meta);
+        \Illuminate\Support\Facades\Log::warning('Backup restored', $meta);
         auth()->logout();
         request()->session()->invalidate();
 

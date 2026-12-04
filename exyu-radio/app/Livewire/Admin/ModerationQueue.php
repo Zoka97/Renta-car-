@@ -37,6 +37,9 @@ class ModerationQueue extends Component
 
     public bool $sound = true;
 
+    /** Result of putting an approved music request into the broadcast queue (shown above the list). */
+    public ?string $queueNotice = null;
+
     public function mount(string $type): void
     {
         abort_unless(in_array($type, ['messages', 'requests'], true), 404);
@@ -82,7 +85,18 @@ class ModerationQueue extends Component
         abort_unless(array_key_exists($status, ListenerMessage::STATUSES), 422);
         $item = $this->model()::findOrFail($id);
         $item->moderate($status, auth()->user());
+        $this->queueNotice = $item instanceof MusicRequest && $item->queueResult ? __(MusicRequest::QUEUE_RESULTS[$item->queueResult]) : null;
         $this->selected = array_values(array_diff($this->selected, [(string) $id, $id]));
+    }
+
+    /** "U red": puts an approved request (e.g. after linking a track) into the broadcast queue. */
+    public function queue(int $id): void
+    {
+        $this->authorizeType();
+        abort_unless($this->type === 'requests', 404);
+        $r = MusicRequest::findOrFail($id);
+        abort_unless($r->status === 'approved', 422);
+        $this->queueNotice = __(MusicRequest::QUEUE_RESULTS[$r->queueForBroadcast(auth()->user())]);
     }
 
     public function toggleFulfilled(int $id): void
@@ -114,10 +128,14 @@ class ModerationQueue extends Component
                 $item->delete();
             } elseif (array_key_exists($action, ListenerMessage::STATUSES)) {
                 $item->moderate($action, auth()->user(), 'Grupna akcija');
+                if ($item instanceof MusicRequest && $item->queueResult) {
+                    $results[$item->queueResult] = ($results[$item->queueResult] ?? 0) + 1;
+                }
             }
         }
         $this->selected = [];
         session()->flash('success', __(':ids stavki je obrađeno.', ['ids' => count($ids)]));
+        $this->queueNotice = isset($results) ? collect($results)->map(fn ($n, $k) => $n.' × '.__(MusicRequest::QUEUE_RESULTS[$k]))->join(' ') : null;
     }
 
     public function selectPage(array $ids): void

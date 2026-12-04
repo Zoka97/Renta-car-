@@ -118,6 +118,7 @@ return [
             'security.min_form_seconds' => ['label' => 'Minimalno vreme popunjavanja forme (sekundi, anti-bot)', 'type' => 'number', 'default' => 3],
             'security.form_rate_per_minute' => ['label' => 'Maks. slanja formi po minuti (po IP)', 'type' => 'number', 'default' => 3],
             'security.form_rate_per_hour' => ['label' => 'Maks. slanja formi po satu (po IP)', 'type' => 'number', 'default' => 20],
+            'security.nowplaying_rate_per_minute' => ['label' => 'Maks. zahteva „Trenutno svira“ u minuti (po IP; slušaoci iza iste IP adrese dele limit)', 'type' => 'number', 'default' => 300],
             'security.autoblock_failures' => ['label' => 'Auto-blokada IP posle N neuspešnih prijava u satu', 'type' => 'number', 'default' => 20],
             'security.autoblock_minutes' => ['label' => 'Trajanje auto-blokade (minuta)', 'type' => 'number', 'default' => 60],
             'security.hsts' => ['label' => 'HSTS zaglavlje (samo uz HTTPS)', 'type' => 'bool', 'default' => true],

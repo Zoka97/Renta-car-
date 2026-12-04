@@ -6,7 +6,7 @@ Osnova: `https://vas-domen/api/v1`. Odgovori su JSON. API je osnova za buduću m
 
 | Metod | Putanja | Opis |
 |---|---|---|
-| GET | `/now-playing` | Status streama, `live`, trenutna i sledeća pesma, kvalitet, istorija (30 zahteva/min po IP) |
+| GET | `/now-playing` | Status streama, `live`, trenutna i sledeća pesma, kvalitet, istorija (podrazumevano 300 zahteva/min po IP, podešava se u *Podešavanja › Bezbednost*; odgovor se kešira na serveru) |
 | GET | `/history?limit=20` | Istorija emitovanja (do 100) |
 | GET | `/articles?lang=sr&per_page=10` | Objavljeni članci (paginacija, do 50 po strani) |
 | GET | `/articles/{id}?lang=en` | Jedan članak sa sadržajem |

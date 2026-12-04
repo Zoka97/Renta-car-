@@ -8,7 +8,21 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class MusicRequest extends Model
 {
-    use Moderatable;
+    use Moderatable {
+        moderate as protected moderateStatus;
+    }
+
+    /** Result of the last automatic queueing after a manual approval (see queueForBroadcast()). */
+    public ?string $queueResult = null;
+
+    /** Messages for the moderator after queueForBroadcast(). */
+    public const QUEUE_RESULTS = [
+        'queued' => 'Pesma je dodata u red za emitovanje.',
+        'duplicate' => 'Ista pesma je već u redu za emitovanje – želja je označena kao „Već u redu“.',
+        'already' => 'Želja je već u redu za emitovanje.',
+        'no_track' => 'Pesma nije pronađena u muzičkoj arhivi – nije dodata u red. Dodajte je ručno u „Red za emitovanje“ (ID pesme iz arhive + ID želje).',
+        'not_broadcastable' => 'Pesma nema odobrena prava za emitovanje ili nije dostupna za želje – nije dodata u red.',
+    ];
 
     protected $fillable = ['listener_id', 'name', 'city', 'country', 'artist_name', 'track_title', 'track_id', 'dedicated_to', 'message', 'locale', 'status', 'processing_status', 'reply_key', 'match_score', 'public_token', 'is_fulfilled', 'fulfilled_at', 'fulfilled_by', 'is_flagged', 'flag_reason', 'ip_hash', 'user_agent', 'moderated_by', 'moderated_at'];
 
@@ -81,6 +95,49 @@ class MusicRequest extends Model
             'approved' => $q->where($notPlayed)->where($notError)->where($notRejected)->where($notQueued)->whereNot($review)->where('status', 'approved'),
             default => $q->where($notPlayed)->where($notError)->where($notRejected)->where($notQueued)->whereNot($review)->where('status', '!=', 'approved'),
         };
+    }
+
+    /**
+     * Manual approval (moderation queue, API) also puts the request into the broadcast queue, linked to the
+     * listener's request, so its status moves on to "U redu čekanja" and "Emitovan" without the AI moderator.
+     * AI decisions and AI overrides handle the queue themselves.
+     */
+    public function moderate(string $status, ?User $user = null, ?string $note = null, string $action = 'status'): void
+    {
+        $was = $this->status;
+        $this->moderateStatus($status, $user, $note, $action);
+        $this->queueResult = null;
+        if ($status === 'approved' && $was !== 'approved' && in_array($action, ['status', 'api'], true)) {
+            $this->queueResult = $this->queueForBroadcast($user);
+        }
+    }
+
+    /** @return string one of QUEUE_RESULTS keys */
+    public function queueForBroadcast(?User $by = null): string
+    {
+        if ($this->is_fulfilled || in_array($this->processing_status, ['queued', 'sent', 'confirmed', 'played', 'duplicate'], true) || $this->queueItems()->open()->exists()) {
+            return 'already';
+        }
+        $track = $this->track_id ? Track::find($this->track_id) : null;
+        if (! $track && filled($this->track_title)) {
+            $track = Track::where('match_key', Track::makeMatchKey((string) $this->artist_name, (string) $this->track_title))->first();
+        }
+        if (! $track) {
+            return 'no_track';
+        }
+        $this->forceFill(['track_id' => $track->id])->save();
+        if (! RequestQueueItem::trackIsBroadcastable($track)) {
+            return 'not_broadcastable';
+        }
+        if (RequestQueueItem::open()->where('track_id', $track->id)->exists()) {
+            $this->forceFill(['processing_status' => 'duplicate', 'reply_key' => 'duplicate'])->save();
+
+            return 'duplicate';
+        }
+        RequestQueueItem::enqueue($track, $this, 0, $by);
+        $this->forceFill(['processing_status' => 'queued', 'reply_key' => 'accepted'])->save();
+
+        return 'queued';
     }
 
     protected $casts = ['match_score' => 'float', 'is_fulfilled' => 'boolean', 'is_flagged' => 'boolean', 'fulfilled_at' => 'datetime', 'moderated_at' => 'datetime'];

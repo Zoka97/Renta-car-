@@ -72,7 +72,9 @@ class AppServiceProvider extends ServiceProvider
         ]);
         RateLimiter::for('api', fn (Request $r) => Limit::perMinute(120)->by($r->user()?->id ?: $r->ip()));
         RateLimiter::for('license', fn (Request $r) => [Limit::perMinute(20)->by('lic|'.$r->ip()), Limit::perHour(200)->by('lich|'.$r->ip())]);
-        RateLimiter::for('nowplaying', fn (Request $r) => Limit::perMinute(30)->by($r->ip()));
+        // The player polls every stream.poll_seconds (15 s); many listeners can share one IP (mobile CGNAT, offices),
+        // and the response itself is served from a short server cache, so the limit only stops abuse.
+        RateLimiter::for('nowplaying', fn (Request $r) => Limit::perMinute(max(60, (int) setting('security.nowplaying_rate_per_minute', 300)))->by('np|'.$r->ip()));
         RateLimiter::for('login', fn (Request $r) => [
             Limit::perMinute(5)->by(mb_strtolower((string) $r->input('email')).'|'.$r->ip()),
             Limit::perHour(30)->by('loginh|'.$r->ip()),

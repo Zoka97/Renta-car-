@@ -3,6 +3,7 @@
      x-init="$watch('sound', v => localStorage.setItem('exyu.modSound', v))"
      @moderation-new.window="if (sound) window.exyuBeep(); notice = 'Stiglo je novo na čekanju (' + $event.detail.count + ')'; setTimeout(() => notice = null, 8000); if (document.hidden && 'Notification' in window && Notification.permission === 'granted') new Notification('EXYU RADIO', { body: notice })">
     <div x-cloak x-show="notice" x-transition class="fixed right-6 top-20 z-50 rounded-xl border border-accent bg-panel px-4 py-3 text-sm shadow-2xl" x-text="notice"></div>
+    @if ($queueNotice)<div class="a-card mb-4 flex items-center justify-between gap-3 px-4 py-3 text-sm" role="status"><span>{{ $queueNotice }}</span><button type="button" wire:click="$set('queueNotice', null)" class="a-btn a-btn-ghost a-btn-sm" aria-label="{{ __('Zatvori') }}">×</button></div>@endif
 
     <div class="mb-4 flex flex-wrap items-center gap-1">
         @foreach (['pending' => __('Na čekanju'), 'approved' => __('Odobreno'), 'rejected' => __('Odbijeno'), 'archived' => __('Arhiva'), 'all' => __('Sve')] as $k => $l)
@@ -42,7 +43,7 @@
                     <td class="align-top whitespace-nowrap"><span class="font-semibold text-cream">{{ $it->name }}</span><br><span class="text-xs text-muted">{{ collect([$it->city, $it->country])->filter()->join(', ') ?: '—' }} · {{ strtoupper($it->locale ?? '') }}</span></td>
                     <td class="max-w-xl align-top">
                         @if ($type === 'requests')
-                            <p class="font-semibold">{{ $it->artist_name }} – {{ $it->track_title }} @if ($it->track_id)<span class="badge badge-blue">{{ __('u arhivi') }}</span>@endif</p>
+                            <p class="font-semibold"><span class="font-mono text-xs text-muted">#{{ $it->id }}</span> {{ $it->artist_name }} – {{ $it->track_title }} @if ($it->track_id)<span class="badge badge-blue">{{ __('u arhivi') }}</span>@endif</p>
                         @else
                             <span class="badge badge-gray">{{ __((string) (\App\Models\ListenerMessage::TYPES[$it->type] ?? $it->type)) }}</span>
                         @endif
@@ -65,6 +66,7 @@
                             @if ($it->status !== 'approved')<button type="button" wire:click="setStatus({{ $it->id }}, 'approved')" class="a-btn a-btn-primary a-btn-sm">{{ __('Odobri') }}</button>@endif
                             @if ($it->status !== 'rejected')<button type="button" wire:click="setStatus({{ $it->id }}, 'rejected')" class="a-btn a-btn-ghost a-btn-sm">{{ __('Odbij') }}</button>@endif
                             @if ($it->status === 'approved')<button type="button" wire:click="setStatus({{ $it->id }}, 'archived')" class="a-btn a-btn-ghost a-btn-sm" title="{{ __('Uklanja sa sajta') }}">{{ __('Skini sa sajta') }}</button>@endif
+                            @if ($type === 'requests' && $it->status === 'approved' && $it->stage() === 'approved')<button type="button" wire:click="queue({{ $it->id }})" class="a-btn a-btn-primary a-btn-sm" title="{{ __('Dodaje pesmu u red za emitovanje, povezano sa željom slušaoca') }}">{{ __('U red') }}</button>@endif
                             @if ($type === 'requests')<button type="button" wire:click="toggleFulfilled({{ $it->id }})" class="a-btn a-btn-ghost a-btn-sm">{{ $it->is_fulfilled ? __('Poništi „ispunjeno“') : __('Ispunjena') }}</button>@endif
                             <button type="button" wire:click="delete({{ $it->id }})" wire:confirm="Trajno obrisati?" class="a-btn a-btn-danger a-btn-sm">✕</button>
                         </div>

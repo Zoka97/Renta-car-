@@ -14,8 +14,8 @@ class SystemController extends Controller
 
     public function index(SystemCheck $check)
     {
-        $logFile = storage_path('logs/laravel.log');
-        $tail = is_file($logFile) ? $this->tail($logFile, 60) : '';
+        $logFile = \App\Support\LogFiles::latest();
+        $tail = $logFile ? $this->tail($logFile, 60) : '';
 
         return view('admin.system.index', [
             'env' => $this->updater->environment(),
@@ -23,6 +23,7 @@ class SystemController extends Controller
             'checks' => $check->all(),
             'cron' => cache('exyu:schedule_last_run'),
             'log' => $tail,
+            'logName' => $logFile ? basename($logFile) : null,
             'protected' => Updater::PROTECTED,
         ]);
     }
