@@ -58,12 +58,57 @@ class StreamService
             throw new \RuntimeException('Metadata server je vratio HTTP '.$res->status());
         }
 
-        return match ($s->stream_type) {
+        return $this->cleanMetadata(match ($s->stream_type) {
             'icecast' => $this->parseIcecast($res->json() ?? [], $s->stream_url),
             'shoutcast_v2' => $this->parseShoutcastV2($res->json() ?? []),
             'shoutcast_v1' => $this->parseShoutcastV1($res->body()),
             default => $this->parseJson($res->json() ?? []),
-        };
+        });
+    }
+
+    /** Applies cleanText() to every title field of a parsed metadata array. */
+    public function cleanMetadata(array $meta): array
+    {
+        foreach (['raw', 'artist', 'title', 'next_raw', 'next_artist', 'next_title'] as $k) {
+            if (isset($meta[$k]) && is_string($meta[$k])) {
+                $meta[$k] = self::cleanText($meta[$k]);
+            }
+        }
+        if (isset($meta['next']) && is_array($meta['next'])) {
+            foreach (['artist', 'title'] as $k) {
+                if (isset($meta['next'][$k]) && is_string($meta['next'][$k])) {
+                    $meta['next'][$k] = self::cleanText($meta['next'][$k]);
+                }
+            }
+        }
+
+        return $meta;
+    }
+
+    /**
+     * Normalises a title coming from a stream server:
+     * - HTML entities (Icecast status-json with charset=UTF-8 returns "&#272;ur&#273;evdan") are decoded;
+     * - double-encoded UTF-8 (Icecast without charset reads UTF-8 bytes as Latin-1: "Ä\u{90}urÄ\u{91}evdan") is repaired;
+     * - control characters are removed and whitespace collapsed.
+     */
+    public static function cleanText(string $s): string
+    {
+        if (! mb_check_encoding($s, 'UTF-8')) {
+            $s = mb_convert_encoding($s, 'UTF-8', 'Windows-1252');
+        }
+        for ($i = 0; $i < 2 && str_contains($s, '&'); $i++) {
+            $s = html_entity_decode($s, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        }
+        // Mojibake: only characters up to U+00FF, at least one of them above U+007F, and the Latin-1 bytes form valid UTF-8.
+        if (preg_match('/[\x{80}-\x{FF}]/u', $s) && ! preg_match('/[^\x{00}-\x{FF}]/u', $s)) {
+            $bytes = mb_convert_encoding($s, 'ISO-8859-1', 'UTF-8');
+            if ($bytes !== $s && mb_check_encoding($bytes, 'UTF-8') && preg_match('/[^\x{00}-\x{7F}]/u', $bytes)) {
+                $s = $bytes;
+            }
+        }
+        $s = preg_replace('/[\x{00}-\x{1F}\x{7F}-\x{9F}]/u', ' ', $s) ?? $s;
+
+        return trim(preg_replace('/\s+/u', ' ', $s) ?? $s);
     }
 
     public function parseIcecast(array $json, ?string $streamUrl): array
@@ -363,6 +408,7 @@ class StreamService
     /** Handles a push from radio automation software (RadioDJ, mAirList, PlayIt, SAM…). */
     public function automationPush(array $data): void
     {
+        $data = $this->cleanMetadata($data);
         $artist = $data['artist'] ?? null;
         $title = $data['title'] ?? null;
         if (! $artist && ! $title && ! empty($data['raw'])) {

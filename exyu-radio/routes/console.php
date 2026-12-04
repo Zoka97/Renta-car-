@@ -480,3 +480,30 @@ Artisan::command('exyu:license-issuer-import {file} {--force}', function () {
 
     return 0;
 })->purpose('Vraća ključ izdavača licenci (seljenje ili kvar servera)');
+
+// Repairs titles saved before 2.5.1 with HTML entities or double-encoded UTF-8 (Icecast diacritics) and links them to the archive.
+// Make a backup first. Safe to run more than once; use --dry-run to only count.
+Artisan::command('exyu:repair-stream-titles {--dry-run}', function (App\Services\StreamService $stream) {
+    $fixed = $linked = 0;
+    App\Models\TrackHistory::query()->chunkById(1000, function ($rows) use ($stream, &$fixed, &$linked) {
+        foreach ($rows as $h) {
+            $clean = fn (?string $v) => $v === null ? null : App\Services\StreamService::cleanText($v);
+            $data = ['raw_title' => $clean($h->raw_title), 'artist_name' => $clean($h->artist_name), 'track_title' => $clean($h->track_title)];
+            if ($data === ['raw_title' => $h->raw_title, 'artist_name' => $h->artist_name, 'track_title' => $h->track_title]) {
+                continue;
+            }
+            $fixed++;
+            if (! $h->track_id) {
+                [$a, $t] = $data['artist_name'] || $data['track_title'] ? [$data['artist_name'], $data['track_title']] : App\Services\StreamService::splitTitle($data['raw_title']);
+                if ($track = $stream->matchTrack($a, $t)) {
+                    $data['track_id'] = $track->id;
+                    $linked++;
+                }
+            }
+            if (! $this->option('dry-run')) {
+                $h->forceFill($data)->saveQuietly();
+            }
+        }
+    });
+    $this->info(($this->option('dry-run') ? '[dry-run] ' : '')."Ispravljeno naslova: $fixed, povezano sa arhivom: $linked.");
+})->purpose('Ispravlja naslove sa dijakritikom u istoriji emitovanja (HTML entiteti, dvostruko UTF-8)');

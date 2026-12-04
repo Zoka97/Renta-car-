@@ -4,7 +4,8 @@
     RewriteEngine On
     # Never serve application files directly.
     RewriteRule ^(\.env.*|\.git.*|artisan|composer\.(json|lock)|package(-lock)?\.json|phpunit\.xml|vite\.config\.js)$ - [F,L]
-    RewriteRule ^(app|bootstrap|config|database|lang|resources|routes|storage|tests|vendor|node_modules|build|design|docs)(/|$) - [F,L]
+    RewriteRule ^(app|bootstrap|config|database|lang|resources|routes|storage|tests|vendor|node_modules|design|docs)(/|$) - [F,L]
+    # /build/* (Vite assets) is not blocked: it is rewritten to public/build/* below.
     RewriteCond %{REQUEST_URI} !^/public/
     RewriteRule ^(.*)$ public/$1 [L]
 </IfModule>

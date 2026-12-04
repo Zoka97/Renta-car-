@@ -3,7 +3,7 @@
         <div class="mb-10">
             <p class="section-kicker mb-3">{{ __('ExYu muzički magazin') }}</p>
             <h1 class="section-title !text-[clamp(2.8rem,6vw,5rem)]">
-                @isset($category){{ $category->t('name') }}@elseisset($tag)#{{ $tag->t('name') }}@else{{ __('Magazin') }}@endisset
+                @if(isset($category)){{ $category->t('name') }}@elseif(isset($tag))#{{ $tag->t('name') }}@else{{ __('Magazin') }}@endif
             </h1>
             @isset($category)@if($category->t('description'))<p class="mt-3 max-w-2xl text-muted">{{ $category->t('description') }}</p>@endif @endisset
         </div>

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.5.1 – Popravke iz audita, faza 1 (P1)
+
+- **Ispravka (BUG-01)**: stranice kategorija Magazina (sve, na srpskom i engleskom) vraćale su grešku 500. Uzrok je bila nepostojeća Blade direktiva u šablonu. Na stranicama tagova naslov je sada „#tag“ umesto „Magazin“. Dodat je test koji otvara svaku kategoriju i tag.
+- **Ispravka (BUG-02)**: kada domen ne može da pokazuje na `public/` (fallback `.htaccess` u korenu aplikacije), CSS i JavaScript (`/build/…`) bili su blokirani, pa su sajt i admin radili bez dizajna i skripti. `/build` se sada prosleđuje u `public/build`; aplikacioni fajlovi (`.env`, `app/`, `storage/`, `vendor/`, `docs/`…) i dalje su zabranjeni.
+- **Ispravka (BUG-03)**: naslovi sa dijakritikom iz Icecast-a prikazivali su se kao HTML entiteti ili pokvareni znakovi i nisu se povezivali sa muzičkom arhivom. Metapodaci (Icecast, SHOUTcast, JSON/AzuraCast i automation API) sada se normalizuju pre prikaza, poređenja i upisa u istoriju. Proveravano sa pravim Icecast 2.4 serverom.
+- **Nova komanda** `php artisan exyu:repair-stream-titles [--dry-run]` ispravlja ranije upisane pokvarene naslove u istoriji emitovanja i povezuje ih sa arhivom. Može se pokrenuti više puta; preporuka je backup pre pokretanja.
+- Ažuriranje: bez migracija. Ako koristite Icecast i imate pesme sa dijakritikom, posle ažuriranja pokrenite komandu iznad.
+
 ## 2.5.0 – Bezbednosni pregled, test backupa, kompletna dokumentacija (faza 5 plana završetka)
 
 - **Bezbednosni pregled** ([SECURITY-REVIEW.md](docs/SECURITY-REVIEW.md)): provera zavisnosti (`composer audit` bez nalaza; `npm audit` 1 niska ranjivost u editoru Quill, ublažena čišćenjem HTML-a na serveru), pristup svim admin rutama, neobrađen HTML, SQL, upload, ograničenja zahteva, zaglavlja i tajne. Novi automatski test proverava da korisnik bez dozvola ne može da otvori nijednu admin stranicu niti izvrši radnju.

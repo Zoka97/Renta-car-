@@ -23,6 +23,7 @@ Dugme **„Testiraj sada“** otvara stream, proverava da li server vraća audio
 1. Player na sajtu periodično poziva `GET /api/v1/now-playing` (interval: *Player i emitovanje → Osvežavanje*).
 2. Server čita metapodatke sa streaming servera (kešira ih nekoliko sekundi da ne opterećuje server).
 3. Naslov `Izvođač - Pesma` se razdvaja i upoređuje sa **muzičkom arhivom** (Admin → Pesme). Ako postoji poklapanje, prikazuju se omot albuma, album, godina i link na izvođača.
+   Naslovi sa dijakritikom (Đ, Č, Ć, Ž, Š, ćirilica) normalizuju se pre poređenja: Icecast ih vraća kao HTML entitete (`&#272;ur&#273;evdan`) kada je metapodatak poslat sa `charset=UTF-8`, ili dvostruko kodirane (`Ä\u0090urÄ\u0091evdan`) kada nije – oba oblika se prikazuju i upisuju kao „Đurđevdan“ (od 2.5.1). Naslove pokvarene u ranijim verzijama ispravlja komanda `php artisan exyu:repair-stream-titles` (prvo `--dry-run`; napravite backup pre pokretanja).
 4. Svaka nova pesma upisuje se u **istoriju emitovanja** (`track_history`) – javno na stranici „Istorija“ i u Admin → Istorija emitovanja.
 5. LIVE indikator je uključen samo kada streaming server stvarno odgovara da je izvor aktivan.
 

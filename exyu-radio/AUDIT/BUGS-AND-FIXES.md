@@ -1,6 +1,13 @@
 # EXYU Radio – Greške i predlozi popravki
 
-Verzija 2.5.0 · audit 2026-12-04 · **nijedna popravka još nije primenjena** (čeka se odobrenje vlasnika).
+Verzija 2.5.0 · audit 2026-12-04
+
+## Status popravki
+| Faza | Greške | Status |
+|---|---|---|
+| Faza 1 – P1 | BUG-01, BUG-02, BUG-03 | ✅ Ispravljeno u **2.5.1**: regresioni testovi, ceo skup testova i provera na staging serveru (Apache sa oba docroot-a, pravi Icecast) |
+| Faza 2 – P2 | BUG-04 – BUG-09 | ⏳ Čeka odobrenje |
+| Faza 3 – P3 | BUG-10 – BUG-25 | ⏳ Čeka odobrenje |
 
 Prioriteti:
 - **P0** – kritično (bezbednost ili gubitak podataka u produkciji, odmah).
@@ -12,9 +19,9 @@ Prioriteti:
 
 | ID | Prioritet | Kratko | Fajl |
 |---|---|---|---|
-| BUG-01 | P1 | Kategorije magazina – greška 500 | `resources/views/site/magazine.blade.php:6` |
-| BUG-02 | P1 | Root `.htaccess` blokira `/build` (bez CSS/JS) | `.htaccess` (koren aplikacije) |
-| BUG-03 | P1 | Icecast metapodaci sa dijakritikom (mojibake / HTML entiteti) | `app/Services/StreamService.php` |
+| BUG-01 ✅ 2.5.1 | P1 | Kategorije magazina – greška 500 | `resources/views/site/magazine.blade.php:6` |
+| BUG-02 ✅ 2.5.1 | P1 | Root `.htaccess` blokira `/build` (bez CSS/JS) | `.htaccess` (koren aplikacije) |
+| BUG-03 ✅ 2.5.1 | P1 | Icecast metapodaci sa dijakritikom (mojibake / HTML entiteti) | `app/Services/StreamService.php` |
 | BUG-04 | P2 | Monitor i sistemski log čitaju samo `laravel.log` | `app/Services/Monitoring/Monitor.php`, `SystemController::index` |
 | BUG-05 | P2 | Promena emaila bez trenutne lozinke | `app/Http/Controllers/Admin/ProfileController.php` |
 | BUG-06 | P2 | Now playing limit 30/min po IP adresi | `app/Providers/AppServiceProvider.php:75` |
@@ -42,7 +49,8 @@ Prioriteti:
 
 ## P1
 
-### BUG-01 – Kategorije magazina vraćaju grešku 500
+### BUG-01 – Kategorije magazina vraćaju grešku 500 · ✅ ispravljeno u 2.5.1
+- **Primenjeno:** `@if(isset($category)) … @elseif(isset($tag)) … @endif`. Tag stranica sada prikazuje „#tag“ kao naslov. Test: `tests/Feature/MagazineCategoryPagesTest.php`. Staging: 20/20 stranica kategorija vraća 200.
 - **Modul / funkcija:** Magazin, javna stranica kategorije.
 - **Koraci:** otvoriti `/sr/magazin/kategorija/<bilo-koja>` ili engleski ekvivalent.
 - **Očekivano:** lista članaka iz kategorije.
@@ -52,7 +60,8 @@ Prioriteti:
 - **Popravka:** zameniti sa `@elseif(isset($tag))` i dodati feature test koji otvara svaku kategoriju i tag.
 - **Fajl:** `resources/views/site/magazine.blade.php`, linija 6.
 
-### BUG-02 – Root `.htaccess` blokira `/build`, pa sajt radi bez CSS/JS
+### BUG-02 – Root `.htaccess` blokira `/build`, pa sajt radi bez CSS/JS · ✅ ispravljeno u 2.5.1
+- **Primenjeno:** `build` je uklonjen iz liste blokiranih putanja; zahtev se prepisuje u `public/build`. Staging sa docroot = koren aplikacije: CSS, JS i Livewire vraćaju 200; `.env`, `app/`, `storage/`, `vendor/`, `docs/`, `design/`, `composer.json` i `artisan` vraćaju 403.
 - **Modul / funkcija:** Deployment, fallback kada docroot nije `public/` (čest slučaj na cPanel hostingu).
 - **Koraci:** podesiti docroot na koren aplikacije i otvoriti sajt.
 - **Očekivano:** sajt i admin izgledaju isto kao sa docroot = `public`.
@@ -65,7 +74,8 @@ Prioriteti:
   3. Dodati test na drugom vhostu.
 - **Fajl:** `.htaccess` u korenu aplikacije.
 
-### BUG-03 – Naslovi sa dijakritikom iz Icecast-a su pokvareni
+### BUG-03 – Naslovi sa dijakritikom iz Icecast-a su pokvareni · ✅ ispravljeno u 2.5.1
+- **Primenjeno:** `StreamService::cleanText()` / `cleanMetadata()` za sve izvore metapodataka i za automation API. Nova komanda `exyu:repair-stream-titles` ispravlja staru istoriju. Testovi: `tests/Unit/StreamMetadataCleanTest.php`, `tests/Feature/RepairStreamTitlesTest.php`. Staging sa pravim Icecast-om: oba oblika (`charset=UTF-8` i bez njega) daju „Đurđevdan“, a pesma je povezana sa arhivom.
 - **Modul / funkcija:** Radio, now playing, istorija i prepoznavanje pesme.
 - **Koraci:** emitovati naslov „Bajaga - Đurđevdan“.
   - Kada se metapodaci šalju bez `charset`, Icecast ih dvostruko kodira.
