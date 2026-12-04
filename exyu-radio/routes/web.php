@@ -63,6 +63,7 @@ foreach (array_keys(config('exyu.locales')) as $locale) {
 
         Route::middleware('module:music_archive')->group(function () use ($s) {
             Route::get($s('archive'), [Site\MusicController::class, 'index'])->name('archive');
+            Route::get($s('archive').'/suggest', [Site\MusicController::class, 'suggest'])->name('archive.suggest')->middleware('throttle:90,1');
             Route::get($s('archive').'/'.$s('artist').'/{slug}', [Site\MusicController::class, 'artist'])->name('artist');
             Route::get($s('archive').'/'.$s('album').'/{slug}', [Site\MusicController::class, 'album'])->name('album');
         });
