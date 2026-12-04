@@ -308,7 +308,7 @@ Artisan::command('exyu:import-musicbrainz {--minutes=9} {--items=} {--force} {--
     }
     if ($mbid = $this->option('artist')) {
         $imp->enqueue('artist', $mbid, null, 1);
-    } elseif (! $cfg['enabled'] && ! $this->option('force')) {
+    } elseif (! $cfg['enabled'] && ! \App\Services\Encyclopedia\MusicBrainzImporter::job() && ! $this->option('force')) {
         $this->line('Uvoz iz MusicBrainz-a je isključen (Muzička enciklopedija → Uvoz). Za ručno pokretanje: --force');
 
         return 0;
@@ -325,7 +325,8 @@ Artisan::command('exyu:import-musicbrainz {--minutes=9} {--items=} {--force} {--
 })->purpose('Uvoz enciklopedije iz MusicBrainz-a (otvoreni podaci, izvor uz svaki unos)');
 
 if (Installer::isInstalled()) {
-    Schedule::command('exyu:import-musicbrainz --minutes=9')->name('exyu-import-musicbrainz')->everyTenMinutes()->withoutOverlapping(15)->runInBackground();
+    // Every minute: continues a started job or the automatic import right away; exits at once when there is nothing to do.
+    Schedule::command('exyu:import-musicbrainz --minutes=9')->name('exyu-import-musicbrainz')->everyMinute()->withoutOverlapping(15)->runInBackground();
 }
 
 Artisan::command('exyu:requests-tick', function () {

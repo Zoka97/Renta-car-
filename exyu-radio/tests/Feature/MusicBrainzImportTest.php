@@ -239,4 +239,58 @@ class MusicBrainzImportTest extends TestCase
         $this->assertSame(0, EncyclopediaImportItem::where('status', 'error')->count());
         $this->get(route('admin.encyclopedia-import.index', ['status' => 'pending']))->assertOk()->assertSee(self::BAND);
     }
+
+    public function test_started_job_runs_to_the_end_and_notifies_in_admin(): void
+    {
+        $this->fakeMusicBrainz();
+        $admin = $this->makeUser('super_admin');
+        $imp = $this->importer();
+        MusicBrainzImporter::saveConfig(['countries' => ['YU'], 'members' => false]);
+        $imp->start($admin);
+        $this->assertNotNull(MusicBrainzImporter::job());
+
+        // the scheduler continues a started job even when the automatic import is off
+        $this->assertFalse(MusicBrainzImporter::config()['enabled']);
+        $p = $imp->progress();
+        $this->assertTrue($p['active']);
+
+        $imp->run(60, 3);
+        $mid = $imp->progress();
+        $this->assertGreaterThan(0, $mid['processed']);
+        $this->assertGreaterThan(0, $mid['pending']);
+        $this->assertSame(100 - $mid['percent'], $mid['remaining_percent']);
+        $this->assertSame(0, $admin->notifications()->count(), 'No notification before the end.');
+
+        $imp->run(60);
+        $end = $imp->progress();
+        $this->assertSame(0, $end['pending']);
+        $this->assertSame(100, $end['percent']);
+        $this->assertFalse($end['active'], 'The job ends by itself.');
+        $this->assertNull(MusicBrainzImporter::job());
+        $n = $admin->notifications()->first();
+        $this->assertNotNull($n, 'Notification in Admin → Obaveštenja.');
+        $this->assertStringContainsString('MusicBrainz', json_encode($n->data, JSON_UNESCAPED_UNICODE));
+        $this->assertStringContainsString('Dodato: 1 izvođača', json_encode($n->data, JSON_UNESCAPED_UNICODE));
+        $this->assertStringContainsString('Dodato', (string) $end['summary']);
+
+        // a later empty run does not notify again
+        $imp->run(5);
+        $this->assertSame(1, $admin->notifications()->count());
+    }
+
+    public function test_admin_progress_bar_start_and_stop(): void
+    {
+        Http::fake(['musicbrainz.org/*' => Http::response(['count' => 0, 'artists' => []])]);
+        $this->actingAsAdmin();
+        $this->get(route('admin.encyclopedia-import.index'))->assertOk()->assertSee('data-import-progress', false)->assertSee('preostalo');
+        $this->post(route('admin.encyclopedia-import.run'))->assertRedirect()->assertSessionHas('success');
+        $this->getJson(route('admin.encyclopedia-import.progress'))->assertOk()->assertJsonStructure(['percent', 'remaining_percent', 'pending', 'processed', 'total', 'eta_minutes', 'running', 'active', 'imported']);
+
+        app(MusicBrainzImporter::class)->start();
+        MusicBrainzImporter::saveConfig(['enabled' => true]);
+        $this->post(route('admin.encyclopedia-import.stop'))->assertRedirect();
+        $this->assertNull(MusicBrainzImporter::job());
+        $this->assertFalse(MusicBrainzImporter::config()['enabled'], 'Stop also turns the automatic import off.');
+        $this->artisan('exyu:import-musicbrainz')->expectsOutputToContain('isključen')->assertSuccessful();
+    }
 }

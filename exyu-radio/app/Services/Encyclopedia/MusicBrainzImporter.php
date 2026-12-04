@@ -125,6 +125,9 @@ class MusicBrainzImporter
                 $this->seed();
             }
             while (microtime(true) < $until && ($maxItems === null || $this->stats['items'] < $maxItems)) {
+                if (Cache::pull('encyclopedia.import.stop')) {
+                    break;
+                }
                 $item = EncyclopediaImportItem::where('status', 'pending')->orderBy('priority')->orderBy('id')->first();
                 if (! $item) {
                     break;
@@ -136,6 +139,10 @@ class MusicBrainzImporter
             Cache::forget('encyclopedia.import.running');
             Cache::forget('encyclopedia.report');
             Cache::forever('encyclopedia.import.last', ['at' => now()->toIso8601String()] + $this->stats);
+        }
+        // Queue empty after real work (or an active job) → the import is finished: notify once.
+        if (! EncyclopediaImportItem::where('status', 'pending')->exists() && ($this->stats['items'] > 0 || self::job())) {
+            $this->finish();
         }
         if ($this->stats['artists'] + $this->stats['albums'] + $this->stats['tracks'] > 0) {
             Audit::log('encyclopedia_import', null, sr_text('MusicBrainz uvoz: :a izvođača, :b albuma, :t pesama, :f dopunjenih polja', ['a' => $this->stats['artists'], 'b' => $this->stats['albums'], 't' => $this->stats['tracks'], 'f' => $this->stats['filled']]));
@@ -623,6 +630,86 @@ class MusicBrainzImporter
         }
 
         return $slug;
+    }
+
+    // ================================================================== job (button "Pokreni sada")
+
+    /** The running import job started from the admin, or null. Kept in settings so it survives cache clears and restarts. */
+    public static function job(): ?array
+    {
+        $j = setting('encyclopedia.import_job');
+        $j = is_array($j) ? $j : (is_string($j) && $j !== '' ? json_decode($j, true) : null);
+
+        return ! empty($j['active']) ? $j : null;
+    }
+
+    /** Starts a job: the scheduler continues it every minute until the queue is empty, also after the admin page is closed. */
+    public function start(?\App\Models\User $by = null): array
+    {
+        Cache::forget('encyclopedia.import.stop');
+        $job = ['active' => true, 'started_at' => now()->toIso8601String(), 'by' => $by?->id, 'baseline' => $this->counts()];
+        app(Settings::class)->set('encyclopedia.import_job', $job, 'encyclopedia');
+
+        return $job;
+    }
+
+    /** Stops the job and the automatic schedule; the current batch ends after the step in progress. */
+    public function stop(): void
+    {
+        Cache::put('encyclopedia.import.stop', 1, 900);
+        app(Settings::class)->set('encyclopedia.import_job', ['active' => false], 'encyclopedia');
+        self::saveConfig(['enabled' => false]);
+    }
+
+    /** Queue empty: notification in Admin → Obaveštenja with what was added since the start. */
+    private function finish(): void
+    {
+        $job = self::job();
+        $now = $this->counts();
+        $base = (array) ($job['baseline'] ?? []);
+        $d = fn ($k) => max(0, ($now[$k] ?? 0) - ($base[$k] ?? 0));
+        $errors = EncyclopediaImportItem::where('status', 'error')->count();
+        $text = $job
+            ? sr_text('Dodato: :a izvođača, :b albuma, :t pesama, :l izdavačkih kuća, :m članstava u bendovima. Neuspelih koraka: :e.', ['a' => $d('artists'), 'b' => $d('albums'), 't' => $d('tracks'), 'l' => $d('labels'), 'm' => $d('members'), 'e' => $errors])
+            : sr_text('Red za uvoz je prazan. Ukupno u enciklopediji iz MusicBrainz-a: :a izvođača, :b albuma, :t pesama. Neuspelih koraka: :e.', ['a' => $now['artists'], 'b' => $now['albums'], 't' => $now['tracks'], 'e' => $errors]);
+        app(Settings::class)->set('encyclopedia.import_job', ['active' => false, 'finished_at' => now()->toIso8601String(), 'summary' => $text], 'encyclopedia');
+        \App\Services\NotificationCenter::send('encyclopedia_import_done', sr_text('Uvoz enciklopedije iz MusicBrainz-a je završen'), $text, route('admin.encyclopedia-import.index'));
+        Audit::log('encyclopedia_import_finished', null, sr_text('Uvoz iz MusicBrainz-a završen: :t', ['t' => $text]));
+    }
+
+    private function counts(): array
+    {
+        return [
+            'artists' => Artist::whereNotNull('musicbrainz_id')->count(), 'albums' => Album::whereNotNull('musicbrainz_id')->count(),
+            'tracks' => Track::where('origin', 'musicbrainz')->count(), 'labels' => Label::whereNotNull('musicbrainz_id')->count(), 'members' => ArtistMember::count(),
+        ];
+    }
+
+    /**
+     * Progress for the admin bar. The total grows while the import finds new artists and albums,
+     * so the percentage can briefly go down – the number of remaining steps is the honest measure.
+     */
+    public function progress(): array
+    {
+        $by = EncyclopediaImportItem::selectRaw('status, count(*) as n')->groupBy('status')->pluck('n', 'status');
+        $pending = (int) ($by['pending'] ?? 0);
+        $processed = (int) ($by['done'] ?? 0) + (int) ($by['skipped'] ?? 0) + (int) ($by['error'] ?? 0);
+        $total = $processed + $pending;
+        $recent = EncyclopediaImportItem::whereIn('status', ['done', 'skipped'])->where('done_at', '>=', now()->subMinutes(15))->count();
+        $perMinute = $recent > 0 ? $recent / 15 : 40.0; // about 1.5 s per step when there is no history yet
+        $job = setting('encyclopedia.import_job');
+        $job = is_array($job) ? $job : (is_string($job) && $job !== '' ? (json_decode($job, true) ?: []) : []);
+
+        return [
+            'percent' => $total ? (int) floor($processed / $total * 100) : 0,
+            'remaining_percent' => $total ? 100 - (int) floor($processed / $total * 100) : 0,
+            'processed' => $processed, 'pending' => $pending, 'total' => $total, 'errors' => (int) ($by['error'] ?? 0),
+            'eta_minutes' => $pending ? (int) ceil($pending / $perMinute) : 0,
+            'running' => Cache::has('encyclopedia.import.running'),
+            'active' => ! empty($job['active']),
+            'started_at' => $job['started_at'] ?? null, 'finished_at' => $job['finished_at'] ?? null, 'summary' => $job['summary'] ?? null,
+            'imported' => $this->counts(),
+        ];
     }
 
     /** Queue and result counters for the admin page. */

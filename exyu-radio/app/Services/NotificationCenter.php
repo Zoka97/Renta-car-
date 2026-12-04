@@ -39,6 +39,7 @@ class NotificationCenter
         'seo_report' => ['label' => 'Nedeljni SEO izveštaj', 'perm' => 'seo.manage', 'priority' => 'low', 'channels' => ['database', 'mail']],
         'seo_broken_links' => ['label' => 'SEO: pronađeni novi neispravni linkovi', 'perm' => 'seo.manage', 'priority' => 'normal', 'channels' => ['database']],
         'ad_alert' => ['label' => 'Oglašavanje: kampanja pri kraju (budžet, limit prikaza, datum završetka)', 'perm' => 'ads.manage', 'priority' => 'normal', 'channels' => ['database', 'mail']],
+        'encyclopedia_import_done' => ['label' => 'Uvoz enciklopedije (MusicBrainz) završen', 'perm' => 'encyclopedia.manage', 'priority' => 'normal', 'channels' => ['database']],
         'ai_alert' => ['label' => 'AI: greška ili potrošen budžet', 'perm' => 'ai.manage', 'priority' => 'high', 'channels' => ['database']],
     ];
 
