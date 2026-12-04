@@ -8,7 +8,7 @@ Verzija 2.5.0 · audit 2026-12-04
 | Faza 1 – P1 | BUG-01, BUG-02, BUG-03 | ✅ Ispravljeno u **2.5.1**: regresioni testovi, ceo skup testova i provera na staging serveru (Apache sa oba docroot-a, pravi Icecast) |
 | Faza 2 – P2 | BUG-04 – BUG-09 | ✅ Ispravljeno u **2.5.2**: regresioni testovi (`tests/Feature/AuditFixesPhase2Test.php`), ceo skup testova i provera na staging serveru |
 | Faza 3 – P3 | BUG-10 – BUG-23 | ✅ Ispravljeno u **2.5.3**: `tests/Feature/AuditFixesPhase3Test.php`, `tests/Unit/StreamUrlGuardTest.php`, ceo skup testova i provera na staging serveru. BUG-22 nije reprodukovan (vidi dole). |
-| Faza 4 – infrastruktura | BUG-24, BUG-25 (zavisnosti, CI, GitHub) | ⏳ Čeka odobrenje |
+| Faza 4 – infrastruktura | BUG-24, BUG-25 (zavisnosti, CI, GitHub, hosting, integracije) | ✅ **2.5.4**: zavisnosti nadograđene, CI radi i zelen je, VPS i cPanel uputstva provereni, komanda za proveru integracija (vidi dole) |
 
 Prioriteti:
 - **P0** – kritično (bezbednost ili gubitak podataka u produkciji, odmah).
@@ -43,8 +43,8 @@ Prioriteti:
 | BUG-21 ✅ 2.5.3 | P3 | Nebrendirana stranica greške 405 | `resources/views/errors/` |
 | BUG-22 ⚪ nije reprodukovan | P3 | Link nepoznatog porekla `/admin/users/89/edit/admin` → 404 | korisnici – edit view |
 | BUG-23 ✅ 2.5.3 | P3 | LCP 3,1–3,8 s na mobilnom (web font u h1) | layout / font-display |
-| BUG-24 | P3 | Zavisnosti: Quill 2.0.3 (1 low), zastarele major verzije | `package.json`, `composer.json` |
-| BUG-25 | P3 | Nema CI, `main` grana je prazna | GitHub repozitorijum |
+| BUG-24 ✅ 2.5.4 | P3 | Zavisnosti: Quill 2.0.3 (1 low), zastarele major verzije | `package.json`, `composer.json` |
+| BUG-25 ✅ 2.5.4 | P3 | Nema CI, `main` grana je prazna | GitHub repozitorijum |
 
 ---
 
@@ -223,3 +223,30 @@ Prioriteti:
 - **BUG-23 – pravi uzrok:** kompresija nije obuhvatala `text/javascript`, pa se JS slao nekomprimovan (Livewire: 210 KB umesto 73 KB). Ispravljeno u `public/.htaccess`; dodat je i preload naslovnog fonta.
   - Lighthouse mobilni, staging: LCP 2,9–3,1 s (ranije 3,7–4,0 s); Performance 82–91 (ranije 72–82).
   - **Cilj < 2,5 s još nije dostignut.** Sledeći korak: učitavati Livewire samo na stranicama koje ga koriste i smanjiti broj fontova iznad prevoja.
+
+## Rezultat faze 4 (2.5.4)
+
+- **BUG-24 – zavisnosti:**
+  - nadograđeno: Livewire 3.8 → 4.4, google2fa 8 → 9.1, tinker 2 → 3, Anthropic SDK 1.17, Vite 7 → 8, laravel-vite-plugin 2 → 3, Tailwind 4 (najnovija), concurrently 10;
+  - `composer audit`: 0 nalaza;
+  - `npm audit`: 1 nalaz niske ozbiljnosti (Quill 2.0.3, `getSemanticHTML`). Funkcija se ne koristi, HTML se čisti na serveru, a ispravka Quill-a još ne postoji. CI pada tek na nalazima ozbiljnosti moderate ili više.
+- **Livewire 4 – provera u pregledaču (Apache i Nginx):**
+  - SPA navigacija, forma za želje (blur i validacija), top lista, poruke;
+  - moderacija: tabovi, pretraga, osvežavanje na 10 s;
+  - 0 grešaka u konzoli; svih 150 admin stranica bez grešaka i prelivanja.
+  - Nove putanje `/livewire-<heš>/…` uvažene su u 404 obradi i izboru teme.
+- **Lighthouse:** posle nadogradnje LCP 3,0–3,1 s, Performance 87–89 (isto kao 2.5.3). Livewire skripta je veća: 96 KB umesto 73 KB gzip.
+- **BUG-25 – CI:**
+  - radni tok je bio u `exyu-radio/.github/` i GitHub ga nikad nije pokrenuo; sada je u korenu (`.github/workflows/exyu-radio.yml`) i pokreće PHP testove, `composer audit`, `npm audit` i Vite build;
+  - prvo pokretanje je otkrilo 2 testa zavisna od lokalnog `.env`-a (`APP_URL`; guard u `actingAsAdmin`). Oba su ispravljena, nijedan test nije preskočen;
+  - CI je zelen za push i pull request.
+- **Ažuriranje 2.5.3 → 2.5.4 – provereno na kopiji:**
+  - preko admin updatera: sve stranice 200, Livewire 4 radi;
+  - preko SSH postupka iz uputstva: `vendor/` je identičan paketu (20.716 fajlova).
+  - Proba je otkrila da ručno prepisivanje ostavlja zastarele fajlove u `vendor/`. Updater ih od 2.5.4 uklanja i briše keš paketa, a uputstva su dopunjena.
+- **Hosting:**
+  - `docs/INSTALL-VPS.md` i šabloni `deploy/vps/` (Nginx, PHP-FPM pool, cron, systemd) provereni su sa Nginx-om i PHP 8.3-FPM: `.env` i `.git` vraćaju 403, PHP u `uploads/` vraća 404, JS je gzip sa trajnim kešom;
+  - cPanel uputstvo dopunjeno (Livewire putanja za Cloudflare, upload ≥ 64M).
+- **Integracije:** komanda `php artisan exyu:integrations` uživo proverava stream, AzuraCast, AI, SMTP, captcha, GA4 i Search Console, bez ispisa tajni.
+  - Na stagingu: stream OK (Icecast); ostale integracije su „nije podešeno“, jer pravi pristupi nisu dostupni u testnom okruženju.
+  - **Proveru sa pravim ključevima vlasnik pokreće na produkcionom serveru**, posle unosa pristupa u admin panel.

@@ -507,3 +507,21 @@ Artisan::command('exyu:repair-stream-titles {--dry-run}', function (App\Services
     });
     $this->info(($this->option('dry-run') ? '[dry-run] ' : '')."Ispravljeno naslova: $fixed, povezano sa arhivom: $linked.");
 })->purpose('Ispravlja naslove sa dijakritikom u istoriji emitovanja (HTML entiteti, dvostruko UTF-8)');
+
+Artisan::command('exyu:integrations {--only= : Zarezom odvojeno: stream,azuracast,ai,smtp,captcha,ga4,gsc} {--with-ai : AI provera uživo (troši nekoliko tokena)} {--mail-to= : Pošalji i probnu poruku na ovu adresu}', function () {
+    $only = array_values(array_filter(array_map('trim', explode(',', (string) $this->option('only')))));
+    $unknown = array_diff($only, \App\Services\IntegrationCheck::CHECKS);
+    if ($unknown) {
+        $this->error('Nepoznato: '.implode(', ', $unknown));
+
+        return 2;
+    }
+    $res = app(\App\Services\IntegrationCheck::class)->run($only, (bool) $this->option('with-ai'), $this->option('mail-to') ?: null);
+    $labels = ['ok' => 'OK', 'warning' => 'UPOZOR.', 'fail' => 'GREŠKA', 'not_configured' => 'NIJE POD.'];
+    foreach ($res as $k => $r) {
+        $this->line(str_pad($k, 11).str_pad($labels[$r['status']] ?? $r['status'], 11).$r['message']);
+    }
+    \App\Support\SecurityLogger::log('integrations_checked', 'info', null, meta: collect($res)->map(fn ($r) => $r['status'])->all());
+
+    return collect($res)->contains(fn ($r) => $r['status'] === 'fail') ? 1 : 0;
+})->purpose('Provera spoljnih integracija uživo (stream, AzuraCast, AI, SMTP, captcha, GA4, Search Console) – bez prikaza ključeva');

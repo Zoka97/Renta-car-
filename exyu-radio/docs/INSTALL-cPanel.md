@@ -99,6 +99,7 @@ Ako u `.env` promenite `QUEUE_CONNECTION` sa `sync` na `database`, dodajte i dru
 - [ ] *Monitoring → Cron* je „U redu“ (posle nekoliko minuta)
 - [ ] Test email stiže (*Globalna podešavanja → Email*), *Monitoring → Slanje emaila* je „U redu“
 - [ ] Prvi backup je napravljen i preuzet; backup van servera podešen
+- [ ] `php artisan exyu:integrations` (cPanel → Terminal, ako postoji) nema nijednu `GREŠKA` – [MONITORING.md](MONITORING.md#provera-spoljnih-integracija-komandna-linija)
 - [ ] 2FA uključena za sve administratore
 - [ ] *Monitoring* nema grešaka; spoljni uptime monitor prati `/up`
 - [ ] Za probe ažuriranja napravljena staging kopija – [STAGING.md](STAGING.md)

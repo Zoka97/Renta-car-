@@ -145,6 +145,7 @@ Ugrađeni backup (*Sistem → Backup*) čuva bazu i fajlove u `storage/app/backu
 - [ ] *Monitoring → Cron* je „U redu“
 - [ ] *Performanse* ne prikazuje upozorenje za `APP_DEBUG`
 - [ ] Test email stiže
+- [ ] `sudo -u exyu php artisan exyu:integrations --mail-to=vi@domen` nema nijednu `GREŠKA` ([MONITORING.md](MONITORING.md#provera-spoljnih-integracija-komandna-linija))
 - [ ] Prvi backup je napravljen, a backup van servera podešen
 - [ ] 2FA je uključena za sve administratore
 - [ ] Spoljni uptime monitor prati `https://vasradio.com/up`

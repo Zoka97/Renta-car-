@@ -7,6 +7,7 @@
 - **CI (BUG-25)**: GitHub Actions radni tok je premešten u koren repozitorijuma (`.github/workflows/exyu-radio.yml`). Ranije je bio u podfolderu i GitHub ga nikad nije pokretao. Proverava PHP testove, `composer audit`, `npm audit` (moderate+) i Vite build.
 - **Testovi**: CI je otkrio dva testa zavisna od lokalnog `.env`-a: `APP_URL` i guard u pomoćnoj funkciji za prijavu administratora. Oba su ispravljena: `phpunit.xml` postavlja `APP_URL`, a `actingAsAdmin` koristi `web` guard. Zaglavlje sajta dodatno proverava da je prijavljeni nalog zaista slušalac.
 - **Ažuriranje**: updater iz `vendor/` uklanja fajlove koje nova verzija više ne isporučuje i briše keš otkrivenih paketa. Bez toga bi prelazak sa Livewire 3 na 4 ostavio zaostale fajlove. Ručno ažuriranje (UPDATE.md) dopunjeno je istim koracima.
+- **Integracije**: nova komanda `php artisan exyu:integrations` uživo proverava stream, AzuraCast, AI, SMTP (prijava bez slanja), captcha (ispravnost tajnog ključa), GA4 i Search Console. Ključeve ne ispisuje, a izlazni kod je 1 ako neka provera ima grešku.
 - **Hosting**: novo uputstvo [INSTALL-VPS.md](docs/INSTALL-VPS.md) i šabloni `deploy/vps/` (Nginx, PHP-FPM pool, cron, systemd radnik reda), provereni sa Nginx-om i PHP 8.3-FPM. cPanel uputstvo je dopunjeno (Livewire putanja za Cloudflare, minimalna veličina otpremanja).
 
 ## 2.5.3 – Popravke iz audita, faza 3 (P3)

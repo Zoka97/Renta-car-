@@ -62,6 +62,6 @@ Pored toga ima **6 važnih (P2)** i **16 manjih (P3)** stavki.
 | P1 (3 greške) | 2.5.1 | ✅ ispravljeno i provereno |
 | P2 (6 grešaka) | 2.5.2 | ✅ ispravljeno i provereno |
 | P3 (BUG-10 – BUG-23) | 2.5.3 | ✅ ispravljeno i provereno (BUG-22 nije reprodukovan; LCP poboljšan, ali još nije ispod 2,5 s) |
-| Faza 4 (BUG-24, BUG-25: zavisnosti, CI, GitHub, hosting) | — | ⏳ čeka odobrenje |
+| Faza 4 (BUG-24, BUG-25: zavisnosti, CI, GitHub, hosting, integracije) | 2.5.4 | ✅ urađeno: CI zelen, VPS i cPanel uputstva, provera integracija; prave integracije proverava vlasnik na serveru (`exyu:integrations`) |
 
 Detalji: `BUGS-AND-FIXES.md`.

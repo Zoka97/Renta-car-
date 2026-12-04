@@ -33,6 +33,38 @@ https://vas-domen/up
 
 `/up` vraća HTTP 200 kada aplikacija radi (ne zahteva prijavu; radi i na staging-u sa lozinkom).
 
+## Provera spoljnih integracija (komandna linija)
+
+Od verzije 2.5.4 jedna komanda uživo proverava sve spoljne servise:
+- stream;
+- AzuraCast;
+- AI;
+- SMTP;
+- captcha;
+- GA4;
+- Search Console.
+
+Ključeve, lozinke i tokene nikad ne ispisuje. Pokreće se na serveru, jer su tamo uneti pravi pristupi:
+
+```bash
+php artisan exyu:integrations                      # sve provere
+php artisan exyu:integrations --only=smtp,captcha  # samo izabrane
+php artisan exyu:integrations --mail-to=vi@domen   # SMTP + probna poruka
+php artisan exyu:integrations --with-ai            # AI uživo (nekoliko tokena)
+```
+
+| Provera | Šta se proverava uživo |
+|---|---|
+| `stream` | Čitanje metapodataka sa streaming servera: da li je stream aktivan i broj slušalaca |
+| `azuracast` | API poziv stanice sa unetim ključem (samo preko HTTPS-a) |
+| `ai` | Bez `--with-ai` samo da li je ključ unet; sa njim kratak poziv modela |
+| `smtp` | Povezivanje, TLS i prijava na SMTP server bez slanja; sa `--mail-to` šalje i probnu poruku |
+| `captcha` | Turnstile ili hCaptcha: tajni ključ se šalje uz namerno neispravan token. Servis tada javlja da li je ključ ispravan |
+| `ga4` | Lista GA4 svojstava dostupnih povezanom Google nalogu i izabrano svojstvo |
+| `gsc` | Lista Search Console sajtova i izabrani sajt |
+
+Statusi su `OK`, `UPOZOR.`, `GREŠKA` i `NIJE POD.` (nije podešeno). Komanda vraća izlazni kod 1 ako neka provera ima status `GREŠKA`, pa može da se koristi i u skriptama. Svako pokretanje se beleži u bezbednosni log, samo sa statusima.
+
 ## Performanse, keš i CDN (Admin → Sistem → Monitoring → Performanse)
 
 ### Keš aplikacije
