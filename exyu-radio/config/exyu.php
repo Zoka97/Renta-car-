@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'version' => '2.7.2',
+    'version' => '2.7.3',
 
     // Docker/Railway: code comes from the image (Git), so the web updater is disabled – updates are new deployments.
     'managed_deploy' => (bool) env('EXYU_MANAGED_DEPLOY', false),

@@ -18,7 +18,7 @@ class EncyclopediaImportController extends Controller
 
         return view('admin.encyclopedia.import', [
             'cfg' => MusicBrainzImporter::config(),
-            'st' => $importer->status(),
+            'st' => $importer->status(), 'progress' => $importer->progress(),
             'items' => EncyclopediaImportItem::query()
                 ->when($status && in_array($status, ['pending', 'done', 'error', 'skipped'], true), fn ($q) => $q->where('status', $status))
                 ->latest('updated_at')->paginate(30)->withQueryString(),
@@ -42,16 +42,34 @@ class EncyclopediaImportController extends Controller
         return back()->with('success', __('Podešavanja uvoza su sačuvana.'));
     }
 
-    /** Starts a short batch now (about 2 minutes, in the background after the response). */
-    public function run(Request $request)
+    /**
+     * Starts the import job: the first batch begins right after the response, then the scheduler continues it
+     * every minute until the queue is empty – also when this page is closed. At the end a notification is sent.
+     */
+    public function run(Request $request, MusicBrainzImporter $importer)
     {
+        $importer->start($request->user());
         Audit::log('encyclopedia_import_started', null, sr_text('Uvoz iz MusicBrainz-a ručno pokrenut'));
         dispatch(function () {
             @set_time_limit(400);
-            app(MusicBrainzImporter::class)->run(120);
+            app(MusicBrainzImporter::class)->run(240);
         })->afterResponse();
 
-        return back()->with('success', __('Uvoz je pokrenut (oko 2 minuta). Osvežite stranicu da vidite napredak.'));
+        return back()->with('success', __('Uvoz je pokrenut i radi u pozadini dok se ne završi – možete da napustite ovu stranicu. Kada se završi, stići će obaveštenje.'));
+    }
+
+    public function stop(MusicBrainzImporter $importer)
+    {
+        $importer->stop();
+        Audit::log('encyclopedia_import_stopped', null, sr_text('Uvoz iz MusicBrainz-a zaustavljen'));
+
+        return back()->with('success', __('Uvoz je zaustavljen. Već uvezeni podaci ostaju; „Pokreni sada“ nastavlja od mesta gde je stao.'));
+    }
+
+    /** JSON for the progress bar (polled every few seconds). */
+    public function progress(MusicBrainzImporter $importer)
+    {
+        return response()->json($importer->progress());
     }
 
     /** Queues one MusicBrainz artist (by link or ID) first. */

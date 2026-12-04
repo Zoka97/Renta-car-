@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.7.3 – Uvoz iz MusicBrainz-a: traka napretka, rad u pozadini do kraja, obaveštenje
+
+- *Muzička enciklopedija → Uvoz (MusicBrainz)*: traka napretka sa procentom urađenog i preostalog, brojem preostalih koraka i procenom vremena do kraja; osvežava se sama na 5 sekundi.
+- „Pokreni sada“ pokreće uvoz koji radi u pozadini **do kraja**, i kada se napusti stranica ili odjavi (raspoređivač ga nastavlja svakog minuta). Dugme „Zaustavi uvoz“ ga prekida; kasnije nastavlja od mesta gde je stao.
+- Kada se uvoz završi, stiže obaveštenje u *Obaveštenja* sa brojem dodatih izvođača, albuma, pesama, izdavača i članstava (novi događaj „Uvoz enciklopedije (MusicBrainz) završen“ u pravilima obaveštenja).
+
 ## 2.7.2 – Pretraga muzičke arhive za slušaoce
 
 - **Muzička arhiva na sajtu – nova pretraga**:
