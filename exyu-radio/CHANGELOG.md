@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.7.6 – Prijava i registracija preko Google naloga
+
+- Dugme **„Nastavi sa Google nalogom“** na stranicama prijave i registracije slušalaca (prikazuje se samo kada je Google prijava uključena i podešena).
+- Standardni OAuth 2.0 tok sa PKCE zaštitom i proverom `state` parametra; traže se samo ime i email (`openid email profile`). Prihvataju se samo Google nalozi sa **potvrđenom email adresom**.
+- **Novi slušalac** dobija nalog sa već potvrđenim emailom, bez lozinke; **postojeći nalog** sa istom email adresom se povezuje sa Google-om (ime i profil se ne menjaju). Zatvorena registracija i blokiran nalog važe i za Google prijavu. Sve se beleži u bezbednosni dnevnik.
+- Nalog slušaoca → „Lozinka i podaci“: kartica **Google nalog** (poveži / odvoji); nalog napravljen preko Google-a može da postavi prvu lozinku bez stare, a odvajanje Google-a traži da lozinka postoji (da se slušalac ne bi zaključao).
+- Admin → Podešavanja → **Zajednica**: prekidač, Google Client ID i Client secret (čuva se šifrovan, nikada ne ide u pregledač), sa uputstvom za Google Cloud Console i adresom za preusmeravanje `/auth/google/callback`.
+- Bezbedna migracija: samo nove kolone `listeners.google_id` i `listeners.has_password` (postojeći nalozi ostaju sa lozinkom).
+
 ## 2.7.5 – Sve o pesmi i albumu: prozor sa detaljima, kompilacije, zanimljivosti
 
 - **Klik na pesmu ili album** bilo gde na sajtu (muzička arhiva, stranica izvođača i albuma, „Trenutno se emituje“, istorija emitovanja, top lista, retro stranice, pretraga, nalog slušaoca) otvara **prozor sa svim detaljima**, bez napuštanja stranice – radio ne prestaje da svira. Ctrl/⌘-klik ili bez JavaScript-a vodi na stranicu.

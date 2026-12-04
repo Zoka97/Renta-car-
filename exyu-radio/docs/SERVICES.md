@@ -54,6 +54,7 @@ Svi Google servisi su opcioni i koriste nalog vlasnika sajta.
 | Servis | Napomena |
 |---|---|
 | Ugrađena CAPTCHA | Podrazumevana, bez spoljnog servisa |
+| Google prijava (OAuth 2.0, opciono) | Prijava i registracija slušalaca Google nalogom | Podešavanja › Zajednica; redirect URI: adresa sajta + `/auth/google/callback` |
 | Cloudflare Turnstile | Site key + secret |
 | hCaptcha | Site key + secret |
 

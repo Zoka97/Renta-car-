@@ -192,6 +192,10 @@ return [
         'label' => 'Zajednica slušalaca',
         'fields' => [
             'community.registration_open' => ['label' => 'Dozvoli registraciju novih slušalaca', 'type' => 'bool', 'default' => true],
+            'community.google_login' => ['label' => 'Prijava i registracija preko Google naloga', 'type' => 'bool', 'default' => false,
+                'help' => 'Potrebni su Client ID i Client secret iz Google Cloud Console (APIs & Services → Credentials → OAuth client ID, tip „Web application“). U „Authorized redirect URIs“ upišite adresu sajta + /auth/google/callback (npr. https://vas-sajt.rs/auth/google/callback).'],
+            'community.google_client_id' => ['label' => 'Google Client ID', 'type' => 'text', 'default' => ''],
+            'community.google_client_secret' => ['label' => 'Google Client secret', 'type' => 'password', 'default' => ''],
             'community.comments_enabled' => ['label' => 'Komentari na članke', 'type' => 'bool', 'default' => true],
             'community.comments_premoderate' => ['label' => 'Komentari se objavljuju tek posle odobrenja moderatora', 'type' => 'bool', 'default' => true],
             'community.trusted_after' => ['label' => 'Automatski objavi komentare slušaoca koji ima bar ovoliko odobrenih (0 = isključeno)', 'type' => 'number', 'default' => 0,
