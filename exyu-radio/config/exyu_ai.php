@@ -34,6 +34,22 @@ return [
         'news' => 'Aktuelne vesti i događaji vezani za ExYu muziku',
     ],
 
+    // 2.7.0 – "Ex-Yu Muzičke Zanimljivosti": kinds of stories (the agent rotates through the selected ones).
+    'trivia_topics' => [
+        'on_this_day' => 'Na današnji dan',
+        'birthdays' => 'Rođendani muzičara',
+        'remembrance' => 'Godišnjice smrti (sećanje)',
+        'anniversaries' => 'Godišnjice osnivanja bendova, albuma i pesama',
+        'concerts' => 'Istorijski koncerti i turneje',
+        'stories' => 'Priče iza pesama i albuma',
+        'little_known' => 'Manje poznate činjenice',
+        'recording' => 'Detalji snimanja i produkcije',
+        'collaborations' => 'Saradnje i rivalstva',
+        'comebacks' => 'Povratci, reizdanja i turneje',
+        'news' => 'Aktuelne vesti i nova izdanja',
+        'archive' => 'Arhivski intervjui i materijali',
+    ],
+
     'topic_categories' => [
         'history' => 'Istorija jugoslovenske pop i rok muzike',
         'bands' => 'Kultni bendovi i solo izvođači',

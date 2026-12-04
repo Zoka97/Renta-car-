@@ -50,6 +50,7 @@ class AgentRunner
             ! $agent->is_enabled => __('Agent je isključen.'),
             ! module_enabled('ai') => __('Modul AI agenti je isključen (Moduli).'),
             $agent->key === AiAgent::SEO && ! module_enabled('ai_seo') => __('Modul AI SEO i menadžer sajta je isključen (Moduli).'),
+            $agent->key === AiAgent::ENCYCLOPEDIA && ! module_enabled('encyclopedia') => __('Modul ExYu muzička enciklopedija je isključen (Moduli).'),
             ! setting('ai.enabled', false) => __('AI je globalno isključen.'),
             ! $this->gateway->configured() => __('AI API ključ nije podešen.'),
             app(Orchestrator::class)->rateLimited() => __('Dostignut globalni limit AI zadataka po minuti (:n) – pokušajte ponovo za minut.', ['n' => Orchestrator::ratePerMinute()]),

@@ -44,7 +44,18 @@ class AlbumController extends CrudController
 
     protected function columns(): array
     {
-        return ['title' => 'Album', 'artist' => 'Izvođač', 'release_year' => 'Godina', 'tracks_count' => 'Pesama'];
+        return ['title' => 'Album', 'artist' => 'Izvođač', 'release_year' => 'Godina', 'tracks_count' => 'Pesama', 'completeness' => 'Kompletnost'];
+    }
+
+    /** 2.7.0: values an editor changes become "verified" – the AI encyclopedia editor never overwrites them. */
+    protected function fillData(Model $item, array $data, Request $request): void
+    {
+        parent::fillData($item, $data, $request);
+        if ($item->exists) {
+            $changed = array_intersect(array_keys($item->getDirty()), ['release_year', 'label', 'label_id', 'format', 'catalog_no', 'description', 'genre_id']);
+            $map = ['label_id' => 'label'];
+            $item->verified_fields = array_values(array_unique(array_merge((array) $item->verified_fields, array_map(fn ($f) => $map[$f] ?? $f, $changed))));
+        }
     }
 
     protected function query(Request $request): \Illuminate\Database\Eloquent\Builder

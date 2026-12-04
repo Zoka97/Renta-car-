@@ -134,6 +134,7 @@
     .prose-exyu .ql-align-right { text-align: right; }
     /* Photos in the text: full width on phones, caption + author/license under the photo. */
     .prose-exyu figure { @apply my-8 -mx-4 sm:mx-0; }
+    .prose-exyu .exyu-video iframe { @apply mt-0 mb-2; }
     .prose-exyu figure img { @apply my-0 w-full cursor-zoom-in rounded-none bg-surface-2 sm:rounded-2xl; }
     .prose-exyu figcaption { @apply mt-2 px-4 text-sm leading-snug text-muted sm:px-0; }
     .exyu-credit { @apply mt-0.5 block text-xs text-silver; }
