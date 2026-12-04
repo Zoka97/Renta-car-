@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.5.5 – Railway / Docker
+
+- **Railway**: Docker slika (`exyu-radio/Dockerfile`, PHP 8.3 + Apache), `railway.json` i `.dockerignore` u korenu repozitorijuma, i uputstvo [RAILWAY.md](docs/RAILWAY.md).
+  - Trajni podaci (`.env`, storage, uploads, instalirane teme) čuvaju se na volumenu `/data`.
+  - Pri svakom pokretanju izvršavaju se migracije i osvežavaju teme; raspoređivač radi u istom kontejneru.
+  - Ugrađeni updater je u Docker slici isključen, uz objašnjenje u admin panelu, jer se nova verzija postavlja iz Git-a.
+  - Probano lokalno sa MariaDB-om i HTTPS proxy-jem: instalacija, 2FA, bezbedni kolačići, Livewire, novo postavljanje i raspoređivač rade.
+- **Ispravka – proxy i HTTPS**: `TRUSTED_PROXIES` iz `.env` se ranije nije primenjivao. Čitao se u `bootstrap/app.php` pre učitavanja `.env`-a, a posle keširanja konfiguracije nije bio dostupan. Zato sajt iza proxy-ja (Railway, load balancer) nije prepoznavao HTTPS: preusmeravao je na `http://`, a kolačići nisu bili označeni kao bezbedni. Vrednost se sada čita iz `config('app.trusted_proxies')`. Dodat je test.
+
 ## 2.5.4 – Faza 4: zavisnosti, CI, hosting
 
 - **Zavisnosti (BUG-24)**: Livewire 4.4, pragmarx/google2fa 9.1, laravel/tinker 3.2, Anthropic SDK 1.17, Vite 8, laravel-vite-plugin 3, Tailwind 4 (najnovija), concurrently 10. `composer audit` nema nalaza. `npm audit` prijavljuje samo 1 nalaz niske ozbiljnosti u Quill 2.0.3 (XSS u funkciji `getSemanticHTML`). Ta funkcija se u CMS-u ne koristi, sadržaj editora se čisti na serveru (`HtmlSanitizer`), a ispravljena verzija Quill-a još ne postoji.

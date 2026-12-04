@@ -48,6 +48,9 @@ class SystemController extends Controller
 
     public function update(Request $request)
     {
+        if (config('exyu.managed_deploy')) {
+            return back()->with('error', __('Na ovom hostingu (Docker/Railway) sistem se ažurira novim postavljanjem iz Git-a, ne otpremanjem paketa.'));
+        }
         $request->validate(['package' => 'required|file|mimes:zip|max:204800', 'password' => 'required|string']);
         if (! Hash::check($request->input('password'), $request->user()->password)) {
             return back()->with('error', __('Pogrešna lozinka.'));

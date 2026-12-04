@@ -39,7 +39,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(SecurityHeaders::class);
         $middleware->web(prepend: [\App\Http\Middleware\StagingAuth::class, EnsureInstalled::class], append: [BlockIps::class, ApplyTheme::class, \App\Http\Middleware\UseCdn::class]);
         $middleware->api(prepend: [BlockIps::class]);
-        $middleware->trustProxies(at: env('TRUSTED_PROXIES', '127.0.0.1'));
+        // Trusted proxies come from config('app.trusted_proxies'), applied in AppServiceProvider::boot()
+        // (.env is not loaded yet at this point, and env() is unavailable once the config is cached).
         $middleware->alias([
             'admin' => AdminAccess::class,
             'admin.locale' => \App\Http\Middleware\AdminLocale::class,

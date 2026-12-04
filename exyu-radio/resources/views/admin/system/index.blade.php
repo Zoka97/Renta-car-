@@ -11,12 +11,16 @@
             <div class="a-card p-5">
                 <h2 class="font-display text-xl text-cream">{{ __('Ažuriranje CMS-a') }}</h2>
                 <p class="mt-1 text-sm text-muted">{{ __('Otpremite paket za ažuriranje (') }}<code>exyu-radio-update-X.Y.Z.zip</code>{{ __(', napravljen skriptom') }} <code>build/release.sh</code>{{ __('). Sistem automatski pravi backup baze, zamenjuje fajlove (nikad ne dira: :protected), izvršava migracije i briše keš. Preporuka: prethodno napravite i pun backup.', ['protected' => implode(', ', $protected)]) }}</p>
-                <form method="POST" action="{{ route('admin.system.update') }}" enctype="multipart/form-data" class="mt-3 grid gap-3 sm:grid-cols-2" onsubmit="return window.confirm(@js(__('Pokrenuti ažuriranje?')))">
+@if (config('exyu.managed_deploy'))
+                    <p class="mt-3 rounded-lg border border-line p-3 text-sm">{{ __('Ovaj sajt radi iz Docker slike (npr. Railway): nova verzija se postavlja iz Git repozitorijuma (push na granu koju hosting prati), a migracije baze se izvršavaju automatski pri pokretanju. Otpremanje paketa je zato isključeno – izmene bi nestale pri sledećem postavljanju.') }}</p>
+                @else
+                                <form method="POST" action="{{ route('admin.system.update') }}" enctype="multipart/form-data" class="mt-3 grid gap-3 sm:grid-cols-2" onsubmit="return window.confirm(@js(__('Pokrenuti ažuriranje?')))">
                     @csrf
                     <input type="file" name="package" accept=".zip" required class="a-input">
                     <input type="password" name="password" required placeholder="{{ __('Vaša lozinka') }}" class="a-input" autocomplete="current-password">
                     <div><button class="a-btn a-btn-primary">{{ __('Ažuriraj') }}</button></div>
                 </form>
+                @endif
             </div>
             <div class="a-card p-5">
                 <h2 class="font-display text-xl text-cream">{{ __('Baza i keš') }}</h2>

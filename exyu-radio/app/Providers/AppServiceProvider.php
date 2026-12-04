@@ -35,6 +35,7 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        \Illuminate\Http\Middleware\TrustProxies::at(trim((string) config('app.trusted_proxies')) ?: '127.0.0.1'); // "*" or a comma-separated list
         // Control Center texts (source language: Serbian) – lang/admin/<locale>.json
         $this->app['translator']->addJsonPath(lang_path('admin'));
         \Livewire\Livewire::addPersistentMiddleware([\App\Http\Middleware\AdminLocale::class]);

@@ -68,6 +68,13 @@ return [
     'timezone' => env('APP_TIMEZONE', 'Europe/Belgrade'),
 
     /*
+    | Reverse proxies whose X-Forwarded-* headers are trusted (HTTPS detection, client IP).
+    | "*" trusts the immediate proxy (Railway, load balancers). Read here – not in bootstrap/app.php –
+    | so the value from .env also applies when the configuration is cached.
+    */
+    'trusted_proxies' => env('TRUSTED_PROXIES', '127.0.0.1'),
+
+    /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration
     |--------------------------------------------------------------------------

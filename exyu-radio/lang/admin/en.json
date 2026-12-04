@@ -3694,5 +3694,7 @@
     "Search Console nije povezan (SEO → Search Console).": "Search Console is not connected (SEO → Search Console).",
     "Povezano; dostupnih sajtova: :n, ali nijedan nije izabran.": "Connected; :n sites available, but none is selected.",
     "Povezano sa :p (dostupnih sajtova: :n).": "Connected to :p (:n sites available).",
-    "Provera integracija": "Integration check"
+    "Provera integracija": "Integration check",
+    "Na ovom hostingu (Docker/Railway) sistem se ažurira novim postavljanjem iz Git-a, ne otpremanjem paketa.": "On this hosting (Docker/Railway) the system is updated by a new deployment from Git, not by uploading a package.",
+    "Ovaj sajt radi iz Docker slike (npr. Railway): nova verzija se postavlja iz Git repozitorijuma (push na granu koju hosting prati), a migracije baze se izvršavaju automatski pri pokretanju. Otpremanje paketa je zato isključeno – izmene bi nestale pri sledećem postavljanju.": "This site runs from a Docker image (e.g. Railway): a new version is deployed from the Git repository (push to the branch the host follows), and database migrations run automatically on start. Uploading a package is therefore disabled – changes would be lost on the next deployment."
 }

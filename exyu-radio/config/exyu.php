@@ -1,7 +1,10 @@
 <?php
 
 return [
-    'version' => '2.5.4',
+    'version' => '2.5.5',
+
+    // Docker/Railway: code comes from the image (Git), so the web updater is disabled – updates are new deployments.
+    'managed_deploy' => (bool) env('EXYU_MANAGED_DEPLOY', false),
 
     // "staging" = test copy of the site: banner, noindex, no real emails, no AI, no pushes to the streaming
     // server and no off-site backups (docs/STAGING.md). Optional HTTP password for the whole test site.
