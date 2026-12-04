@@ -1,0 +1,29 @@
+{
+    "slug": "classic",
+    "name": "Classic Hi-Fi",
+    "version": "1.0.0",
+    "author": "EXYU RADIO",
+    "description": "Originalni izgled: mat crna, brušeni metal kasetofona, narandžasti i tirkizni akcenti.",
+    "builtin": true,
+    "requires": { "core": ">=1.0.0" },
+    "stylesheets": [],
+    "settings": {
+        "accent": { "label": "Akcentna boja", "type": "color", "default": "#FF6B1A", "css": "--c-accent" },
+        "accent2": { "label": "Sekundarni akcenat", "type": "color", "default": "#2EC4B6", "css": "--c-accent2" },
+        "cream": { "label": "Krem (naslovi)", "type": "color", "default": "#F2E8D5", "css": "--c-cream" },
+        "background": { "label": "Pozadina", "type": "color", "default": "#0F0F10", "css": "--c-bg" },
+        "surface": { "label": "Površine / kartice", "type": "color", "default": "#1B1B1D", "css": "--c-surface" },
+        "font_display": {
+            "label": "Font naslova", "type": "select", "default": "bebas", "css": "--f-display",
+            "options": { "bebas": "Bebas Neue (kondenzovan)", "system": "Sistemski (Impact / Arial Narrow)" },
+            "values": { "bebas": "'Bebas Neue', 'Impact', 'Arial Narrow', sans-serif", "system": "'Impact', 'Arial Narrow', sans-serif" }
+        },
+        "logo": { "label": "Logo u zaglavlju (prazno = logo iz Brending podešavanja)", "type": "media" },
+        "background_image": { "label": "Pozadinska slika sajta (opciono)", "type": "media", "css": "--site-bg-image" },
+        "player_style": {
+            "label": "Izgled plejera", "type": "select", "default": "cassette", "body_class_prefix": "player-",
+            "options": { "cassette": "Kasetofon (kaseta sa kalemovima)", "vinyl": "Gramofon (ploča)" }
+        },
+        "noise": { "label": "Analogna tekstura (šum)", "type": "bool", "default": true, "body_class": "has-noise" }
+    }
+}

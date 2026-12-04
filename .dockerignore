@@ -1,0 +1,19 @@
+# Docker kontekst je koren repozitorijuma; u sliku ulazi samo exyu-radio/ (bez lokalnih i generisanih fajlova).
+*
+!exyu-radio
+exyu-radio/.env
+exyu-radio/.env.*
+!exyu-radio/.env.example
+exyu-radio/node_modules
+exyu-radio/vendor
+exyu-radio/dist
+exyu-radio/tests
+exyu-radio/storage/app/*
+exyu-radio/storage/framework/cache/*
+exyu-radio/storage/framework/sessions/*
+exyu-radio/storage/framework/views/*
+exyu-radio/storage/logs/*
+exyu-radio/bootstrap/cache/*.php
+exyu-radio/public/uploads/*
+!exyu-radio/public/uploads/.htaccess
+exyu-radio/public/hot

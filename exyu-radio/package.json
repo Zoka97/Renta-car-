@@ -1,0 +1,22 @@
+{
+    "$schema": "https://www.schemastore.org/package.json",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "build": "vite build",
+        "dev": "vite"
+    },
+    "devDependencies": {
+        "@tailwindcss/vite": "^4.3.5",
+        "axios": "^1.11.0",
+        "concurrently": "^10.1.0",
+        "laravel-vite-plugin": "^3.2.1",
+        "quill": "^2.0.3",
+        "sortablejs": "^1.15.7",
+        "tailwindcss": "^4.3.5",
+        "vite": "^8.4.1"
+    },
+    "dependencies": {
+        "leaflet": "^1.9.4"
+    }
+}

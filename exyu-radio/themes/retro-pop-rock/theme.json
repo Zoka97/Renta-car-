@@ -1,0 +1,529 @@
+{
+    "slug": "retro-pop-rock",
+    "name": "Retro Pop & Rock",
+    "version": "1.2.0",
+    "author": "EXYU RADIO",
+    "description": "Plakatska tipografija, suptilan neon, raster i analogno zrno – inspirisano jugoslovenskom pop i rok scenom 70-ih, 80-ih i 90-ih. Šest gotovih kolor paleta (Vintage Rock, Disco 80s, Yugo Pop, Classic Vinyl, Retro Summer, ExYu Retro) uz potpuno prilagođavanje svake boje.",
+    "builtin": true,
+    "requires": {
+        "core": ">=1.1.0"
+    },
+    "screenshot": "img/screenshot.svg",
+    "body_class": "rt",
+    "stylesheets": [
+        "fonts.css",
+        "theme.css"
+    ],
+    "settings": {
+        "background": {
+            "label": "Pozadina sajta",
+            "type": "color",
+            "default": "#211F20",
+            "css": "--c-bg",
+            "group": "colors"
+        },
+        "surface": {
+            "label": "Kartice i paneli",
+            "type": "color",
+            "default": "#2B2725",
+            "css": "--c-surface",
+            "group": "colors"
+        },
+        "surface2": {
+            "label": "Kartice – drugi ton (hover, polja)",
+            "type": "color",
+            "default": "#37302B",
+            "css": "--c-surface-2",
+            "group": "colors"
+        },
+        "navy": {
+            "label": "Zaglavlje, futer i telo plejera",
+            "type": "color",
+            "default": "#3B2A21",
+            "css": "--c-navy",
+            "group": "colors"
+        },
+        "text": {
+            "label": "Tekst",
+            "type": "color",
+            "default": "#E6D6B8",
+            "css": "--c-text",
+            "group": "colors"
+        },
+        "cream": {
+            "label": "Naslovi i krem detalji",
+            "type": "color",
+            "default": "#F2E7D0",
+            "css": "--c-cream",
+            "group": "colors"
+        },
+        "silver": {
+            "label": "Sporedni tekst",
+            "type": "color",
+            "default": "#C9BDA8",
+            "css": "--c-silver",
+            "group": "colors"
+        },
+        "muted": {
+            "label": "Prigušeni tekst (datumi, napomene)",
+            "type": "color",
+            "default": "#A7A7A0",
+            "css": "--c-muted",
+            "group": "colors"
+        },
+        "accent": {
+            "label": "Glavni akcenat (dugmad, aktivni meni, plejer)",
+            "type": "color",
+            "default": "#E46A47",
+            "css": "--c-accent",
+            "group": "colors"
+        },
+        "on_accent": {
+            "label": "Tekst na glavnom akcentu",
+            "type": "color",
+            "default": "#211F20",
+            "css": "--c-on-accent",
+            "group": "colors"
+        },
+        "accent2": {
+            "label": "Drugi akcenat (nadnaslovi, fokus, LED)",
+            "type": "color",
+            "default": "#E7B84B",
+            "css": "--c-accent2",
+            "group": "colors"
+        },
+        "red": {
+            "label": "Treći akcenat (senke naslova, oznake na papiru)",
+            "type": "color",
+            "default": "#9E3B26",
+            "css": "--c-red",
+            "group": "colors"
+        },
+        "gold": {
+            "label": "Zlatni detalji (zvezde, kartice zanimljivosti, ekvilajzer)",
+            "type": "color",
+            "default": "#E7B84B",
+            "css": "--c-gold",
+            "group": "colors"
+        },
+        "paper": {
+            "label": "Papir starih časopisa",
+            "type": "color",
+            "default": "#E6D6B8",
+            "css": "--rt-paper",
+            "group": "colors"
+        },
+        "ink": {
+            "label": "Mastilo (tekst i ivice na papiru)",
+            "type": "color",
+            "default": "#211F20",
+            "css": "--rt-ink",
+            "group": "colors"
+        },
+        "neon_color": {
+            "label": "Boja neonskog sjaja",
+            "type": "color",
+            "default": "#D94B32",
+            "css": "--rt-neon",
+            "group": "colors"
+        },
+        "neon": {
+            "label": "Suptilan neonski sjaj natpisa",
+            "type": "bool",
+            "default": true,
+            "body_class": "rt-neon",
+            "group": "effects"
+        },
+        "font_display": {
+            "label": "Plakatski font naslova",
+            "type": "select",
+            "default": "shrikhand",
+            "css": "--f-display",
+            "options": {
+                "shrikhand": "Shrikhand (70-e, zaobljen)",
+                "bungee": "Bungee (koncertni plakat)",
+                "righteous": "Righteous (disko)",
+                "bebas": "Bebas Neue (kondenzovan)"
+            },
+            "values": {
+                "shrikhand": "'Shrikhand', 'Cooper Black', Georgia, serif",
+                "bungee": "'Bungee', 'Impact', sans-serif",
+                "righteous": "'Righteous', 'Arial Rounded MT Bold', sans-serif",
+                "bebas": "'Bebas Neue', 'Impact', sans-serif"
+            },
+            "group": "fonts"
+        },
+        "font_neon": {
+            "label": "Neonski font (logo natpis, istaknute reči)",
+            "type": "select",
+            "default": "monoton",
+            "css": "--f-neon",
+            "options": {
+                "monoton": "Monoton (neonske cevi)",
+                "righteous": "Righteous",
+                "bungee": "Bungee"
+            },
+            "values": {
+                "monoton": "'Monoton', 'Bungee', sans-serif",
+                "righteous": "'Righteous', sans-serif",
+                "bungee": "'Bungee', sans-serif"
+            },
+            "group": "fonts"
+        },
+        "font_body": {
+            "label": "Font teksta",
+            "type": "select",
+            "default": "grotesk",
+            "css": "--f-sans",
+            "options": {
+                "grotesk": "Space Grotesk",
+                "inter": "Inter"
+            },
+            "values": {
+                "grotesk": "'Space Grotesk', 'Inter', system-ui, sans-serif",
+                "inter": "'Inter', system-ui, sans-serif"
+            },
+            "group": "fonts"
+        },
+        "logo": {
+            "label": "Logo u zaglavlju (prazno = logo iz Brending podešavanja)",
+            "type": "media",
+            "group": "images"
+        },
+        "hero_logo": {
+            "label": "Veliki logo na početnoj (prazno = neonski natpis od imena stanice)",
+            "type": "media",
+            "group": "images"
+        },
+        "background_image": {
+            "label": "Pozadinska slika sajta (opciono)",
+            "type": "media",
+            "css": "--site-bg-image",
+            "group": "images"
+        },
+        "hero_image": {
+            "label": "Ilustracija / fotografija u hero sekciji (opciono)",
+            "type": "media",
+            "css": "--rt-hero-image",
+            "group": "images"
+        },
+        "player_style": {
+            "label": "Izgled plejera",
+            "type": "select",
+            "default": "cassette",
+            "body_class_prefix": "player-",
+            "options": {
+                "cassette": "Kasetofon (kaseta sa kalemovima)",
+                "vinyl": "Gramofon (ploča)"
+            },
+            "group": "player"
+        },
+        "halftone": {
+            "label": "Raster tačkice (štampa starih časopisa) – suptilno",
+            "type": "bool",
+            "default": true,
+            "body_class": "rt-halftone",
+            "group": "effects"
+        },
+        "noise": {
+            "label": "Analogno zrno – suptilno",
+            "type": "bool",
+            "default": true,
+            "body_class": "has-noise",
+            "group": "effects"
+        },
+        "tilt": {
+            "label": "Blago iskošene plakatske kartice",
+            "type": "bool",
+            "default": true,
+            "body_class": "rt-tilt",
+            "group": "effects"
+        }
+    },
+    "palette": {
+        "Burnt Orange": "#D94B32",
+        "Vintage Gold": "#E7B84B",
+        "Retro Teal": "#477C78",
+        "Disco Purple": "#6B477D",
+        "Retro Pink": "#B64D68",
+        "Olive Green": "#66834B",
+        "Vintage Cream": "#E6D6B8",
+        "Midnight Blue": "#263B59",
+        "Deep Burgundy": "#642E3D",
+        "Mustard Yellow": "#C99A2E",
+        "Terracotta": "#B9684A",
+        "Dusty Rose": "#C58B91",
+        "Warm Brown": "#6A4936",
+        "Charcoal Black": "#211F20",
+        "Soft Silver": "#A7A7A0"
+    },
+    "presets": {
+        "vintage_rock": {
+            "name": "Vintage Rock",
+            "description": "Tamna pozadina, narandžasta, krem i zlatna – koncertni plakati i rok klubovi.",
+            "values": {
+                "background": "#211F20",
+                "surface": "#2B2725",
+                "surface2": "#37302B",
+                "navy": "#3B2A21",
+                "text": "#E6D6B8",
+                "cream": "#F2E7D0",
+                "silver": "#C9BDA8",
+                "muted": "#A7A7A0",
+                "accent": "#E46A47",
+                "on_accent": "#211F20",
+                "accent2": "#E7B84B",
+                "red": "#9E3B26",
+                "gold": "#E7B84B",
+                "paper": "#E6D6B8",
+                "ink": "#211F20",
+                "neon_color": "#D94B32"
+            }
+        },
+        "disco_80s": {
+            "name": "Disco 80s",
+            "description": "Ljubičasta, pink, električno plava i tirkizna – diskoteke i video spotovi 80-ih.",
+            "values": {
+                "background": "#1B1422",
+                "surface": "#261B30",
+                "surface2": "#33253F",
+                "navy": "#3E2A4C",
+                "text": "#ECE1EE",
+                "cream": "#F6EEF4",
+                "silver": "#CDBFD3",
+                "muted": "#B3A3BC",
+                "accent": "#D46783",
+                "on_accent": "#1B1422",
+                "accent2": "#5EA8EE",
+                "red": "#6B477D",
+                "gold": "#5FB8AE",
+                "paper": "#E6D6B8",
+                "ink": "#1B1422",
+                "neon_color": "#B64D68"
+            }
+        },
+        "yugo_pop": {
+            "name": "Yugo Pop",
+            "description": "Krem, bordo, senf žuta i terakota – omoti ploča i muzički časopisi.",
+            "values": {
+                "background": "#2A161B",
+                "surface": "#371E24",
+                "surface2": "#45272E",
+                "navy": "#642E3D",
+                "text": "#E6D6B8",
+                "cream": "#F3E8D2",
+                "silver": "#D5C3AA",
+                "muted": "#BCA68F",
+                "accent": "#C99A2E",
+                "on_accent": "#211F20",
+                "accent2": "#DE9478",
+                "red": "#642E3D",
+                "gold": "#C99A2E",
+                "paper": "#E6D6B8",
+                "ink": "#2A161B",
+                "neon_color": "#E7B84B"
+            }
+        },
+        "classic_vinyl": {
+            "name": "Classic Vinyl",
+            "description": "Crna, srebrna, maslinasta i vintage zlatna – gramofoni i hi-fi oprema.",
+            "values": {
+                "background": "#161515",
+                "surface": "#211F20",
+                "surface2": "#2C2A2A",
+                "navy": "#2B3024",
+                "text": "#DEDDD6",
+                "cream": "#F0EFE9",
+                "silver": "#C4C4BD",
+                "muted": "#A7A7A0",
+                "accent": "#E7B84B",
+                "on_accent": "#211F20",
+                "accent2": "#A9C08A",
+                "red": "#46602F",
+                "gold": "#E7B84B",
+                "paper": "#DCDAD1",
+                "ink": "#161515",
+                "neon_color": "#E7B84B"
+            }
+        },
+        "retro_summer": {
+            "name": "Retro Summer",
+            "description": "Tirkizna, koralna, žuta i krem – letnji festivali i primorske terase.",
+            "values": {
+                "background": "#11292A",
+                "surface": "#173637",
+                "surface2": "#1F4445",
+                "navy": "#265452",
+                "text": "#F1E6CF",
+                "cream": "#F8EFDD",
+                "silver": "#CFDDD6",
+                "muted": "#AAC3BD",
+                "accent": "#E8826A",
+                "on_accent": "#211F20",
+                "accent2": "#E7B84B",
+                "red": "#8F4A33",
+                "gold": "#E7B84B",
+                "paper": "#E6D6B8",
+                "ink": "#11292A",
+                "neon_color": "#E8826A"
+            }
+        },
+        "exyu_retro": {
+            "name": "ExYu Retro",
+            "description": "Mat crna, metalik srebrna, narandžasta, krem, retro braon, suptilna tirkizna, prigušena bordo i maslinasto zelena – osnovna paleta EXYU RADIO stanice.",
+            "values": {
+                "background": "#161514",
+                "surface": "#22201E",
+                "surface2": "#2D2926",
+                "navy": "#3A2A20",
+                "text": "#E9DFCB",
+                "cream": "#F2E8D2",
+                "silver": "#BDBCB4",
+                "muted": "#A19D93",
+                "accent": "#E4762F",
+                "on_accent": "#161514",
+                "accent2": "#5FAAA0",
+                "red": "#7C2E3C",
+                "gold": "#A9B260",
+                "paper": "#E7DBC2",
+                "ink": "#161514",
+                "neon_color": "#E4762F"
+            }
+        }
+    },
+    "contrast": [
+        [
+            "text",
+            "background",
+            7,
+            "Tekst na pozadini"
+        ],
+        [
+            "text",
+            "surface",
+            7,
+            "Tekst na karticama"
+        ],
+        [
+            "cream",
+            "background",
+            7,
+            "Naslovi na pozadini"
+        ],
+        [
+            "cream",
+            "surface2",
+            4.5,
+            "Naslovi na drugom tonu kartica"
+        ],
+        [
+            "text",
+            "navy",
+            4.5,
+            "Tekst u zaglavlju, futeru i plejeru"
+        ],
+        [
+            "silver",
+            "navy",
+            4.5,
+            "Sporedni tekst u plejeru, zaglavlju i formama"
+        ],
+        [
+            "silver",
+            "surface",
+            4.5,
+            "Sporedni tekst na karticama"
+        ],
+        [
+            "muted",
+            "background",
+            4.5,
+            "Prigušeni tekst na pozadini"
+        ],
+        [
+            "muted",
+            "surface",
+            4.5,
+            "Prigušeni tekst na karticama"
+        ],
+        [
+            "on_accent",
+            "accent",
+            4.5,
+            "Tekst na dugmadima"
+        ],
+        [
+            "accent",
+            "background",
+            4.5,
+            "Akcentni tekst i linkovi"
+        ],
+        [
+            "accent",
+            "surface",
+            4.5,
+            "Akcentni tekst na karticama"
+        ],
+        [
+            "accent2",
+            "background",
+            4.5,
+            "Nadnaslovi sekcija"
+        ],
+        [
+            "accent2",
+            "surface",
+            4.5,
+            "Drugi akcenat na karticama"
+        ],
+        [
+            "accent",
+            "navy",
+            3,
+            "Akcenat u zaglavlju i plejeru"
+        ],
+        [
+            "ink",
+            "paper",
+            7,
+            "Tekst na papirnim karticama"
+        ],
+        [
+            "red",
+            "paper",
+            4.5,
+            "Oznake na papirnim karticama"
+        ],
+        [
+            "ink",
+            "gold",
+            4.5,
+            "Tekst na zlatnim karticama"
+        ],
+        [
+            "ink",
+            "accent",
+            4.5,
+            "Tekst u akcentnoj sekciji (muzičke želje)"
+        ]
+    ],
+    "recolor": {
+        "map": {
+            "#0B0B0D": "ink",
+            "#14213D": "navy",
+            "#E2342B": "red",
+            "#F26B1D": "accent",
+            "#F3E5C4": "paper",
+            "#F7C331": "gold"
+        },
+        "images": {
+            "cassette": "img/cassette.svg",
+            "walkman": "img/walkman.svg",
+            "vinyl": "img/vinyl.svg",
+            "star": "img/star.svg",
+            "lightning": "img/lightning.svg",
+            "stripes": "img/stripes.svg",
+            "sunburst": "img/sunburst.svg"
+        }
+    }
+}

@@ -1,0 +1,4 @@
+<!DOCTYPE html>
+<html lang="sr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline – {{ setting('site.name', 'EXYU RADIO') }}</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0f0f10;color:#f2e8d5;font-family:system-ui,sans-serif;text-align:center;padding:24px}img{width:220px;max-width:70vw}p{color:#9a9a96}button{margin-top:16px;padding:12px 22px;border:0;border-radius:12px;background:#ff6b1a;font-weight:700}</style></head>
+<body><div><img src="/brand/logo-square-dark.svg" alt="{{ setting('site.name', 'EXYU RADIO') }}"><h1>Niste povezani na internet</h1><p>You are offline. Proverite vezu i pokušajte ponovo.</p><button onclick="location.reload()">Pokušaj ponovo / Retry</button></div></body></html>

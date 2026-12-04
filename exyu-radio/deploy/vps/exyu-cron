@@ -1,0 +1,2 @@
+# EXYU RADIO – raspoređivač (obavezno). Kopirati u /etc/cron.d/exyu (vlasnik root, dozvola 644).
+* * * * * exyu cd /var/www/exyu && /usr/bin/php artisan schedule:run >> /dev/null 2>&1

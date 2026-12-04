@@ -1,0 +1,220 @@
+@import "tailwindcss";
+@import "./fonts.css";
+@import "quill/dist/quill.snow.css";
+
+@source "../views/admin/**/*.blade.php";
+@source "../views/livewire/admin/**/*.blade.php";
+@source "../views/install/**/*.blade.php";
+@source "../views/components/admin/**/*.blade.php";
+@source "../js/admin/**/*.js";
+@source "../js/admin.js";
+@source "../../config/admin_nav.php";
+
+/*
+| EXYU RADIO – Premium Admin Control Center design system.
+| All colours are tokens (--a-*). Dark is the default; html.a-light switches to the light set.
+| Density (html.a-compact) and text size (--a-scale) are per-user preferences.
+*/
+
+:root {
+    --a-bg: #121112;          /* charcoal */
+    --a-sidebar: #0D0C0D;
+    --a-surface: #1B1A1A;     /* graphite */
+    --a-surface-2: #242222;
+    --a-sunken: #0F0E0F;
+    --a-line: rgba(255, 255, 255, .08);
+    --a-line-strong: rgba(255, 255, 255, .14);
+    --a-text: #E6E0D5;
+    --a-heading: #F4EBDA;
+    --a-muted: #9C978E;
+    --a-accent: #E8743B;      /* vintage orange */
+    --a-on-accent: #1A0E06;
+    --a-gold: #E7B84B;
+    --a-burgundy: #C26A6F;    /* burgundy, lifted for contrast on dark */
+    --a-burgundy-deep: #642E3D;
+    --a-teal: #4FA69C;        /* subtle turquoise */
+    --a-silver: #B9B8B0;      /* metallic silver */
+    --a-brown: #B08868;       /* retro brown, lifted for contrast on dark */
+    --a-olive: #A3B062;       /* olive green */
+    --a-danger: #F08A80;
+    --a-success: #A3B062;     /* olive green */
+    --a-overlay: rgba(0, 0, 0, .6);
+    --a-shadow: 0 1px 0 rgba(255, 255, 255, .03) inset, 0 12px 30px -18px rgba(0, 0, 0, .8);
+    --a-scale: 1;
+    --a-pad: 1.1rem;
+    --a-row: .65rem;
+    color-scheme: dark;
+}
+
+html.a-light {
+    --a-bg: #F6F3EE;
+    --a-sidebar: #FFFFFF;
+    --a-surface: #FFFFFF;
+    --a-surface-2: #F1ECE4;
+    --a-sunken: #EFEAE2;
+    --a-line: rgba(42, 38, 34, .12);
+    --a-line-strong: rgba(42, 38, 34, .22);
+    --a-text: #2A2622;
+    --a-heading: #1D1A17;
+    --a-muted: #6B655C;
+    --a-accent: #B5461A;
+    --a-on-accent: #FFFFFF;
+    --a-gold: #8A6212;
+    --a-burgundy: #8E3A4E;
+    --a-teal: #0F766E;
+    --a-silver: #5E5D57;
+    --a-brown: #6B4631;
+    --a-olive: #4E5E1C;
+    --a-danger: #B42318;
+    --a-success: #4E5E1C;
+    --a-overlay: rgba(29, 26, 23, .45);
+    --a-shadow: 0 1px 2px rgba(42, 38, 34, .06), 0 10px 24px -16px rgba(42, 38, 34, .25);
+    color-scheme: light;
+    /* Tailwind white/black and bright accent shades used in older views, remapped for the light background. */
+    --color-white: #1D1A17;
+    --color-black: #8C8174;
+    --color-red-200: #B42318; --color-red-300: #B42318; --color-red-400: #B42318;
+    --color-orange-200: #B5461A; --color-orange-300: #B5461A;
+    --color-amber-100: #7A5510; --color-amber-200: #7A5510; --color-amber-300: #7A5510; --color-amber-400: #7A5510;
+    --color-green-400: #157347; --color-teal-200: #0F766E;
+}
+
+html.a-compact { --a-pad: .8rem; --a-row: .4rem; }
+html { font-size: calc(16px * var(--a-scale)); }
+
+@theme inline {
+    --color-accent: var(--a-accent);
+    --color-on-accent: var(--a-on-accent);
+    --color-teal: var(--a-teal);
+    --color-gold: var(--a-gold);
+    --color-burgundy: var(--a-burgundy);
+    --color-cream: var(--a-heading);
+    --color-ink: var(--a-bg);
+    --color-panel: var(--a-surface);
+    --color-panel-2: var(--a-surface-2);
+    --color-sunken: var(--a-sunken);
+    --color-line: var(--a-line);
+    --color-muted: var(--a-muted);
+    --color-body: var(--a-text);
+    --color-danger: var(--a-danger);
+    --color-success: var(--a-success);
+    --color-silver: var(--a-silver);
+    --color-brown: var(--a-brown);
+    --color-olive: var(--a-olive);
+}
+
+@theme {
+    --font-display: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-retro: 'Bebas Neue', Impact, sans-serif;
+    --font-panel: 'Michroma', Arial, sans-serif;
+    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+    body { background: var(--a-bg); color: var(--a-text); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+    [x-cloak] { display: none !important; }
+    :focus-visible { outline: 2px solid var(--a-teal); outline-offset: 2px; }
+    .font-display { font-weight: 650; letter-spacing: -.015em; }
+    h1.font-display, h2.font-display { line-height: 1.15; }
+    ::selection { background: color-mix(in srgb, var(--a-accent) 35%, transparent); }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+}
+
+@layer components {
+    /* Audit 2.5.0, BUG-15: a grid without its own columns gets one column that may shrink (instead of growing with wide content).
+       Any grid-cols-* utility (also responsive, e.g. sm:grid-cols-2) still wins because utilities come after components. */
+    .grid { grid-template-columns: minmax(0, 1fr); }
+    /* Surfaces */
+    .a-card { background: var(--a-surface); border: 1px solid var(--a-line); border-radius: 14px; box-shadow: var(--a-shadow); min-width: 0; }
+    .a-card-pad { padding: var(--a-pad); }
+    .a-sunken { background: var(--a-sunken); border: 1px solid var(--a-line); border-radius: 10px; }
+    .stat { background: var(--a-surface); border: 1px solid var(--a-line); border-radius: 14px; padding: var(--a-pad); box-shadow: var(--a-shadow); }
+    .stat-value { font-weight: 700; font-size: 1.9rem; line-height: 1.05; letter-spacing: -.02em; color: var(--a-heading); font-variant-numeric: tabular-nums; }
+    .stat-label { font-size: .72rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--a-muted); }
+    .eyebrow { font-family: var(--font-panel); font-size: .56rem; letter-spacing: .24em; text-transform: uppercase; color: var(--a-muted); }
+    .retro-rule { height: 3px; border-radius: 3px; background: linear-gradient(90deg, var(--a-accent) 0 20%, var(--a-heading) 20% 40%, var(--a-brown) 40% 60%, var(--a-burgundy) 60% 80%, var(--a-teal) 80%); opacity: .85; }
+
+    /* Forms */
+    .a-label { display: block; margin-bottom: .35rem; font-size: .72rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--a-muted); }
+    .a-input { width: 100%; border-radius: 10px; border: 1px solid var(--a-line-strong); background: var(--a-sunken); padding: .55rem .8rem; font-size: .875rem; color: var(--a-heading); outline: none; }
+    .a-input:focus { border-color: var(--a-teal); box-shadow: 0 0 0 3px color-mix(in srgb, var(--a-teal) 22%, transparent); }
+    .a-input[disabled] { opacity: .6; }
+    .a-input::placeholder { color: var(--a-muted); }
+    select.a-input { padding-right: 2rem; }
+    .a-help { margin-top: .3rem; font-size: .72rem; color: var(--a-muted); }
+    .a-error { margin-top: .3rem; font-size: .75rem; color: var(--a-danger); }
+
+    /* Buttons */
+    .a-btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; border-radius: 10px; padding: .55rem 1rem; font-size: .82rem; font-weight: 600; transition: .15s; white-space: nowrap; cursor: pointer; min-height: 2.25rem; }
+    .a-btn:disabled, .a-btn[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
+    .a-btn-primary { background: var(--a-accent); color: var(--a-on-accent); }
+    .a-btn-primary:hover { filter: brightness(1.08); }
+    .a-btn-ghost { border: 1px solid var(--a-line-strong); color: var(--a-text); background: color-mix(in srgb, var(--a-surface-2) 40%, transparent); }
+    .a-btn-ghost:hover { border-color: var(--a-accent); color: var(--a-heading); }
+    .a-btn-danger { border: 1px solid color-mix(in srgb, var(--a-danger) 45%, transparent); color: var(--a-danger); }
+    .a-btn-danger:hover { background: color-mix(in srgb, var(--a-danger) 12%, transparent); }
+    .a-btn-sm { padding: .32rem .65rem; font-size: .75rem; border-radius: 8px; min-height: 1.9rem; }
+    .a-icon-btn { display: inline-grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 10px; border: 1px solid var(--a-line); color: var(--a-text); }
+    .a-icon-btn:hover { border-color: var(--a-accent); color: var(--a-heading); }
+
+    /* Tables */
+    .a-table { width: 100%; font-size: .85rem; text-align: left; }
+    .a-table th { padding: var(--a-row) .8rem; font-size: .68rem; text-transform: uppercase; letter-spacing: .06em; color: var(--a-muted); border-bottom: 1px solid var(--a-line); font-weight: 600; white-space: nowrap; }
+    .a-table td { padding: var(--a-row) .8rem; border-bottom: 1px solid var(--a-line); vertical-align: middle; }
+    /* Audit 2.5.0, BUG-15: on phones/tablets every admin table scrolls horizontally inside its card instead of widening the page. */
+    @media (max-width: 1023.98px) { .a-table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; } }
+    .a-table tr:hover td { background: color-mix(in srgb, var(--a-surface-2) 50%, transparent); }
+
+    /* Badges / status */
+    .badge { display: inline-flex; align-items: center; gap: .3rem; border-radius: 999px; padding: .12rem .55rem; font-size: .7rem; font-weight: 600; border: 1px solid var(--a-line-strong); color: var(--a-muted); white-space: nowrap; }
+    .badge-green { color: var(--a-success); background: color-mix(in srgb, var(--a-success) 12%, transparent); border-color: color-mix(in srgb, var(--a-success) 40%, transparent); }
+    .badge-orange { color: var(--a-accent); background: color-mix(in srgb, var(--a-accent) 12%, transparent); border-color: color-mix(in srgb, var(--a-accent) 40%, transparent); }
+    .badge-red { color: var(--a-danger); background: color-mix(in srgb, var(--a-danger) 12%, transparent); border-color: color-mix(in srgb, var(--a-danger) 40%, transparent); }
+    .badge-gold { color: var(--a-gold); background: color-mix(in srgb, var(--a-gold) 12%, transparent); border-color: color-mix(in srgb, var(--a-gold) 40%, transparent); }
+    .badge-blue, .badge-teal { color: var(--a-teal); background: color-mix(in srgb, var(--a-teal) 12%, transparent); border-color: color-mix(in srgb, var(--a-teal) 40%, transparent); }
+    .badge-gray { color: var(--a-silver); }
+    .badge-brown { color: var(--a-brown); background: color-mix(in srgb, var(--a-brown) 14%, transparent); border-color: color-mix(in srgb, var(--a-brown) 45%, transparent); }
+    .dot { display: inline-block; width: .5rem; height: .5rem; border-radius: 999px; background: currentColor; }
+
+    /* Navigation */
+    .nav-link { display: flex; align-items: center; gap: .6rem; border-radius: 8px; padding: .42rem .7rem; font-size: .84rem; color: var(--a-text); opacity: .85; }
+    .nav-link:hover { background: color-mix(in srgb, var(--a-surface-2) 70%, transparent); opacity: 1; }
+    .nav-link.active { background: color-mix(in srgb, var(--a-accent) 14%, transparent); color: var(--a-accent); opacity: 1; box-shadow: inset 2px 0 0 var(--a-accent); }
+    .nav-group { margin: 1.1rem .7rem .35rem; font-family: var(--font-panel); font-size: .52rem; letter-spacing: .24em; text-transform: uppercase; color: var(--a-muted); }
+    .tab { padding: .45rem .8rem; border-radius: 8px; font-size: .8rem; font-weight: 600; color: var(--a-muted); white-space: nowrap; }
+    .tab:hover { color: var(--a-heading); }
+    .tab.active, .tab[aria-selected="true"] { background: var(--a-surface-2); color: var(--a-heading); box-shadow: inset 0 -2px 0 var(--a-accent); }
+
+    /* States */
+    .empty-state { display: grid; place-items: center; gap: .5rem; padding: 2.5rem 1rem; text-align: center; color: var(--a-muted); font-size: .85rem; }
+    .skeleton { background: linear-gradient(90deg, var(--a-surface-2) 0%, var(--a-surface) 50%, var(--a-surface-2) 100%); background-size: 200% 100%; animation: sk 1.2s infinite; border-radius: 8px; }
+    @keyframes sk { to { background-position: -200% 0; } }
+    .sortable-ghost { opacity: .35; }
+    .drag-handle { cursor: grab; }
+    .prose-admin { color: var(--a-text); line-height: 1.7; font-size: .92rem; }
+    .prose-admin h1, .prose-admin h2, .prose-admin h3 { color: var(--a-heading); font-weight: 700; margin: 1.4em 0 .5em; }
+    .prose-admin h1 { font-size: 1.6rem; } .prose-admin h2 { font-size: 1.25rem; } .prose-admin h3 { font-size: 1.05rem; }
+    .prose-admin p, .prose-admin ul, .prose-admin ol, .prose-admin pre, .prose-admin table { margin: .7em 0; }
+    .prose-admin ul { list-style: disc; padding-left: 1.3rem; } .prose-admin ol { list-style: decimal; padding-left: 1.3rem; }
+    .prose-admin code { background: var(--a-sunken); padding: .1rem .3rem; border-radius: 5px; font-size: .85em; }
+    .prose-admin pre { background: var(--a-sunken); padding: .8rem; border-radius: 10px; overflow-x: auto; }
+    .prose-admin pre code { background: none; padding: 0; }
+    .prose-admin a { color: var(--a-accent); text-decoration: underline; }
+    .prose-admin table { width: 100%; font-size: .85rem; border-collapse: collapse; display: block; overflow-x: auto; }
+    .prose-admin th, .prose-admin td { border: 1px solid var(--a-line); padding: .35rem .55rem; text-align: left; }
+    .prose-admin blockquote { border-left: 3px solid var(--a-gold); padding-left: .8rem; color: var(--a-muted); }
+}
+
+/* Quill (follows the admin theme) */
+.ql-toolbar.ql-snow { border-color: var(--a-line-strong) !important; background: var(--a-surface-2); border-radius: 10px 10px 0 0; }
+.ql-container.ql-snow { border-color: var(--a-line-strong) !important; background: var(--a-sunken); border-radius: 0 0 10px 10px; color: var(--a-heading); font-family: var(--font-sans); font-size: .95rem; min-height: 220px; height: auto; }
+.ql-editor { min-height: 220px; line-height: 1.7; }
+.ql-editor.ql-blank::before { color: var(--a-muted); }
+.ql-snow .ql-stroke { stroke: var(--a-text) !important; }
+.ql-snow .ql-fill { fill: var(--a-text) !important; }
+.ql-snow .ql-picker { color: var(--a-text) !important; }
+.ql-snow .ql-picker-options { background: var(--a-surface) !important; }
+.ql-snow .ql-tooltip { background: var(--a-surface); color: var(--a-text); border-color: var(--a-line-strong); box-shadow: none; }
+.ql-snow .ql-tooltip input[type=text] { background: var(--a-sunken); color: var(--a-text); border-color: var(--a-line-strong); }
+.ql-editor img { max-width: 100%; border-radius: 8px; }
+.ql-editor iframe { width: 100%; aspect-ratio: 16/9; height: auto; }

@@ -1,0 +1,103 @@
+<?php
+
+/*
+| Module manifests (EXYU RADIO CMS 2.0).
+|
+| status:   ready        – implemented, can be switched on/off
+|           coming_soon  – planned (docs/ARCHITECTURE-2.0.md), cannot be enabled yet; shown as "Coming Soon"
+| core:     true         – part of the core, always on (cannot be disabled)
+| requires: modules that must be enabled for this one to work
+| phase:    implementation phase from the architecture plan (for coming_soon modules)
+|
+| A disabled module disappears from the admin menu, dashboard, global search and the public site,
+| its routes answer 404 (public) / "module disabled" (admin) and its scheduled tasks are skipped.
+| Its data stays in the database.
+*/
+
+return [
+    'cms' => [
+        'name' => 'Napredni CMS', 'group' => 'content', 'core' => true, 'status' => 'ready',
+        'description' => 'Stranice sa page builder-om, sekcije početne, meniji, media library, galerije, prilagođena polja, revizije i zakazivanje.',
+    ],
+    'radio' => [
+        'name' => 'Radio i streaming', 'group' => 'radio', 'core' => true, 'status' => 'ready',
+        'description' => 'Podešavanja streaminga, trenutna pesma iz metapodataka, istorija emitovanja, plejliste i automation API.',
+    ],
+    'security' => [
+        'name' => 'Bezbednost i sistem', 'group' => 'system', 'core' => true, 'status' => 'ready',
+        'description' => 'Uloge i dozvole, obavezna 2FA, audit i bezbednosni log, blokada IP adresa, backup i restore, ažuriranja.',
+    ],
+    'magazine' => [
+        'name' => 'ExYu muzički magazin', 'group' => 'content', 'status' => 'ready',
+        'description' => 'Članci, kategorije, tagovi i zanimljivosti na sajtu. Isključivanjem se sakriva javni deo; članci ostaju u bazi.',
+    ],
+    'music_archive' => [
+        'name' => 'Muzička arhiva', 'group' => 'radio', 'status' => 'ready',
+        'description' => 'Javna pretraga izvođača, albuma i pesama. Istorija emitovanja se i dalje beleži.',
+    ],
+    'chart' => [
+        'name' => 'Top lista i glasanje', 'group' => 'listeners', 'status' => 'ready',
+        'description' => 'Glasanje i top lista (nedeljna/mesečna) sa arhivom rezultata.',
+    ],
+    'requests' => [
+        'name' => 'Muzičke želje', 'group' => 'listeners', 'status' => 'ready',
+        'description' => 'Forma za muzičke želje, moderacija, red želja i lista ispunjenih želja.',
+    ],
+    'live_feed' => [
+        'name' => 'Live feed poruka', 'group' => 'listeners', 'status' => 'ready',
+        'description' => 'Forma za pozdrave/poruke i javni live feed odobrenih poruka.',
+    ],
+    'newsletter' => [
+        'name' => 'Newsletter prijave', 'group' => 'listeners', 'status' => 'ready',
+        'description' => 'Prijava na newsletter (double opt-in), izvoz liste (CSV) i slanje kampanja u serijama sa linkom za odjavu.',
+    ],
+    'advertising' => [
+        'name' => 'Upravljanje oglašavanjem', 'group' => 'business', 'status' => 'ready',
+        'description' => 'Oglašivači, kampanje, pozicije, prikazi i klikovi, periodi i izveštaji. Isključeno = nijedna reklama se ne prikazuje.',
+    ],
+    'analytics' => [
+        'name' => 'Interna analitika poseta', 'group' => 'system', 'status' => 'ready',
+        'description' => 'Sopstvena statistika poseta sajtu bez kolačića (kontrolna tabla).',
+    ],
+    'pwa' => [
+        'name' => 'PWA (instalacija aplikacije)', 'group' => 'system', 'status' => 'ready',
+        'description' => 'Instalacija sajta kao aplikacije (Android/iPhone), offline stranica.',
+    ],
+    'encyclopedia' => [
+        'name' => 'ExYu muzička enciklopedija', 'group' => 'content', 'status' => 'ready', 'requires' => ['music_archive'],
+        'description' => 'Članovi bendova, diskografije sa izdavačkim kućama, festivali (izdanja i nastupi), istorijski događaji sa izvorima, mesta i muzička mapa, vremenska linija.',
+    ],
+    'retro_features' => [
+        'name' => 'Retro muzičke funkcije', 'group' => 'content', 'status' => 'ready', 'requires' => ['music_archive'],
+        'description' => 'Pesma dana, Na današnji dan, stranice po decenijama, kvizovi i arhiva omota i plakata.',
+    ],
+    'ai' => [
+        'name' => 'AI agenti', 'group' => 'ai', 'status' => 'ready',
+        'description' => 'AI istoričar (nacrti sadržaja) i AI moderator/menadžer želja, sa limitima, budžetom i kill switch-em. Isključivanjem modula nijedan agent ne radi.',
+    ],
+
+    'automation' => [
+        'name' => 'Radio automatizacija', 'group' => 'radio', 'status' => 'ready', 'requires' => ['music_archive'],
+        'description' => 'Pravila rotacije po decenijama i žanrovima, kontrola ponavljanja, satni raspored, generisanje i rezervne plejliste.',
+    ],
+    'listener_analytics' => [
+        'name' => 'Analitika slušanosti', 'group' => 'radio', 'status' => 'ready',
+        'description' => 'Istorija broja slušalaca iz streaming servera, najslušanije pesme i izvođači, države i gradovi (GeoIP).',
+    ],
+    'community' => [
+        'name' => 'Zajednica slušalaca', 'group' => 'listeners', 'status' => 'ready',
+        'description' => 'Nalozi slušalaca, profili, omiljene pesme, posvete, komentari, Top 20/50 i slanje newsletter kampanja.',
+    ],
+    'seo_advanced' => [
+        'name' => 'Napredni SEO', 'group' => 'content', 'status' => 'ready',
+        'description' => 'SEO ocena sadržaja, predlozi internih linkova, provera linkova, duplikati, ALT tekstovi, Google Search Console i nedeljni SEO izveštaj.',
+    ],
+    'ai_seo' => [
+        'name' => 'AI SEO i menadžer sajta', 'group' => 'ai', 'status' => 'ready', 'requires' => ['ai', 'seo_advanced'],
+        'description' => 'Treći AI agent: predlozi SEO naslova i opisa, ALT tekstovi iz slike, teme iz praznina u sadržaju, procena duplikata i rezime nedeljnog izveštaja. Sve ide na odobrenje.',
+    ],
+    'monitoring' => [
+        'name' => 'Monitoring i infrastruktura', 'group' => 'system', 'status' => 'ready',
+        'description' => 'Nadzor streama, cron-a, reda poslova, diska, backup-a, baze, grešaka, SSL-a i emaila sa obaveštenjima; CDN sa proverom i automatskim povratkom; performanse i keš.',
+    ],
+];

@@ -1,0 +1,61 @@
+name: EXYU Radio – testovi
+
+on:
+  push:
+    paths: ['exyu-radio/**', '.github/workflows/exyu-radio.yml']
+  pull_request:
+    paths: ['exyu-radio/**', '.github/workflows/exyu-radio.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: exyu-radio-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: exyu-radio
+
+jobs:
+  php:
+    name: PHP testovi i composer audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_sqlite, mbstring, gd, zip, intl, bcmath
+          coverage: none
+      - uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache/files
+          key: composer-${{ hashFiles('exyu-radio/composer.lock') }}
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: composer audit --no-interaction
+      - run: cp .env.example .env && php artisan key:generate
+      - run: php artisan test
+
+  frontend:
+    name: Frontend build i npm audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: exyu-radio/package-lock.json
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+      # Vite bundle uvozi Livewire iz vendor/, zato je potreban composer install.
+      - run: composer install --no-interaction --prefer-dist --no-progress --no-scripts
+      - run: npm ci
+      - run: npm audit --audit-level=moderate
+      - run: npm run build
