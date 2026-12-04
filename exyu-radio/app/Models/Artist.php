@@ -13,7 +13,7 @@ class Artist extends Model
 {
     use Auditable, HasSeo, HasTranslations;
 
-    protected $fillable = ['name', 'slug', 'kind', 'bio', 'country', 'city', 'origin_place_id', 'active_from', 'active_to', 'image_media_id', 'website', 'aliases',
+    protected $fillable = ['musicbrainz_id', 'name', 'slug', 'kind', 'bio', 'country', 'city', 'origin_place_id', 'active_from', 'active_to', 'image_media_id', 'website', 'aliases',
         'roles', 'birth_year', 'birth_date', 'birth_place', 'death_year', 'death_date', 'awards', 'trivia', 'top_songs', 'verified_fields', 'completeness', 'researched_at'];
 
     protected array $translatable = ['bio', 'awards', 'trivia'];

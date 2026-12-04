@@ -34,17 +34,17 @@ class RadioController extends Controller
 
     public function library()
     {
-        $rights = Track::selectRaw('broadcast_rights, count(*) as c')->groupBy('broadcast_rights')->pluck('c', 'broadcast_rights');
+        $rights = Track::library()->selectRaw('broadcast_rights, count(*) as c')->groupBy('broadcast_rights')->pluck('c', 'broadcast_rights');
 
         return view('admin.radio.library', [
-            'counts' => ['tracks' => Track::count(), 'artists' => Artist::count(), 'albums' => Album::count(), 'genres' => Genre::count()],
+            'counts' => ['tracks' => Track::library()->count(), 'artists' => Artist::count(), 'albums' => Album::count(), 'genres' => Genre::count()],
             'rights' => $rights,
             'quality' => [
-                ['Bez albuma', Track::whereNull('album_id')->count(), null],
-                ['Bez žanra', Track::whereNull('genre_id')->count(), null],
-                ['Bez godine izdanja', Track::whereNull('release_year')->count(), null],
-                ['Bez trajanja', Track::whereNull('duration_seconds')->count(), null],
-                ['Nije dostupno za želje', Track::where('is_requestable', false)->count(), null],
+                ['Bez albuma', Track::library()->whereNull('album_id')->count(), null],
+                ['Bez žanra', Track::library()->whereNull('genre_id')->count(), null],
+                ['Bez godine izdanja', Track::library()->whereNull('release_year')->count(), null],
+                ['Bez trajanja', Track::library()->whereNull('duration_seconds')->count(), null],
+                ['Nije dostupno za želje', Track::library()->where('is_requestable', false)->count(), null],
                 ['Prava ističu za 30 dana', Track::whereNotNull('rights_expires_at')->whereBetween('rights_expires_at', [now(), now()->addDays(30)])->count(), null],
                 ['Prava su istekla', Track::whereNotNull('rights_expires_at')->where('rights_expires_at', '<', now())->count(), null],
             ],

@@ -71,6 +71,8 @@ class TrackController extends CrudController
             ->when($request->query('decade') === 'none', fn ($q) => $q->whereNull('release_year'))
             ->when(array_key_exists((string) $request->query('audio'), Track::AUDIO), fn ($q) => $q->where('audio_status', $request->query('audio')))
             ->when(array_key_exists((string) $request->query('sync'), Track::SYNC), fn ($q) => $q->where('sync_status', $request->query('sync')))
+            ->when($request->query('origin') === 'library', fn ($q) => $q->library())
+            ->when($request->query('origin') === 'catalog', fn ($q) => $q->where('origin', 'musicbrainz'))
             ->orderBy($request->query('sort') === 'plays' ? 'play_count' : 'id', 'desc');
     }
 
@@ -82,6 +84,7 @@ class TrackController extends CrudController
             'decade' => ['label' => 'Decenija', 'options' => self::decades() + ['none' => 'Bez godine izdanja']],
             'audio' => ['label' => 'Audio', 'options' => Track::AUDIO],
             'sync' => ['label' => 'Sinhronizacija', 'options' => Track::SYNC],
+            'origin' => ['label' => 'Poreklo', 'options' => ['library' => 'Biblioteka radija', 'catalog' => 'Katalog enciklopedije (MusicBrainz, bez audio fajla)']],
             'sort' => ['label' => 'Sortiranje', 'options' => ['plays' => 'Najviše emitovane']],
         ];
     }
