@@ -130,7 +130,8 @@ class InstallController extends Controller
             $settings->set('mail.from_address', $data['mail_from'], 'mail');
         }
 
-        $this->writeEnv(['APP_ENV' => 'production', 'APP_DEBUG' => 'false', 'LOG_LEVEL' => 'warning']);
+        // Installed over HTTPS → session cookie only over HTTPS (audit 2.5.0, BUG-17). Set last, so the installer session keeps working.
+        $this->writeEnv(['APP_ENV' => 'production', 'APP_DEBUG' => 'false', 'LOG_LEVEL' => 'warning'] + (request()->isSecure() ? ['SESSION_SECURE_COOKIE' => 'true'] : []));
         Installer::markInstalled(['admin' => $user->id]);
         session()->forget('install.db');
         foreach (['config:clear', 'route:clear', 'view:clear'] as $cmd) {

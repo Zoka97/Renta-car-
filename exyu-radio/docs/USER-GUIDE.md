@@ -76,6 +76,7 @@ Meni **Broadcast History › Analitika slušanosti**. Broj slušalaca se svakog 
 - **Satni šabloni**: način „Ručni redosled“ ili „Po procentualnom udelu“; „Džingl posle svakih N pesama“ i „ID stanice na početku sata“.
 - **Džinglovi i ID** (*Automatizacija 24/7 → Džinglovi i ID*): naziv, vrsta, trajanje i putanja fajla ili ID u playout sistemu.
 - **Provider Manager**: izaberite jednog provajdera, unesite vezu i (za AzuraCast) pokrenite sinhronizaciju. Detalji u STREAMING.md.
+- **Brisanje pesme** (od 2.5.3): ako se pesma koristi u glasanju, plejlistama, omiljenim, redu za emitovanje ili pesmi dana, brisanje sa liste se odbija sa objašnjenjem. Trajno brisanje se potvrđuje u delu „Brisanje pesme“ na stranici pesme, uz prikaz šta se sve briše. Istorija emitovanja i želje ostaju. Ako pesma samo ne treba da se pušta, isključite „Dostupna za muzičke želje slušalaca“.
 - **Muzičke želje** imaju 7 statusa: Primljen, Na proveri, Odobren, Odbijen, U redu čekanja, Emitovan, Greška u obradi. Filter „Status želje“ na listi; slušalac vidi isti status na svojoj stranici statusa.
 - **Javne stranice** „Slušaj uživo“ i „Trenutno se emituje“ dodajete u meni (*Struktura sajta → Meniji*, vrsta „Sistemska stranica“).
 

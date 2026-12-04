@@ -121,8 +121,11 @@ html { font-size: calc(16px * var(--a-scale)); }
 }
 
 @layer components {
+    /* Audit 2.5.0, BUG-15: a grid without its own columns gets one column that may shrink (instead of growing with wide content).
+       Any grid-cols-* utility (also responsive, e.g. sm:grid-cols-2) still wins because utilities come after components. */
+    .grid { grid-template-columns: minmax(0, 1fr); }
     /* Surfaces */
-    .a-card { background: var(--a-surface); border: 1px solid var(--a-line); border-radius: 14px; box-shadow: var(--a-shadow); }
+    .a-card { background: var(--a-surface); border: 1px solid var(--a-line); border-radius: 14px; box-shadow: var(--a-shadow); min-width: 0; }
     .a-card-pad { padding: var(--a-pad); }
     .a-sunken { background: var(--a-sunken); border: 1px solid var(--a-line); border-radius: 10px; }
     .stat { background: var(--a-surface); border: 1px solid var(--a-line); border-radius: 14px; padding: var(--a-pad); box-shadow: var(--a-shadow); }
@@ -158,6 +161,8 @@ html { font-size: calc(16px * var(--a-scale)); }
     .a-table { width: 100%; font-size: .85rem; text-align: left; }
     .a-table th { padding: var(--a-row) .8rem; font-size: .68rem; text-transform: uppercase; letter-spacing: .06em; color: var(--a-muted); border-bottom: 1px solid var(--a-line); font-weight: 600; white-space: nowrap; }
     .a-table td { padding: var(--a-row) .8rem; border-bottom: 1px solid var(--a-line); vertical-align: middle; }
+    /* Audit 2.5.0, BUG-15: on phones/tablets every admin table scrolls horizontally inside its card instead of widening the page. */
+    @media (max-width: 1023.98px) { .a-table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; } }
     .a-table tr:hover td { background: color-mix(in srgb, var(--a-surface-2) 50%, transparent); }
 
     /* Badges / status */

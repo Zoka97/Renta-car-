@@ -67,11 +67,16 @@ class StreamController extends Controller
         $result = ['time' => now()->format('H:i:s')];
         // 1) Is the stream itself reachable?
         try {
-            $ctx = stream_context_create(['http' => ['method' => 'GET', 'timeout' => 6, 'header' => "Icy-MetaData: 0\r\nUser-Agent: ExYuRadio-Check/1.0\r\n"], 'ssl' => ['verify_peer' => true]]);
+            StreamService::assertFetchableUrl($s->stream_url);
+            $ctx = stream_context_create(['http' => ['method' => 'GET', 'timeout' => 6, 'follow_location' => 0, 'header' => "Icy-MetaData: 0\r\nUser-Agent: ExYuRadio-Check/1.0\r\n"], 'ssl' => ['verify_peer' => true]]);
             $fh = @fopen($s->stream_url, 'r', false, $ctx);
             if ($fh) {
                 $meta = stream_get_meta_data($fh);
                 $headers = implode("\n", $meta['wrapper_data'] ?? []);
+                if (preg_match('~^HTTP/\S+\s+3\d\d~', (string) ($meta['wrapper_data'][0] ?? '')) && preg_match('/^location:\s*(\S+)/im', $headers, $loc)) {
+                    fclose($fh);
+                    throw new \RuntimeException(__('Stream URL preusmerava na :url – unesite konačnu adresu.', ['url' => mb_substr($loc[1], 0, 150)]));
+                }
                 $bytes = strlen((string) fread($fh, 4096));
                 fclose($fh);
                 preg_match('/content-type:\s*([^\r\n;]+)/i', $headers, $ct);

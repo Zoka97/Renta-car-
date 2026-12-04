@@ -129,7 +129,9 @@ class ProviderManagerTest extends TestCase
         $this->get($url, $h)->assertNoContent();
 
         // Only for the SHOUTcast + playout provider.
+        // Valid token while another provider is active: 409 with an explanation (2.5.3); a wrong token is still 401.
         StreamSetting::current()->forceFill(['provider' => 'azuracast'])->save();
-        $this->get($url, $h)->assertStatus(401);
+        $this->get($url, $h)->assertStatus(409)->assertSee('Provider mismatch');
+        $this->get($url, ['Authorization' => 'Bearer wrong-token'])->assertStatus(401);
     }
 }

@@ -56,4 +56,12 @@ Pored toga ima **6 važnih (P2)** i **16 manjih (P3)** stavki.
 - Faza 2 (P2): ~1,5 dan.
 - Zatim hosting i povezivanje integracija, pa meko puštanje.
 
-Nijedna popravka nije primenjena. **Čeka se odobrenje vlasnika** (vidi `RECOMMENDED-ROADMAP.md`).
+## Status popravki (ažurirano)
+| Faza | Verzija | Status |
+|---|---|---|
+| P1 (3 greške) | 2.5.1 | ✅ ispravljeno i provereno |
+| P2 (6 grešaka) | 2.5.2 | ✅ ispravljeno i provereno |
+| P3 (BUG-10 – BUG-23) | 2.5.3 | ✅ ispravljeno i provereno (BUG-22 nije reprodukovan; LCP poboljšan, ali još nije ispod 2,5 s) |
+| Faza 4 (BUG-24, BUG-25: zavisnosti, CI, GitHub, hosting) | — | ⏳ čeka odobrenje |
+
+Detalji: `BUGS-AND-FIXES.md`.

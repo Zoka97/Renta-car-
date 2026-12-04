@@ -65,7 +65,7 @@
             <link rel="apple-touch-startup-image" media="(device-width: {{ intval($w/$r) }}px) and (device-height: {{ intval($h/$r) }}px) and (-webkit-device-pixel-ratio: {{ $r }})" href="{{ asset("brand/splash-{$w}x{$h}.png") }}">
         @endforeach
     @endif
-    <link rel="alternate" type="application/rss+xml" title="{{ $siteName }}" href="{{ url('/sitemap.xml') }}">
+    @if (module_enabled('magazine'))<link rel="alternate" type="application/rss+xml" title="{{ $siteName }} – {{ __('Magazin') }}" href="{{ route('feed', app()->getLocale()) }}">@endif
 
     @if (setting('theme.custom_css'))<style>{!! str_replace('</', '<\/', (string) setting('theme.custom_css')) !!}</style>@endif
 
@@ -95,6 +95,8 @@
         <script type="application/ld+json">{!! json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
     @endforeach
 
+    {{-- The headline font (14 KB) loads early, so the large heading is not repainted late (audit 2.5.0, BUG-23). --}}
+    <link rel="preload" href="{{ Vite::asset('resources/fonts/bebas-neue-latin-400-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     {{-- Theme styles come after the core CSS so the theme's palette and fonts win. --}}
     @foreach ($themes->stylesheets() as $css)<link rel="stylesheet" href="{{ $css }}">@endforeach

@@ -3656,5 +3656,20 @@
     "Ista pesma je već u redu za emitovanje – želja je označena kao „Već u redu“.": "The same song is already in the broadcast queue – the request is marked “Already queued”.",
     "Želja je već u redu za emitovanje.": "The request is already in the broadcast queue.",
     "Pesma nema odobrena prava za emitovanje ili nije dostupna za želje – nije dodata u red.": "The song has no cleared broadcast rights or is not available for requests – it was not queued.",
-    "Pesma nije pronađena u muzičkoj arhivi – nije dodata u red. Dodajte je ručno u „Red za emitovanje“ (ID pesme iz arhive + ID želje).": "The song was not found in the music archive – it was not queued. Add it manually in “Broadcast queue” (archive track ID + request ID)."
+    "Pesma nije pronađena u muzičkoj arhivi – nije dodata u red. Dodajte je ručno u „Red za emitovanje“ (ID pesme iz arhive + ID želje).": "The song was not found in the music archive – it was not queued. Add it manually in “Broadcast queue” (archive track ID + request ID).",
+    "Stream URL preusmerava na :url – unesite konačnu adresu.": "The stream URL redirects to :url – enter the final address.",
+    "Brisanje pesme": "Delete song",
+    "Zajedno sa pesmom trajno se brišu:": "Deleted permanently together with the song:",
+    "Istorija emitovanja, muzičke želje i nastupi na festivalima ostaju (bez veze sa pesmom).": "Broadcast history, music requests and festival performances are kept (without the link to the song).",
+    "Pesma se ne koristi u glasanju, plejlistama, omiljenim, redu za emitovanje ni pesmi dana.": "The song is not used in voting, playlists, favourites, the broadcast queue or song of the day.",
+    "Trajno obrisati pesmu? Ovo se ne može poništiti.": "Delete the song permanently? This cannot be undone.",
+    "Razumem da se navedeni podaci trajno brišu": "I understand that the listed data is deleted permanently",
+    "Obriši pesmu": "Delete song",
+    "Pesma se koristi (:list). Brisanjem bi se trajno obrisali i ti podaci. Ako pesma samo ne treba da se pušta, isključite „Dostupna za muzičke želje slušalaca“ ili je uklonite iz plejlisti. Za trajno brisanje potvrdite u delu „Brisanje pesme“.": "The song is in use (:list). Deleting it would permanently delete that data too. If the song just should not be played, turn off “Available for listener requests” or remove it from playlists. To delete it permanently, confirm under “Delete song”.",
+    "Pesma „:title“ obrisana zajedno sa: :list": "Song “:title” deleted together with: :list",
+    "glasova slušalaca": "listener votes",
+    "stavki u plejlistama": "playlist items",
+    "omiljenih kod slušalaca": "listener favourites",
+    "stavki u redu za emitovanje": "broadcast queue items",
+    "izbora za pesmu dana": "song of the day picks"
 }

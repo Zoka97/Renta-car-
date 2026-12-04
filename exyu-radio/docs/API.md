@@ -17,7 +17,9 @@ Osnova: `https://vas-domen/api/v1`. Odgovori su JSON. API je osnova za buduću m
 | GET | `/on-this-day?month=12&day=3&lang=en` | Istorijski događaji sa tačnim datumom (podrazumevano današnji). Modul Retro funkcije |
 | GET | `/events?from=1970&to=1989&per_page=50` | Objavljeni istorijski događaji sa izvorom. Modul Enciklopedija |
 
-Ograničenje: 120 zahteva/min po IP (osim `/now-playing`).
+Ograničenje: 120 zahteva/min po IP (osim `/now-playing`). Greške (401, 403, 404, 422, 429) API uvek vraća kao JSON, i kada klijent ne pošalje `Accept: application/json` (od 2.5.3).
+
+**RSS** (od 2.5.3): `GET /feed/sr.xml` i `/feed/en.xml` – RSS 2.0 sa poslednjih 30 objavljenih članaka Magazina na tom jeziku (keš 15 min, osvežava se pri izmeni članka).
 
 Primer `/now-playing` kada stream nije povezan (bez lažnih podataka):
 

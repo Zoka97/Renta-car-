@@ -26,10 +26,14 @@ class LiquidsoapController extends Controller
     {
         $s = StreamSetting::current();
         $token = (string) $request->bearerToken();
-        if ($s->provider !== 'shoutcast' || ! $s->automation_token_hash || $token === '' || ! hash_equals($s->automation_token_hash, hash('sha256', $token))) {
+        if (! $s->automation_token_hash || $token === '' || ! hash_equals($s->automation_token_hash, hash('sha256', $token))) {
             SecurityLogger::log('automation_auth_failed', 'warning', meta: ['path' => $request->path()]);
 
             return response('Unauthorized', 401)->header('Content-Type', 'text/plain');
+        }
+        // Valid token, but another provider is active (audit 2.5.0, BUG-18): say so instead of "Unauthorized".
+        if ($s->provider !== 'shoutcast') {
+            return response('Provider mismatch: Liquidsoap pull API works only when the music request provider is "SHOUTcast / Icecast + Liquidsoap" (Admin > Streaming provajderi).', 409)->header('Content-Type', 'text/plain');
         }
         Cache::put('exyu:liquidsoap_last_pull', now()->toIso8601String(), now()->addDay());
         $root = rtrim((string) data_get($s->provider_info, 'media_root', ''), '/');

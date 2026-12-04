@@ -7,7 +7,8 @@ Verzija 2.5.0 · audit 2026-12-04
 |---|---|---|
 | Faza 1 – P1 | BUG-01, BUG-02, BUG-03 | ✅ Ispravljeno u **2.5.1**: regresioni testovi, ceo skup testova i provera na staging serveru (Apache sa oba docroot-a, pravi Icecast) |
 | Faza 2 – P2 | BUG-04 – BUG-09 | ✅ Ispravljeno u **2.5.2**: regresioni testovi (`tests/Feature/AuditFixesPhase2Test.php`), ceo skup testova i provera na staging serveru |
-| Faza 3 – P3 | BUG-10 – BUG-25 | ⏳ Čeka odobrenje |
+| Faza 3 – P3 | BUG-10 – BUG-23 | ✅ Ispravljeno u **2.5.3**: `tests/Feature/AuditFixesPhase3Test.php`, `tests/Unit/StreamUrlGuardTest.php`, ceo skup testova i provera na staging serveru. BUG-22 nije reprodukovan (vidi dole). |
+| Faza 4 – infrastruktura | BUG-24, BUG-25 (zavisnosti, CI, GitHub) | ⏳ Čeka odobrenje |
 
 Prioriteti:
 - **P0** – kritično (bezbednost ili gubitak podataka u produkciji, odmah).
@@ -28,20 +29,20 @@ Prioriteti:
 | BUG-07 ✅ 2.5.2 | P2 | Odobrena želja ne ulazi u red bez AI | `ModerationController.php`, `RequestQueueController.php` |
 | BUG-08 ✅ 2.5.2 | P2 | Zapis `backup_restored` se gubi posle restore-a | `app/Http/Controllers/Admin/BackupController.php:127` |
 | BUG-09 ✅ 2.5.2 | P2 | Mobilno zaglavlje – preliv, meni odsečen | `resources/views/components/layouts/site.blade.php` |
-| BUG-10 | P3 | Nedostaju indeksi | migracije |
-| BUG-11 | P3 | StreamController::test bez zaštite od privatnih IP adresa (SSRF, samo admin) | `app/Http/Controllers/Admin/StreamController.php` |
-| BUG-12 | P3 | `/api/v1/*` bez `Accept: application/json` → 302 na admin login | API middleware / exception handler |
-| BUG-13 | P3 | Sirovi nazivi polja u porukama validacije | `lang/sr/validation.php` (attributes) |
-| BUG-14 | P3 | Help: link INSTALL → 404 i 9 linkova između dokumenata → 404 | `app/Admin/Dashboard.php:200`, Help renderer |
-| BUG-15 | P3 | Admin tabele bez horizontalnog skrola na mobilnom | 11 admin view-ova |
-| BUG-16 | P3 | Brisanje pesme je trajno i kaskadno | `CrudController` / Track `beforeDelete` |
-| BUG-17 | P3 | Instaler ne postavlja `SESSION_SECURE_COOKIE` za HTTPS | `InstallController` |
-| BUG-18 | P3 | Liquidsoap API – zavaravajuća poruka 401 | `LiquidsoapController` |
-| BUG-19 | P3 | RSS link vodi na sitemap.xml | `components/layouts/site.blade.php:68` |
-| BUG-20 | P3 | `/admin/login` za prijavljenog admina vodi na `/sr` | guest redirect podešavanje |
-| BUG-21 | P3 | Nebrendirana stranica greške 405 | `resources/views/errors/` |
-| BUG-22 | P3 | Link nepoznatog porekla `/admin/users/89/edit/admin` → 404 | korisnici – edit view |
-| BUG-23 | P3 | LCP 3,1–3,8 s na mobilnom (web font u h1) | layout / font-display |
+| BUG-10 ✅ 2.5.3 | P3 | Nedostaju indeksi | migracije |
+| BUG-11 ✅ 2.5.3 | P3 | StreamController::test bez zaštite od privatnih IP adresa (SSRF, samo admin) | `app/Http/Controllers/Admin/StreamController.php` |
+| BUG-12 ✅ 2.5.3 | P3 | `/api/v1/*` bez `Accept: application/json` → 302 na admin login | API middleware / exception handler |
+| BUG-13 ✅ 2.5.3 | P3 | Sirovi nazivi polja u porukama validacije | `lang/sr/validation.php` (attributes) |
+| BUG-14 ✅ 2.5.3 | P3 | Help: link INSTALL → 404 i 9 linkova između dokumenata → 404 | `app/Admin/Dashboard.php:200`, Help renderer |
+| BUG-15 ✅ 2.5.3 | P3 | Admin tabele bez horizontalnog skrola na mobilnom | 11 admin view-ova |
+| BUG-16 ✅ 2.5.3 | P3 | Brisanje pesme je trajno i kaskadno | `CrudController` / Track `beforeDelete` |
+| BUG-17 ✅ 2.5.3 | P3 | Instaler ne postavlja `SESSION_SECURE_COOKIE` za HTTPS | `InstallController` |
+| BUG-18 ✅ 2.5.3 | P3 | Liquidsoap API – zavaravajuća poruka 401 | `LiquidsoapController` |
+| BUG-19 ✅ 2.5.3 | P3 | RSS link vodi na sitemap.xml | `components/layouts/site.blade.php:68` |
+| BUG-20 ✅ 2.5.3 | P3 | `/admin/login` za prijavljenog admina vodi na `/sr` | guest redirect podešavanje |
+| BUG-21 ✅ 2.5.3 | P3 | Nebrendirana stranica greške 405 | `resources/views/errors/` |
+| BUG-22 ⚪ nije reprodukovan | P3 | Link nepoznatog porekla `/admin/users/89/edit/admin` → 404 | korisnici – edit view |
+| BUG-23 ✅ 2.5.3 | P3 | LCP 3,1–3,8 s na mobilnom (web font u h1) | layout / font-display |
 | BUG-24 | P3 | Zavisnosti: Quill 2.0.3 (1 low), zastarele major verzije | `package.json`, `composer.json` |
 | BUG-25 | P3 | Nema CI, `main` grana je prazna | GitHub repozitorijum |
 
@@ -190,3 +191,35 @@ Prioriteti:
 - **BUG-25 – GitHub.**
   - Dodati GitHub Actions: `composer audit`, `php artisan test`, `npm run build`.
   - Odlučiti koja grana je produkciona i spojiti feature granu.
+
+## Rezultat faze 3 (2.5.3)
+
+- **BUG-10:** migracija `2027_09_01_000100_audit_indexes`. Svih 7 indeksa je potvrđeno na stagingu (MariaDB).
+- **BUG-11:** `StreamService::assertFetchableUrl()` (test veze i metapodaci):
+  - dozvoljeno: http/https, localhost i LAN;
+  - odbijeno: 169.254.x.x, 0.x, multicast i IPv6 link-local;
+  - preusmerenja se ne prate.
+
+  Privatne adrese nisu blokirane namerno, jer stream server često radi na istom serveru.
+- **BUG-12:** `shouldRenderJsonWhen(api/*)`. Staging: `/api/v1/me` bez zaglavlja → 401 `application/json`.
+- **BUG-13:**
+  - CRUD forme šalju nazive polja kao nazive atributa;
+  - u `lang/sr|en/validation.php` dodati su nazivi za ugnježdena i modulska polja;
+  - primer: „Polje Festival je obavezno.“, „Polje naslov (SR) je obavezno.“
+- **BUG-14:** linkovi `XYZ.md` u Pomoći prepisuju se u `admin/help/XYZ`; link o cron-u vodi na `INSTALL-cPanel`.
+- **BUG-15:** promene u `admin.css`:
+  - tabele skroluju u svojoj kartici (ispod 1024 px);
+  - `.a-card { min-width: 0 }`;
+  - grid bez kolona dobija `minmax(0,1fr)`.
+
+  Staging na 390 px: preliv ima samo `/admin/ad-reports/print`, stranica za štampu (ranije 14 stranica). Na 1440 px: 0 od 150.
+- **BUG-16:** `Track::deletionImpact()` i potvrda „Brisanje pesme“. Staging: brisanje bez potvrde → povratak na pesmu sa objašnjenjem, a pesma ostaje.
+- **BUG-17:** instaler preko HTTPS-a upisuje `SESSION_SECURE_COOKIE=true` na poslednjem koraku.
+- **BUG-18:** 409 „Provider mismatch…“ uz ispravan token; pogrešan token i dalje vraća 401. Proveren na stagingu.
+- **BUG-19:** `/feed/{sr|en}.xml` (RSS 2.0, 30 članaka, keš 15 min). Staging: ispravan XML sa 30 stavki; `<link rel="alternate">` vodi na feed.
+- **BUG-20:** `redirectUsersTo` vodi na Kontrolni centar za `admin/*`.
+- **BUG-21:** `errors/4xx.blade.php` za 405, 419 i 429 (brendirano, na srpskom).
+- **BUG-22 – nije reprodukovan:** svih 189 admin stranica za detalje i izmenu pregledano je na relativne linkove. Jedini su bili linkovi u Pomoći (ispravljeni u BUG-14) i `?days=` (ispravni). Izvor `/admin/users/89/edit/admin` nije pronađen.
+- **BUG-23 – pravi uzrok:** kompresija nije obuhvatala `text/javascript`, pa se JS slao nekomprimovan (Livewire: 210 KB umesto 73 KB). Ispravljeno u `public/.htaccess`; dodat je i preload naslovnog fonta.
+  - Lighthouse mobilni, staging: LCP 2,9–3,1 s (ranije 3,7–4,0 s); Performance 82–91 (ranije 72–82).
+  - **Cilj < 2,5 s još nije dostignut.** Sledeći korak: učitavati Livewire samo na stranicama koje ga koriste i smanjiti broj fontova iznad prevoja.

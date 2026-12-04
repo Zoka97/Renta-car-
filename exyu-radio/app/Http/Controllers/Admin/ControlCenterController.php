@@ -86,6 +86,10 @@ class ControlCenterController extends Controller
         $doc ??= $files->has('USER-GUIDE') ? 'USER-GUIDE' : $files->keys()->first();
         abort_unless($doc && $files->has($doc), 404);
         $html = Str::markdown((string) file_get_contents($files[$doc]), ['html_input' => 'escape', 'allow_unsafe_links' => false]);
+        // Links between documents ("SECURITY.md#anchor") open in this help viewer; links to files outside docs/ are not served.
+        $html = preg_replace_callback('~href="(?:\./|docs/)?([A-Za-z0-9_.-]+)\.md(#[^"]*)?"~', fn ($m) => $files->has($m[1])
+            ? 'href="'.e(route('admin.help', $m[1])).($m[2] ?? '').'"'
+            : 'href="'.e(route('admin.help')).'"', $html);
 
         return view('admin.control.help', ['titles' => $titles, 'doc' => $doc, 'html' => $html]);
     }

@@ -152,6 +152,9 @@ class ArticleController extends Controller implements HasMiddleware
         $this->saveSeoFrom($article, $request);
         $article->createRevision($request->input('revision_note') ?: 'Kreiran članak');
         \Illuminate\Support\Facades\Cache::forget('exyu.sitemap');
+        foreach (locales() as $l) {
+            \Illuminate\Support\Facades\Cache::forget("exyu.feed.$l");
+        }
 
         return redirect()->route('admin.articles.edit', $article)->with('success', __('Članak je kreiran.'));
     }
@@ -169,6 +172,9 @@ class ArticleController extends Controller implements HasMiddleware
         $this->saveSeoFrom($article, $request);
         $article->createRevision($request->input('revision_note') ?: null);
         \Illuminate\Support\Facades\Cache::forget('exyu.sitemap');
+        foreach (locales() as $l) {
+            \Illuminate\Support\Facades\Cache::forget("exyu.feed.$l");
+        }
 
         return back()->with('success', __('Članak je sačuvan (verzija :version).', ['version' => $article->version]));
     }
@@ -251,6 +257,9 @@ class ArticleController extends Controller implements HasMiddleware
             $done++;
         }
         \Illuminate\Support\Facades\Cache::forget('exyu.sitemap');
+        foreach (locales() as $l) {
+            \Illuminate\Support\Facades\Cache::forget("exyu.feed.$l");
+        }
         \App\Support\Audit::log('articles_bulk_'.$data['action'], null, sr_text('Masovna radnja nad člancima: :action (:done)', ['action' => $data['action'], 'done' => $done]));
 
         return back()->with($skipped ? 'warning' : 'success', "Izvršeno: $done".($skipped ? ", preskočeno: $skipped (nema dozvole ili članak još nije odobren)." : '.'));

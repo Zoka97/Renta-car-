@@ -97,6 +97,23 @@ class Track extends Model
         return $this->hasMany(TrackHistory::class);
     }
 
+    /**
+     * Data that is deleted together with the track (foreign keys with ON DELETE CASCADE). Label => count, only non-zero.
+     * Broadcast history, requests, festival performances and chart snapshots are kept (the link is cleared).
+     */
+    public function deletionImpact(): array
+    {
+        $counts = [
+            'glasova slušalaca' => \DB::table('votes')->where('track_id', $this->id)->count(),
+            'stavki u plejlistama' => \DB::table('playlist_tracks')->where('track_id', $this->id)->count(),
+            'omiljenih kod slušalaca' => \DB::table('listener_favorites')->where('track_id', $this->id)->count(),
+            'stavki u redu za emitovanje' => \DB::table('request_queue')->where('track_id', $this->id)->count(),
+            'izbora za pesmu dana' => \DB::table('songs_of_day')->where('track_id', $this->id)->count(),
+        ];
+
+        return array_filter($counts);
+    }
+
     public function coverUrl(): ?string
     {
         $media = $this->cover ?? $this->album?->cover;

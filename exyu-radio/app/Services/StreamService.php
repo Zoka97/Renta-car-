@@ -47,13 +47,41 @@ class StreamService
     }
 
     /** Fetch + parse metadata. Returns normalised array or throws. */
+    /**
+     * Stream servers are often on the same machine or LAN (127.0.0.1, 10.x, 192.168.x), so private addresses are allowed.
+     * Link-local (169.254.x.x – cloud metadata services), "this network" (0.x) and multicast addresses are refused.
+     */
+    public static function assertFetchableUrl(string $url): void
+    {
+        $parts = parse_url($url);
+        if (! in_array(strtolower($parts['scheme'] ?? ''), ['http', 'https'], true) || empty($parts['host'])) {
+            throw new \RuntimeException('Dozvoljeni su samo http:// i https:// URL-ovi.');
+        }
+        $host = trim($parts['host'], '[]');
+        $ips = filter_var($host, FILTER_VALIDATE_IP) ? [$host] : array_merge(gethostbynamel($host) ?: [], array_column(@dns_get_record($host, DNS_AAAA) ?: [], 'ipv6'));
+        // Unresolvable host: nothing to protect here – the request itself fails with a clear error.
+        foreach ($ips as $ip) {
+            $bin = inet_pton($ip);
+            $blocked = strlen($bin) === 4
+                ? in_array(ord($bin[0]), [0], true) || (ord($bin[0]) === 169 && ord($bin[1]) === 254) || ord($bin[0]) >= 224
+                : str_starts_with(bin2hex($bin), 'fe8') || str_starts_with(bin2hex($bin), 'fe9') || str_starts_with(bin2hex($bin), 'fea') || str_starts_with(bin2hex($bin), 'feb') || str_starts_with(bin2hex($bin), 'ff') || $ip === '::';
+            if ($blocked) {
+                throw new \RuntimeException('Adresa '.$ip.' nije dozvoljena (link-local, multicast ili nevažeća adresa).');
+            }
+        }
+    }
+
     public function fetchMetadata(StreamSetting $s): array
     {
         $url = $s->metadata_url ?: $this->guessMetadataUrl($s);
         if (! $url) {
             throw new \RuntimeException('Metadata URL nije podešen.');
         }
-        $res = Http::timeout(6)->withHeaders(['User-Agent' => 'ExYuRadio-Metadata/1.0'])->get($url);
+        self::assertFetchableUrl($url);
+        $res = Http::timeout(6)->withoutRedirecting()->withHeaders(['User-Agent' => 'ExYuRadio-Metadata/1.0'])->get($url);
+        if ($res->redirect()) {
+            throw new \RuntimeException('Metadata URL preusmerava na '.mb_substr((string) $res->header('Location'), 0, 150).' – unesite konačnu adresu.');
+        }
         if (! $res->successful()) {
             throw new \RuntimeException('Metadata server je vratio HTTP '.$res->status());
         }

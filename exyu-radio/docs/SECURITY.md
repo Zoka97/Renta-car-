@@ -34,7 +34,7 @@ Rezultati bezbednosnog pregleda (2.5.0): [SECURITY-REVIEW.md](SECURITY-REVIEW.md
 
 ## Preporuke za produkciju
 
-1. SSL obavezno; zatim u `.env`: `SESSION_SECURE_COOKIE=true`.
+1. SSL obavezno. Web instaler pokrenut preko HTTPS-a sam upisuje `SESSION_SECURE_COOKIE=true` (od 2.5.3); inače ga dodajte u `.env`.
 2. `APP_DEBUG=false` (čarobnjak to postavlja).
 3. Document root na `public/`.
 4. Redovno ažurirajte PHP na hostingu.

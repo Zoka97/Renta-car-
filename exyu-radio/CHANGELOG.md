@@ -1,5 +1,22 @@
 # Changelog
 
+## 2.5.3 – Popravke iz audita, faza 3 (P3)
+
+- **Brzina (BUG-23)**: JavaScript fajlovi su se slali nekomprimovani, jer Apache šalje `.js` kao `text/javascript`, a kompresija je bila podešena samo za `application/javascript`. Livewire skripta se sada šalje kao 73 KB umesto 210 KB. Komprimuju se i RSS, manifest i tekst. Naslovni font se unapred učitava. Lighthouse (mobilni): LCP 2,9–3,1 s umesto 3,7–4,0 s, Performance 82–91 umesto 72–82.
+- **Baza (BUG-10)**: indeksi na `external_id` (pesme, džinglovi, red želja), `installation_id` (licence, aktivacije, događaji) i `newsletter_campaigns.last_subscriber_id`.
+- **Bezbednost (BUG-11)**: test veze i čitanje metapodataka odbijaju link-local adrese (169.254.x.x, metadata servisi cloud servera), `0.0.0.0` i multicast, i ne prate preusmerenja. Stream na istom serveru ili u lokalnoj mreži i dalje radi.
+- **API (BUG-12)**: greške se uvek vraćaju kao JSON, i bez zaglavlja `Accept: application/json` (ranije preusmerenje na prijavu admina).
+- **Poruke validacije (BUG-13)**: umesto tehničkih naziva („festival id“, „title.sr“, „artist name“) prikazuju se nazivi polja iz forme („Festival“, „naslov (SR)“, „izvođač“) na srpskom i engleskom.
+- **Pomoć (BUG-14)**: linkovi između dokumenata otvaraju se u pregledu pomoći (ranije 404); upozorenje o cron-u vodi na uputstvo za instalaciju.
+- **Admin na mobilnom (BUG-15)**: tabele imaju sopstveni horizontalni skrol, a kartice i grid-ovi se više ne šire preko ekrana. Na 390 px 0 od 150 admin stranica ima preliv (osim stranice za štampu); ranije 14.
+- **Brisanje pesme (BUG-16)**: pesma koja se koristi (glasovi, plejliste, omiljene, red, pesma dana) briše se tek uz izričitu potvrdu na stranici pesme, uz prikaz šta se briše. Brisanje se beleži u audit log.
+- **Instaler (BUG-17)**: instalacija preko HTTPS-a sama uključuje `SESSION_SECURE_COOKIE=true`.
+- **Liquidsoap (BUG-18)**: ispravan token dok je aktivan drugi provajder vraća 409 sa objašnjenjem umesto „Unauthorized“.
+- **RSS (BUG-19)**: pravi RSS feed Magazina po jeziku (`/feed/sr.xml`, `/feed/en.xml`); link u zaglavlju sajta više ne vodi na sitemap.
+- **Prijava (BUG-20)**: prijavljen admin koji otvori `/admin/login` ide na Kontrolni centar umesto na javni sajt.
+- **Stranice grešaka (BUG-21)**: brendirane stranice za 405, 419 (istekla sesija) i 429.
+- Ažuriranje: jedna migracija (samo indeksi; postojeći podaci se ne menjaju). Na Apache-u se primenjuje novi `public/.htaccess`.
+
 ## 2.5.2 – Popravke iz audita, faza 2 (P2)
 
 - **Bezbednost (BUG-05)**: email administratorskog naloga menja se samo uz trenutnu lozinku. Promena se upisuje u bezbednosni dnevnik („Promena emaila naloga“), a na staru adresu stiže obaveštenje. Ime, biografija i fotografija i dalje se menjaju bez lozinke.

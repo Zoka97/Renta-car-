@@ -98,6 +98,10 @@ Odgovor je `annotate:title="…",artist="…",exyu_code="EXYU-TRACK-000123":/var
 2. sledeća stavka generisanog rasporeda (pesma, džingl ili ID), ili
 3. prazan odgovor (HTTP 204) – Liquidsoap pušta svoju rezervnu plejlistu.
 
+Neispravan token vraća `401`. Ispravan token dok je aktivan drugi provajder vraća `409` sa objašnjenjem (od 2.5.3).
+
+**Bezbednost testa veze i metapodataka** (od 2.5.3): dozvoljeni su samo `http://` i `https://` URL-ovi. Adrese na istom serveru ili u lokalnoj mreži (127.0.0.1, 10.x, 192.168.x) su dozvoljene, jer stream server često radi tu. Link-local adrese (169.254.x.x, gde su metadata servisi cloud servera), `0.0.0.0` i multicast se odbijaju. Preusmerenja se ne prate: unesite konačnu adresu.
+
 Vraćaju se samo stavke sa upisanom putanjom fajla. „Folder sa muzikom“ se dodaje ispred relativnih putanja. Drugi playout softver (RadioBOSS, mAirList…) koristi pull API (`/api/v1/automation/requests`, `/ack`, `/schedule`).
 
 ## Slanje muzičkih želja streaming sistemu

@@ -27,6 +27,7 @@ Route::prefix('install')->name('install.')->group(function () {
 */
 Route::get('/', [Site\HomeController::class, 'root'])->name('root');
 Route::get('/sitemap.xml', [Site\SeoController::class, 'sitemap'])->name('sitemap');
+Route::get('/feed/{locale}.xml', [Site\SeoController::class, 'feed'])->name('feed')->where('locale', '[a-z]{2}');
 Route::get('/robots.txt', [Site\SeoController::class, 'robots'])->name('robots');
 Route::get('/manifest.webmanifest', [Site\PwaController::class, 'manifest'])->name('pwa.manifest');
 Route::get('/offline', [Site\PwaController::class, 'offline'])->name('pwa.offline');

@@ -195,6 +195,32 @@ return [
     |
     */
 
-    'attributes' => [],
+    'attributes' => [
+        'title.*' => 'title',
+        'title.sr' => 'title (SR)',
+        'title.en' => 'title (EN)',
+        'slug.*' => 'slug',
+        'excerpt.*' => 'excerpt',
+        'body.*' => 'text',
+        'name.*' => 'name',
+        'description.*' => 'description',
+        'content.*' => 'content',
+        'artist_name' => 'artist',
+        'track_title' => 'song title',
+        'dedicated_to' => 'dedication',
+        'accept' => 'consent',
+        'captcha_answer' => 'answer',
+        'media_id' => 'media',
+        'cover_media_id' => 'cover image',
+        'avatar_media_id' => 'photo',
+        'gallery_id' => 'gallery',
+        'festival_id' => 'festival',
+        'edition_id' => 'festival edition',
+        'stream_url' => 'stream URL',
+        'fallback_stream_url' => 'fallback stream URL',
+        'metadata_url' => 'metadata URL',
+        'music_request_id' => 'request ID',
+        'current_password' => 'current password',
+    ],
 
 ];

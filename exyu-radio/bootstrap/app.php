@@ -53,9 +53,13 @@ return Application::configure(basePath: dirname(__DIR__))
             'listener' => \App\Http\Middleware\ListenerAuth::class,
         ]);
         $middleware->redirectGuestsTo(fn () => route('admin.login'));
+        // Already signed in and opening /admin/login → Control Center, not the public site (audit 2.5.0, BUG-20).
+        $middleware->redirectUsersTo(fn ($request) => $request->is('admin', 'admin/*') ? route('admin.dashboard') : url('/'));
         $middleware->validateCsrfTokens(except: ['api/*']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // API always answers in JSON (401/403/404/422/429…), also for clients that do not send "Accept: application/json".
+        $exceptions->shouldRenderJsonWhen(fn ($request) => $request->is('api/*') || $request->expectsJson());
         // Notification Center: unexpected server errors (same error at most once per hour).
         $exceptions->report(function (\Throwable $e) {
             static $busy = false;

@@ -12,6 +12,41 @@ use Illuminate\Support\Facades\Cache;
 
 class SeoController extends Controller
 {
+    /** RSS 2.0 feed of the latest published magazine articles in one language (audit 2.5.0, BUG-19). */
+    public function feed(string $locale)
+    {
+        abort_unless(in_array($locale, locales(), true) && module_enabled('magazine'), 404);
+        app()->setLocale($locale);
+        $xml = Cache::remember("exyu.feed.$locale", 900, function () use ($locale) {
+            $x = fn ($v) => htmlspecialchars((string) $v, ENT_XML1 | ENT_QUOTES, 'UTF-8');
+            $site = (string) setting('site.name', 'EXYU RADIO');
+            $items = Article::published()->with(['author', 'categories'])->latest('published_at')->limit(50)->get()
+                ->filter(fn ($a) => $a->isVisibleIn($locale))->take(30);
+            $out = '<?xml version="1.0" encoding="UTF-8"?>'."\n"
+                .'<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/"><channel>'
+                .'<title>'.$x($site.' – '.__('Magazin')).'</title>'
+                .'<link>'.$x(lroute('magazine', [], $locale)).'</link>'
+                .'<atom:link href="'.$x(route('feed', $locale)).'" rel="self" type="application/rss+xml"/>'
+                .'<description>'.$x((string) (tsetting('seo.default_description') ?: tsetting('site.tagline') ?: $site)).'</description>'
+                .'<language>'.$x(config("exyu.locales.$locale.hreflang", $locale)).'</language>'
+                .'<lastBuildDate>'.now()->toRfc2822String().'</lastBuildDate>';
+            foreach ($items as $a) {
+                $text = trim((string) ($a->t('excerpt', $locale) ?: \Illuminate\Support\Str::limit(html_entity_decode(strip_tags((string) $a->t('body', $locale)), ENT_QUOTES | ENT_HTML5, 'UTF-8'), 400)));
+                $out .= '<item><title>'.$x($a->t('title', $locale)).'</title>'
+                    .'<link>'.$x($a->url($locale)).'</link>'
+                    .'<guid isPermaLink="true">'.$x($a->url($locale)).'</guid>'
+                    .'<pubDate>'.$a->published_at?->toRfc2822String().'</pubDate>'
+                    .($a->author ? '<dc:creator>'.$x($a->author->name).'</dc:creator>' : '')
+                    .$a->categories->map(fn ($c) => '<category>'.$x($c->t('name', $locale)).'</category>')->join('')
+                    .'<description>'.$x($text).'</description></item>';
+            }
+
+            return $out.'</channel></rss>';
+        });
+
+        return response($xml, 200, ['Content-Type' => 'application/rss+xml; charset=UTF-8']);
+    }
+
     /** XML sitemap with hreflang alternates for every language version. */
     public function sitemap()
     {

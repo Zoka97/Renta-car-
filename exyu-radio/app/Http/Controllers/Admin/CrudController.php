@@ -96,6 +96,27 @@ abstract class CrudController extends Controller
         return $rules;
     }
 
+    /** Field labels as attribute names in validation messages ("Polje Festival je obavezno" instead of "festival id"). */
+    protected function attributeNames(?Model $item): array
+    {
+        $names = [];
+        foreach ($this->fields($item) as $f) {
+            if (! isset($f['name'], $f['label'])) {
+                continue;
+            }
+            $label = rtrim(__((string) $f['label']), ' :*');
+            $names[$f['name']] = $label;
+            if (! empty($f['translatable'])) {
+                $names[$f['name'].'.*'] = $label;
+                foreach (locales() as $l) {
+                    $names[$f['name'].'.'.$l] = $label.' ('.strtoupper($l).')';
+                }
+            }
+        }
+
+        return $names;
+    }
+
     protected function fillData(Model $item, array $data, Request $request): void
     {
         foreach ($this->fields($item) as $f) {
@@ -213,7 +234,7 @@ abstract class CrudController extends Controller
 
     public function store(Request $request)
     {
-        $data = $request->validate($this->rules(null));
+        $data = $request->validate($this->rules(null), [], $this->attributeNames(null));
         $item = new $this->model;
         $this->fillData($item, $data, $request);
         $this->applySlug($item);
@@ -233,7 +254,7 @@ abstract class CrudController extends Controller
     public function update(Request $request, string $id)
     {
         $item = $this->model::findOrFail($id);
-        $data = $request->validate($this->rules($item));
+        $data = $request->validate($this->rules($item), [], $this->attributeNames($item));
         $this->fillData($item, $data, $request);
         $this->applySlug($item);
         $item->save();

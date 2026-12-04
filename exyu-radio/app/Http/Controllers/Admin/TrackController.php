@@ -119,9 +119,30 @@ class TrackController extends CrudController
         $item->duration_seconds = $d ? ((int) explode(':', $d)[0] * 60 + (int) explode(':', $d)[1]) : null;
     }
 
+    /**
+     * Audit 2.5.0, BUG-16: deleting a track permanently deletes votes, playlist items, favourites, queue items and songs of the day.
+     * When such data exists the deletion needs an explicit confirmation (form on the track page).
+     */
+    public function destroy(string $id)
+    {
+        $track = Track::findOrFail($id);
+        $impact = $track->deletionImpact();
+        if ($impact && ! request()->boolean('confirm_cascade')) {
+            return redirect()->route('admin.tracks.edit', $track)->with('error', __('Pesma se koristi (:list). Brisanjem bi se trajno obrisali i ti podaci. Ako pesma samo ne treba da se pušta, isključite „Dostupna za muzičke želje slušalaca“ ili je uklonite iz plejlisti. Za trajno brisanje potvrdite u delu „Brisanje pesme“.', [
+                'list' => collect($impact)->map(fn ($n, $label) => $n.' '.__($label))->join(', '),
+            ]));
+        }
+        if ($impact) {
+            \App\Support\Audit::log('track_deleted_with_data', $track, sr_text('Pesma „:title“ obrisana zajedno sa: :list', ['title' => $track->title, 'list' => collect($impact)->map(fn ($n, $l) => "$n $l")->join(', ')]));
+        }
+
+        return parent::destroy($id);
+    }
+
     protected function viewData(?Model $item): array
     {
-        return ['sidebar' => 'admin.tracks.sidebar', 'history' => $item ? TrackHistory::where('track_id', $item->id)->latest('played_at')->limit(10)->get() : collect()];
+        return ['sidebar' => 'admin.tracks.sidebar', 'history' => $item ? TrackHistory::where('track_id', $item->id)->latest('played_at')->limit(10)->get() : collect(),
+            'deletionImpact' => $item ? $item->deletionImpact() : []];
     }
 
     public function index(Request $request)

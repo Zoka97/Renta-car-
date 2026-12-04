@@ -197,7 +197,7 @@ class Dashboard
             }
             $last = Cache::get('exyu:schedule_last_run');
             if (! $last || now()->diffInMinutes(\Illuminate\Support\Carbon::parse($last)) > 10) {
-                $a[] = ['level' => 'normal', 'text' => $last ? __('Cron (schedule:run) nije pokrenut od :diffforhumans.', ['diffforhumans' => \Illuminate\Support\Carbon::parse($last)->diffForHumans()]) : __('Nema zapisa da je cron (schedule:run) pokrenut – zakazani zadaci možda ne rade.'), 'url' => route('admin.help', 'INSTALL')];
+                $a[] = ['level' => 'normal', 'text' => $last ? __('Cron (schedule:run) nije pokrenut od :diffforhumans.', ['diffforhumans' => \Illuminate\Support\Carbon::parse($last)->diffForHumans()]) : __('Nema zapisa da je cron (schedule:run) pokrenut – zakazani zadaci možda ne rade.'), 'url' => route('admin.help', 'INSTALL-cPanel')];
             }
             $free = @disk_free_space(storage_path());
             if ($free !== false && $free < 500 * 1024 * 1024) {
