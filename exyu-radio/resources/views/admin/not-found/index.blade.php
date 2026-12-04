@@ -1,5 +1,5 @@
 <x-admin.layout :title="__('404 nadzor')">
-    <x-slot:actions><form method="POST" action="{{ route('admin.not-found.clear') }}" onsubmit="return confirm(@js(__('Obrisati celu listu?')))">@csrf @method('DELETE')<button class="a-btn a-btn-ghost">{{ __('Očisti listu') }}</button></form></x-slot:actions>
+    <x-slot:actions><form method="POST" action="{{ route('admin.not-found.clear') }}" onsubmit="return window.confirm(@js(__('Obrisati celu listu?')))">@csrf @method('DELETE')<button class="a-btn a-btn-ghost">{{ __('Očisti listu') }}</button></form></x-slot:actions>
     <p class="mb-4 text-sm text-muted">{{ __('Adrese koje su posetioci ili pretraživači tražili, a ne postoje. Napravite preusmerenje na odgovarajuću stranicu da ne biste gubili posete i SEO vrednost.') }}</p>
     <div class="a-card">
         <form method="GET" class="flex flex-wrap items-center gap-2 border-b border-line p-3">

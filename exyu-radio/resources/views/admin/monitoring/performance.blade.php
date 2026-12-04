@@ -21,7 +21,7 @@
             @if ($canManage)
                 <div class="mt-4 flex flex-wrap gap-2">
                     <form method="POST" action="{{ route('admin.performance.optimize') }}">@csrf<button class="a-btn a-btn-primary">{{ __('Optimizuj (keširaj konfiguraciju, rute, šablone)') }}</button></form>
-                    <form method="POST" action="{{ route('admin.performance.clear') }}" onsubmit="return confirm(@js(__('Obrisati keš i optimizaciju? Sajt će raditi, ali sporije dok se ponovo ne optimizuje.')))">@csrf<button class="a-btn a-btn-ghost">{{ __('Obriši keš') }}</button></form>
+                    <form method="POST" action="{{ route('admin.performance.clear') }}" onsubmit="return window.confirm(@js(__('Obrisati keš i optimizaciju? Sajt će raditi, ali sporije dok se ponovo ne optimizuje.')))">@csrf<button class="a-btn a-btn-ghost">{{ __('Obriši keš') }}</button></form>
                 </div>
                 <p class="mt-2 text-xs text-muted">{{ __('Posle izmene') }} <code>.env</code> {{ __('fajla ponovo kliknite „Optimizuj“ – keširana konfiguracija ne vidi izmene dok se ne obnovi. Ažuriranje sistema ovo radi samo.') }}</p>
             @endif
@@ -60,7 +60,7 @@
                 <label class="grow"><span class="a-label">{{ __('CDN adresa (https)') }}</span><input name="url" type="url" class="a-input" placeholder="{{ __('https://exyu.b-cdn.net') }}" value="{{ old('url', $cdn->url()) }}"></label>
                 <button name="action" value="enable" class="a-btn a-btn-primary">{{ __('Proveri i uključi') }}</button>
                 @if ($cdn->enabled())
-                    <button name="action" value="disable" class="a-btn a-btn-ghost" onclick="return confirm(@js(__('Isključiti CDN?')))">{{ __('Isključi') }}</button>
+                    <button name="action" value="disable" class="a-btn a-btn-ghost" onclick="return window.confirm(@js(__('Isključiti CDN?')))">{{ __('Isključi') }}</button>
                 @endif
             </form>
             @if ($cdn->enabled())

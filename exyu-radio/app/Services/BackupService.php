@@ -104,6 +104,8 @@ class BackupService
             'driver' => DB::getDriverName(),
             'type' => $type,
             'tables' => $counts,
+            // 2.5.0: fingerprint (not the key itself) of APP_KEY – encrypted data (2FA, saved passwords) needs the same key after restore.
+            'key_fingerprint' => self::keyFingerprint(),
         ], JSON_PRETTY_PRINT));
         $zip->close();
 
@@ -182,6 +184,17 @@ class BackupService
         }
     }
 
+    public static function keyFingerprint(): string
+    {
+        return substr(hash_hmac('sha256', 'exyu-backup-key-fingerprint', (string) config('app.key')), 0, 16);
+    }
+
+    /** true = same APP_KEY, false = a different key, null = older backup without a fingerprint. */
+    public function keyMatches(array $manifest): ?bool
+    {
+        return isset($manifest['key_fingerprint']) ? hash_equals((string) $manifest['key_fingerprint'], self::keyFingerprint()) : null;
+    }
+
     /** Validates a backup archive and returns its manifest. */
     public function inspect(string $zipPath): array
     {
@@ -230,6 +243,12 @@ class BackupService
                 Schema::enableForeignKeyConstraints();
             }
         });
+
+        // 2.5.0: a backup from an installation with another APP_KEY – 2FA secrets cannot be decrypted with this key,
+        // so they are reset (users log in with their password and set up 2FA again) instead of breaking the login.
+        if ($this->keyMatches($manifest) === false && Schema::hasColumn('users', 'two_factor_secret')) {
+            DB::table('users')->update(['two_factor_secret' => null, 'two_factor_recovery_codes' => null, 'two_factor_confirmed_at' => null]);
+        }
 
         if ($restoreFiles) {
             $target = public_path('uploads');

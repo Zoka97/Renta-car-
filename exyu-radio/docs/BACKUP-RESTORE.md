@@ -41,12 +41,32 @@ Kada je podešen FTP/SFTP, svaki novi backup se automatski šalje na udaljeni se
 
 Ako nešto pođe naopako, vratite sigurnosnu kopiju napravljenu u koraku 3 (napomena „Automatski pre vraćanja …“).
 
-### Prelazak na novi hosting
+### Prelazak na novi hosting (drugi server)
 
-1. Na starom: napravite backup „Baza + mediji“ i preuzmite ga; sačuvajte `APP_KEY` iz `.env`.
-2. Na novom: instalirajte sistem kroz `/install` (ista ili novija verzija).
-3. U `.env` novog servera zamenite `APP_KEY` starim (da bi 2FA i šifrovana podešavanja radila).
-4. *Admin → Backup i restore → Vrati iz fajla*.
+1. Na starom serveru: napravite backup „Baza + mediji“ i preuzmite ga. Sačuvajte `APP_KEY` iz `.env`.
+2. Ako je ovo **vlasnička** instalacija (izdaje licence): *Licensing Manager → Preuzmi ključ izdavača* (ili `php artisan exyu:license-issuer-export fajl`). Ključ za potpisivanje licenci se namerno **ne nalazi u backupu**.
+3. Na novom serveru instalirajte sistem kroz `/install` (ista ili novija verzija).
+4. U `.env` novog servera zamenite `APP_KEY` starim, pa `php artisan config:clear` (ili *Admin → Sistem → Obriši keš*).
+5. *Admin → Backup i restore → Vrati iz fajla*.
+6. Vlasnička instalacija: `php artisan exyu:license-issuer-import fajl`; adresa licencnog servera (domen) mora ostati ista. Kupac: licenca je vezana za domen – kod promene domena prenesite licencu ([LICENSING.md](LICENSING.md)).
+7. Prijavite se nalogom iz backupa (lozinka i 2FA kao na starom serveru) i proverite stranice, slike, cron i stream.
+
+**Provera ključa (od 2.5.0).** Backup pamti otisak `APP_KEY`-a (ne sam ključ). Ako se ključ novog servera razlikuje, vraćanje se zaustavlja sa uputstvom. Ako stari ključ nije sačuvan, uključite „Vrati i ako je backup sa drugim APP_KEY“: podaci se vraćaju, 2FA svih naloga se resetuje (podešava se ponovo pri prijavi), a šifrovana podešavanja (SMTP i FTP lozinke, API ključevi, Google veza) treba ponovo uneti.
+
+## Test vraćanja na drugoj instalaciji (2.5.0)
+
+Urađen u razvojnom okruženju, verzija 2.4.1:
+
+| Korak | Rezultat |
+|---|---|
+| Instalacija A (radna, 100 tabela, 603 reda, članci, pesme, slike) → backup „Baza + mediji“ | ✅ |
+| Nova instalacija B iz instalacionog paketa, druga baza, drugi `APP_KEY` → vraćanje backupa A | ⚠️ Admin panel je padao (500) zbog 2FA tajni šifrovanih ključem A → **ispravljeno** provera ključa i reset 2FA (vidi gore) |
+| B sa `APP_KEY` iz A → vraćanje | ✅ Isti broj redova u svim tabelama (razlike samo očekivane: jedno novo obaveštenje i lokalna lista backupa); identični kontrolni zbirovi za korisnike, članke, pesme, podešavanja i medije; slika identična (MD5) |
+| Prijava na B nalogom iz A (lozinka + 2FA iz A) | ✅ Admin, `/sr` i Magazin rade |
+| Vlasnička instalacija na B | ⚠️ Traži licencu dok se ne prenese ključ izdavača – očekivano, sada opisano u koraku 2 i 6 |
+| Forma „Vrati iz fajla“ | ⚠️ Dijalog potvrde se nije prikazivao (polje `confirm` zaklanjalo je funkciju) → **ispravljeno** |
+
+Preporuka: posle svakog većeg ažuriranja ponovite probno vraćanje na test instalaciji ([STAGING.md](STAGING.md)).
 
 ### Ručno vraćanje bez admin panela
 

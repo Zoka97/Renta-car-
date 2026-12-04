@@ -11,7 +11,7 @@
             <div class="a-card p-5">
                 <h2 class="font-display text-xl text-cream">{{ __('Ažuriranje CMS-a') }}</h2>
                 <p class="mt-1 text-sm text-muted">{{ __('Otpremite paket za ažuriranje (') }}<code>exyu-radio-update-X.Y.Z.zip</code>{{ __(', napravljen skriptom') }} <code>build/release.sh</code>{{ __('). Sistem automatski pravi backup baze, zamenjuje fajlove (nikad ne dira: :protected), izvršava migracije i briše keš. Preporuka: prethodno napravite i pun backup.', ['protected' => implode(', ', $protected)]) }}</p>
-                <form method="POST" action="{{ route('admin.system.update') }}" enctype="multipart/form-data" class="mt-3 grid gap-3 sm:grid-cols-2" onsubmit="return confirm(@js(__('Pokrenuti ažuriranje?')))">
+                <form method="POST" action="{{ route('admin.system.update') }}" enctype="multipart/form-data" class="mt-3 grid gap-3 sm:grid-cols-2" onsubmit="return window.confirm(@js(__('Pokrenuti ažuriranje?')))">
                     @csrf
                     <input type="file" name="package" accept=".zip" required class="a-input">
                     <input type="password" name="password" required placeholder="{{ __('Vaša lozinka') }}" class="a-input" autocomplete="current-password">

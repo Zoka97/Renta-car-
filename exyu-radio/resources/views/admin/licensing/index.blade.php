@@ -4,7 +4,7 @@
             <h2 class="text-lg font-semibold">{{ __('Licensing Manager nije pokrenut') }}</h2>
             @if ($client->canBecomeIssuer())
                 <p class="text-sm text-muted">{{ __('Pokretanjem se pravi par ključeva za digitalno potpisivanje (Ed25519). Ova instalacija postaje licencni server: druge instalacije šalju ključ na') }} <code>{{ url('/api/license/…') }}</code>{{ __(', a odgovori su potpisani pa ih niko ne može falsifikovati. Ova instalacija ne treba licencu.') }}</p>
-                <form method="POST" action="{{ route('admin.licensing.issuer.init') }}" onsubmit="return confirm(@js(__('Pokrenuti Licensing Manager na ovoj instalaciji?')))">@csrf<button class="a-btn a-btn-primary">{{ __('Pokreni Licensing Manager') }}</button></form>
+                <form method="POST" action="{{ route('admin.licensing.issuer.init') }}" onsubmit="return window.confirm(@js(__('Pokrenuti Licensing Manager na ovoj instalaciji?')))">@csrf<button class="a-btn a-btn-primary">{{ __('Pokreni Licensing Manager') }}</button></form>
             @else
                 <p class="text-sm text-muted">{{ __('Ovaj instalacioni paket ima ugrađen licencni server drugog izdavača, pa se ovde ne može pokrenuti Licensing Manager.') }}</p>
             @endif

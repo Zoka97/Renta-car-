@@ -20,7 +20,7 @@
                                 <td>{{ __(\App\Models\Track::AUDIO[$t->audio_status] ?? $t->audio_status) }}</td>
                                 <td class="text-right">
                                     @unless ($t->is($keep))
-                                        <form method="POST" action="{{ route('admin.tracks.merge') }}" class="inline" onsubmit="return confirm(@js(__('Spojiti :dup u :keep? Duplikat će biti obrisan, a svi njegovi zapisi premešteni. Ovo se ne može poništiti.', ['dup' => $t->code, 'keep' => $keep->code])))">
+                                        <form method="POST" action="{{ route('admin.tracks.merge') }}" class="inline" onsubmit="return window.confirm(@js(__('Spojiti :dup u :keep? Duplikat će biti obrisan, a svi njegovi zapisi premešteni. Ovo se ne može poništiti.', ['dup' => $t->code, 'keep' => $keep->code])))">
                                             @csrf <input type="hidden" name="keep" value="{{ $keep->id }}"><input type="hidden" name="duplicate" value="{{ $t->id }}"><input type="hidden" name="confirm" value="1">
                                             <button class="a-btn a-btn-ghost a-btn-sm">{{ __('Spoji u :code', ['code' => $keep->code]) }}</button>
                                         </form>

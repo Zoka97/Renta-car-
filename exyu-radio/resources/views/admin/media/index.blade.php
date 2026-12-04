@@ -76,7 +76,7 @@
                             </form>
                             @endcan
                             @can('media.delete')
-                            <form method="POST" :action="sel.destroy" class="mt-4 flex items-center gap-3 border-t border-line pt-4" onsubmit="return confirm(@js(__('Trajno obrisati fajl?')))">
+                            <form method="POST" :action="sel.destroy" class="mt-4 flex items-center gap-3 border-t border-line pt-4" onsubmit="return window.confirm(@js(__('Trajno obrisati fajl?')))">
                                 @csrf @method('DELETE')
                                 <label class="flex items-center gap-2 text-xs text-muted"><input type="checkbox" name="force" value="1"> {{ __('Obriši i pored toga ako se koristi') }}</label>
                                 <button class="a-btn a-btn-danger a-btn-sm ml-auto">{{ __('Obriši fajl') }}</button>

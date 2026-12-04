@@ -83,7 +83,7 @@ class BackupController extends Controller
             return back()->with('error', __('Pogrešna lozinka – restore nije pokrenut.'));
         }
 
-        return $this->doRestore($this->service->path($backup), $backup->filename, $request->boolean('files', true));
+        return $this->doRestore($this->service->path($backup), $backup->filename, $request->boolean('files', true), false, $request->boolean('ignore_key'));
     }
 
     public function upload(Request $request)
@@ -95,14 +95,21 @@ class BackupController extends Controller
         $name = 'uploaded-'.now()->format('Y-m-d_His').'.zip';
         $request->file('file')->move($this->service->dir(), $name);
 
-        return $this->doRestore($this->service->dir().'/'.$name, $name, $request->boolean('files', true), true);
+        return $this->doRestore($this->service->dir().'/'.$name, $name, $request->boolean('files', true), true, $request->boolean('ignore_key'));
     }
 
-    private function doRestore(string $path, string $label, bool $files, bool $cleanup = false)
+    private function doRestore(string $path, string $label, bool $files, bool $cleanup = false, bool $ignoreKey = false)
     {
         abort_unless(is_file($path), 404);
         try {
-            $this->service->inspect($path);
+            $manifest = $this->service->inspect($path);
+            if ($this->service->keyMatches($manifest) === false && ! $ignoreKey) {
+                if ($cleanup) {
+                    @unlink($path);
+                }
+
+                return back()->with('error', __('Backup je napravljen sa drugim APP_KEY ključem. Posle vraćanja dvofaktorska prijava i sačuvane lozinke servisa ne bi radile. Prepišite APP_KEY iz .env stare instalacije u .env ove instalacije i pokušajte ponovo – ili potvrdite vraćanje uprkos tome.'));
+            }
             // Safety net: snapshot the current state before overwriting it.
             $safety = $this->service->create('database', auth()->id(), 'Automatski pre vraćanja '.$label);
             $userId = auth()->id();

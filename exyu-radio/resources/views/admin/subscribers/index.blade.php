@@ -16,7 +16,7 @@
                     <td>{{ $s->email }}</td><td>{{ $s->name ?: '—' }}</td><td class="uppercase">{{ $s->locale }}</td>
                     <td><span class="badge {{ $s->status === 'confirmed' ? 'badge-green' : 'badge-gray' }}">{{ $statuses[$s->status] ?? $s->status }}</span></td>
                     <td class="text-xs text-muted">{{ $s->created_at->format('d.m.Y') }}</td>
-                    <td class="text-right"><form method="POST" action="{{ route('admin.subscribers.destroy', $s) }}" onsubmit="return confirm(@js(__('Obrisati pretplatnika?')))">@csrf @method('DELETE')<button class="a-btn a-btn-danger a-btn-sm">{{ __('Obriši') }}</button></form></td>
+                    <td class="text-right"><form method="POST" action="{{ route('admin.subscribers.destroy', $s) }}" onsubmit="return window.confirm(@js(__('Obrisati pretplatnika?')))">@csrf @method('DELETE')<button class="a-btn a-btn-danger a-btn-sm">{{ __('Obriši') }}</button></form></td>
                 </tr>
             @empty
                 <tr><td colspan="6" class="py-8 text-center text-muted">{{ __('Nema pretplatnika.') }}</td></tr>

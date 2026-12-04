@@ -28,7 +28,7 @@
                             @foreach ($columns as $k => $label)<td>{!! $ctrl->renderColumn($item, $k) !!}</td>@endforeach
                             <td class="text-right whitespace-nowrap">
                                 <a href="{{ route("admin.$route.edit", $item) }}" class="a-btn a-btn-ghost a-btn-sm">{{ __('Uredi') }}</a>
-                                <form method="POST" action="{{ route("admin.$route.destroy", $item) }}" class="inline" onsubmit="return confirm(@js(__('Da li ste sigurni da želite da obrišete ovaj unos?')))">
+                                <form method="POST" action="{{ route("admin.$route.destroy", $item) }}" class="inline" onsubmit="return window.confirm(@js(__('Da li ste sigurni da želite da obrišete ovaj unos?')))">
                                     @csrf @method('DELETE')<button class="a-btn a-btn-danger a-btn-sm">{{ __('Obriši') }}</button>
                                 </form>
                             </td>

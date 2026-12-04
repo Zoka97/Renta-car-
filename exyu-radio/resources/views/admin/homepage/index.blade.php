@@ -13,7 +13,7 @@
                     <span class="badge {{ $s->is_active ? 'badge-green' : 'badge-gray' }}">{{ $s->is_active ? __('Uključena') : __('Isključena') }}</span>
                     <form method="POST" action="{{ route('admin.homepage.toggle', $s) }}">@csrf<button class="a-btn a-btn-ghost a-btn-sm">{{ $s->is_active ? __('Isključi') : __('Uključi') }}</button></form>
                     <a href="{{ route('admin.homepage.edit', $s) }}" class="a-btn a-btn-ghost a-btn-sm">{{ __('Uredi') }}</a>
-                    <form method="POST" action="{{ route('admin.homepage.destroy', $s) }}" onsubmit="return confirm(@js(__('Ukloniti sekciju?')))">@csrf @method('DELETE')<button class="a-btn a-btn-danger a-btn-sm">{{ __('Ukloni') }}</button></form>
+                    <form method="POST" action="{{ route('admin.homepage.destroy', $s) }}" onsubmit="return window.confirm(@js(__('Ukloniti sekciju?')))">@csrf @method('DELETE')<button class="a-btn a-btn-danger a-btn-sm">{{ __('Ukloni') }}</button></form>
                 </li>
             @endforeach
         </ul>

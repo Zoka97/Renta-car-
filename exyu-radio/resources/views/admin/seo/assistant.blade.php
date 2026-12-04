@@ -12,7 +12,7 @@
             <span class="text-sm">{{ __(\App\Models\AiAgent::MODES[$agent->mode] ?? $agent->mode) }}</span>
             <span class="text-xs text-muted">{{ __('Ovog meseca: $:monthcost / $:agent · automatski rad:', ['monthcost' => number_format($monthCost, 2), 'agent' => number_format((float) $agent->monthly_budget_usd, 2)]) }} {{ $agent->cfg('frequency') === 'weekly' ? __('nedeljno (ponedeljkom, uz izveštaj)') : __('isključen') }}</span>
             <div class="ml-auto flex flex-wrap gap-2">
-                @if (! $agent->killed_at)<form method="POST" action="{{ route('admin.ai.agents.kill', $agent) }}" onsubmit="return confirm(@js(__('Odmah zaustaviti agenta?')))">@csrf<button class="a-btn a-btn-danger a-btn-sm">{{ __('■ Kill switch') }}</button></form>@endif
+                @if (! $agent->killed_at)<form method="POST" action="{{ route('admin.ai.agents.kill', $agent) }}" onsubmit="return window.confirm(@js(__('Odmah zaustaviti agenta?')))">@csrf<button class="a-btn a-btn-danger a-btn-sm">{{ __('■ Kill switch') }}</button></form>@endif
                 @can('ai.manage')<a href="{{ route('admin.ai.agents.edit', $agent) }}" class="a-btn a-btn-ghost a-btn-sm">{{ __('Pravila, režim i limiti') }}</a>
                     <a href="{{ route('admin.ai.index') }}" class="a-btn a-btn-ghost a-btn-sm">{{ $agent->is_enabled ? 'AI kontrolna tabla' : __('Uključi na AI kontrolnoj tabli') }}</a>@endcan
                 <a href="{{ route('admin.ai.runs.index', ['agent' => 'seo']) }}" class="a-btn a-btn-ghost a-btn-sm">{{ __('Aktivnost') }}</a>

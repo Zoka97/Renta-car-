@@ -12,7 +12,7 @@
                     <td>{!! $r->requires_2fa ? '<span class="badge badge-orange">'.e(__('obavezna')).'</span>' : '—' !!}</td>
                     <td class="whitespace-nowrap text-right">
                         <a href="{{ route('admin.roles.edit', $r) }}" class="a-btn a-btn-ghost a-btn-sm">{{ __('Uredi') }}</a>
-                        @unless ($r->is_system)<form method="POST" action="{{ route('admin.roles.destroy', $r) }}" class="inline" onsubmit="return confirm(@js(__('Obrisati ulogu?')))">@csrf @method('DELETE')<button class="a-btn a-btn-danger a-btn-sm">{{ __('Obriši') }}</button></form>@endunless
+                        @unless ($r->is_system)<form method="POST" action="{{ route('admin.roles.destroy', $r) }}" class="inline" onsubmit="return window.confirm(@js(__('Obrisati ulogu?')))">@csrf @method('DELETE')<button class="a-btn a-btn-danger a-btn-sm">{{ __('Obriši') }}</button></form>@endunless
                     </td>
                 </tr>
             @endforeach

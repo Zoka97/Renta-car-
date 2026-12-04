@@ -10,7 +10,7 @@
                 <label class="flex items-center gap-2 text-sm"><input type="checkbox" x-model="all" @change="$root.querySelectorAll('input[name=\'ids[]\']').forEach(c => c.checked = all)"> {{ __('Označi sve') }}</label>
                 <button name="action" value="approve" class="a-btn a-btn-primary a-btn-sm">{{ __('Odobri') }}</button>
                 <button name="action" value="reject" class="a-btn a-btn-ghost a-btn-sm">{{ __('Odbij') }}</button>
-                <button name="action" value="delete" class="a-btn a-btn-danger a-btn-sm" onclick="return confirm(@js(__('Trajno obrisati označene komentare?')))">{{ __('Obriši') }}</button>
+                <button name="action" value="delete" class="a-btn a-btn-danger a-btn-sm" onclick="return window.confirm(@js(__('Trajno obrisati označene komentare?')))">{{ __('Obriši') }}</button>
             </div>
             @forelse ($items as $c)
                 <label class="flex gap-3 border-b border-line p-4 last:border-0">

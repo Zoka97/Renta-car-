@@ -27,14 +27,14 @@
                     <p>{{ __('2FA:') }} {{ $user->hasTwoFactorEnabled() ? __('uključen od ').$user->two_factor_confirmed_at->format('d.m.Y') : __('nije uključen') }}</p>
                     <p class="text-xs text-muted">{{ __('Poslednja prijava:') }} {{ $user->last_login_at?->format('d.m.Y H:i') ?? __('nikad') }}</p>
                     @if ($user->hasTwoFactorEnabled() && ! $user->is_owner)
-                        <form method="POST" action="{{ route('admin.users.reset-2fa', $user) }}" class="mt-3" onsubmit="return confirm(@js(__('Resetovati 2FA (npr. izgubljen telefon)?')))">@csrf<button class="a-btn a-btn-ghost a-btn-sm">{{ __('Resetuj 2FA') }}</button></form>
+                        <form method="POST" action="{{ route('admin.users.reset-2fa', $user) }}" class="mt-3" onsubmit="return window.confirm(@js(__('Resetovati 2FA (npr. izgubljen telefon)?')))">@csrf<button class="a-btn a-btn-ghost a-btn-sm">{{ __('Resetuj 2FA') }}</button></form>
                     @endif
                 </div>
                 @if ($user->is_owner)
                     <div class="a-card border-gold/40 p-5 text-sm"><span class="badge badge-gold">{{ __('Vlasnik sistema') }}</span><p class="mt-2 text-muted">{{ __('Vlasnički nalog ne može obrisati, deaktivirati niti degradirati nijedan drugi administrator. Vlasnik upravlja licencama i može preneti vlasništvo na drugog Super Admina.') }}</p></div>
                 @endif
                 @if (auth()->user()->isOwner() && ! $user->is_owner && $user->isSuperAdmin())
-                    <form method="POST" action="{{ route('admin.users.transfer-ownership', $user) }}" class="a-card space-y-2 p-5 text-sm" onsubmit="return confirm(@js(__('Preneti vlasništvo sistema na :name? Vi ostajete Super Admin, ali gubite upravljanje licencama.', ['name' => $user->name])))">
+                    <form method="POST" action="{{ route('admin.users.transfer-ownership', $user) }}" class="a-card space-y-2 p-5 text-sm" onsubmit="return window.confirm(@js(__('Preneti vlasništvo sistema na :name? Vi ostajete Super Admin, ali gubite upravljanje licencama.', ['name' => $user->name])))">
                         @csrf
                         <p class="a-label">{{ __('Prenos vlasništva') }}</p>
                         <p class="text-xs text-muted">{{ __('Moguće samo na aktivan Super Admin nalog sa uključenom 2FA.') }}</p>
@@ -44,7 +44,7 @@
                     </form>
                 @endif
                 @if ($user->id !== auth()->id() && ! $user->is_owner)
-                    <form method="POST" action="{{ route('admin.users.destroy', $user) }}" onsubmit="return confirm(@js(__('Obrisati korisnika?')))" class="a-card p-5">@csrf @method('DELETE')<button class="a-btn a-btn-danger w-full">{{ __('Obriši korisnika') }}</button></form>
+                    <form method="POST" action="{{ route('admin.users.destroy', $user) }}" onsubmit="return window.confirm(@js(__('Obrisati korisnika?')))" class="a-card p-5">@csrf @method('DELETE')<button class="a-btn a-btn-danger w-full">{{ __('Obriši korisnika') }}</button></form>
                 @endif
             </div>
         @endif

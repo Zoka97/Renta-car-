@@ -48,7 +48,7 @@ Content-Type: application/json
                     <div class="mt-3 rounded-lg border border-accent p-3"><p class="a-label">{{ __('Novi token (prikazuje se samo sada)') }}</p><code class="break-all text-sm">{{ $newToken }}</code></div>
                 @endif
                 <p class="mt-3 text-xs">{{ __('Token:') }} {{ $s->automation_token_hash ? __('postoji (sačuvan samo kao heš)') : __('nije generisan') }}</p>
-                <form method="POST" action="{{ route('admin.stream.token') }}" class="mt-2" onsubmit="return confirm(@js(__('Generisati novi token? Postojeći prestaje da važi.')))">@csrf<button class="a-btn a-btn-ghost a-btn-sm">{{ __('Generiši novi token') }}</button></form>
+                <form method="POST" action="{{ route('admin.stream.token') }}" class="mt-2" onsubmit="return window.confirm(@js(__('Generisati novi token? Postojeći prestaje da važi.')))">@csrf<button class="a-btn a-btn-ghost a-btn-sm">{{ __('Generiši novi token') }}</button></form>
                 <p class="mt-2 text-[11px] text-muted">{{ __('Za „sledeću pesmu“ iz ovog API-ja izaberite izvor „Automation API“.') }}</p>
             </div>
         </div>

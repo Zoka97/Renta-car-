@@ -37,7 +37,7 @@ Detaljno: [docs/INSTALL-cPanel.md](docs/INSTALL-cPanel.md).
 | [USER-GUIDE.md](docs/USER-GUIDE.md) | Rad u CMS-u: Admin Control Center, kontrolna tabla, pretraga, obaveštenja, tok odobravanja, stranice, članci, moderacija, reklame, SEO |
 | [ARCHITECTURE-2.0.md](docs/ARCHITECTURE-2.0.md) | Plan CMS 2.0: moduli, baza, integracije i faze razvoja |
 | [STREAMING.md](docs/STREAMING.md) | Povezivanje Icecast/SHOUTcast strima, metapodaci, sledeća pesma, automation API |
-| [BACKUP-RESTORE.md](docs/BACKUP-RESTORE.md) | Automatski i ručni backup, backup van hostinga, vraćanje |
+| [BACKUP-RESTORE.md](docs/BACKUP-RESTORE.md) | Automatski i ručni backup, backup van hostinga, vraćanje, prelazak na drugi server, izveštaj testa |
 | [UPDATE.md](docs/UPDATE.md) | Ažuriranje CMS-a (i sa 1.x na 2.0) i pravljenje paketa |
 | [MONITORING.md](docs/MONITORING.md) | Monitoring, spoljni uptime monitor, keš, optimizacija i CDN |
 | [STAGING.md](docs/STAGING.md) | Testna kopija sajta na cPanel-u, anonimizacija podataka |
@@ -46,8 +46,13 @@ Detaljno: [docs/INSTALL-cPanel.md](docs/INSTALL-cPanel.md).
 | [DEVELOPMENT.md](docs/DEVELOPMENT.md) | Razvojno okruženje, testovi, struktura koda |
 | [THEMES.md](docs/THEMES.md) | Teme: Retro Pop & Rock, podešavanja, pregled, format ZIP paketa teme |
 | [LICENSING.md](docs/LICENSING.md) | Licenciranje: aktivacija, Upravljanje licencama, paketi za kupce, oporavak |
-| [AI-AGENTS.md](docs/AI-AGENTS.md) | AI istoričar, AI moderator i red muzičkih želja, AI SEO menadžer, bezbednost, limiti |
+| [AI-AGENTS.md](docs/AI-AGENTS.md) | AI istoričar, AI moderator i red muzičkih želja, AI SEO menadžer, AI novinar (ExYu Magazine), bezbednost, limiti |
 | [PLAN-ZAVRSETKA.md](docs/PLAN-ZAVRSETKA.md) | Pregled stanja prema konačnim zahtevima i plan završetka |
+| [SECURITY-REVIEW.md](docs/SECURITY-REVIEW.md) | Rezultati bezbednosnog pregleda (2.5.0) i ispravke |
+| [SERVICES.md](docs/SERVICES.md) | Spisak spoljnih servisa i zavisnosti (obavezni i opcioni) |
+| [VPS-STREAMING.md](docs/VPS-STREAMING.md) | Postavljanje streaming servera: AzuraCast ili Icecast + Liquidsoap |
+| [MAINTENANCE.md](docs/MAINTENANCE.md) | Redovno održavanje: dnevno, nedeljno, mesečno; komande; rešavanje problema |
+| [TEST-7-DANA.md](docs/TEST-7-DANA.md) | Lista za sedmodnevni test emitovanja pre puštanja u rad |
 | [LIMITATIONS.md](docs/LIMITATIONS.md) | **Šta nije implementirano ili je ograničeno** |
 
 Brending (logo u SVG i PNG verzijama, ikonice, favicon, splash ekrani) nalazi se u `public/brand/`, a izvorni generator u `design/logo/`.

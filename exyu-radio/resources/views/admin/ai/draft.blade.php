@@ -60,7 +60,7 @@
                         @if ($isArticle)
                             <button class="a-btn a-btn-primary w-full">{{ __('Odobri → napravi nacrt članka') }}</button>
                             @if (auth()->user()->hasPermission('articles.publish'))
-                                <button name="publish" value="1" class="a-btn a-btn-ghost w-full" onclick="return confirm(@js(__('Odmah objaviti članak na sajtu?')))">{{ __('Odobri i odmah objavi') }}</button>
+                                <button name="publish" value="1" class="a-btn a-btn-ghost w-full" onclick="return window.confirm(@js(__('Odmah objaviti članak na sajtu?')))">{{ __('Odobri i odmah objavi') }}</button>
                             @endif
                         @else
                             <button name="publish" value="1" class="a-btn a-btn-primary w-full">{{ __('Odobri i objavi zanimljivost') }}</button>

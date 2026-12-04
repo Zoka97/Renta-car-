@@ -128,7 +128,7 @@ Automatski testovi i provera čiste instalacije se rade kao i do sada. **Sedmodn
 | **3** ✅ | 2.3.0 | Biblioteka (EXYU-TRACK ID, audio fajl, duplikati, filter decenija, status sinhronizacije); udeo kategorija u %; džinglovi/identifikacije; Provider Manager (AzuraCast / SHOUTcast + playout, jedan aktivan); AzuraCast sinhronizacija biblioteke i plejlista, AutoDJ info; SHOUTcast + Liquidsoap integracija; 7 statusa želja; strane „Slušaj uživo“, „Trenutno se emituje“, „O nama“; Failover kao „Coming Soon“ |
 | **4** ✅ | 2.4.0 | AI Orkestracija i bezbednost (objedinjeni modul); GA4 izveštaji (opciono, uz Google nalog); dopune oglašavanja |
 | **4+** ✅ | 2.4.1 | Dodatni modul: ExYu AI muzički novinar (istraživanje, dvojezični članci sa SEO, kontrola kvaliteta, nacrti, odobravanje, automatsko objavljivanje samo uz odobrenje Super Admina); prava korišćenja fotografija |
-| **5** | 2.5.0 | Bezbednosni pregled i dokumentovanje, test backup/restore na drugoj instalaciji, kompletna dokumentacija (servisi, VPS, održavanje), lista za sedmodnevni test emitovanja, finalni paketi |
+| **5** ✅ | 2.5.0 | Bezbednosni pregled i dokumentovanje, test backup/restore na drugoj instalaciji, kompletna dokumentacija (servisi, VPS, održavanje), lista za sedmodnevni test emitovanja, finalni paketi |
 
 Svaka faza: testovi, provera čiste instalacije i ažuriranja, commit, ZIP paketi. Pre svake faze postoji prethodni commit i paket (vraćanje je moguće), a ažuriranje kroz admin pravi backup baze.
 

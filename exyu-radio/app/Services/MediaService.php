@@ -76,7 +76,8 @@ class MediaService
             $disk->putFileAs($dir, $file, "$base.$outExt");
         }
 
-        return Media::create([
+        try {
+            return Media::create([
             'disk' => 'uploads',
             'path' => $path,
             'filename' => basename($path),
@@ -89,7 +90,12 @@ class MediaService
             'folder' => $folder ? Str::limit(Str::slug($folder), 100, '') : null,
             'variants' => $variants ?: null,
             'uploaded_by' => $userId,
-        ]);
+            ]);
+        } catch (\Throwable $e) {
+            // 2.5.0: never leave orphan files on disk when the database record cannot be saved.
+            $disk->delete(array_merge([$path], array_values($variants)));
+            throw $e;
+        }
     }
 
     public function delete(Media $media): void

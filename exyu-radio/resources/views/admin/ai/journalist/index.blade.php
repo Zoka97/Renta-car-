@@ -35,7 +35,7 @@
             @endif
             <div class="mt-5 flex flex-wrap items-center gap-2">
                 @if (! $agent->killed_at)
-                    <form method="POST" action="{{ route('admin.ai.agents.kill', $agent) }}" onsubmit="return confirm(@js(__('Odmah zaustaviti agenta?')))">@csrf<button class="a-btn a-btn-danger a-btn-sm">{{ __('■ Kill switch') }}</button></form>
+                    <form method="POST" action="{{ route('admin.ai.agents.kill', $agent) }}" onsubmit="return window.confirm(@js(__('Odmah zaustaviti agenta?')))">@csrf<button class="a-btn a-btn-danger a-btn-sm">{{ __('■ Kill switch') }}</button></form>
                 @endif
                 @if ($canManage)
                     <form method="POST" action="{{ route('admin.ai.agents.toggle', $agent) }}">@csrf
@@ -139,7 +139,7 @@
             @elseif ($autoBlocker)
                 <p class="text-sm text-orange-300">{{ $autoBlocker }}</p>
             @else
-                <form method="POST" action="{{ route('admin.ai.journalist.auto-publish') }}" class="space-y-2" onsubmit="return confirm(@js(__('Uključiti automatsko objavljivanje AI članaka?')))">@csrf
+                <form method="POST" action="{{ route('admin.ai.journalist.auto-publish') }}" class="space-y-2" onsubmit="return window.confirm(@js(__('Uključiti automatsko objavljivanje AI članaka?')))">@csrf
                     <input type="hidden" name="enabled" value="1">
                     <label class="flex items-start gap-2 text-sm"><input type="checkbox" name="without_photo" value="1" class="mt-1"> {{ __('Dozvoli objavu bez naslovne fotografije') }}</label>
                     <label class="flex items-start gap-2 text-sm"><input type="checkbox" name="confirm" value="1" class="mt-1" required> {{ __('Pregledao/la sam članke AI novinara i odobravam automatsko objavljivanje po ovim pravilima.') }}</label>

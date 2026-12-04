@@ -12,7 +12,7 @@
             @if ($gsc->connected())
                 <div class="ml-auto flex flex-wrap gap-2">
                     @if ($gsc->property())<form method="POST" action="{{ route('admin.seo.gsc.sync') }}">@csrf<button class="a-btn a-btn-primary a-btn-sm">{{ __('Uvezi podatke sada') }}</button></form>@endif
-                    <form method="POST" action="{{ route('admin.seo.gsc.disconnect') }}" onsubmit="return confirm(@js(__('Odvezati Google nalog? Uvezeni podaci ostaju.')))">@csrf<button class="a-btn a-btn-ghost a-btn-sm">{{ __('Odveži nalog') }}</button></form>
+                    <form method="POST" action="{{ route('admin.seo.gsc.disconnect') }}" onsubmit="return window.confirm(@js(__('Odvezati Google nalog? Uvezeni podaci ostaju.')))">@csrf<button class="a-btn a-btn-ghost a-btn-sm">{{ __('Odveži nalog') }}</button></form>
                 </div>
             @endif
         </div>
@@ -88,6 +88,6 @@
     @endif
 
     @if (\App\Models\SearchConsoleStat::exists())
-        <form method="POST" action="{{ route('admin.seo.gsc.purge') }}" class="mt-6" onsubmit="return confirm(@js(__('Obrisati sve uvezene Search Console podatke? Ovo se ne može poništiti.')))">@csrf @method('DELETE')<button class="a-btn a-btn-danger a-btn-sm">{{ __('Obriši uvezene podatke') }}</button></form>
+        <form method="POST" action="{{ route('admin.seo.gsc.purge') }}" class="mt-6" onsubmit="return window.confirm(@js(__('Obrisati sve uvezene Search Console podatke? Ovo se ne može poništiti.')))">@csrf @method('DELETE')<button class="a-btn a-btn-danger a-btn-sm">{{ __('Obriši uvezene podatke') }}</button></form>
     @endif
 </x-admin.layout>

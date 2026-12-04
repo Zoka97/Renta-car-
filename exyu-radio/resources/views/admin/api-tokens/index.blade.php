@@ -20,7 +20,7 @@
                 <tbody>
                 @forelse ($tokens as $t)
                     <tr><td>{{ $t->name }}</td><td class="text-xs">{{ implode(', ', $t->abilities) }}</td><td class="text-xs">{{ $t->last_used_at?->format('d.m.Y H:i') ?? __('nikad') }}</td><td class="text-xs">{{ $t->expires_at?->format('d.m.Y') ?? '—' }}</td>
-                        <td class="text-right"><form method="POST" action="{{ route('admin.api-tokens.destroy', $t->id) }}" onsubmit="return confirm(@js(__('Opozvati token?')))">@csrf @method('DELETE')<button class="a-btn a-btn-danger a-btn-sm">{{ __('Opozovi') }}</button></form></td></tr>
+                        <td class="text-right"><form method="POST" action="{{ route('admin.api-tokens.destroy', $t->id) }}" onsubmit="return window.confirm(@js(__('Opozvati token?')))">@csrf @method('DELETE')<button class="a-btn a-btn-danger a-btn-sm">{{ __('Opozovi') }}</button></form></td></tr>
                 @empty
                     <tr><td colspan="5" class="py-6 text-center text-muted">{{ __('Nemate API tokene.') }}</td></tr>
                 @endforelse

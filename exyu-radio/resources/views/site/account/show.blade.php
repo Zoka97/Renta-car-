@@ -76,7 +76,7 @@
                         <p class="mt-2 text-silver">{{ __('Preuzmite sve podatke vezane za nalog (profil, omiljene pesme, komentari, poruke i želje) u JSON formatu.') }}</p>
                         <a href="{{ lroute('account.export') }}" class="btn btn-ghost mt-3 px-4 py-2 text-sm">{{ __('Preuzmi moje podatke') }}</a>
                     </section>
-                    <form method="POST" action="{{ lroute('account.destroy') }}" class="card space-y-3 border border-red-500/30 p-6 text-sm" onsubmit="return confirm(@js(__('Trajno obrisati nalog? Ova radnja se ne može poništiti.')))">
+                    <form method="POST" action="{{ lroute('account.destroy') }}" class="card space-y-3 border border-red-500/30 p-6 text-sm" onsubmit="return window.confirm(@js(__('Trajno obrisati nalog? Ova radnja se ne može poništiti.')))">
                         @csrf @method('DELETE')
                         <h2 class="text-xs font-bold uppercase tracking-widest text-red-300">{{ __('Brisanje naloga') }}</h2>
                         <p class="text-silver">{{ __('Brišu se nalog, omiljene pesme i komentari. Već objavljene poruke i želje ostaju bez veze sa nalogom.') }}</p>

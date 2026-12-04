@@ -20,11 +20,11 @@
                     <td class="whitespace-nowrap text-right">
                         @if ($p->trashed())
                             <form method="POST" action="{{ route('admin.pages.untrash', $p->id) }}" class="inline">@csrf<button class="a-btn a-btn-ghost a-btn-sm">{{ __('Vrati') }}</button></form>
-                            <form method="POST" action="{{ route('admin.pages.destroy', $p) }}" class="inline" onsubmit="return confirm(@js(__('Trajno obrisati? Ovo se ne može poništiti.')))">@csrf @method('DELETE')<input type="hidden" name="force" value="1"><button class="a-btn a-btn-danger a-btn-sm">{{ __('Obriši trajno') }}</button></form>
+                            <form method="POST" action="{{ route('admin.pages.destroy', $p) }}" class="inline" onsubmit="return window.confirm(@js(__('Trajno obrisati? Ovo se ne može poništiti.')))">@csrf @method('DELETE')<input type="hidden" name="force" value="1"><button class="a-btn a-btn-danger a-btn-sm">{{ __('Obriši trajno') }}</button></form>
                         @else
                             <a href="{{ route('admin.pages.edit', $p) }}" class="a-btn a-btn-ghost a-btn-sm">{{ __('Uredi') }}</a>
                             <form method="POST" action="{{ route('admin.pages.duplicate', $p) }}" class="inline">@csrf<button class="a-btn a-btn-ghost a-btn-sm">{{ __('Kopiraj') }}</button></form>
-                            @unless ($p->is_system)<form method="POST" action="{{ route('admin.pages.destroy', $p) }}" class="inline" onsubmit="return confirm(@js(__('Premestiti stranicu u korpu?')))">@csrf @method('DELETE')<button class="a-btn a-btn-danger a-btn-sm">{{ __('U korpu') }}</button></form>@endunless
+                            @unless ($p->is_system)<form method="POST" action="{{ route('admin.pages.destroy', $p) }}" class="inline" onsubmit="return window.confirm(@js(__('Premestiti stranicu u korpu?')))">@csrf @method('DELETE')<button class="a-btn a-btn-danger a-btn-sm">{{ __('U korpu') }}</button></form>@endunless
                         @endif
                     </td>
                 </tr>

@@ -11,7 +11,7 @@
             <div class="a-card">
                 <div class="flex items-center border-b border-line p-4">
                     <h2 class="font-display text-xl text-cream">{{ __((string) ($label)) }} · {{ $key }} {{ __('(uživo)') }}</h2>
-                    <form method="POST" action="{{ route('admin.chart.snapshot') }}" class="ml-auto" onsubmit="return confirm(@js(__('Arhivirati trenutne rezultate za :key? Postojeći arhivski zapis za isti period biće zamenjen.', ['key' => $key])))">@csrf<input type="hidden" name="type" value="{{ $type }}"><input type="hidden" name="key" value="{{ $key }}"><button class="a-btn a-btn-ghost a-btn-sm">{{ __('Arhiviraj sada') }}</button></form>
+                    <form method="POST" action="{{ route('admin.chart.snapshot') }}" class="ml-auto" onsubmit="return window.confirm(@js(__('Arhivirati trenutne rezultate za :key? Postojeći arhivski zapis za isti period biće zamenjen.', ['key' => $key])))">@csrf<input type="hidden" name="type" value="{{ $type }}"><input type="hidden" name="key" value="{{ $key }}"><button class="a-btn a-btn-ghost a-btn-sm">{{ __('Arhiviraj sada') }}</button></form>
                 </div>
                 <table class="a-table"><tbody>
                     @forelse ($rows as $r)<tr><td class="w-10 font-display text-xl text-accent">{{ $r->position }}</td><td>{{ $r->track->label() }}</td><td class="text-right">{{ $r->votes }}</td></tr>

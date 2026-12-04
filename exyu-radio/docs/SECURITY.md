@@ -20,8 +20,10 @@
 | Instalacija | `/install` trajno onemogućen posle instalacije (404 + zapis u logu) |
 | Cloudflare | `CF-Connecting-IP` se prihvata samo sa Cloudflare IP opsega; `TRUSTED_PROXIES` za druge proksije |
 | Logovi | Audit log (ko je šta promenio, stare/nove vrednosti), bezbednosni log (prijave, 2FA, blokade, spam, backup, ažuriranja, pokušaji pristupa instalaciji) |
-| Backup | Automatski, lokalno + van hostinga (FTP/FTPS/SFTP), restore uz lozinku i sigurnosnu kopiju |
+| Backup | Automatski, lokalno + van hostinga (FTP/FTPS/SFTP), restore uz lozinku, potvrdu i sigurnosnu kopiju; provera da backup odgovara `APP_KEY`-u servera |
 | Ažuriranja | Samo potpisani format paketa (`exyu-update.json`), provera verzije, backup pre ažuriranja, zaštićeni folderi |
+
+Rezultati bezbednosnog pregleda (2.5.0): [SECURITY-REVIEW.md](SECURITY-REVIEW.md).
 
 ## Pregled događaja
 

@@ -19,7 +19,7 @@
                     <li>{{ __('Muzičke želje:') }} {{ $found['requests']->count() }}</li>
                 </ul>
                 @if ($total)
-                    <form method="POST" action="{{ route('admin.privacy.erase') }}" class="mt-4 space-y-3" onsubmit="return confirm(@js(__('Trajno obrisati sve pronađene zapise?')))">
+                    <form method="POST" action="{{ route('admin.privacy.erase') }}" class="mt-4 space-y-3" onsubmit="return window.confirm(@js(__('Trajno obrisati sve pronađene zapise?')))">
                         @csrf
                         <input type="hidden" name="email" value="{{ request('email') }}"><input type="hidden" name="name" value="{{ request('name') }}">
                         <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="confirm" value="1" required> {{ __('Potvrđujem da je zahtev za brisanje proveren.') }}</label>

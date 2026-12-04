@@ -11,7 +11,7 @@
                 <button form="offsite-test" class="a-btn a-btn-ghost a-btn-sm">{{ __('Testiraj vezu sa udaljenim serverom') }}</button>
             @endif
         </form>
-        <form method="POST" action="{{ route('admin.backups.upload') }}" enctype="multipart/form-data" class="a-card space-y-3 p-5 xl:col-span-2" onsubmit="return confirm(@js(__('Svi trenutni podaci biće zamenjeni sadržajem arhive. Nastaviti?')))">
+        <form method="POST" action="{{ route('admin.backups.upload') }}" enctype="multipart/form-data" class="a-card space-y-3 p-5 xl:col-span-2" onsubmit="return window.confirm(@js(__('Svi trenutni podaci biće zamenjeni sadržajem arhive. Nastaviti?')))">
             @csrf
             <h2 class="font-display text-xl text-cream">{{ __('Vrati iz fajla') }}</h2>
             <p class="text-xs text-muted">{{ __('Otpremite ZIP koji je kreirao ExYu Radio backup (maks. :maxupload prema PHP podešavanjima). Pre vraćanja automatski se pravi sigurnosna kopija trenutne baze. Nakon vraćanja bićete odjavljeni.', ['maxupload' => $maxUpload]) }}</p>
@@ -20,6 +20,7 @@
                 <input type="password" name="password" required placeholder="{{ __('Vaša lozinka (potvrda)') }}" class="a-input" autocomplete="current-password">
             </div>
             <label class="mr-4 inline-flex items-center gap-2 text-sm"><input type="checkbox" name="files" value="1" checked> {{ __('Vrati i medijske fajlove') }}</label>
+            <label class="mr-4 inline-flex items-center gap-2 text-sm"><input type="checkbox" name="ignore_key" value="1"> {{ __('Vrati i ako je backup sa drugim APP_KEY (2FA i sačuvane lozinke treba ponovo podesiti)') }}</label>
             <label class="inline-flex items-center gap-2 text-sm"><input type="checkbox" name="confirm" value="1" required> {{ __('Razumem da se trenutni sadržaj zamenjuje') }}</label>
             <div><button class="a-btn a-btn-danger">{{ __('Vrati backup iz fajla') }}</button></div>
         </form>
@@ -42,7 +43,7 @@
                         <a href="{{ route('admin.backups.download', $b) }}" class="a-btn a-btn-ghost a-btn-sm">{{ __('Preuzmi') }}</a>
                         @if ($offsite !== 'none')<form method="POST" action="{{ route('admin.backups.offsite', $b) }}" class="inline">@csrf<button class="a-btn a-btn-ghost a-btn-sm">{{ __('Pošalji') }}</button></form>@endif
                         <button type="button" class="a-btn a-btn-ghost a-btn-sm" @click="restore = {{ $b->id }}">{{ __('Vrati') }}</button>
-                        <form method="POST" action="{{ route('admin.backups.destroy', $b) }}" class="inline" onsubmit="return confirm(@js(__('Obrisati backup?')))">@csrf @method('DELETE')<button class="a-btn a-btn-danger a-btn-sm">{{ __('Obriši') }}</button></form>
+                        <form method="POST" action="{{ route('admin.backups.destroy', $b) }}" class="inline" onsubmit="return window.confirm(@js(__('Obrisati backup?')))">@csrf @method('DELETE')<button class="a-btn a-btn-danger a-btn-sm">{{ __('Obriši') }}</button></form>
                     </td>
                 </tr>
                 <tr x-show="restore === {{ $b->id }}" x-cloak>
@@ -52,6 +53,7 @@
                             <span class="text-sm">{{ __('Vraćanje') }} <strong>{{ $b->filename }}</strong> {{ __('zamenjuje sve trenutne podatke.') }}</span>
                             <input type="password" name="password" required placeholder="{{ __('Vaša lozinka') }}" class="a-input max-w-52" autocomplete="current-password">
                             <label class="inline-flex items-center gap-2 text-xs"><input type="checkbox" name="files" value="1" checked> {{ __('mediji') }}</label>
+                            <label class="inline-flex items-center gap-2 text-xs" title="{{ __('Vrati i ako je backup sa drugim APP_KEY (2FA i sačuvane lozinke treba ponovo podesiti)') }}"><input type="checkbox" name="ignore_key" value="1"> {{ __('drugi APP_KEY') }}</label>
                             <label class="inline-flex items-center gap-2 text-xs"><input type="checkbox" name="confirm" value="1" required> {{ __('potvrđujem') }}</label>
                             <button class="a-btn a-btn-danger a-btn-sm">{{ __('Vrati') }}</button>
                             <button type="button" class="a-btn a-btn-ghost a-btn-sm" @click="restore = null">{{ __('Otkaži') }}</button>

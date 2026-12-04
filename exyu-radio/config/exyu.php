@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'version' => '2.4.1',
+    'version' => '2.5.0',
 
     // "staging" = test copy of the site: banner, noindex, no real emails, no AI, no pushes to the streaming
     // server and no off-site backups (docs/STAGING.md). Optional HTTP password for the whole test site.

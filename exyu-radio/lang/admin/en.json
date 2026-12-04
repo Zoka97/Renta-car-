@@ -3641,5 +3641,8 @@
     "ExYu AI muzički novinar": "ExYu AI music journalist",
     "Automatski objavljeno po pravilima Super Admina.": "Published automatically under the Super Admin's rules.",
     "Objavljeno uprkos neuspešnoj kontroli kvaliteta.": "Published despite a failed quality control.",
-    "Članci AI novinara odobravaju se na stranici „AI novinar“.": "AI journalist articles are approved on the “AI journalist” page."
+    "Članci AI novinara odobravaju se na stranici „AI novinar“.": "AI journalist articles are approved on the “AI journalist” page.",
+    "Vrati i ako je backup sa drugim APP_KEY (2FA i sačuvane lozinke treba ponovo podesiti)": "Restore even if the backup was made with a different APP_KEY (2FA and saved passwords must be set up again)",
+    "drugi APP_KEY": "different APP_KEY",
+    "Backup je napravljen sa drugim APP_KEY ključem. Posle vraćanja dvofaktorska prijava i sačuvane lozinke servisa ne bi radile. Prepišite APP_KEY iz .env stare instalacije u .env ove instalacije i pokušajte ponovo – ili potvrdite vraćanje uprkos tome.": "This backup was made with a different APP_KEY. After restoring, two-factor login and saved service passwords would not work. Copy APP_KEY from the old installation's .env into this installation's .env and try again – or confirm the restore anyway."
 }

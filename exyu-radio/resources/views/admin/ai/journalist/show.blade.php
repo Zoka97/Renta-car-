@@ -102,14 +102,14 @@
                     <p class="text-sm text-muted">{{ __('Potrebna je dozvola za pregled AI sadržaja.') }}</p>
                 @else
                     @if ($canPublish && $article)
-                        <form method="POST" action="{{ route('admin.ai.journalist.approve', $draft) }}" class="space-y-2" onsubmit="return confirm(@js(__('Objaviti članak na sajtu?')))">@csrf
+                        <form method="POST" action="{{ route('admin.ai.journalist.approve', $draft) }}" class="space-y-2" onsubmit="return window.confirm(@js(__('Objaviti članak na sajtu?')))">@csrf
                             @if ($q === 'fail')<label class="flex items-start gap-2 text-sm text-orange-300"><input type="checkbox" name="override" value="1" class="mt-1" required> {{ __('Proverio/la sam nedostatke i objavljujem uprkos kontroli kvaliteta.') }}</label>@endif
                             <button class="a-btn a-btn-primary w-full">{{ __('Odobri i objavi') }}</button>
                         </form>
                     @elseif (! $canPublish)
                         <p class="text-sm text-muted">{{ __('Za objavljivanje je potrebna dozvola za objavu članaka. Članak ostaje nacrt.') }}</p>
                     @endif
-                    <form method="POST" action="{{ route('admin.ai.journalist.reject', $draft) }}" class="space-y-2 border-t border-line pt-3" onsubmit="return confirm(@js(__('Odbiti članak? Nacrt se premešta u otpad (može se vratiti).')))">@csrf
+                    <form method="POST" action="{{ route('admin.ai.journalist.reject', $draft) }}" class="space-y-2 border-t border-line pt-3" onsubmit="return window.confirm(@js(__('Odbiti članak? Nacrt se premešta u otpad (može se vratiti).')))">@csrf
                         <input name="note" class="a-input" placeholder="{{ __('Razlog (opciono)') }}">
                         <button class="a-btn a-btn-danger w-full">{{ __('Odbij') }}</button>
                     </form>

@@ -49,7 +49,7 @@
             <div class="a-card space-y-2 p-5">
                 <p class="font-semibold">{{ __('Radnje') }}</p>
                 @php
-                    $act = fn ($a, $label, $confirm, $cls = 'a-btn-ghost') => '<form method="POST" action="'.route('admin.licensing.action', $license).'" onsubmit="return confirm(\''.e($confirm).'\')">'.csrf_field().'<input type="hidden" name="action" value="'.$a.'"><button class="a-btn '.$cls.' w-full">'.e($label).'</button></form>';
+                    $act = fn ($a, $label, $confirm, $cls = 'a-btn-ghost') => '<form method="POST" action="'.route('admin.licensing.action', $license).'" onsubmit="return window.confirm(\''.e($confirm).'\')">'.csrf_field().'<input type="hidden" name="action" value="'.$a.'"><button class="a-btn '.$cls.' w-full">'.e($label).'</button></form>';
                 @endphp
                 @if ($license->status === 'active')
                     {!! $act('suspend', 'Deaktiviraj', 'Deaktivirati licencu? Instalacija prelazi u ograničen rad pri sledećoj proveri.') !!}
@@ -61,7 +61,7 @@
                         {!! $license->transfer_allowed ? $act('cancel_transfer', 'Povuci odobrenje prenosa', 'Povući odobrenje prenosa?') : $act('allow_transfer', 'Odobri prenos na drugu instalaciju', 'Odobriti prenos? Sledeća aktivacija sa nove instalacije preuzima licencu, a stara prestaje da važi.') !!}
                         {!! $act('release', 'Oslobodi instalaciju ('.$active->domain.')', 'Osloboditi trenutnu instalaciju? Ona prestaje da važi pri sledećoj proveri, a ključ se može aktivirati drugde.') !!}
                     @endif
-                    <form method="POST" action="{{ route('admin.licensing.action', $license) }}" class="space-y-2 border-t border-line pt-3" onsubmit="return confirm(@js(__('Trajno opozvati licencu? Ovo se ne može poništiti.')))">
+                    <form method="POST" action="{{ route('admin.licensing.action', $license) }}" class="space-y-2 border-t border-line pt-3" onsubmit="return window.confirm(@js(__('Trajno opozvati licencu? Ovo se ne može poništiti.')))">
                         @csrf <input type="hidden" name="action" value="revoke">
                         <input type="password" name="password" required placeholder="{{ __('Lozinka za opoziv') }}" class="a-input" autocomplete="current-password">
                         <button class="a-btn a-btn-danger w-full">{{ __('Opozovi licencu (trajno)') }}</button>

@@ -13,7 +13,7 @@
                     <td class="text-muted">{{ $r->note }}</td>
                     <td class="whitespace-nowrap text-right">
                         @foreach (locales() as $loc)<a target="_blank" href="{{ route("admin.$route.preview", [$item, $loc, 'revision' => $r->id]) }}" class="a-btn a-btn-ghost a-btn-sm">{{ __('Pregled') }} {{ strtoupper($loc) }}</a>@endforeach
-                        <form method="POST" action="{{ route("admin.$route.restore", [$item, $r]) }}" class="inline" onsubmit="return confirm(@js(__('Vratiti sadržaj na ovu verziju?')))">@csrf<button class="a-btn a-btn-primary a-btn-sm">{{ __('Vrati') }}</button></form>
+                        <form method="POST" action="{{ route("admin.$route.restore", [$item, $r]) }}" class="inline" onsubmit="return window.confirm(@js(__('Vratiti sadržaj na ovu verziju?')))">@csrf<button class="a-btn a-btn-primary a-btn-sm">{{ __('Vrati') }}</button></form>
                     </td>
                 </tr>
             @empty

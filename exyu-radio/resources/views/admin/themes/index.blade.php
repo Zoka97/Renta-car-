@@ -5,7 +5,7 @@
 
     <div class="mb-6 flex flex-wrap gap-2">
         @if ($previous)
-            <form method="POST" action="{{ route('admin.themes.revert') }}" onsubmit="return confirm(@js(__('Vratiti prethodnu temu „:name“?', ['name' => $previous->name])))">@csrf
+            <form method="POST" action="{{ route('admin.themes.revert') }}" onsubmit="return window.confirm(@js(__('Vratiti prethodnu temu „:name“?', ['name' => $previous->name])))">@csrf
                 <button class="a-btn a-btn-ghost">{{ __('↺ Vrati prethodnu temu (:name)', ['name' => $previous->name]) }}</button>
             </form>
         @endif
@@ -53,7 +53,7 @@
                             @endif
                         @endif
                         @if (! $t->is_builtin && ! $t->is_active && auth()->user()->hasPermission('themes.install'))
-                            <form method="POST" action="{{ route('admin.themes.destroy', $t) }}" class="flex gap-1" onsubmit="return confirm(@js(__('Ukloniti temu? Sadržaj sajta ostaje, a fajlovi teme se arhiviraju.')))">
+                            <form method="POST" action="{{ route('admin.themes.destroy', $t) }}" class="flex gap-1" onsubmit="return window.confirm(@js(__('Ukloniti temu? Sadržaj sajta ostaje, a fajlovi teme se arhiviraju.')))">
                                 @csrf @method('DELETE')
                                 <input type="password" name="password" required placeholder="{{ __('Lozinka') }}" class="a-input !w-28 !py-1 text-xs" autocomplete="current-password">
                                 <button class="a-btn a-btn-danger a-btn-sm">{{ __('Ukloni') }}</button>

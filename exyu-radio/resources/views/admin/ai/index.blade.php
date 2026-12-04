@@ -46,7 +46,7 @@
                 </dl>
                 <div class="mt-4 flex flex-wrap gap-2">
                     @if (! $a->killed_at)
-                        <form method="POST" action="{{ route('admin.ai.agents.kill', $a) }}" onsubmit="return confirm(@js(__('Odmah zaustaviti agenta?')))">@csrf<button class="a-btn a-btn-danger a-btn-sm">{{ __('■ Kill switch') }}</button></form>
+                        <form method="POST" action="{{ route('admin.ai.agents.kill', $a) }}" onsubmit="return window.confirm(@js(__('Odmah zaustaviti agenta?')))">@csrf<button class="a-btn a-btn-danger a-btn-sm">{{ __('■ Kill switch') }}</button></form>
                     @endif
                     @if ($canManage)
                         <form method="POST" action="{{ route('admin.ai.agents.toggle', $a) }}">@csrf

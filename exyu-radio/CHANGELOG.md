@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.5.0 – Bezbednosni pregled, test backupa, kompletna dokumentacija (faza 5 plana završetka)
+
+- **Bezbednosni pregled** ([SECURITY-REVIEW.md](docs/SECURITY-REVIEW.md)): provera zavisnosti (`composer audit` bez nalaza; `npm audit` 1 niska ranjivost u editoru Quill, ublažena čišćenjem HTML-a na serveru), pristup svim admin rutama, neobrađen HTML, SQL, upload, ograničenja zahteva, zaglavlja i tajne. Novi automatski test proverava da korisnik bez dozvola ne može da otvori nijednu admin stranicu niti izvrši radnju.
+- **Ispravka**: dijalog potvrde pre vraćanja backupa iz fajla nije se prikazivao (polje forme sa imenom `confirm`). Svi dijalozi potvrde sada koriste `window.confirm`.
+- **Backup na drugom serveru**: backup pamti otisak `APP_KEY`-a (ne sam ključ). Ako se ključ servera razlikuje, vraćanje se zaustavlja sa uputstvom; uz izričitu potvrdu se nastavlja, a 2FA naloga se resetuje, pa admin panel više ne pada sa greškom 500.
+- **Ispravka**: ako upis slike u Media Library ne uspe, otpremljeni fajl i umanjene verzije se brišu (ranije su ostajali na disku).
+- **Test vraćanja na drugoj instalaciji**: nova instalacija iz paketa, vraćen backup sa svim podacima i slikama, identični kontrolni zbirovi, prijava sa 2FA. Rezultati i uputstvo za prelazak na drugi server u [BACKUP-RESTORE.md](docs/BACKUP-RESTORE.md).
+- **Nova dokumentacija**: spoljni servisi i zavisnosti ([SERVICES.md](docs/SERVICES.md)), postavljanje streaming VPS-a sa AzuraCast-om ili Icecast + Liquidsoap ([VPS-STREAMING.md](docs/VPS-STREAMING.md)), održavanje ([MAINTENANCE.md](docs/MAINTENANCE.md)), lista za sedmodnevni test emitovanja ([TEST-7-DANA.md](docs/TEST-7-DANA.md)). Dopunjeni SECURITY i LIMITATIONS.
+- Ažuriranje: bez migracija; postojeći podaci se ne menjaju. Backupi napravljeni pre 2.5.0 nemaju otisak ključa i vraćaju se kao i ranije.
+
 ## 2.4.1 – ExYu AI muzički novinar (dodatni modul)
 
 - **AI novinar** (AI agenti › AI novinar (ExYu Magazine)): novi, četvrti AI agent koji svakog dana istražuje, piše i proverava članke za ExYu Magazine. Podrazumevano piše 2 članka dnevno (07:00 i 12:00) i čuva ih kao **nacrte**. Radi tek kada su uneti AI ključ i uključen AI globalno.

@@ -17,7 +17,7 @@
                     <button class="a-btn a-btn-ghost">{{ __('Generiši nove rezervne kodove') }}</button>
                 </form>
                 @unless ($required)
-                    <form method="POST" action="{{ route('admin.profile.2fa.disable') }}" class="mt-5 flex flex-wrap items-end gap-3 border-t border-line pt-5" onsubmit="return confirm(@js(__('Isključiti 2FA? Nalog će biti manje zaštićen.')))">
+                    <form method="POST" action="{{ route('admin.profile.2fa.disable') }}" class="mt-5 flex flex-wrap items-end gap-3 border-t border-line pt-5" onsubmit="return window.confirm(@js(__('Isključiti 2FA? Nalog će biti manje zaštićen.')))">
                         @csrf
                         <div><label class="a-label">{{ __('Lozinka') }}</label><input type="password" name="password" required class="a-input"></div>
                         <button class="a-btn a-btn-danger">{{ __('Isključi 2FA') }}</button>

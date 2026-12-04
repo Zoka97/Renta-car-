@@ -42,10 +42,10 @@
                     <td class="whitespace-nowrap text-right">
                         @if ($a->trashed())
                             <form method="POST" action="{{ route('admin.articles.untrash', $a->id) }}" class="inline">@csrf<button class="a-btn a-btn-ghost a-btn-sm">{{ __('Vrati') }}</button></form>
-                            @can('articles.manage')<form method="POST" action="{{ route('admin.articles.destroy', $a) }}" class="inline" onsubmit="return confirm(@js(__('Trajno obrisati članak?')))">@csrf @method('DELETE')<input type="hidden" name="force" value="1"><button class="a-btn a-btn-danger a-btn-sm">{{ __('Obriši trajno') }}</button></form>@endcan
+                            @can('articles.manage')<form method="POST" action="{{ route('admin.articles.destroy', $a) }}" class="inline" onsubmit="return window.confirm(@js(__('Trajno obrisati članak?')))">@csrf @method('DELETE')<input type="hidden" name="force" value="1"><button class="a-btn a-btn-danger a-btn-sm">{{ __('Obriši trajno') }}</button></form>@endcan
                         @else
                             <a href="{{ route('admin.articles.edit', $a) }}" class="a-btn a-btn-ghost a-btn-sm">{{ __('Uredi') }}</a>
-                            <form method="POST" action="{{ route('admin.articles.destroy', $a) }}" class="inline" onsubmit="return confirm(@js(__('Premestiti članak u korpu?')))">@csrf @method('DELETE')<button class="a-btn a-btn-danger a-btn-sm">{{ __('U korpu') }}</button></form>
+                            <form method="POST" action="{{ route('admin.articles.destroy', $a) }}" class="inline" onsubmit="return window.confirm(@js(__('Premestiti članak u korpu?')))">@csrf @method('DELETE')<button class="a-btn a-btn-danger a-btn-sm">{{ __('U korpu') }}</button></form>
                         @endif
                     </td>
                 </tr>

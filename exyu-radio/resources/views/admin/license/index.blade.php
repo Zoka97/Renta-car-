@@ -37,7 +37,7 @@
                 </form>
                 @if ($client->key())
                     <form method="POST" action="{{ route('admin.license.refresh') }}" class="a-card p-5">@csrf<button class="a-btn a-btn-ghost w-full">{{ __('Proveri sada') }}</button></form>
-                    <form method="POST" action="{{ route('admin.license.deactivate') }}" class="a-card space-y-2 p-5" onsubmit="return confirm(@js(__('Ukloniti licencu sa ove instalacije? Administracija će biti ograničena dok se ne unese ključ.')))">
+                    <form method="POST" action="{{ route('admin.license.deactivate') }}" class="a-card space-y-2 p-5" onsubmit="return window.confirm(@js(__('Ukloniti licencu sa ove instalacije? Administracija će biti ograničena dok se ne unese ključ.')))">
                         @csrf @method('DELETE')
                         <p class="text-sm font-semibold">{{ __('Seljenje na drugi server') }}</p>
                         <p class="text-xs text-muted">{{ __('Oslobađa licencu da bi se aktivirala na novoj instalaciji.') }}</p>
