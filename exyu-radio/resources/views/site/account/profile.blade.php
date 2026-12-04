@@ -9,7 +9,7 @@
         <h2 class="mt-10 text-xs font-bold uppercase tracking-widest text-muted">{{ __('Omiljene pesme') }}</h2>
         <div class="card mt-3 p-2">
             @forelse ($favorites as $t)
-                <div class="flex items-center gap-3 border-b border-line px-4 py-3 last:border-0"><x-favorite-button :track="$t" /><span class="min-w-0 flex-1 truncate text-cream">{{ $t->title }} <span class="text-muted">– {{ $t->artist?->name }}</span></span><span class="text-xs text-muted">{{ $t->release_year }}</span></div>
+                <div class="flex items-center gap-3 border-b border-line px-4 py-3 last:border-0"><x-favorite-button :track="$t" /><span class="min-w-0 flex-1 truncate text-cream"><x-song-link :track="$t" /> <span class="text-muted">– {{ $t->artist?->name }}</span></span><span class="text-xs text-muted">{{ $t->release_year }}</span></div>
             @empty
                 <p class="p-5 text-sm text-muted">{{ __('Još nema omiljenih pesama.') }}</p>
             @endforelse

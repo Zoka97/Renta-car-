@@ -86,6 +86,7 @@ class MusicController extends Controller
     public function album(string $slug, SeoManager $seo)
     {
         $album = Album::where('slug', $slug)->with(['artist', 'tracks', 'cover', 'genre', 'recordLabel'])->firstOrFail();
+        $d = app(\App\Services\Archive\SongDetails::class)->album($album);
         $seo->title($album->title.' – '.$album->artist->name)->description($album->t('description') ?: __('Album :title (:year) – :artist.', ['title' => $album->title, 'year' => $album->release_year, 'artist' => $album->artist->name]))
             ->breadcrumb(__('Početna'), lroute('home'))->breadcrumb(__('Muzička arhiva'), lroute('archive'))->breadcrumb($album->artist->name, $album->artist->url())->breadcrumb($album->title)
             ->alternates(collect(locales())->mapWithKeys(fn ($l) => [$l => $album->url($l)])->all());
@@ -93,8 +94,44 @@ class MusicController extends Controller
             $seo->image($album->cover->url());
         }
         $seo->addSchema(array_filter(['@context' => 'https://schema.org', '@type' => 'MusicAlbum', 'name' => $album->title, 'byArtist' => ['@type' => 'MusicGroup', 'name' => $album->artist->name],
-            'datePublished' => $album->release_year ? (string) $album->release_year : null, 'recordLabel' => $album->labelName() ? ['@type' => 'Organization', 'name' => $album->labelName()] : null, 'numTracks' => $album->tracks->count(), 'image' => $album->cover?->url()]));
+            'datePublished' => $album->release_year ? (string) $album->release_year : null, 'recordLabel' => $album->labelName() ? ['@type' => 'Organization', 'name' => $album->labelName()] : null, 'numTracks' => $d['songs']->count(), 'image' => $album->cover?->url()]));
 
-        return view('site.album', compact('album'));
+        return view('site.album', $d);
+    }
+
+    /** 2.7.5: the page of a song – all details, releases (also compilations) and facts with sources. */
+    public function song(string $slug, SeoManager $seo, \App\Services\Archive\SongDetails $details)
+    {
+        $track = Track::where('slug', $slug)->with('artist')->firstOrFail();
+        abort_unless($track->artist, 404);
+        $d = $details->track($track);
+        $year = $track->release_year ?? $d['original']?->release_year;
+        $seo->title($track->title.' – '.$track->artist->name)
+            ->description(__('Pesma „:title“ (:artist:year) – autori, album, izdanja i zanimljivosti u ExYu Radio muzičkoj arhivi.', ['title' => $track->title, 'artist' => $track->artist->name, 'year' => $year ? ', '.$year : '']))
+            ->breadcrumb(__('Početna'), lroute('home'))->breadcrumb(__('Muzička arhiva'), lroute('archive'))->breadcrumb($track->artist->name, $track->artist->url())->breadcrumb($track->title)
+            ->alternates(collect(locales())->mapWithKeys(fn ($l) => [$l => $track->url($l)])->all());
+        if ($img = $d['original']?->cover ?? $track->cover ?? $track->artist->image) {
+            $seo->image($img->url());
+        }
+        $seo->addSchema(array_filter(['@context' => 'https://schema.org', '@type' => 'MusicRecording', 'name' => $track->title, 'url' => $track->url(),
+            'byArtist' => ['@type' => 'MusicGroup', 'name' => $track->artist->name], 'inAlbum' => $d['original'] ? ['@type' => 'MusicAlbum', 'name' => $d['original']->title] : null,
+            'duration' => $track->duration_seconds ? 'PT'.intdiv($track->duration_seconds, 60).'M'.($track->duration_seconds % 60).'S' : null, 'datePublished' => $year ? (string) $year : null]));
+
+        return view('site.song', $d);
+    }
+
+    /** Quick panel (HTML fragment) opened when a listener clicks a song anywhere on the site. */
+    public function songPanel(Track $track, \App\Services\Archive\SongDetails $details)
+    {
+        abort_unless($track->artist, 404);
+
+        return response()->view('site.partials.song-panel', $details->track($track))->header('X-Robots-Tag', 'noindex');
+    }
+
+    public function albumPanel(Album $album, \App\Services\Archive\SongDetails $details)
+    {
+        abort_unless($album->artist, 404);
+
+        return response()->view('site.partials.album-panel', $details->album($album))->header('X-Robots-Tag', 'noindex');
     }
 }

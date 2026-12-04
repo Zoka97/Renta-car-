@@ -32,7 +32,7 @@
                         @if ($row->track->coverUrl())<img src="{{ $row->track->coverUrl() }}" alt="" loading="lazy" class="h-full w-full object-cover">@endif
                     </div>
                     <div class="min-w-0 flex-1">
-                        <p class="truncate font-semibold text-cream">{{ $row->track->title }}</p>
+                        <p class="truncate font-semibold text-cream"><x-song-link :track="$row->track" /></p>
                         <p class="truncate text-sm text-muted">{{ $row->track->artist?->name }}</p>
                     </div>
                     <span class="hidden text-xs sm:inline {{ $row->previous === null ? 'text-teal' : ($row->previous > $row->position ? 'text-teal' : ($row->previous < $row->position ? 'text-red-400' : 'text-muted')) }}">
@@ -55,7 +55,7 @@
                 <ul class="mt-4 grid gap-2 sm:grid-cols-2">
                     @foreach ($candidates as $t)
                         <li wire:key="cand-{{ $t->id }}" class="flex items-center gap-3 rounded-xl border border-line bg-surface/60 p-3">
-                            <div class="min-w-0 flex-1"><p class="truncate text-sm font-semibold text-cream">{{ $t->title }}</p><p class="truncate text-xs text-muted">{{ $t->artist?->name }}@if($t->release_year) · {{ $t->release_year }}@endif</p></div>
+                            <div class="min-w-0 flex-1"><p class="truncate text-sm font-semibold text-cream"><x-song-link :track="$t" /></p><p class="truncate text-xs text-muted">{{ $t->artist?->name }}@if($t->release_year) · {{ $t->release_year }}@endif</p></div>
                             <button type="button" wire:click="vote({{ $t->id }})" class="btn btn-ghost px-3 py-1.5 text-xs" wire:loading.attr="disabled">{{ __('Glasaj') }}</button>
                         </li>
                     @endforeach

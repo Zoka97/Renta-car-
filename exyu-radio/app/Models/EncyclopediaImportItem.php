@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 /** One step of the MusicBrainz import queue (2.7.1). */
 class EncyclopediaImportItem extends Model
 {
-    public const TYPES = ['match' => 'Povezivanje postojećeg izvođača', 'search' => 'Pretraga po državi', 'artist' => 'Izvođač', 'albums' => 'Diskografija', 'release_group' => 'Album i pesme', 'cover' => 'Omot albuma', 'artist_image' => 'Fotografija izvođača'];
+    public const TYPES = ['match' => 'Povezivanje postojećeg izvođača', 'search' => 'Pretraga po državi', 'artist' => 'Izvođač', 'albums' => 'Diskografija', 'release_group' => 'Album i pesme', 'cover' => 'Omot albuma', 'artist_image' => 'Fotografija izvođača', 'appearances' => 'Kompilacije i druga izdanja', 'song_facts' => 'Zanimljivosti o pesmi', 'album_facts' => 'Zanimljivosti o albumu'];
 
     /** Image steps whose result waits for the editor (review mode, 2.7.4). */
     public function scopeImagesForReview($q)

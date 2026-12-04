@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.7.5 – Sve o pesmi i albumu: prozor sa detaljima, kompilacije, zanimljivosti
+
+- **Klik na pesmu ili album** bilo gde na sajtu (muzička arhiva, stranica izvođača i albuma, „Trenutno se emituje“, istorija emitovanja, top lista, retro stranice, pretraga, nalog slušaoca) otvara **prozor sa svim detaljima**, bez napuštanja stranice – radio ne prestaje da svira. Ctrl/⌘-klik ili bez JavaScript-a vodi na stranicu.
+- **Nova stranica pesme** (`/muzicka-arhiva/pesma/…`, schema.org MusicRecording): izvođač, godina, trajanje, žanr, autori (muzika, tekst, aranžman), originalni album (omot, vrsta izdanja, izdavač, format, kataloški broj), postava benda u to vreme, **sva izdanja na kojima se pesma nalazi (kompilacije, singlovi, zbirke raznih izvođača)**, festivali, zanimljivosti sa izvorom, članci iz magazina, statistika radija (emitovanja, poslednje emitovanje, top lista, pesma dana) i dugme „Zatraži pesmu“ kada radio sme da je emituje.
+- **Stranica albuma**: pesme po redosledu sa izdanja (strana/disk, pozicija), ukupno trajanje, vrsta izdanja, postava benda na albumu, zanimljivosti, „Pesme sa ovog albuma nalaze se i na“ i ostala izdanja izvođača.
+- **Kompilacije i druga izdanja** iz MusicBrainz-a: novi korak uvoza povezuje pesme iz arhive sa svim izdanjima na kojima se nalaze (i kompilacije raznih izvođača – „Razni izvođači“, koji se ne prikazuju kao izvođač u pretrazi). Nove pesme se ne izmišljaju – povezuju se samo pesme koje su već u arhivi.
+- **Zanimljivosti** (nova tabela `encyclopedia_facts`), uvek sa linkom ka izvoru, nikada pisane AI-jem: drugi izvođači koji su snimili pesmu (MusicBrainz), nagrade, nominacije, festivali i takmičenja sa plasmanom, studio i producent (Wikidata), broj izdanja albuma (MusicBrainz) i zanimljivosti koje upiše urednik. Kada slušalac prvi put otvori pesmu ili album, zanimljivosti se preuzimaju prve u redu (i kada je uvoz inače isključen).
+- **Admin → Muzička enciklopedija → Zanimljivosti o pesmama**: pregled i pretraga, dodavanje (sa izvorom), izmena, sakrivanje (zanimljivosti iz otvorenih izvora se sakrivaju, ne brišu, da se ne bi vratile pri uvozu).
+- **Ažuriranje već uvezene arhive**: posle ažuriranja na 2.7.5 raspoređivač **sam, jednom** pokreće ažuriranje svega što je ranije uvezeno (redosled pesama, vrsta izdanja, kompilacije i singlovi, zanimljivosti) – sa trakom napretka i obaveštenjem na kraju. Dugme „Ažuriraj uvezenu arhivu“ na stranici uvoza radi isto ručno.
+- Bezbedna migracija: samo nove tabele (`album_track`, `encyclopedia_facts`) i nove kolone (`albums.type`, `tracks.work_mbid`); postojeći podaci se ne menjaju.
+
 ## 2.7.4 – Slike izvođača i omoti albuma (bez AI slika)
 
 - **Omoti albuma** iz Cover Art Archive-a (arhiva omota povezana sa MusicBrainz-om), po MusicBrainz ID-u albuma – tačno taj album, ništa se ne pogađa. Uzima se prednja strana omota. Prava zadržava izdavač: fajl je označen kao „Omot izdanja“, prikazuje se samo uz album sa izvorom i AI novinar ga ne koristi kao slobodnu fotografiju.

@@ -102,3 +102,47 @@ document.addEventListener('livewire:navigated', () => {
 });
 
 Livewire.start();
+
+/*
+ * 2.7.5 – song and album panel. A click on a song or album (a[data-panel]) opens a panel with all details
+ * without leaving the page (the radio keeps playing). Ctrl/⌘-click, middle click or no JavaScript → the normal page.
+ */
+(() => {
+    let dialog = null;
+    let last = null;
+    const body = () => dialog.querySelector('[data-panel-body]');
+    const close = () => { if (dialog?.open) dialog.close(); };
+    async function open(url, href) {
+        dialog = document.getElementById('exyu-panel'); // the page body is replaced on wire:navigate
+        if (!dialog || typeof dialog.showModal !== 'function') { window.location.href = href; return; }
+        last = document.activeElement;
+        body().innerHTML = '<div class="flex h-40 items-center justify-center text-muted" role="status">…</div>';
+        if (!dialog.open) dialog.showModal();
+        try {
+            const r = await fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'text/html' } });
+            if (!r.ok) throw new Error(r.status);
+            body().innerHTML = await r.text();
+            if (window.Alpine) window.Alpine.initTree(body());
+            body().scrollTop = 0;
+            body().querySelector('h2')?.focus({ preventScroll: true });
+        } catch (e) {
+            close();
+            window.location.href = href;
+        }
+    }
+    document.addEventListener('click', (e) => {
+        dialog = document.getElementById('exyu-panel');
+        const a = e.target.closest('a[data-panel]');
+        if (a && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0)) {
+            e.preventDefault();
+            open(a.dataset.panel, a.href);
+            return;
+        }
+        if (dialog?.open) {
+            if (e.target.closest('[data-panel-close]') || e.target === dialog) { close(); return; }
+            if (e.target.closest('a[href]')) close(); // a normal link inside the panel → go there
+        }
+    });
+    document.addEventListener('livewire:navigating', close);
+    document.addEventListener('close', (e) => { if (e.target?.id === 'exyu-panel' && last) last.focus?.(); }, true);
+})();

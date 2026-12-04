@@ -21,7 +21,7 @@
                 <h2 class="mt-8 mb-4 font-display text-3xl text-cream">{{ __('Muzička arhiva') }}</h2>
                 <ul class="grid gap-2 sm:grid-cols-2">
                     @foreach ($results['artists'] as $a)<li><a href="{{ $a->url() }}" wire:navigate class="card block p-3 text-cream hover:border-accent">{{ $a->name }}</a></li>@endforeach
-                    @foreach ($results['tracks'] as $t)<li><a href="{{ $t->artist->url() }}" wire:navigate class="card block p-3"><span class="text-cream">{{ $t->title }}</span> <span class="text-muted">— {{ $t->artist->name }}</span></a></li>@endforeach
+                    @foreach ($results['tracks'] as $t)<li><a href="{{ $t->url() }}" data-panel="{{ $t->panelUrl() }}" class="card block p-3"><span class="text-cream">{{ $t->title }}</span> <span class="text-muted">— {{ $t->artist->name }}</span></a></li>@endforeach
                 </ul>
             @endif
             @if ($total === 0)<x-empty-state class="mt-8" :text="__('Nema rezultata za „:q“.', ['q' => $q])" />@endif

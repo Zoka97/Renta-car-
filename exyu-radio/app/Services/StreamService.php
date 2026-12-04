@@ -342,6 +342,8 @@ class StreamService
             'cover' => $track?->coverUrl() ?? $art,
             'url' => $track?->artist ? $track->artist->url() : null,
             'track_id' => $track?->id,
+            'song_url' => $track?->artist && $track->slug && module_enabled('music_archive') ? $track->url() : null,
+            'panel' => $track?->artist && $track->slug && module_enabled('music_archive') ? $track->panelUrl() : null,
         ];
     }
 
@@ -428,6 +430,8 @@ class StreamService
                 'artist' => $h->track?->artist?->name ?? $h->artist_name,
                 'title' => $h->track?->title ?? $h->track_title ?? $h->raw_title,
                 'cover' => $h->track?->coverUrl(),
+                'song_url' => $h->track?->artist && $h->track->slug && module_enabled('music_archive') ? $h->track->url() : null,
+                'panel' => $h->track?->artist && $h->track->slug && module_enabled('music_archive') ? $h->track->panelUrl() : null,
                 'played_at' => $h->played_at->toIso8601String(),
                 'time' => $h->played_at->timezone(config('app.timezone'))->format('H:i'),
             ])->all();

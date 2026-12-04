@@ -82,7 +82,9 @@ class ArchiveSearch
     public function artists(string $q, array $f = []): Builder
     {
         $words = self::words($q);
-        $query = Artist::query()->with('image')->withCount('tracks');
+        $query = Artist::query()->with('image')->withCount('tracks')
+            // "Razni izvođači" (artist of compilations by several performers) is not a performer of its own
+            ->where(fn ($x) => $x->whereNull('musicbrainz_id')->orWhere('musicbrainz_id', '!=', \App\Services\Encyclopedia\MusicBrainzImporter::VARIOUS_ARTISTS));
         foreach ($words as $w) {
             $query->where('search_key', 'like', '%'.$w.'%');
         }

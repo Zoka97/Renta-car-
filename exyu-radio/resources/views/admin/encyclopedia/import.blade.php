@@ -51,6 +51,8 @@
                 <div><p class="stat-label">{{ __('Članstva u bendovima') }}</p><p class="text-2xl text-cream">{{ number_format($imp['members'], 0, ',', '.') }}</p></div>
                 <div><p class="stat-label">{{ __('Omoti albuma') }}</p><p class="text-2xl text-cream" data-imported-covers>{{ number_format($imp['covers'], 0, ',', '.') }}</p></div>
                 <div><p class="stat-label">{{ __('Fotografije izvođača') }}</p><p class="text-2xl text-cream" data-imported-photos>{{ number_format($imp['photos'], 0, ',', '.') }}</p></div>
+                <div><p class="stat-label">{{ __('Pesme na izdanjima (i kompilacijama)') }}</p><p class="text-2xl text-cream">{{ number_format($imp['links'] ?? 0, 0, ',', '.') }}</p></div>
+                <div><p class="stat-label">{{ __('Zanimljivosti') }}</p><p class="text-2xl text-cream"><a href="{{ route('admin.encyclopedia-facts.index') }}" class="hover:text-accent">{{ number_format($imp['facts'] ?? 0, 0, ',', '.') }}</a></p></div>
             </div>
             <p class="mt-4 text-sm text-muted">{{ __('Koraka na čekanju: :n', ['n' => number_format($st['pending'], 0, ',', '.')]) }}
                 @if ($st['last'])· {{ __('Poslednji rad: :t – :i koraka, :a izvođača, :b albuma, :s pesama, :f dopunjenih polja, :e grešaka', ['t' => \Illuminate\Support\Carbon::parse($st['last']['at'])->format('d.m.Y H:i'), 'i' => $st['last']['items'] ?? 0, 'a' => $st['last']['artists'] ?? 0, 'b' => $st['last']['albums'] ?? 0, 's' => $st['last']['tracks'] ?? 0, 'f' => $st['last']['filled'] ?? 0, 'e' => $st['last']['errors'] ?? 0]) }}@endif
@@ -94,6 +96,11 @@
                     <li>{{ __('Nikada AI-generisane slike. Gde slike nema, ostaje neutralni znak.') }}</li>
                 </ul>
                 <form method="POST" action="{{ route('admin.encyclopedia-import.images') }}" class="mt-3">@csrf<button class="a-btn a-btn-primary a-btn-sm" data-images-start>{{ __('Preuzmi slike za uvezene izvođače i albume') }}</button></form>
+            </div>
+            <div class="a-card p-5" data-upgrade-card>
+                <h2 class="font-display text-xl text-cream">{{ __('Ažuriraj uvezenu arhivu') }}</h2>
+                <p class="mt-2 text-sm text-muted">{{ __('Za sve što je već uvezeno: redosled pesama na albumima, vrsta izdanja, kompilacije i singlovi na kojima se pesme nalaze, i zanimljivosti. Posle ažuriranja na 2.7.5 ovo se pokreće samo, jednom.') }}</p>
+                <form method="POST" action="{{ route('admin.encyclopedia-import.upgrade') }}" class="mt-3">@csrf<button class="a-btn a-btn-ghost a-btn-sm" data-upgrade-start>{{ __('Ažuriraj uvezenu arhivu') }}</button></form>
             </div>
             <div class="a-card p-5">
                 <h2 class="font-display text-xl text-cream">{{ __('Uvezi jednog izvođača') }}</h2>
@@ -152,6 +159,8 @@
             <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="tracks" value="1" @checked($cfg['tracks'])> {{ __('Spisak pesama, izdavač, format i autori pesama') }}</label>
             <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="live" value="1" @checked($cfg['live'])> {{ __('Albumi uživo') }}</label>
             <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="compilations" value="1" @checked($cfg['compilations'])> {{ __('Kompilacije') }}</label>
+            <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="appearances" value="1" @checked($cfg['appearances'])> {{ __('Kompilacije, singlovi i druga izdanja na kojima se pesme nalaze') }}</label>
+            <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="facts" value="1" @checked($cfg['facts'])> {{ __('Zanimljivosti o pesmama i albumima (MusicBrainz, Wikidata)') }}</label>
             <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="images_covers" value="1" @checked($cfg['images_covers'])> {{ __('Omoti albuma (Cover Art Archive)') }}</label>
             <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="images_artists" value="1" @checked($cfg['images_artists'])> {{ __('Fotografije izvođača (Wikidata / Wikimedia Commons)') }}</label>
         </div>

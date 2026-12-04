@@ -224,6 +224,12 @@ Route::prefix('admin')->name('admin.')->middleware('admin.locale')->group(functi
             Route::post('encyclopedia-import/images/approve-all', [Admin\EncyclopediaImportController::class, 'approveImages'])->name('encyclopedia-import.images.approve-all');
             Route::post('encyclopedia-import/images/{item}/approve', [Admin\EncyclopediaImportController::class, 'approveImage'])->name('encyclopedia-import.images.approve');
             Route::post('encyclopedia-import/images/{item}/reject', [Admin\EncyclopediaImportController::class, 'rejectImage'])->name('encyclopedia-import.images.reject');
+            Route::post('encyclopedia-import/upgrade', [Admin\EncyclopediaImportController::class, 'upgrade'])->name('encyclopedia-import.upgrade')->middleware('throttle:6,1');
+            Route::get('encyclopedia-facts', [Admin\EncyclopediaFactController::class, 'index'])->name('encyclopedia-facts.index');
+            Route::get('encyclopedia-facts/subjects', [Admin\EncyclopediaFactController::class, 'subjects'])->name('encyclopedia-facts.subjects');
+            Route::post('encyclopedia-facts', [Admin\EncyclopediaFactController::class, 'store'])->name('encyclopedia-facts.store');
+            Route::put('encyclopedia-facts/{fact}', [Admin\EncyclopediaFactController::class, 'update'])->name('encyclopedia-facts.update');
+            Route::delete('encyclopedia-facts/{fact}', [Admin\EncyclopediaFactController::class, 'destroy'])->name('encyclopedia-facts.destroy');
             Route::get('encyclopedia-import/progress', [Admin\EncyclopediaImportController::class, 'progress'])->name('encyclopedia-import.progress');
             Route::get('encyclopedia-ai/suggestions/{suggestion}', [Admin\EncyclopediaAiController::class, 'show'])->name('encyclopedia-ai.show');
             Route::post('encyclopedia-ai/suggestions/{suggestion}/apply', [Admin\EncyclopediaAiController::class, 'apply'])->name('encyclopedia-ai.apply');

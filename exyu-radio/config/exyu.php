@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'version' => '2.7.4',
+    'version' => '2.7.5',
 
     // Docker/Railway: code comes from the image (Git), so the web updater is disabled – updates are new deployments.
     'managed_deploy' => (bool) env('EXYU_MANAGED_DEPLOY', false),
@@ -26,7 +26,7 @@ return [
     'segments' => [
         'sr' => [
             'magazine' => 'magazin', 'category' => 'kategorija', 'tag' => 'tag', 'archive' => 'muzicka-arhiva',
-            'artist' => 'izvodjac', 'album' => 'album', 'chart' => 'top-lista', 'requests' => 'muzicke-zelje',
+            'artist' => 'izvodjac', 'album' => 'album', 'song' => 'pesma', 'chart' => 'top-lista', 'requests' => 'muzicke-zelje',
             'messages' => 'poruke', 'history' => 'istorija-emitovanja', 'live' => 'slusaj-uzivo', 'now_playing' => 'trenutno-se-emituje', 'contact' => 'kontakt', 'search' => 'pretraga',
             'gallery' => 'galerija', 'newsletter' => 'newsletter', 'facts' => 'zanimljivosti',
             'encyclopedia' => 'enciklopedija', 'label' => 'izdavac', 'festival' => 'festival', 'timeline' => 'vremenska-linija',
@@ -37,7 +37,7 @@ return [
         ],
         'en' => [
             'magazine' => 'magazine', 'category' => 'category', 'tag' => 'tag', 'archive' => 'music-archive',
-            'artist' => 'artist', 'album' => 'album', 'chart' => 'top-chart', 'requests' => 'song-requests',
+            'artist' => 'artist', 'album' => 'album', 'song' => 'song', 'chart' => 'top-chart', 'requests' => 'song-requests',
             'messages' => 'messages', 'history' => 'played-history', 'live' => 'listen-live', 'now_playing' => 'now-playing', 'contact' => 'contact', 'search' => 'search',
             'gallery' => 'gallery', 'newsletter' => 'newsletter', 'facts' => 'facts',
             'encyclopedia' => 'encyclopedia', 'label' => 'label', 'festival' => 'festival', 'timeline' => 'timeline',

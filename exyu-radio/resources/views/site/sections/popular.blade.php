@@ -24,7 +24,7 @@
                                     @if ($kind === 'artist')
                                         @if (module_enabled('archive'))<a href="{{ lroute('artist', ['slug' => $r->artist->slug]) }}" class="text-cream hover:text-accent">{{ $r->artist->name }}</a>@else<span class="text-cream">{{ $r->artist->name }}</span>@endif
                                     @else
-                                        <span class="text-cream">{{ $r->track->title }}</span><span class="text-silver"> – {{ $r->track->artist?->name }}</span>
+                                        <x-song-link :track="$r->track" class="text-cream" /><span class="text-silver"> – {{ $r->track->artist?->name }}</span>
                                     @endif
                                 </span>
                                 <span class="shrink-0 text-xs text-muted">{{ $kind === 'voted' ? trans_choice('{1} :c glas|[2,4] :c glasa|[5,*] :c glasova', $r->votes, ['c' => $r->votes]) : trans_choice('{1} :c put|[2,*] :c puta', $r->plays, ['c' => $r->plays]) }}</span>

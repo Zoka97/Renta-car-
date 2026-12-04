@@ -6,10 +6,10 @@
     </div>
     <div class="min-w-0">
         <p class="text-xs uppercase tracking-widest text-muted">{{ $song->day->translatedFormat('l, j. F Y.') }}</p>
-        <h3 class="{{ $big ? 'mt-2 font-display text-[clamp(2rem,5vw,3.5rem)] leading-none' : 'mt-1 text-lg font-semibold' }} text-cream">{{ $t?->title }}</h3>
+        <h3 class="{{ $big ? 'mt-2 font-display text-[clamp(2rem,5vw,3.5rem)] leading-none' : 'mt-1 text-lg font-semibold' }} text-cream"><x-song-link :track="$t" /></h3>
         <p class="mt-1 text-silver">
             @if ($t?->artist)<a href="{{ $t->artist->url() }}" wire:navigate class="text-accent hover:underline">{{ $t->artist->name }}</a>@endif
-            @if ($t?->album) · <a href="{{ $t->album->url() }}" wire:navigate class="hover:text-cream">{{ $t->album->title }}</a>@endif
+            @if ($t?->album) · <x-album-link :album="$t->album" class="hover:text-cream" />@endif
             @if ($t?->release_year) · {{ $t->release_year }}@endif
         </p>
         @if ($song->t('note'))<p class="mt-3 text-sm leading-6 text-silver">{{ $song->t('note') }}</p>@endif

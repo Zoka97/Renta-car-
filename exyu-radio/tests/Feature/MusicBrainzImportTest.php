@@ -47,7 +47,7 @@ class MusicBrainzImportTest extends TestCase
         Http::fake(fn (Request $r) => $this->musicBrainzResponse($r));
     }
 
-    private function musicBrainzResponse(Request $r)
+    protected function musicBrainzResponse(Request $r)
     {
         {
             $path = parse_url($r->url(), PHP_URL_PATH);
@@ -428,5 +428,217 @@ class MusicBrainzImportTest extends TestCase
         $this->assertNull(MusicBrainzImporter::job());
         $this->assertFalse(MusicBrainzImporter::config()['enabled'], 'Stop also turns the automatic import off.');
         $this->artisan('exyu:import-musicbrainz')->expectsOutputToContain('isključen')->assertSuccessful();
+    }
+
+    // ================================================================== 2.7.5 song and album details
+
+    private const SINGLE = 'abababab-0000-0000-0000-000000000001';
+
+    private const VA_RG = 'abababab-0000-0000-0000-000000000002';
+
+    /** MusicBrainz releases of the band (own, other performers'), the composition of "Selma", Wikidata facts. */
+    private function fakeWithDetails(): void
+    {
+        Http::fake(function (Request $r) {
+            $url = $r->url();
+            $path = parse_url($url, PHP_URL_PATH);
+            parse_str((string) parse_url($url, PHP_URL_QUERY), $q);
+            $track = fn ($pos, $rid) => ['position' => $pos, 'title' => 'x', 'recording' => ['id' => $rid]];
+
+            return match (true) {
+                $path === '/ws/2/release' && ($q['artist'] ?? null) === self::BAND => Http::response(['release-count' => 3, 'releases' => [
+                    ['id' => self::REL, 'date' => '1974-11-29', 'release-group' => ['id' => self::RG, 'title' => 'Kad bi\' bio bijelo dugme', 'primary-type' => 'Album'],
+                        'artist-credit' => [['name' => 'Bijelo Dugme', 'artist' => ['id' => self::BAND]]], 'media' => [['position' => 1, 'tracks' => [$track(1, 'r1'), $track(2, 'r2')]]]],
+                    ['id' => 'c1', 'date' => '1990', 'release-group' => ['id' => self::RG_COMP, 'title' => 'Najveći hitovi', 'primary-type' => 'Album', 'secondary-types' => ['Compilation'], 'first-release-date' => '1990'],
+                        'artist-credit' => [['name' => 'Bijelo Dugme', 'artist' => ['id' => self::BAND]]], 'media' => [['position' => 1, 'tracks' => [$track(1, 'zz'), $track(3, 'r2')]]]],
+                    ['id' => 's1', 'date' => '1974', 'release-group' => ['id' => self::SINGLE, 'title' => 'Selma / Kad bi\' bio', 'primary-type' => 'Single', 'first-release-date' => '1974'],
+                        'artist-credit' => [['name' => 'Bijelo Dugme', 'artist' => ['id' => self::BAND]]], 'media' => [['position' => 1, 'tracks' => [$track('A', 'r2'), $track('B', 'r1')]]]],
+                ]]),
+                $path === '/ws/2/release' && ($q['track_artist'] ?? null) === self::BAND => Http::response(['release-count' => 1, 'releases' => [
+                    ['id' => 'v1', 'date' => '1976', 'release-group' => ['id' => self::VA_RG, 'title' => 'Jugoslovenski rok 1975', 'primary-type' => 'Album', 'secondary-types' => ['Compilation'], 'first-release-date' => '1976'],
+                        'artist-credit' => [['name' => 'Various Artists', 'artist' => ['id' => MusicBrainzImporter::VARIOUS_ARTISTS]]],
+                        'media' => [['position' => 1, 'tracks' => [$track(1, 'other')]], ['position' => 2, 'tracks' => [$track(5, 'r2')]]]],
+                ]]),
+                $path === '/ws/2/recording/r2' => Http::response(['id' => 'r2', 'relations' => [['type' => 'performance', 'work' => ['id' => 'w2']]]]),
+                $path === '/ws/2/work/w2' => Http::response(['id' => 'w2', 'relations' => [['type' => 'wikidata', 'url' => ['resource' => 'https://www.wikidata.org/wiki/Q2000']]]]),
+                $path === '/ws/2/recording' && ($q['work'] ?? null) === 'w2' => Http::response(['recordings' => [
+                    ['artist-credit' => [['name' => 'Bijelo Dugme', 'artist' => ['id' => self::BAND]]]],
+                    ['artist-credit' => [['name' => 'Pevač Jedan', 'joinphrase' => ' & ', 'artist' => ['id' => 'p1']], ['name' => 'Pevač Dva', 'artist' => ['id' => 'p2']]]],
+                    ['artist-credit' => [['name' => 'Grupa Tri', 'artist' => ['id' => 'p3']]]],
+                    ['artist-credit' => [['name' => 'Grupa Tri', 'artist' => ['id' => 'p3']]]],
+                ]]),
+                $path === '/ws/2/release-group/'.self::RG => Http::response(['id' => self::RG, 'primary-type' => 'Album', 'relations' => [['type' => 'wikidata', 'url' => ['resource' => 'https://www.wikidata.org/wiki/Q5000']]]]),
+                str_starts_with($url, 'https://www.wikidata.org/wiki/Special:EntityData/Q2000.json') => Http::response(['entities' => ['Q2000' => ['claims' => [
+                    'P166' => [['mainsnak' => ['datavalue' => ['value' => ['id' => 'Q3000']]], 'qualifiers' => ['P585' => [['datavalue' => ['value' => ['time' => '+1976-00-00T00:00:00Z']]]]]]],
+                    'P1344' => [['mainsnak' => ['datavalue' => ['value' => ['id' => 'Q4000']]], 'qualifiers' => ['P1352' => [['datavalue' => ['value' => ['amount' => '+2']]]]]]],
+                ]]]]),
+                str_starts_with($url, 'https://www.wikidata.org/wiki/Special:EntityData/Q5000.json') => Http::response(['entities' => ['Q5000' => ['claims' => [
+                    'P162' => [['mainsnak' => ['datavalue' => ['value' => ['id' => 'Q6000']]]]],
+                ]]]]),
+                str_starts_with($url, 'https://www.wikidata.org/w/api.php') => Http::response(['entities' => [
+                    'Q3000' => ['labels' => ['sr' => ['value' => 'Тест награда'], 'en' => ['value' => 'Test award']]],
+                    'Q4000' => ['labels' => ['sr-el' => ['value' => 'Test festival'], 'en' => ['value' => 'Test festival']]],
+                    'Q6000' => ['labels' => ['hr' => ['value' => 'Test Producent']]],
+                ]]),
+                str_starts_with($url, 'https://coverartarchive.org/') => Http::response('', 404),
+                default => $this->musicBrainzResponse($r),
+            };
+        });
+    }
+
+    private function importBandWithDetails(): array
+    {
+        $this->fakeWithDetails();
+        MusicBrainzImporter::saveConfig(['members' => false, 'images_artists' => false]);
+        $band = Artist::create(['name' => 'Bijelo dugme', 'slug' => 'bijelo-dugme', 'kind' => 'band']);
+        $selma = Track::create(['artist_id' => $band->id, 'title' => 'Selma', 'slug' => 'selma', 'broadcast_rights' => 'cleared']);
+        $r = $this->importer()->run(60);
+        $this->assertSame(0, $r['errors'], json_encode(EncyclopediaImportItem::where('status', 'error')->pluck('error', 'type')));
+
+        return [$band->fresh(), $selma->fresh()];
+    }
+
+    public function test_song_order_compilations_singles_and_facts_are_imported_with_sources(): void
+    {
+        [$band, $selma] = $this->importBandWithDetails();
+        $album = Album::where('musicbrainz_id', self::RG)->firstOrFail();
+        $this->assertSame('album', $album->type);
+        $this->assertSame(["Kad bi' bio bijelo dugme", 'Selma'], $album->tracklist->pluck('title')->all(), 'Release order, not alphabetical.');
+        $this->assertSame(2, (int) $album->tracklist->last()->pivot->position);
+
+        // compilations and singles the song is on
+        $releases = $selma->releases()->get();
+        $this->assertSame(['Kad bi\' bio bijelo dugme', 'Selma / Kad bi\' bio', 'Jugoslovenski rok 1975', 'Najveći hitovi'], $releases->pluck('title')->all());
+        $comp = Album::where('musicbrainz_id', self::RG_COMP)->firstOrFail();
+        $this->assertSame('compilation', $comp->type);
+        $this->assertSame($band->id, $comp->artist_id);
+        $this->assertSame(3, (int) $comp->tracklist->first()->pivot->position);
+        $this->assertSame('single', Album::where('musicbrainz_id', self::SINGLE)->value('type'));
+        $va = Album::with('artist')->where('musicbrainz_id', self::VA_RG)->firstOrFail();
+        $this->assertSame('Razni izvođači', $va->artist->name);
+        $this->assertSame([2, 5], [(int) $va->tracklist->first()->pivot->disc, (int) $va->tracklist->first()->pivot->position]);
+        $this->assertSame(1, $va->tracklist->count(), 'Only songs that are in the archive are linked – nothing else is created.');
+        $this->assertSame([], app(\App\Services\ArchiveSearch::class)->artists('razni')->pluck('name')->all(), '"Razni izvođači" is not listed as a performer.');
+        $this->assertTrue(EncyclopediaSource::where('subject_id', $va->id)->where('url', 'https://musicbrainz.org/release-group/'.self::VA_RG)->exists());
+
+        // facts – each with its source
+        $this->assertSame('w2', $selma->work_mbid);
+        $facts = $selma->facts()->get()->keyBy('kind');
+        $this->assertSame('Pesmu su snimili i drugi izvođači: Pevač Jedan & Pevač Dva, Grupa Tri.', $facts['covers']->t('body', 'sr'));
+        $this->assertSame('https://musicbrainz.org/work/w2', $facts['covers']->source_url);
+        $this->assertSame('Nagrada: Test nagrada (1976).', $facts['award']->t('body', 'sr'), 'Serbian Cyrillic label in Latin script.');
+        $this->assertSame('Award: Test award (1976).', $facts['award']->t('body', 'en'));
+        $this->assertSame('Učešće: Test festival, 2. mesto.', $facts['festival']->t('body', 'sr'));
+        $this->assertSame('https://www.wikidata.org/wiki/Q2000', $facts['festival']->source_url);
+        $afacts = $album->facts()->get()->keyBy('kind');
+        $this->assertSame('Album je objavljen u 2 različita izdanja (1974–1999).', $afacts['releases']->t('body', 'sr'));
+        $this->assertSame('Producent: Test Producent.', $afacts['producer']->t('body', 'sr'));
+        $this->assertFalse(EncyclopediaImportItem::where('type', 'song_facts')->where('external_id', 'r1')->exists(), 'Catalogue songs get facts only when a listener opens them.');
+
+        // nothing twice
+        $counts = [Album::count(), \App\Models\EncyclopediaFact::count(), \DB::table('album_track')->count()];
+        $this->importer()->importAppearances(self::BAND);
+        $this->importer()->importSongFacts('r2');
+        $this->importer()->importAlbumFacts(self::RG);
+        $this->assertSame($counts, [Album::count(), \App\Models\EncyclopediaFact::count(), \DB::table('album_track')->count()]);
+    }
+
+    public function test_listener_sees_everything_about_a_song_and_an_album(): void
+    {
+        [$band, $selma] = $this->importBandWithDetails();
+        $selma->update(['composer' => 'Goran Bregović', 'lyricist' => 'Vlado Dijak']);
+        $album = Album::where('musicbrainz_id', self::RG)->firstOrFail();
+
+        $page = $this->get($selma->url('sr'))->assertOk();
+        $page->assertSee('data-song-details', false)->assertSee('Goran Bregović')->assertSee('Vlado Dijak')
+            ->assertSee('data-song-album', false)->assertSee('Studijski album')
+            ->assertSee('data-song-compilations', false)->assertSee('Najveći hitovi')->assertSee('Jugoslovenski rok 1975')->assertSee('Razni izvođači')
+            ->assertSee('data-song-facts', false)->assertSee('Pevač Jedan &amp; Pevač Dva', false)->assertSee('https://musicbrainz.org/work/w2', false)
+            ->assertSee('Test festival, 2. mesto')->assertSee('"@type":"MusicRecording"', false)
+            ->assertSee('data-request-track="'.$selma->id.'"', false);
+
+        $panel = $this->get($selma->panelUrl('sr'))->assertOk()->assertHeader('X-Robots-Tag', 'noindex');
+        $this->assertStringNotContainsString('<html', $panel->getContent(), 'The panel is a fragment.');
+        $panel->assertSee('data-song-page', false)->assertSee('Najveći hitovi');
+
+        $this->get($album->url('sr'))->assertOk()->assertSee('data-album-tracklist', false)->assertSee('Producent: Test Producent.')
+            ->assertSee('data-album-also-on', false)->assertSee('Jugoslovenski rok 1975')->assertSeeInOrder(["Kad bi' bio bijelo dugme", 'Selma'], false);
+        $this->get(lroute('album.panel', ['album' => $album->id], 'sr'))->assertOk()->assertSee('data-album-page', false);
+
+        // the archive and the artist page open the panel
+        $this->get(lroute('archive', [], 'sr').'?q=selma')->assertOk()->assertSee('data-panel="'.$selma->panelUrl('sr').'"', false);
+        $this->get($band->url('sr'))->assertOk()->assertSee('data-panel="'.$selma->panelUrl('sr').'"', false);
+        $this->get(lroute('song', ['slug' => 'nema-je'], 'sr'))->assertNotFound();
+    }
+
+    public function test_opening_a_catalogue_song_fetches_its_facts_first(): void
+    {
+        [$band] = $this->importBandWithDetails();
+        $kad = Track::where('musicbrainz_id', 'r1')->firstOrFail();
+        $this->get($kad->panelUrl('sr'))->assertOk();
+        $item = EncyclopediaImportItem::where('type', 'song_facts')->where('external_id', 'r1')->firstOrFail();
+        $this->assertSame(5, $item->priority);
+        $this->assertSame('pending', $item->status);
+        // the import is off: the scheduler still handles the facts of opened songs
+        app(\App\Support\Settings::class)->set('encyclopedia.details_version', '2.7.5', 'encyclopedia'); // the one-time update already ran
+        $this->artisan('exyu:import-musicbrainz')->expectsOutputToContain('Zanimljivosti za otvorene pesme')->assertSuccessful();
+        $this->assertNotSame('pending', $item->fresh()->status);
+    }
+
+    public function test_already_imported_archive_is_updated_once_by_itself(): void
+    {
+        $this->fakeWithDetails();
+        $band = Artist::create(['name' => 'Bijelo Dugme', 'slug' => 'bd', 'kind' => 'band', 'musicbrainz_id' => self::BAND]);
+        $album = Album::create(['artist_id' => $band->id, 'title' => "Kad bi' bio bijelo dugme", 'slug' => 'kbbbd', 'musicbrainz_id' => self::RG]);
+        Track::create(['artist_id' => $band->id, 'album_id' => $album->id, 'title' => 'Selma', 'slug' => 's', 'musicbrainz_id' => 'r2', 'broadcast_rights' => 'cleared']);
+        // the state before 2.7.5: everything done, nothing about compilations or facts
+        foreach ([['artist', self::BAND], ['albums', self::BAND], ['release_group', self::RG]] as [$t, $id]) {
+            EncyclopediaImportItem::create(['type' => $t, 'external_id' => $id, 'status' => 'done']);
+        }
+        $admin = $this->makeUser('super_admin');
+
+        $imp = $this->importer();
+        $this->assertGreaterThan(0, $imp->upgradeIfNeeded());
+        $this->assertNotNull(MusicBrainzImporter::job(), 'Runs as a job: progress bar and notification.');
+        $this->assertSame('pending', EncyclopediaImportItem::where('type', 'albums')->value('status'));
+        foreach (['appearances', 'album_facts', 'song_facts', 'release_group'] as $type) {
+            $this->assertTrue(EncyclopediaImportItem::where('type', $type)->where('status', 'pending')->exists(), $type);
+        }
+        $this->assertNull($imp->upgradeIfNeeded(), 'Only once.');
+
+        $imp->run(60);
+        $this->assertSame('album', $album->fresh()->type);
+        $this->assertSame(2, $album->fresh()->tracklist->count());
+        $this->assertTrue(Album::where('musicbrainz_id', self::VA_RG)->exists());
+        $this->assertTrue(Track::where('musicbrainz_id', 'r2')->first()->facts()->where('kind', 'covers')->exists());
+        $this->assertNull(MusicBrainzImporter::job());
+        $this->assertStringContainsString('zanimljivosti', json_encode($admin->notifications()->first()?->data, JSON_UNESCAPED_UNICODE));
+    }
+
+    public function test_admin_manages_facts_and_starts_the_update(): void
+    {
+        [$band, $selma] = $this->importBandWithDetails();
+        $this->actingAsAdmin();
+        $this->get(route('admin.encyclopedia-facts.index'))->assertOk()->assertSee('Pevač Jedan')->assertSee('data-fact-create', false);
+        $this->get(route('admin.encyclopedia-facts.index', ['origin' => 'wikidata']))->assertOk()->assertSee('Test festival')->assertDontSee('Pevač Jedan');
+        $this->get(route('admin.encyclopedia-facts.index', ['q' => 'selma']))->assertOk()->assertSee('Test festival');
+        $this->getJson(route('admin.encyclopedia-facts.subjects', ['q' => 'selma']))->assertOk()->assertJsonFragment(['id' => 'track:'.$selma->id]);
+
+        $this->post(route('admin.encyclopedia-facts.store'), ['subject' => 'track:'.$selma->id, 'body_sr' => 'Urednička činjenica.', 'source_url' => 'https://example.org/izvor'])->assertRedirect()->assertSessionHas('success');
+        $editor = \App\Models\EncyclopediaFact::where('origin', 'editor')->firstOrFail();
+        $this->get($selma->url('sr'))->assertSee('Urednička činjenica.')->assertSee('https://example.org/izvor', false);
+
+        $covers = $selma->facts()->where('kind', 'covers')->firstOrFail();
+        $this->put(route('admin.encyclopedia-facts.update', $covers), ['is_active' => 0])->assertRedirect();
+        $this->get($selma->url('sr'))->assertDontSee('Pevač Jedan');
+        $this->delete(route('admin.encyclopedia-facts.destroy', $covers))->assertRedirect();
+        $this->assertNotNull($covers->fresh(), 'Facts from open sources are hidden, not deleted (they would come back).');
+        $this->importer()->importSongFacts('r2');
+        $this->assertFalse($covers->fresh()->is_active, 'A hidden fact stays hidden after the next import.');
+        $this->delete(route('admin.encyclopedia-facts.destroy', $editor))->assertRedirect();
+        $this->assertNull($editor->fresh());
+
+        $this->get(route('admin.encyclopedia-import.index'))->assertOk()->assertSee('data-upgrade-card', false);
+        $this->post(route('admin.encyclopedia-import.upgrade'))->assertRedirect()->assertSessionHas('success');
     }
 }

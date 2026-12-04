@@ -66,6 +66,9 @@ foreach (array_keys(config('exyu.locales')) as $locale) {
             Route::get($s('archive').'/suggest', [Site\MusicController::class, 'suggest'])->name('archive.suggest')->middleware('throttle:90,1');
             Route::get($s('archive').'/'.$s('artist').'/{slug}', [Site\MusicController::class, 'artist'])->name('artist');
             Route::get($s('archive').'/'.$s('album').'/{slug}', [Site\MusicController::class, 'album'])->name('album');
+            Route::get($s('archive').'/'.$s('song').'/{slug}', [Site\MusicController::class, 'song'])->name('song');
+            Route::get($s('archive').'/panel/'.$s('song').'/{track}', [Site\MusicController::class, 'songPanel'])->name('song.panel')->whereNumber('track')->middleware('throttle:120,1');
+            Route::get($s('archive').'/panel/'.$s('album').'/{album}', [Site\MusicController::class, 'albumPanel'])->name('album.panel')->whereNumber('album')->middleware('throttle:120,1');
         });
 
         Route::middleware('module:encyclopedia')->group(function () use ($s) {

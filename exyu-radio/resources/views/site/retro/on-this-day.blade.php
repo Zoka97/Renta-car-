@@ -44,7 +44,7 @@
         @if ($songs->isNotEmpty())
             <h2 class="mt-12 mb-4 font-display text-3xl text-cream">{{ __('Pesma dana na ovaj datum') }}</h2>
             <ul class="card divide-y divide-line">
-                @foreach ($songs as $s)<li class="flex gap-4 p-3 text-sm"><span class="w-14 text-muted">{{ $s->day->year }}</span><span class="text-cream">{{ $s->track?->title }}</span><span class="text-muted">{{ $s->track?->artist?->name }}</span></li>@endforeach
+                @foreach ($songs as $s)<li class="flex gap-4 p-3 text-sm"><span class="w-14 text-muted">{{ $s->day->year }}</span><x-song-link :track="$s->track" class="text-cream" /><span class="text-muted">{{ $s->track?->artist?->name }}</span></li>@endforeach
             </ul>
         @endif
 
