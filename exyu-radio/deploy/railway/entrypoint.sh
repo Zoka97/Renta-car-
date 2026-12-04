@@ -60,4 +60,10 @@ fi
   done
 ) &
 
+# Apache dozvoljava samo jedan MPM modul: ostavi isključivo prefork (mod_php) i ispiši stanje radi dijagnostike.
+rm -f /etc/apache2/mods-enabled/mpm_event.* /etc/apache2/mods-enabled/mpm_worker.*
+[ -e /etc/apache2/mods-enabled/mpm_prefork.load ] || a2enmod -q mpm_prefork >/dev/null 2>&1 || true
+echo "› Apache MPM moduli: $(ls /etc/apache2/mods-enabled | grep -i mpm | tr '\n' ' ')"
+apache2ctl configtest 2>&1 | sed 's/^/› apache: /' >&2 || true
+
 exec docker-php-entrypoint "$@"
