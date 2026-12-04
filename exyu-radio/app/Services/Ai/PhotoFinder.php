@@ -125,7 +125,45 @@ class PhotoFinder
             ->values()->all();
     }
 
-    private function commons(string $query): array
+    /**
+     * 2.7.0 – photos we may NOT copy (license forbids commercial use or changes, or no license is stated):
+     * only the page link, author and license are returned, so they can be stored as a reference (MediaReference).
+     * Sources: Wikimedia Commons (restricted licenses) and the Internet Archive (images). Nothing is downloaded.
+     */
+    public function references(string $query, int $limit = 3): array
+    {
+        $query = trim(Str::limit(strip_tags($query), 120, ''));
+        if ($query === '') {
+            return [];
+        }
+        $out = [];
+        try {
+            $out = array_merge($out, $this->commons($query, true));
+        } catch (\Throwable $e) {
+            Log::info('PhotoFinder references commons: '.Str::limit($e->getMessage(), 200));
+        }
+        try {
+            $res = $this->http()->get('https://archive.org/advancedsearch.php', [
+                'q' => $query.' AND mediatype:(image)', 'fl' => ['identifier', 'title', 'creator', 'licenseurl', 'date'], 'rows' => 5, 'output' => 'json',
+            ]);
+            foreach ((array) $res->json('response.docs', []) as $d) {
+                if (empty($d['identifier'])) {
+                    continue;
+                }
+                $lic = (string) ($d['licenseurl'] ?? '');
+                $out[] = ['source' => 'archive', 'title' => Str::limit($this->plain(is_array($d['title'] ?? null) ? implode(' ', $d['title']) : (string) ($d['title'] ?? '')), 250, ''),
+                    'page' => 'https://archive.org/details/'.rawurlencode((string) $d['identifier']), 'author' => Str::limit($this->plain(is_array($d['creator'] ?? null) ? implode(', ', $d['creator']) : (string) ($d['creator'] ?? '')), 250, ''),
+                    'license' => $lic !== '' ? Str::limit($lic, 120, '') : null, 'rights' => $lic !== '' && self::license(preg_replace('~^https?://creativecommons\.org/(licenses|publicdomain)/~', '', $lic)) ? 'clear' : ($lic !== '' ? 'restricted' : 'unclear'),
+                    'description' => Str::limit((string) ($d['date'] ?? ''), 60, '')];
+            }
+        } catch (\Throwable $e) {
+            Log::info('PhotoFinder references archive: '.Str::limit($e->getMessage(), 200));
+        }
+
+        return array_slice($out, 0, $limit);
+    }
+
+    private function commons(string $query, bool $restricted = false): array
     {
         $res = $this->http()->get('https://commons.wikimedia.org/w/api.php', [
             'action' => 'query', 'format' => 'json', 'formatversion' => 2, 'generator' => 'search', 'gsrsearch' => $query.' filetype:bitmap',
@@ -140,6 +178,15 @@ class PhotoFinder
             }
             $meta = (array) ($ii['extmetadata'] ?? []);
             $lic = self::license((string) data_get($meta, 'LicenseShortName.value', ''));
+            if ($restricted) {
+                if (! $lic) { // only the files we may NOT use – as a link, never a copy
+                    $out[] = ['source' => 'commons', 'title' => preg_replace('/^File:|\.\w+$/', '', (string) ($p['title'] ?? '')), 'page' => (string) ($ii['descriptionurl'] ?? ''),
+                        'author' => Str::limit($this->plain((string) data_get($meta, 'Artist.value', '')), 250, ''), 'license' => Str::limit((string) data_get($meta, 'LicenseShortName.value', ''), 120, '') ?: null,
+                        'rights' => data_get($meta, 'LicenseShortName.value') ? 'restricted' : 'unclear', 'description' => Str::limit($this->plain((string) data_get($meta, 'ImageDescription.value', '')), 300, '')];
+                }
+
+                continue;
+            }
             if (! $lic) {
                 continue;
             }

@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.7.0 – AI urednik enciklopedije i „Ex-Yu Muzičke Zanimljivosti“
+
+- **AI urednik enciklopedije** (*Muzička enciklopedija → AI urednik i kompletnost*):
+  - Kompletnost 0–100% za svakog izvođača i album i izveštaj po kategorijama (bendovi, solo izvođači, pevači, pevačice, kompozitori, tekstopisci, aranžeri, producenti, gitaristi, basisti, bubnjari, klavijaturisti, istorijske ličnosti, albumi, pesme, izdavači, festivali, događaji), državama i decenijama; slabo popunjene kategorije i najslabija polja.
+  - Otkrivanje duplikata po normalizovanom imenu i alternativnim nazivima.
+  - AI istraživanje odrednice sa web pretragom: svaki podatak mora imati izvor koji je pretraga vratila; „potvrđeno“ tek sa 2 nezavisna domena; pouzdanost izvora; nepouzdani domeni se nikad ne koriste.
+  - Predlozi se primenjuju samo uz urednika: prazna polja se popunjavaju, postojeći podatak se menja samo uz izričitu oznaku, a polja koja je urednik potvrdio se nikad ne nude za izmenu. Izvori se čuvaju po polju.
+  - Traženje odrednica koje nedostaju (po vrsti, državi, deceniji), noćni rad i ponedeljkom automatsko traženje.
+- **Novi agent „Ex-Yu Muzičke Zanimljivosti“** (*AI agenti*): 1–3 priče dnevno, samo kad postoji pouzdan i nov materijal (12 vrsta priča); tekst na srpskom i engleskom sa SEO poljima i izvorima; povezivanje sa enciklopedijom; prave fotografije sa dozvolom (nejasna prava = samo link, bez preuzimanja); samo zvanični YouTube/Vimeo embed provereni preko oEmbed-a; zaštita od ponavljanja tema i od dvostrukog pokretanja; nacrt čeka odobrenje, opcioni automatski režim samo kad prođu sve provere.
+- **Enciklopedija – nova polja**: uloge (pevač, pevačica, kompozitor, tekstopisac, aranžer, producent, gitarista, basista, bubnjar, klavijaturista, istorijska ličnost), godina/datum i mesto rođenja, godina/datum smrti, nagrade, zanimljivosti, najpoznatije pesme; za pesme kompozitor, tekstopisac i aranžer. Ručna izmena polja ga označava kao potvrđeno.
+- **Sajt**: profil izvođača prikazuje rođenje/smrt i uloge, najpoznatije pesme, nagrade, zanimljivosti, zvanične video snimke, povezane priče i izvore; članak prikazuje „U enciklopediji“ sa povezanim profilima.
+- **Migracija** `2027_10_01_000100_encyclopedia_ai_and_trivia` (samo dodaje kolone i tabele): `encyclopedia_sources`, `encyclopedia_suggestions`, `media_references`, `video_embeds`, `article_entities`.
+- Dokumentacija: [AI-AGENTS.md](docs/AI-AGENTS.md) – agenti 5 i 6.
+
 ## 2.6.1 – Ispravka: greška „Scheduled command exyu:monitor failed“
 
 - Provera sistema (`exyu:monitor`, svakih 5 minuta) je iz raspoređivača vraćala izlazni kod 1 kad god je neka provera bila u stanju „greška“ (npr. stream nije aktivan). Laravel je to beležio kao grešku cron zadatka, svakih 5 minuta. Te greške su posle 50 u danu oborile i proveru „Greške aplikacije“, pa se greška sama održavala.

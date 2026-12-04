@@ -212,6 +212,17 @@ Route::prefix('admin')->name('admin.')->middleware('admin.locale')->group(functi
             Route::resource('artist-members', Admin\ArtistMemberController::class)->except('show');
             Route::resource('historical-events', Admin\HistoricalEventController::class)->except('show');
             Route::resource('places', Admin\PlaceController::class)->except('show');
+            // 2.7.0: AI encyclopedia editor – completeness, gaps, suggestions (nothing is written without an editor)
+            Route::get('encyclopedia-ai', [Admin\EncyclopediaAiController::class, 'index'])->name('encyclopedia-ai.index');
+            Route::get('encyclopedia-ai/suggestions/{suggestion}', [Admin\EncyclopediaAiController::class, 'show'])->name('encyclopedia-ai.show');
+            Route::post('encyclopedia-ai/suggestions/{suggestion}/apply', [Admin\EncyclopediaAiController::class, 'apply'])->name('encyclopedia-ai.apply');
+            Route::post('encyclopedia-ai/suggestions/{suggestion}/reject', [Admin\EncyclopediaAiController::class, 'reject'])->name('encyclopedia-ai.reject');
+            Route::post('encyclopedia-ai/scan', [Admin\EncyclopediaAiController::class, 'scan'])->name('encyclopedia-ai.scan')->middleware('throttle:6,1');
+            Route::middleware('can:ai.manage')->group(function () {
+                Route::put('encyclopedia-ai/settings', [Admin\EncyclopediaAiController::class, 'settings'])->name('encyclopedia-ai.settings');
+                Route::post('encyclopedia-ai/research', [Admin\EncyclopediaAiController::class, 'research'])->name('encyclopedia-ai.research')->middleware('throttle:10,1');
+                Route::post('encyclopedia-ai/discover', [Admin\EncyclopediaAiController::class, 'discover'])->name('encyclopedia-ai.discover')->middleware('throttle:6,1');
+            });
         });
         // Retro Music Features (phase 2)
         Route::middleware(['can:retro.manage', 'module:retro_features'])->group(function () {
@@ -372,6 +383,8 @@ Route::prefix('admin')->name('admin.')->middleware('admin.locale')->group(functi
             Route::post('orchestration/kill-all', [Admin\AiController::class, 'killAll'])->name('orchestration.kill-all');
             Route::get('journalist', [Admin\JournalistController::class, 'index'])->name('journalist.index');
             Route::get('journalist/articles/{draft}', [Admin\JournalistController::class, 'show'])->name('journalist.show');
+            Route::get('trivia', [Admin\TriviaController::class, 'index'])->name('trivia.index');
+            Route::get('trivia/stories/{draft}', [Admin\TriviaController::class, 'show'])->name('trivia.show');
 
             Route::middleware('can:ai.manage')->group(function () {
                 Route::put('settings', [Admin\AiController::class, 'updateSettings'])->name('settings');
@@ -386,6 +399,9 @@ Route::prefix('admin')->name('admin.')->middleware('admin.locale')->group(functi
                 Route::put('journalist/settings', [Admin\JournalistController::class, 'settings'])->name('journalist.settings');
                 Route::post('journalist/auto-publish', [Admin\JournalistController::class, 'autoPublish'])->name('journalist.auto-publish');
                 Route::post('journalist/run', [Admin\JournalistController::class, 'run'])->name('journalist.run')->middleware('throttle:6,1');
+                Route::put('trivia/settings', [Admin\TriviaController::class, 'settings'])->name('trivia.settings');
+                Route::post('trivia/auto-publish', [Admin\TriviaController::class, 'autoPublish'])->name('trivia.auto-publish');
+                Route::post('trivia/run', [Admin\TriviaController::class, 'run'])->name('trivia.run')->middleware('throttle:6,1');
             });
             Route::middleware('can:ai.review')->group(function () {
                 Route::put('drafts/{draft}', [Admin\AiContentController::class, 'updateDraft'])->name('drafts.update');
@@ -394,6 +410,9 @@ Route::prefix('admin')->name('admin.')->middleware('admin.locale')->group(functi
                 Route::post('journalist/articles/{draft}/check', [Admin\JournalistController::class, 'check'])->name('journalist.check')->middleware('throttle:20,1');
                 Route::post('journalist/articles/{draft}/approve', [Admin\JournalistController::class, 'approve'])->name('journalist.approve');
                 Route::post('journalist/articles/{draft}/reject', [Admin\JournalistController::class, 'reject'])->name('journalist.reject');
+                Route::post('trivia/stories/{draft}/check', [Admin\TriviaController::class, 'check'])->name('trivia.check')->middleware('throttle:20,1');
+                Route::post('trivia/stories/{draft}/approve', [Admin\TriviaController::class, 'approve'])->name('trivia.approve');
+                Route::post('trivia/stories/{draft}/reject', [Admin\TriviaController::class, 'reject'])->name('trivia.reject');
                 Route::post('topics', [Admin\AiContentController::class, 'storeTopic'])->name('topics.store');
                 Route::post('topics/{topic}/reject', [Admin\AiContentController::class, 'rejectTopic'])->name('topics.reject');
             });

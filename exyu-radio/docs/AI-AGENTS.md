@@ -121,6 +121,61 @@ Stranica: **AI agenti › AI novinar (ExYu Magazine)**. Za razliku od ostalih ag
 
 Ograničenja: provera originalnosti poredi tekst samo sa izvodima koje je vratila pretraga, ne sa celim tuđim člancima. Jezička recenzija i druga provera su takođe AI, pa ne zamenjuju urednika.
 
+## Agent 5: AI urednik enciklopedije (2.7.0)
+
+*Muzička enciklopedija → AI urednik i kompletnost*. Agent dopunjuje ExYu muzičku enciklopediju (Srbija, Hrvatska, BiH, Slovenija, Crna Gora, Severna Makedonija; od početaka do danas, fokus 1950–2000). **Ništa ne upisuje sam**: svaki nalaz je *predlog* koji urednik primenjuje ili odbija.
+
+**Kompletnost (bez AI-ja, bez troška)**
+- Svaki izvođač i album dobija ocenu 0–100% iz popunjenih polja (vrsta, uloge, država, grad, godine, datum i mesto rođenja za solo izvođače, biografija na oba jezika, fotografija, članovi za bendove, albumi, najpoznatije pesme, izvori …).
+- Izveštaj po kategorijama: bendovi, solo izvođači, pevači, pevačice, kompozitori, tekstopisci, aranžeri, producenti, gitaristi, basisti, bubnjari, klavijaturisti, istorijske ličnosti, albumi, pesme (autori), izdavačke kuće, festivali, događaji. Za svaku kategoriju: broj unosa, procenat popunjenosti i najslabija polja. Kategorije ispod 50% su označene kao „slabo popunjene“.
+- Izvođači po državama i po decenijama (izvođači i albumi).
+- Konzola: `php artisan exyu:encyclopedia report|scores|duplicates`.
+
+**Duplikati**: imena koja su ista posle normalizacije (dijakritici, „đ/dj“, „Grupa/The …“, interpunkcija) i alternativni nazivi postaju predlog „mogući duplikat“. Spajanje radi urednik ručno, da se ništa ne izgubi.
+
+**AI istraživanje jedne odrednice** (dugme *Istraži* ili noćni rad)
+1. Web pretraga (enciklopedije, nacionalne biblioteke, Discogs, MusicBrainz, ozbiljni mediji, zvanične stranice).
+2. Iz beleški se izvlače podaci: osnovni podaci, biografija (srpski i engleski), nagrade, zanimljivosti, članovi (i bivši, sa ulogom i godinama), diskografija, najpoznatije pesme, autori pesama (kompozitor, tekst, aranžman).
+3. **Svaki podatak mora imati izvor koji je pretraga stvarno vratila.** Podatak bez takvog izvora se odbacuje. Izvori sa liste nepouzdanih (društvene mreže, forumi, wiki-farme …) se nikad ne koriste.
+4. Podatak je **potvrđen** kad ga potvrdi zadati broj nezavisnih domena (podrazumevano 2); inače je označen kao *nepotvrđen*. Godine i datumi se proveravaju (format, postojeći datum, ne u budućnosti).
+5. Pouzdanost izvora: pouzdani domeni 90, arhivi, biblioteke i državne ustanove 80, ostali 50, nepouzdani 0.
+
+**Primena predloga** (stranica predloga)
+- Podrazumevano su označeni samo **potvrđeni** podaci za **prazna polja** i potvrđene stavke lista.
+- Postojeći podatak se menja samo ako urednik izričito označi stavku u odeljku *Razlike*.
+- Polja koja je urednik ranije potvrdio (ručna izmena u formi izvođača ili albuma, ili primenjen predlog) se **nikad** ne nude za izmenu.
+- Primena upisuje i izvore po polju (*encyclopedia_sources*). Na profilu izvođača izvori se vide u odeljku „Izvori“.
+- Članovi se dodaju kao solo izvođači sa ulogom (npr. „bas“ → basista), albumi kao novi albumi, a autori pesama samo u prazna polja postojećih pesama.
+- Odbijen predlog se ne predlaže ponovo.
+
+**Odrednice koje nedostaju**: forma *Pronađi odrednice koje nedostaju* (vrsta, država, decenija) i automatski ponedeljkom. Postojeće odrednice, alternativni nazivi, predlozi na čekanju i odbijeni predlozi se preskaču. Svaki predlog mora imati izvor.
+
+**Raspored**: svakog sata se proverava, a radi jednom noću u zadati sat (podrazumevano 03 h): preračun kompletnosti, duplikati, istraživanje N najslušanijih izvođača sa najmanje podataka (podrazumevano 4, posle 120 dana ponovo), a ponedeljkom traženje odrednica koje nedostaju. Zaključavanje sprečava dva istovremena pokretanja. Dnevni limit zahteva i mesečni budžet važe kao za ostale agente. Agent ne radi kada je modul enciklopedije isključen.
+
+Konzola: `php artisan exyu:encyclopedia research --type=artist --id=12`, `discover --type=artist --country=Hrvatska --decade=1970`, `nightly`.
+
+## Agent 6: Ex-Yu Muzičke Zanimljivosti (2.7.0)
+
+*AI agenti → Ex-Yu Muzičke Zanimljivosti*. Svakog dana traži proverene priče sa ex-Yu muzičke scene i piše ih kao nacrte za Magazin.
+
+**Vrste priča**: na današnji dan, rođendani, godišnjice smrti, okrugle godišnjice (osnivanje, album, pesma), koncerti i turneje, priče iza pesama, manje poznate činjenice, snimanje i studio, saradnje i rivalstva, povratci, vesti, arhivski materijal. Agent bira vrstu koja ima materijal (npr. rođendane iz enciklopedije za taj dan), inače onu koja je najređe korišćena.
+
+**Raspored**: 1–3 priče dnevno u zadatim terminima (podrazumevano 2 priče, 09:00 i 14:00). **Broj je gornja granica, ne obaveza**: kad nema pouzdanog i novog materijala, agent ne piše ništa (u dnevniku piše „nije napisana“). Ako pokretanje padne, pokušava još jednom posle 20 minuta. Dve priče se nikad ne pišu istovremeno (zaključavanje; drugo pokretanje se beleži kao „preskočeno“).
+
+**Tok jedne priče**
+1. Web pretraga (sa podacima iz enciklopedije za taj dan kao polazištem); proverava se da tema nije već obrađena (registar tema i postojeći članci).
+2. Tekst na srpskom (latinica) i engleskom: naslov, podnaslov, uvod, tekst, kontekst, SEO naslov, meta opis, ključne reči, slug, objava za mreže. Pravila: bez izmišljenih citata, datuma i događaja; svaka tvrdnja sa izvorom.
+3. Izvori se dodaju na kraj teksta (samo adrese koje je pretraga stvarno vratila).
+4. **Povezivanje sa enciklopedijom**: izvođači i albumi iz priče se povezuju sa profilima (na članku „U enciklopediji“, na profilu „Priče i članci“). Ko nedostaje, postaje predlog nove odrednice kod AI urednika enciklopedije.
+5. **Fotografije**: samo prave fotografije sa dozvolom (isti sistem kao u 2.6.0, AI pregleda svaku fotografiju). **AI-generisane slike se nikad ne koriste.** Fotografije sa nejasnim pravima se **ne preuzimaju**: čuva se samo link sa izvorom, autorom, licencom, opisom i izvođačem (*media_references*), da urednik zatraži dozvolu.
+6. **Video**: samo zvanični YouTube/Vimeo embed, nikad preuzimanje. Video mora biti rezultat pretrage (ili njegov pravi naslov mora da pominje izvođača), mora da postoji i dozvoljava ugrađivanje (provera preko oEmbed-a) i mora biti sa zvaničnog kanala: kanal izvođača, „VEVO“, „- Topic“ ili kanal sa liste (Croatia Records, PGP RTS, HRT, Jugoton …, lista se menja u podešavanjima). Ostali video snimci se samo beleže. Priča bez videa je u redu.
+7. Druga provera činjenica i jezika, pa kontrola kvaliteta (izvori, originalnost, duplikat, jezik, SEO) i dve dodatne provere: **prava na fotografije** (ne prolazi ako i jedna fotografija nema potvrđena prava) i **video** (upozorenje ako je u tekstu nezvaničan video).
+8. Čuva se kao **nacrt koji čeka odobrenje** (CMS → Članci, status nacrt). Urednik pregleda izvore, fotografije i video, pa odobrava, menja u CMS-u ili odbija.
+
+**Automatski režim** (opciono, podrazumevano isključeno): uključuje vlasnik ili Super Admin posle 3 ručno pregledane priče. Priča se objavljuje posle zadatog vremena (podrazumevano 3 h) samo ako: pouzdanost je dovoljna (podrazumevano 85%), druga provera nije osporila nijednu činjenicu, sve provere kvaliteta su prošle, sve fotografije imaju prava i video snimci su zvanični. Najviše onoliko dnevno koliko je podešeno.
+
+Konzola: `php artisan exyu:ai-trivia hints` (šta enciklopedija ima za danas), `write --topic=birthdays`, `scheduled`, `publish`.
+
 ## Fotografije (2.6.0)
 
 AI novinar i AI istoričar uz članak dodaju **prave fotografije** – nikada izmišljene ili generisane, i nikada fotografije bez dozvole korišćenja.
@@ -176,6 +231,6 @@ Stranica **AI agenti › AI orkestracija i bezbednost** objedinjuje pravila za s
 Dnevni limit, budžet, režim i dozvole i dalje se podešavaju po agentu.
 
 ## Pokretanje
-- Planirani zadaci: istoričar se proverava svakog sata (radi u podešeni sat, dnevno ili nedeljno), raspoređivač želja radi svakog minuta, a provera veze svakih 15 minuta. Potreban je cron: `* * * * * php artisan schedule:run`.
+- Planirani zadaci: Ex-Yu Muzičke Zanimljivosti se proveravaju svakih 5 minuta (rade samo u zadatim terminima), AI urednik enciklopedije svakog sata (radi jednom noću), istoričar se proverava svakog sata (radi u podešeni sat, dnevno ili nedeljno), raspoređivač želja radi svakog minuta, a provera veze svakih 15 minuta. Potreban je cron: `* * * * * php artisan schedule:run`.
 - Ručno: `php artisan exyu:ai-historian topics|facts|scheduled`, `php artisan exyu:requests-tick`, `php artisan exyu:seo-weekly` (SEO izveštaj + nedeljni rad SEO agenta).
 - Hitno zaustavljanje iz konzole: `php artisan exyu:ai-kill` (svi agenti) ili `php artisan exyu:ai-kill moderator` / `seo`.

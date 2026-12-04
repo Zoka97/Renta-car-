@@ -14,6 +14,10 @@ class AiAgent extends Model
 
     public const JOURNALIST = 'journalist';
 
+    public const ENCYCLOPEDIA = 'encyclopedia'; // 2.7.0: encyclopedia editor (gaps, research, suggestions)
+
+    public const TRIVIA = 'trivia';             // 2.7.0: "Ex-Yu Muzičke Zanimljivosti"
+
     public const MODES = [
         'manual' => 'Ručno – AI samo predlaže, čovek odlučuje',
         'semi' => 'Poluautomatski – jednostavni i sigurni slučajevi automatski, nejasni idu moderatoru',
@@ -111,8 +115,61 @@ class AiAgent extends Model
                     'photos_max' => 4,             // cover + inline photos (1–5)
                 ],
             ],
+            self::ENCYCLOPEDIA => [
+                'name' => 'AI urednik muzičke enciklopedije',
+                'enabled' => true,                 // works only when AI is enabled globally and the API key is set; writes NOTHING without an editor
+                'budget' => 10,
+                'daily_limit' => 40,
+                'config' => [
+                    'schedule_on' => true,
+                    'run_hour' => 3,               // nightly: completeness, duplicates, research of the weakest entries
+                    'research_per_day' => 4,       // entries researched per night (0–20)
+                    'discover_weekly' => true,     // once a week: important artists/albums missing from the encyclopedia
+                    'discover_count' => 8,
+                    'max_searches' => 6,
+                    'min_sources' => 2,            // a fact is "verified" only with this many independent sources
+                    'research_again_after_days' => 120,
+                    'trusted_domains' => self::TRUSTED_DOMAINS,
+                    'blocked_domains' => self::BLOCKED_DOMAINS,
+                ],
+            ],
+            self::TRIVIA => [
+                'name' => 'Ex-Yu Muzičke Zanimljivosti',
+                'enabled' => true,                 // default: 2 drafts a day that wait for approval (needs AI enabled globally + API key)
+                'budget' => 15,
+                'daily_limit' => 40,
+                'config' => [
+                    'schedule_on' => true,
+                    'items_per_day' => 2,          // 1–3; fewer when there is no reliable material
+                    'times' => ['09:00', '14:00', '19:00'],
+                    'topics' => array_keys(config('exyu_ai.trivia_topics')),
+                    'magazine_category_id' => null,
+                    'max_searches' => 8,
+                    'fact_check' => true,
+                    'min_sources' => 2,
+                    'min_confidence' => 85,
+                    'similarity_limit' => 35,
+                    'trusted_domains' => self::TRUSTED_DOMAINS,
+                    'blocked_domains' => self::BLOCKED_DOMAINS,
+                    'writing_style' => 'auto',
+                    'photos' => true,
+                    'photos_max' => 3,
+                    'videos' => true,              // official embeds only (YouTube/Vimeo, checked via oEmbed)
+                    'videos_max' => 2,
+                    'link_encyclopedia' => true,   // link artists; missing ones become draft encyclopedia entries
+                    'auto_publish' => false,       // optional; owner / Super Admin only, and only when every check passes
+                    'auto_publish_by' => null,
+                    'auto_publish_at' => null,
+                    'auto_publish_delay_hours' => 3,
+                    'auto_publish_without_photo' => true, // a story without a licensed photo is fine (category graphic)
+                ],
+            ],
         ];
     }
+
+    public const TRUSTED_DOMAINS = "wikipedia.org\ndiscogs.com\nrts.rs\nhrt.hr\nrtvslo.si\nrtcg.me\nmrt.com.mk\nbhrt.ba\nb92.net\npolitika.rs\nnovosti.rs\nvreme.com\nnin.rs\njutarnji.hr\nvecernji.hr\nindex.hr\ndelo.si\nrockovnik.com\nmusicbrainz.org\nallmusic.com\nbritannica.com\nnb.rs\nnsk.hr\nyugopapir.com\nbalkanrock.com\nnsk.si\nnub.ba\nenciklopedija.hr\nhbl.lzmk.hr";
+
+    public const BLOCKED_DOMAINS = "facebook.com\ninstagram.com\ntiktok.com\nx.com\ntwitter.com\npinterest.com\nreddit.com\nquora.com\nblogspot.com\nwordpress.com\nforum";
 
     public static function ensureDefaults(): void
     {

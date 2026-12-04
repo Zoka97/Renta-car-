@@ -13,7 +13,9 @@ class Label extends Model
 {
     use Auditable, HasTranslations;
 
-    protected $fillable = ['name', 'slug', 'city', 'country', 'founded_year', 'defunct_year', 'website', 'logo_media_id', 'description'];
+    protected $fillable = ['name', 'slug', 'city', 'country', 'founded_year', 'defunct_year', 'website', 'logo_media_id', 'description', 'verified_fields', 'researched_at'];
+
+    protected $casts = ['verified_fields' => 'array', 'researched_at' => 'datetime'];
 
     protected array $translatable = ['description'];
 

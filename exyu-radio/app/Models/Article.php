@@ -46,6 +46,23 @@ class Article extends Model
         return $this->belongsToMany(Category::class);
     }
 
+    /** Encyclopedia artists this article is about (2.7.0). */
+    public function linkedArtists(): BelongsToMany
+    {
+        return $this->belongsToMany(Artist::class, 'article_entities', 'article_id', 'entity_id')->wherePivot('entity_type', 'artist')->orderBy('name');
+    }
+
+    /** Encyclopedia albums this article is about (2.7.0). */
+    public function linkedAlbums(): BelongsToMany
+    {
+        return $this->belongsToMany(Album::class, 'article_entities', 'article_id', 'entity_id')->wherePivot('entity_type', 'album')->orderBy('title');
+    }
+
+    public function videos(): \Illuminate\Database\Eloquent\Relations\MorphMany
+    {
+        return $this->morphMany(VideoEmbed::class, 'owner')->where('status', 'verified');
+    }
+
     public function tags(): BelongsToMany
     {
         return $this->belongsToMany(Tag::class);

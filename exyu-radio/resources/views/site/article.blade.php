@@ -54,6 +54,20 @@
                     <h2 class="mt-12 mb-4 font-display text-3xl text-cream">{{ $article->gallery->t('title') }}</h2>
                     @include('site.partials.gallery-grid', ['items' => $article->gallery->media])
                 @endif
+                @php $linkedArtists = module_enabled('music_archive') ? $article->linkedArtists()->with('image')->get() : collect(); @endphp
+                @if ($linkedArtists->isNotEmpty())
+                    <section class="mt-10" data-article-encyclopedia>
+                        <h2 class="panel-label mb-3">{{ __('U enciklopediji') }}</h2>
+                        <div class="flex flex-wrap gap-3">
+                            @foreach ($linkedArtists as $la)
+                                <a href="{{ $la->url() }}" wire:navigate class="card flex items-center gap-3 px-3 py-2 hover:border-accent">
+                                    @if ($la->image)<img src="{{ $la->image->url('thumb') }}" alt="" class="h-9 w-9 rounded-full object-cover" loading="lazy">@else<span class="flex h-9 w-9 items-center justify-center rounded-full bg-surface-2 text-sm text-muted" aria-hidden="true">♪</span>@endif
+                                    <span class="text-sm font-semibold text-cream">{{ $la->name }}</span>
+                                </a>
+                            @endforeach
+                        </div>
+                    </section>
+                @endif
                 @if ($article->tags->isNotEmpty())
                     <div class="mt-10 flex flex-wrap gap-2">@foreach ($article->tags as $t)<a href="{{ $t->url() }}" wire:navigate class="chip hover:border-accent">#{{ $t->t('name') }}</a>@endforeach</div>
                 @endif

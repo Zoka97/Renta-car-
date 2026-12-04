@@ -8,7 +8,18 @@
                 <p class="section-kicker mb-3">{{ __('Izvođač') }}</p>
                 <h1 class="section-title !text-[clamp(2.8rem,6vw,5rem)]">{{ $artist->name }}</h1>
                 <p class="mt-2 text-sm text-muted">{{ collect([$artist->city ?: ($artist->relationLoaded('originPlace') ? $artist->originPlace?->name : null), $artist->country])->filter()->implode(', ') }} @if($artist->active_from) · {{ $artist->active_from }}–{{ $artist->active_to ?: __('danas') }}@endif</p>
-                @if ($artist->t('bio'))<div class="prose-exyu mt-6">{!! nl2br(e($artist->t('bio'))) !!}</div>@endif
+                @php
+                    $born = $artist->birth_date ? $artist->birth_date->format('d.m.Y.') : ($artist->birth_year ? $artist->birth_year.'.' : null);
+                    $died = $artist->death_date ? $artist->death_date->format('d.m.Y.') : ($artist->death_year ? $artist->death_year.'.' : null);
+                @endphp
+                @if ($born || $died || $artist->roleList())
+                    <p class="mt-1 text-sm text-muted" data-artist-person>
+                        @if ($born){{ __('Rođen/a:') }} {{ $born }}@if ($artist->birth_place), {{ $artist->birth_place }}@endif @endif
+                        @if ($died) · {{ __('Preminuo/la:') }} {{ $died }}@endif
+                        @if ($artist->roleList()) · {{ collect($artist->roleList())->map(fn ($r) => __(\App\Models\Artist::ROLES[$r]))->implode(', ') }}@endif
+                    </p>
+                @endif
+                @if ($artist->t('bio'))<div class="prose-exyu mt-6">@if (str_contains((string) $artist->t('bio'), '<')){!! app(\App\Services\HtmlSanitizer::class)->clean($artist->t('bio')) !!}@else{!! nl2br(e($artist->t('bio'))) !!}@endif</div>@endif
                 @if ($artist->website)<a href="{{ $artist->website }}" target="_blank" rel="noopener nofollow" class="btn btn-ghost mt-6 px-4 py-2 text-xs">{{ __('Zvanični sajt') }} ↗</a>@endif
             </div>
         </div>
@@ -34,6 +45,16 @@
                         </ul>
                     </div>
                 @endif
+            </div>
+        @endif
+        @if ($artist->top_songs)
+            <h2 class="mt-14 mb-4 font-display text-4xl text-cream">{{ __('Najpoznatije pesme') }}</h2>
+            <ul class="flex flex-wrap gap-2" data-artist-top-songs>@foreach ($artist->top_songs as $song)<li class="chip">{{ $song['title'] ?? '' }}@if (! empty($song['year'])) <span class="text-muted">({{ $song['year'] }})</span>@endif</li>@endforeach</ul>
+        @endif
+        @if ($artist->t('awards') || $artist->t('trivia'))
+            <div class="mt-14 grid gap-10 lg:grid-cols-2">
+                @if ($artist->t('awards'))<div><h2 class="mb-4 font-display text-4xl text-cream">{{ __('Nagrade') }}</h2><ul class="card divide-y divide-line text-sm">@foreach (preg_split('/\R/', (string) $artist->t('awards')) as $line)@if (trim($line) !== '')<li class="p-3">{{ $line }}</li>@endif @endforeach</ul></div>@endif
+                @if ($artist->t('trivia'))<div><h2 class="mb-4 font-display text-4xl text-cream">{{ __('Zanimljivosti') }}</h2><ul class="card divide-y divide-line text-sm">@foreach (preg_split('/\R/', (string) $artist->t('trivia')) as $line)@if (trim($line) !== '')<li class="p-3">{{ $line }}</li>@endif @endforeach</ul></div>@endif
             </div>
         @endif
         @if ($artist->albums->isNotEmpty())
@@ -62,6 +83,18 @@
                 @foreach ($artist->archiveItems as $it)<figure class="card overflow-hidden"><img src="{{ $it->media->url(isset($it->media->variants['small']) ? 'small' : null) }}" alt="{{ $it->t('title') }}" class="aspect-square w-full object-cover" loading="lazy"><figcaption class="truncate p-2 text-xs text-muted">{{ $it->t('title') }}@if($it->year) · {{ $it->year }}@endif</figcaption></figure>@endforeach
             </div>
         @endif
+        @if ($artist->relationLoaded('videos') && $artist->videos->where('is_official', true)->isNotEmpty())
+            <h2 class="mt-14 mb-6 font-display text-4xl text-cream">{{ __('Video') }}</h2>
+            <div class="grid gap-6 md:grid-cols-2">
+                @foreach ($artist->videos->where('is_official', true)->unique('video_id')->take(4) as $v)
+                    <figure><iframe src="{{ $v->embedUrl() }}" title="{{ $v->title }}" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen class="aspect-video w-full rounded-2xl"></iframe><figcaption class="mt-2 text-sm text-muted">{{ $v->title }} · {{ $v->channel }}</figcaption></figure>
+                @endforeach
+            </div>
+        @endif
+        @if ($artist->relationLoaded('articles') && $artist->articles->isNotEmpty())
+            <h2 class="mt-14 mb-6 font-display text-4xl text-cream">{{ __('Priče i članci') }}</h2>
+            <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">@foreach ($artist->articles->take(6) as $r)<x-article-card :article="$r" />@endforeach</div>
+        @endif
         <h2 class="mt-14 mb-6 font-display text-4xl text-cream">{{ __('Pesme') }}</h2>
         @if ($artist->tracks->isEmpty())<x-empty-state :text="__('Još nema pesama ovog izvođača u arhivi.')" />@else
         <ul class="card divide-y divide-line">
@@ -69,5 +102,11 @@
                 <li class="flex items-center gap-4 p-3 text-sm"><x-favorite-button :track="$t" /><span class="flex-1 font-semibold text-cream">{{ $t->title }}</span><span class="hidden text-muted sm:inline">{{ $t->album?->title }}</span><span class="w-12 text-right text-muted">{{ $t->release_year }}</span><span class="w-12 text-right font-mono text-xs text-muted">{{ $t->durationLabel() }}</span></li>
             @endforeach
         </ul>@endif
+        @if ($artist->relationLoaded('sources') && $artist->sources->isNotEmpty())
+            <details class="mt-14 text-sm" data-artist-sources>
+                <summary class="cursor-pointer panel-label">{{ __('Izvori podataka (:n)', ['n' => $artist->sources->unique('url')->count()]) }}</summary>
+                <ul class="mt-3 space-y-1 text-muted">@foreach ($artist->sources->unique('url') as $src)<li><a href="{{ $src->url }}" target="_blank" rel="noopener nofollow" class="text-accent underline">{{ $src->title ?: $src->domain }}</a> <span class="text-xs">{{ $src->domain }}</span></li>@endforeach</ul>
+            </details>
+        @endif
     </section>
 </x-layouts.site>

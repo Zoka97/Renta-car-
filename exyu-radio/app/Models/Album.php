@@ -12,9 +12,16 @@ class Album extends Model
 {
     use Auditable, HasTranslations;
 
-    protected $fillable = ['artist_id', 'title', 'slug', 'release_year', 'label', 'label_id', 'catalog_no', 'format', 'genre_id', 'cover_media_id', 'description'];
+    protected $fillable = ['artist_id', 'title', 'slug', 'release_year', 'label', 'label_id', 'catalog_no', 'format', 'genre_id', 'cover_media_id', 'description', 'verified_fields', 'completeness', 'researched_at'];
 
     protected array $translatable = ['description'];
+
+    protected $casts = ['verified_fields' => 'array', 'researched_at' => 'datetime'];
+
+    public function sources(): \Illuminate\Database\Eloquent\Relations\MorphMany
+    {
+        return $this->morphMany(EncyclopediaSource::class, 'subject')->orderByDesc('reliability');
+    }
 
     public function artist(): BelongsTo
     {

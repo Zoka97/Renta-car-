@@ -126,12 +126,19 @@ class AiController extends Controller
         if ($agent->key === AiAgent::JOURNALIST) {
             return redirect()->route('admin.ai.journalist.index');
         }
+        if ($agent->key === AiAgent::TRIVIA) {
+            return redirect()->route('admin.ai.trivia.index');
+        }
+        if ($agent->key === AiAgent::ENCYCLOPEDIA) {
+            return redirect()->route('admin.encyclopedia-ai.index');
+        }
+
         return view('admin.ai.agent', ['agent' => $agent, 'models' => config('exyu_ai.models'), 'categories' => config('exyu_ai.topic_categories')]);
     }
 
     public function update(Request $request, AiAgent $agent)
     {
-        abort_if($agent->key === AiAgent::JOURNALIST, 404); // has its own settings page
+        abort_if(in_array($agent->key, [AiAgent::JOURNALIST, AiAgent::TRIVIA, AiAgent::ENCYCLOPEDIA], true), 404); // own settings pages
         $request->validate([
             'mode' => ['required', Rule::in(array_keys(AiAgent::MODES))],
             'model' => ['nullable', Rule::in(array_keys(config('exyu_ai.models')))],

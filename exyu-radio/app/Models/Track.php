@@ -12,11 +12,11 @@ class Track extends Model
 {
     use Auditable;
 
-    protected $fillable = ['artist_id', 'album_id', 'genre_id', 'title', 'slug', 'release_year', 'duration_seconds', 'cover_media_id', 'match_key', 'is_votable', 'broadcast_rights', 'is_requestable', 'rights_expires_at', 'aliases', 'external_id', 'audio_path'];
+    protected $fillable = ['artist_id', 'album_id', 'genre_id', 'title', 'slug', 'release_year', 'duration_seconds', 'cover_media_id', 'match_key', 'is_votable', 'broadcast_rights', 'is_requestable', 'rights_expires_at', 'aliases', 'external_id', 'audio_path', 'composer', 'lyricist', 'arranger', 'verified_fields'];
 
     protected array $auditExclude = ['play_count', 'last_played_at', 'sync_status', 'synced_at', 'sync_error'];
 
-    protected $casts = ['is_votable' => 'boolean', 'is_requestable' => 'boolean', 'last_played_at' => 'datetime', 'rights_expires_at' => 'date', 'synced_at' => 'datetime'];
+    protected $casts = ['is_votable' => 'boolean', 'is_requestable' => 'boolean', 'last_played_at' => 'datetime', 'rights_expires_at' => 'date', 'synced_at' => 'datetime', 'verified_fields' => 'array'];
 
     public const RIGHTS = ['cleared' => 'Odobreno za emitovanje', 'restricted' => 'Ograničeno / nije dozvoljeno', 'unknown' => 'Nepoznato (nije provereno)'];
 

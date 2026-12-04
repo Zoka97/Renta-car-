@@ -47,7 +47,7 @@ class MusicController extends Controller
     {
         $artist = Artist::where('slug', $slug)->with(['albums.cover', 'albums.recordLabel', 'tracks.album', 'image', 'seo'])->firstOrFail();
         if (module_enabled('encyclopedia')) {
-            $artist->load(['originPlace', 'members.member', 'memberships.band', 'performances.edition.festival', 'performances.track', 'events']);
+            $artist->load(['originPlace', 'members.member', 'memberships.band', 'performances.edition.festival', 'performances.track', 'events', 'sources', 'videos', 'articles.categories', 'articles.cover']);
         }
         if (module_enabled('retro_features')) {
             $artist->load(['archiveItems.media']);

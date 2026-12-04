@@ -191,6 +191,26 @@ Schedule::call(function () {
     }
 })->name('exyu-ai-journalist')->everyFiveMinutes()->withoutOverlapping(30);
 
+// 2.7.0: "Ex-Yu Muzičke Zanimljivosti" – slots every 5 minutes (a cache lock inside prevents double runs).
+Schedule::call(function () {
+    try {
+        $t = app(\App\Services\Ai\TriviaAgent::class);
+        $t->autoPublishTick();
+        $t->runScheduled();
+    } catch (\Throwable $e) {
+        report($e);
+    }
+})->name('exyu-ai-trivia')->everyFiveMinutes()->withoutOverlapping(30);
+
+// 2.7.0: encyclopedia editor – checked hourly, works once a night at the configured hour.
+Schedule::call(function () {
+    try {
+        app(\App\Services\Ai\EncyclopediaCurator::class)->runScheduled();
+    } catch (\Throwable $e) {
+        report($e);
+    }
+})->name('exyu-ai-encyclopedia')->hourly()->withoutOverlapping(120);
+
 Schedule::call(function () {
     try {
         app(\App\Services\Ai\ArticleRetention::class)->run();
@@ -224,6 +244,58 @@ Artisan::command('exyu:ai-journalist {task=scheduled} {--category=}', function (
         $this->info((string) ($j->runScheduled() ?? 'Nijedan termin nije na redu.'));
     }
 })->purpose('Run the AI journalist (scheduled|write|publish)');
+
+Artisan::command('exyu:ai-trivia {task=scheduled} {--topic=}', function (string $task) {
+    $t = app(\App\Services\Ai\TriviaAgent::class);
+    if ($task === 'write') {
+        $run = $t->write($this->option('topic') ?: $t->nextTopic());
+        $this->info($run->status.': '.($run->summary ?? $run->error));
+    } elseif ($task === 'publish') {
+        $this->info('Automatski objavljeno: '.$t->autoPublishTick());
+    } elseif ($task === 'hints') {
+        $this->line(json_encode($t->hints(), JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
+    } else {
+        $this->info((string) ($t->runScheduled() ?? 'Nijedan termin nije na redu.'));
+    }
+})->purpose('Ex-Yu Muzičke Zanimljivosti (scheduled|write|publish|hints)');
+
+Artisan::command('exyu:encyclopedia {task=report} {--type=artist} {--id=} {--country=} {--decade=}', function (string $task) {
+    $c = app(\App\Services\Ai\EncyclopediaCurator::class);
+    switch ($task) {
+        case 'scores':
+            $this->info('Ocenjeno odrednica: '.$c->refreshScores());
+            break;
+        case 'duplicates':
+            $this->info('Novih predloga „mogući duplikat“: '.$c->findDuplicates());
+            break;
+        case 'research':
+            $class = ['artist' => \App\Models\Artist::class, 'album' => \App\Models\Album::class, 'label' => \App\Models\Label::class, 'festival' => \App\Models\Festival::class][$this->option('type')] ?? null;
+            $m = $class ? $class::find($this->option('id')) : null;
+            if (! $m) {
+                $this->error('Odrednica nije pronađena (--type=artist|album|label|festival --id=N).');
+
+                return 1;
+            }
+            $run = $c->research($m);
+            $this->info($run->status.': '.($run->summary ?? $run->error));
+            break;
+        case 'discover':
+            $run = $c->discover($this->option('type'), $this->option('country') ?: null, $this->option('decade') ? (int) $this->option('decade') : null);
+            $this->info($run->status.': '.($run->summary ?? $run->error));
+            break;
+        case 'nightly':
+            $this->info((string) ($c->runScheduled(true) ?? 'Preskočeno.'));
+            break;
+        default:
+            $c->refreshScores();
+            $r = $c->report(true);
+            $this->table(['Kategorija', 'Unosa', 'Kompletnost', 'Najslabija polja'], collect($r['categories'])->map(fn ($x) => [$x['label'], $x['total'], $x['pct'].'%', collect($x['weakest'])->map(fn ($p, $f) => "$f $p%")->implode(', ')])->all());
+            $this->table(['Država', 'Izvođača', 'Prosečna kompletnost'], collect($r['countries'])->map(fn ($x, $k) => [$k, $x['n'], $x['pct'].'%'])->values()->all());
+            $this->line('Slabe kategorije: '.(implode('; ', $c->thin($r)) ?: '—'));
+    }
+
+    return 0;
+})->purpose('Muzička enciklopedija: report|scores|duplicates|research|discover|nightly');
 
 Artisan::command('exyu:requests-tick', function () {
     $this->info(json_encode(app(\App\Services\Requests\RequestScheduler::class)->tick()));
