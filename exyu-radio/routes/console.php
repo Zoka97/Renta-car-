@@ -154,7 +154,8 @@ if (Installer::isInstalled()) {
     Schedule::command('exyu:seo-links')->dailyAt('03:45')->withoutOverlapping(60);
     Schedule::command('exyu:gsc-sync')->dailyAt('05:15')->withoutOverlapping(30);
     Schedule::command('exyu:seo-weekly')->weeklyOn(1, '07:10')->withoutOverlapping(60);
-    Schedule::command('exyu:monitor')->everyFiveMinutes()->withoutOverlapping(10);
+    // --scheduled: results are stored and alerts sent (notification center); a failing check is not a failed cron job.
+    Schedule::command('exyu:monitor --scheduled')->everyFiveMinutes()->withoutOverlapping(10);
     Schedule::call(fn () => app(\App\Services\AdService::class)->alerts())->name('exyu-ad-alerts')->hourly()->withoutOverlapping();
     Schedule::command('exyu:license-check')->dailyAt('04:47')->withoutOverlapping(10);
     // Heartbeat so Admin → System can show whether the cron job runs.
@@ -387,7 +388,7 @@ Artisan::command('exyu:seo-weekly', function () {
 })->purpose('Nedeljni SEO izveštaj (+ AI rezime i predlozi ako je AI SEO agent uključen)');
 
 // ---------------- Monitoring & staging (phase 6) ----------------
-Artisan::command('exyu:monitor', function () {
+Artisan::command('exyu:monitor {--scheduled : exit code 0 even when a check fails (used by the scheduler)}', function () {
     if (! module_enabled('monitoring')) {
         return;
     }
@@ -397,7 +398,9 @@ Artisan::command('exyu:monitor', function () {
         $fail = $fail || $r['status'] === 'fail';
     }
 
-    return $fail ? 1 : 0;
+    // Manual / external monitoring: exit code 1 when a check fails. From the scheduler (2.6.1) always 0 – otherwise
+    // every 5 minutes a "Scheduled command failed" error was logged, and those errors then made the "errors" check fail too.
+    return $fail && ! $this->option('scheduled') ? 1 : 0;
 })->purpose('Provera sistema: stream, cron, queue, disk, backup, baza, greške, SSL, email, migracije, CDN');
 
 Artisan::command('exyu:staging-prepare {--force}', function () {

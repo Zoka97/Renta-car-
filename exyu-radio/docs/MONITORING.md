@@ -20,7 +20,7 @@ Cron svakih 5 minuta pokreće `php artisan exyu:monitor` i čuva rezultate 30 da
 
 - **Obaveštenje „Monitoring“** (kritično, u panelu i emailom) šalje se kada provera pređe u „Greška“ i kada se oporavi – ne ponavlja se dok stanje traje. Primaoci i kanali se podešavaju u *Obaveštenja → Pravila*.
 - Broj provera u grešci prikazuje se kao brojač uz stavku menija.
-- Ručno: dugme **Proveri sada** ili `php artisan exyu:monitor` (ispisuje tabelu, izlazni kod 1 ako postoji greška).
+- Ručno: dugme **Proveri sada** ili `php artisan exyu:monitor` (ispisuje tabelu, izlazni kod 1 ako postoji greška – za spoljni nadzor). Raspoređivač pokreće `exyu:monitor --scheduled`, koji uvek završava sa kodom 0: neuspela provera je obaveštenje u adminu, a ne greška cron zadatka.
 - Cron se na stranici uvek meri uživo, jer sačuvani rezultati zavise od samog crona.
 
 ### Spoljni uptime monitor
