@@ -38,6 +38,7 @@ RUN rm -rf public/uploads && mv themes /opt/exyu-themes.dist \
  && ln -s /data/.env .env \
  && rm -f bootstrap/cache/*.php \
  && chown -R www-data:www-data bootstrap/cache public \
+ && chown -h www-data:www-data storage themes .env \
  && install -m 0755 deploy/railway/entrypoint.sh /usr/local/bin/exyu-entrypoint
 
 ENV PORT=8080 \
