@@ -65,7 +65,7 @@
             <h2 class="mt-14 mb-6 font-display text-4xl text-cream">{{ __('Albumi') }}</h2>
             <div class="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5">
                 @foreach ($artist->albums as $al)
-                    <a href="{{ $al->url() }}" wire:navigate class="group"><div class="flex aspect-square items-center justify-center overflow-hidden rounded-xl border border-line bg-surface-2">@if($al->cover)<img src="{{ $al->cover->url(isset($al->cover->variants['small']) ? 'small' : null) }}" alt="{{ $al->title }}" class="h-full w-full object-cover" loading="lazy">@else<svg class="h-12 w-12 text-line" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>@endif</div><p class="mt-2 truncate text-sm font-semibold text-cream">{{ $al->title }}</p><p class="text-xs text-muted">{{ $al->release_year }}</p></a>
+                    <x-album-link :album="$al" class="group"><div class="flex aspect-square items-center justify-center overflow-hidden rounded-xl border border-line bg-surface-2">@if($al->cover)<img src="{{ $al->cover->url(isset($al->cover->variants['small']) ? 'small' : null) }}" alt="{{ $al->title }}" class="h-full w-full object-cover" loading="lazy">@else<svg class="h-12 w-12 text-line" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>@endif</div><p class="mt-2 truncate text-sm font-semibold text-cream">{{ $al->title }}</p><p class="text-xs text-muted">{{ $al->release_year }}</p></x-album-link>
                 @endforeach
             </div>
         @endif
@@ -103,7 +103,7 @@
         @if ($artist->tracks->isEmpty())<x-empty-state :text="__('Još nema pesama ovog izvođača u arhivi.')" />@else
         <ul class="card divide-y divide-line">
             @foreach ($artist->tracks->sortBy('title') as $t)
-                <li class="flex items-center gap-4 p-3 text-sm"><x-favorite-button :track="$t" /><span class="flex-1 font-semibold text-cream">{{ $t->title }}</span><span class="hidden text-muted sm:inline">{{ $t->album?->title }}</span><span class="w-12 text-right text-muted">{{ $t->release_year }}</span><span class="w-12 text-right font-mono text-xs text-muted">{{ $t->durationLabel() }}</span></li>
+                <li class="flex items-center gap-4 p-3 text-sm"><x-favorite-button :track="$t" /><x-song-link :track="$t" class="flex-1 font-semibold text-cream" /><span class="hidden text-muted sm:inline">@if ($t->album)<x-album-link :album="$t->album" class="hover:text-accent" />@endif</span><span class="w-12 text-right text-muted">{{ $t->release_year }}</span><span class="w-12 text-right font-mono text-xs text-muted">{{ $t->durationLabel() }}</span></li>
             @endforeach
         </ul>@endif
         @if ($artist->relationLoaded('sources') && $artist->sources->isNotEmpty())

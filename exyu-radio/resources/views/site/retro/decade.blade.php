@@ -25,7 +25,7 @@
                     <h2 class="mb-2 font-display text-3xl text-cream">{{ __('Najviše emitovano na ExYu Radiju') }}</h2>
                     <p class="mb-4 text-xs text-muted">{{ __('Pesme iz ove decenije prema stvarnoj istoriji emitovanja.') }}</p>
                     <ol class="card divide-y divide-line">
-                        @foreach ($topTracks as $i => $t)<li class="flex items-center gap-3 p-3 text-sm"><span class="w-6 font-mono text-xs text-muted">{{ $i + 1 }}</span><span class="flex-1"><span class="font-semibold text-cream">{{ $t->title }}</span> <span class="text-muted">– {{ $t->artist?->name }}</span></span><span class="text-xs text-muted">{{ $t->release_year }}</span></li>@endforeach
+                        @foreach ($topTracks as $i => $t)<li class="flex items-center gap-3 p-3 text-sm"><span class="w-6 font-mono text-xs text-muted">{{ $i + 1 }}</span><span class="flex-1"><x-song-link :track="$t" class="font-semibold text-cream" /> <span class="text-muted">– {{ $t->artist?->name }}</span></span><span class="text-xs text-muted">{{ $t->release_year }}</span></li>@endforeach
                     </ol>
                 </div>
             @endif

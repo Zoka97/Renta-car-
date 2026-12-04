@@ -42,6 +42,7 @@ class EncyclopediaImportController extends Controller
             'members' => $request->boolean('members'), 'tracks' => $request->boolean('tracks'), 'live' => $request->boolean('live'), 'compilations' => $request->boolean('compilations'),
             'images_covers' => $request->boolean('images_covers'), 'images_artists' => $request->boolean('images_artists'),
             'images_mode' => $data['images_mode'] ?? MusicBrainzImporter::config()['images_mode'],
+            'appearances' => $request->boolean('appearances'), 'facts' => $request->boolean('facts'),
         ]);
         Audit::log('settings_updated', null, sr_text('Uvoz iz MusicBrainz-a: :s', ['s' => $request->boolean('enabled') ? 'uključen' : 'isključen']));
 
@@ -85,6 +86,25 @@ class EncyclopediaImportController extends Controller
         })->afterResponse();
 
         return back()->with('success', __('Preuzimanje slika je pokrenuto (:n koraka) i radi u pozadini – kada se završi, stići će obaveštenje.', ['n' => $n]));
+    }
+
+    /** 2.7.5: brings the already imported archive up to date (album types, song order, compilations, facts). */
+    public function upgrade(Request $request, MusicBrainzImporter $importer)
+    {
+        $n = $importer->seedUpgrade();
+        if (! $n && ! EncyclopediaImportItem::where('status', 'pending')->exists()) {
+            return back()->with('success', __('Uvezena arhiva je već ažurna.'));
+        }
+        if (! MusicBrainzImporter::job()) {
+            $importer->start($request->user());
+        }
+        Audit::log('encyclopedia_upgrade_started', null, sr_text('Ažuriranje uvezene arhive pokrenuto (:n koraka)', ['n' => $n]));
+        dispatch(function () {
+            @set_time_limit(400);
+            app(MusicBrainzImporter::class)->run(240);
+        })->afterResponse();
+
+        return back()->with('success', __('Ažuriranje uvezene arhive je pokrenuto (:n koraka) i radi u pozadini – kada se završi, stići će obaveštenje.', ['n' => $n]));
     }
 
     public function approveImage(EncyclopediaImportItem $item, MusicBrainzImporter $importer)

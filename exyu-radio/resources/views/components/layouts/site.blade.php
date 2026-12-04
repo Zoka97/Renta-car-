@@ -146,6 +146,12 @@
         @include('partials.mini-player')
     @endpersist
 
+    {{-- 2.7.5: song / album panel (filled by resources/js/app.js) --}}
+    <dialog id="exyu-panel" class="exyu-panel m-auto w-[min(56rem,calc(100vw-1.5rem))] max-h-[calc(100dvh-1.5rem)] overflow-hidden rounded-3xl border border-line bg-surface p-0 text-silver shadow-2xl backdrop:bg-black/70 backdrop:backdrop-blur-sm" aria-label="{{ __('Detalji') }}">
+        <button type="button" data-panel-close class="absolute top-3 right-3 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full bg-black/50 text-cream hover:bg-accent hover:text-black" aria-label="{{ __('Zatvori') }}"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <div data-panel-body class="max-h-[calc(100dvh-1.5rem)] overflow-y-auto"></div>
+    </dialog>
+
     @include('partials.cookie-consent')
     @livewireScriptConfig
 </body>

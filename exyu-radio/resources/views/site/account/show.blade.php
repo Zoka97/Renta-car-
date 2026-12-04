@@ -39,7 +39,7 @@
                 @forelse ($favorites as $t)
                     <div class="flex items-center gap-3 border-b border-line px-4 py-3 last:border-0">
                         <x-favorite-button :track="$t" />
-                        <div class="min-w-0 flex-1"><p class="truncate text-cream">{{ $t->title }}</p><p class="truncate text-xs text-muted">@if ($t->artist)<a class="hover:text-accent" href="{{ lroute('artist', ['slug' => $t->artist->slug]) }}">{{ $t->artist->name }}</a>@endif{{ $t->album ? ' · '.$t->album->title : '' }}{{ $t->release_year ? ' · '.$t->release_year : '' }}</p></div>
+                        <div class="min-w-0 flex-1"><p class="truncate text-cream"><x-song-link :track="$t" /></p><p class="truncate text-xs text-muted">@if ($t->artist)<a class="hover:text-accent" href="{{ lroute('artist', ['slug' => $t->artist->slug]) }}">{{ $t->artist->name }}</a>@endif{{ $t->album ? ' · '.$t->album->title : '' }}{{ $t->release_year ? ' · '.$t->release_year : '' }}</p></div>
                         <span class="hidden text-xs text-muted sm:inline">{{ \Illuminate\Support\Carbon::parse($t->pivot->created_at)->format('d.m.Y') }}</span>
                     </div>
                 @empty

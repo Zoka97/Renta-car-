@@ -12,7 +12,7 @@ class Track extends Model
 {
     use Auditable;
 
-    protected $fillable = ['artist_id', 'album_id', 'genre_id', 'title', 'slug', 'release_year', 'duration_seconds', 'cover_media_id', 'match_key', 'is_votable', 'broadcast_rights', 'is_requestable', 'rights_expires_at', 'aliases', 'external_id', 'audio_path', 'composer', 'lyricist', 'arranger', 'verified_fields', 'musicbrainz_id', 'origin'];
+    protected $fillable = ['artist_id', 'album_id', 'genre_id', 'title', 'slug', 'release_year', 'duration_seconds', 'cover_media_id', 'match_key', 'is_votable', 'broadcast_rights', 'is_requestable', 'rights_expires_at', 'aliases', 'external_id', 'audio_path', 'composer', 'lyricist', 'arranger', 'verified_fields', 'musicbrainz_id', 'origin', 'work_mbid'];
 
     protected array $auditExclude = ['play_count', 'last_played_at', 'sync_status', 'synced_at', 'sync_error'];
 
@@ -87,6 +87,41 @@ class Track extends Model
     public function genre(): BelongsTo
     {
         return $this->belongsTo(Genre::class);
+    }
+
+    /** 2.7.5: every release the song is on (its own album and compilations, festival records, reissues). */
+    public function releases(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    {
+        return $this->belongsToMany(Album::class, 'album_track')->withPivot(['position', 'disc'])->withTimestamps()
+            ->orderByRaw('albums.release_year IS NULL')->orderBy('albums.release_year')->orderBy('albums.title');
+    }
+
+    public function facts(): \Illuminate\Database\Eloquent\Relations\MorphMany
+    {
+        return $this->morphMany(EncyclopediaFact::class, 'subject')->orderBy('sort_order')->orderBy('id');
+    }
+
+    public function articles(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    {
+        return $this->belongsToMany(Article::class, 'article_entities', 'entity_id', 'article_id')->wherePivot('entity_type', 'track');
+    }
+
+    public function performances(): HasMany
+    {
+        return $this->hasMany(FestivalPerformance::class);
+    }
+
+    /** Public page of the song (2.7.5). */
+    public function url(?string $locale = null): string
+    {
+        $locale ??= app()->getLocale();
+
+        return lroute('song', ['slug' => $this->slug], $locale);
+    }
+
+    public function panelUrl(?string $locale = null): string
+    {
+        return lroute('song.panel', ['track' => $this->id], $locale ?? app()->getLocale());
     }
 
     public function cover(): BelongsTo

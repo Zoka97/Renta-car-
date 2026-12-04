@@ -17,7 +17,7 @@
                             @foreach ($g['tracks'] as $t)
                                 <li class="flex items-baseline gap-3 text-sm">
                                     <span class="w-10 shrink-0 font-panel text-[10px] text-muted">{{ $t->release_year }}</span>
-                                    <span class="min-w-0"><span class="text-cream">{{ $t->title }}</span>
+                                    <span class="min-w-0"><x-song-link :track="$t" class="text-cream" />
                                         @if ($t->artist)<span class="text-silver"> – @if (module_enabled('archive'))<a href="{{ lroute('artist', ['slug' => $t->artist->slug]) }}" class="hover:text-accent">{{ $t->artist->name }}</a>@else{{ $t->artist->name }}@endif</span>@endif
                                     </span>
                                 </li>

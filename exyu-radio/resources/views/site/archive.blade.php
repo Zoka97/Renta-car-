@@ -150,11 +150,11 @@
                             @foreach ($tracks as $t)
                                 <tr class="hover:bg-white/[.02]">
                                     <td class="p-3"><div class="flex items-start gap-1"><x-favorite-button :track="$t" />
-                                        <div class="min-w-0"><p class="font-semibold text-cream">{{ $t->title }}</p>
+                                        <div class="min-w-0"><p class="font-semibold text-cream"><x-song-link :track="$t" /></p>
                                         @if ($t->composer || $t->lyricist)<p class="text-xs text-muted">{{ collect([$t->composer ? __('muzika: :n', ['n' => $t->composer]) : null, $t->lyricist && $t->lyricist !== $t->composer ? __('tekst: :n', ['n' => $t->lyricist]) : null, $t->lyricist && $t->lyricist === $t->composer ? __('i tekst') : null])->filter()->implode(', ') }}</p>@endif
                                         </div></div></td>
                                     <td class="p-3"><a href="{{ $t->artist->url() }}" wire:navigate class="text-silver hover:text-accent">{{ $t->artist->name }}</a></td>
-                                    <td class="hidden p-3 md:table-cell">@if($t->album)<a href="{{ $t->album->url() }}" wire:navigate class="text-muted hover:text-accent">{{ $t->album->title }}</a>@endif</td>
+                                    <td class="hidden p-3 md:table-cell">@if($t->album)<x-album-link :album="$t->album" class="text-muted hover:text-accent" />@endif</td>
                                     <td class="p-3 text-muted">{{ $t->release_year ?? $t->album?->release_year }}</td>
                                     <td class="hidden p-3 font-mono text-xs text-muted sm:table-cell">{{ $t->durationLabel() }}</td>
                                     <td class="hidden p-3 text-xs text-muted lg:table-cell">{{ $t->play_count ? $t->play_count.'×' : '—' }}</td>

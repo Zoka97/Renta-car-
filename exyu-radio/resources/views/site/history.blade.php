@@ -11,7 +11,7 @@
                         <span class="w-24 shrink-0 font-mono text-xs text-teal">{{ $h->played_at->format('d.m. H:i') }}</span>
                         <div class="h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-surface-2">@if($h->track?->coverUrl())<img src="{{ $h->track->coverUrl() }}" alt="" class="h-full w-full object-cover" loading="lazy">@endif</div>
                         <div class="min-w-0 flex-1">
-                            <p class="truncate text-sm font-semibold text-cream">{{ $h->track?->title ?? $h->track_title ?? $h->raw_title }}</p>
+                            <p class="truncate text-sm font-semibold text-cream">@if ($h->track)<x-song-link :track="$h->track" />@else{{ $h->track_title ?? $h->raw_title }}@endif</p>
                             <p class="truncate text-xs text-muted">@if($h->track?->artist)<a href="{{ $h->track->artist->url() }}" wire:navigate class="hover:text-accent">{{ $h->track->artist->name }}</a>@else{{ $h->artist_name }}@endif</p>
                         </div>
                     </li>

@@ -39,6 +39,8 @@ use Illuminate\Support\Str;
  */
 class MusicBrainzImporter
 {
+    use Concerns\ImportsSongDetails;
+
     public const API = 'https://musicbrainz.org/ws/2/';
 
     /** MusicBrainz country codes of the ex-Yu scene => country name in the encyclopedia. */
@@ -47,7 +49,8 @@ class MusicBrainzImporter
 
     public const DEFAULTS = ['enabled' => false, 'countries' => ['YU', 'RS', 'HR', 'BA', 'SI', 'ME', 'MK', 'CS'], 'year_from' => 1950, 'year_to' => 2000,
         'members' => true, 'tracks' => true, 'compilations' => false, 'live' => true, 'minutes' => 9,
-        'images_covers' => true, 'images_artists' => true, 'images_mode' => 'auto'];
+        'images_covers' => true, 'images_artists' => true, 'images_mode' => 'auto',
+        'appearances' => true, 'facts' => true];
 
     /** 2.7.4: how downloaded pictures are used. */
     public const IMAGE_MODES = ['auto' => 'Odmah na sajt', 'review' => 'Prvo ih odobravam ja'];
@@ -125,7 +128,7 @@ class MusicBrainzImporter
         if (! $lock->get()) {
             return ['skipped' => 'Uvoz već radi u drugom procesu.'];
         }
-        $this->stats = ['items' => 0, 'errors' => 0, 'artists' => 0, 'albums' => 0, 'tracks' => 0, 'members' => 0, 'labels' => 0, 'filled' => 0, 'covers' => 0, 'photos' => 0];
+        $this->stats = ['items' => 0, 'errors' => 0, 'artists' => 0, 'albums' => 0, 'tracks' => 0, 'members' => 0, 'labels' => 0, 'filled' => 0, 'covers' => 0, 'photos' => 0, 'releases' => 0, 'facts' => 0];
         $until = microtime(true) + $seconds;
         Cache::put('encyclopedia.import.running', now()->toIso8601String(), $seconds + 120);
         try {
@@ -159,6 +162,25 @@ class MusicBrainzImporter
         return $this->stats;
     }
 
+    /** A few facts lookups for songs and albums listeners opened (when the import itself is not running). */
+    public function runOnDemand(int $max = 20): int
+    {
+        $lock = Cache::lock('encyclopedia-musicbrainz-import', 300);
+        if (! $lock->get()) {
+            return 0;
+        }
+        $this->stats = ['items' => 0, 'errors' => 0, 'facts' => 0];
+        try {
+            foreach (EncyclopediaImportItem::where('status', 'pending')->where('priority', '<', 10)->whereIn('type', ['song_facts', 'album_facts'])->orderBy('priority')->orderBy('id')->limit($max)->get() as $item) {
+                $this->process($item);
+            }
+        } finally {
+            $lock->release();
+        }
+
+        return $this->stats['items'];
+    }
+
     public function process(EncyclopediaImportItem $item): void
     {
         $this->stats['items'] = ($this->stats['items'] ?? 0) + 1;
@@ -171,6 +193,9 @@ class MusicBrainzImporter
                 'release_group' => $this->importReleaseGroup($item->external_id),
                 'cover' => $this->importCover($item->external_id),
                 'artist_image' => $this->importArtistImage($item->external_id),
+                'appearances' => $this->importAppearances($item->external_id),
+                'song_facts' => $this->importSongFacts($item->external_id),
+                'album_facts' => $this->importAlbumFacts($item->external_id),
                 default => ['note' => 'unknown type'],
             };
             $item->forceFill(['status' => ($result['skipped'] ?? false) ? 'skipped' : 'done', 'result' => $result, 'error' => null, 'done_at' => now()])->save();
@@ -212,7 +237,7 @@ class MusicBrainzImporter
                 continue;
             }
             if ($res->status() === 404) {
-                throw new MusicBrainzException('MusicBrainz: zapis ne postoji ('.$path.').');
+                throw new MusicBrainzException('MusicBrainz: zapis ne postoji ('.$path.').', 404);
             }
             if (! $res->successful()) {
                 throw new MusicBrainzException('MusicBrainz HTTP '.$res->status().' ('.$path.').');
@@ -351,11 +376,12 @@ class MusicBrainzImporter
                 $year = $this->year($g['first-release-date'] ?? null);
                 if (! $album) {
                     $album = Album::create(['artist_id' => $artist->id, 'title' => $title, 'slug' => $this->slug(Album::class, $artist->name.' '.$title, 220),
-                        'release_year' => $year, 'musicbrainz_id' => $g['id']]);
+                        'release_year' => $year, 'musicbrainz_id' => $g['id'], 'type' => self::albumType($g)]);
                     $created++;
                     $this->stats['albums'] = ($this->stats['albums'] ?? 0) + 1;
                 } else {
-                    $fill = array_filter(['musicbrainz_id' => $album->musicbrainz_id ? null : $g['id'], 'release_year' => $album->release_year ? null : $year]);
+                    $fill = array_filter(['musicbrainz_id' => $album->musicbrainz_id ? null : $g['id'], 'release_year' => $album->release_year ? null : $year,
+                        'type' => $album->type || ($album->musicbrainz_id && $album->musicbrainz_id !== $g['id']) ? null : self::albumType($g)]);
                     if ($fill) {
                         $album->forceFill($fill)->saveQuietly();
                     }
@@ -370,6 +396,9 @@ class MusicBrainzImporter
             }
             $offset += 100;
         } while (count($groups) === 100 && $offset < (int) ($data['release-group-count'] ?? 0) && $offset < 500);
+        if ($cfg['appearances']) {
+            $this->enqueue('appearances', $mbid, $artist->name, 60); // after the albums and songs of the artist
+        }
 
         return ['albums_created' => $created];
     }
@@ -417,8 +446,10 @@ class MusicBrainzImporter
         $existing = Track::where('artist_id', $album->artist_id)->get(['id', 'title', 'album_id', 'release_year', 'duration_seconds', 'composer', 'lyricist', 'arranger', 'musicbrainz_id'])
             ->keyBy(fn ($t) => EncyclopediaCurator::nameKey($t->title));
         $created = 0;
-        foreach ((array) ($rel['media'] ?? []) as $medium) {
-            foreach ((array) ($medium['tracks'] ?? []) as $t) {
+        $order = [];
+        $discs = count((array) ($rel['media'] ?? []));
+        foreach ((array) ($rel['media'] ?? []) as $mi => $medium) {
+            foreach ((array) ($medium['tracks'] ?? []) as $ti => $t) {
                 $title = Str::limit(trim((string) ($t['title'] ?? $t['recording']['title'] ?? '')), 200, '');
                 $key = EncyclopediaCurator::nameKey($title);
                 if ($key === '') {
@@ -445,11 +476,21 @@ class MusicBrainzImporter
                         $track->forceFill($fill)->save();
                         $this->stats['filled'] = ($this->stats['filled'] ?? 0) + count($fill);
                     }
+                    // songs of the radio's own library get their facts looked up
+                    if (! $track->origin && $track->musicbrainz_id && self::config()['facts']) {
+                        $this->enqueue('song_facts', $track->musicbrainz_id, $track->title, 55);
+                    }
                 }
+                $order[$track->id] = ['track_id' => $track->id, 'position' => (int) ($t['position'] ?? $ti + 1) ?: null, 'disc' => $discs > 1 ? (int) ($medium['position'] ?? $mi + 1) : null];
             }
         }
         $this->source($album, 'https://musicbrainz.org/release/'.$pick['id'], 'MusicBrainz – '.$album->title.' ('.($rel['date'] ?? '').')');
         $album->forceFill(['completeness' => $this->curator->score($album->fresh())])->saveQuietly();
+        $this->linkTracklist($album, array_values($order));
+        if (self::config()['facts']) {
+            $this->enqueue('album_facts', $rgid, $album->title, 55);
+        }
+
         return ['release' => $pick['id'], 'tracks_created' => $created, 'filled' => $filled];
     }
 
@@ -919,7 +960,7 @@ class MusicBrainzImporter
         $d = fn ($k) => max(0, ($now[$k] ?? 0) - ($base[$k] ?? 0));
         $errors = EncyclopediaImportItem::where('status', 'error')->count();
         $text = $job
-            ? sr_text('Dodato: :a izvođača, :b albuma, :t pesama, :l izdavačkih kuća, :m članstava u bendovima, :c omota i :p fotografija izvođača. Neuspelih koraka: :e.', ['a' => $d('artists'), 'b' => $d('albums'), 't' => $d('tracks'), 'l' => $d('labels'), 'm' => $d('members'), 'c' => $d('covers'), 'p' => $d('photos'), 'e' => $errors])
+            ? sr_text('Dodato: :a izvođača, :b albuma i izdanja, :t pesama, :l izdavačkih kuća, :m članstava u bendovima, :c omota, :p fotografija izvođača, :k veza pesama sa izdanjima (i kompilacijama) i :f zanimljivosti. Neuspelih koraka: :e.', ['a' => $d('artists'), 'b' => $d('albums'), 't' => $d('tracks'), 'l' => $d('labels'), 'm' => $d('members'), 'c' => $d('covers'), 'p' => $d('photos'), 'k' => $d('links'), 'f' => $d('facts'), 'e' => $errors])
             : sr_text('Red za uvoz je prazan. Ukupno u enciklopediji iz MusicBrainz-a: :a izvođača, :b albuma, :t pesama. Neuspelih koraka: :e.', ['a' => $now['artists'], 'b' => $now['albums'], 't' => $now['tracks'], 'e' => $errors]);
         if ($review = EncyclopediaImportItem::imagesForReview()->count()) {
             $text .= ' '.sr_text('Slika koje čekaju vaše odobrenje: :r.', ['r' => $review]);
@@ -936,6 +977,8 @@ class MusicBrainzImporter
             'tracks' => Track::where('origin', 'musicbrainz')->count(), 'labels' => Label::whereNotNull('musicbrainz_id')->count(), 'members' => ArtistMember::count(),
             'covers' => Album::whereNotNull('musicbrainz_id')->whereNotNull('cover_media_id')->count(),
             'photos' => Artist::whereNotNull('musicbrainz_id')->whereNotNull('image_media_id')->count(),
+            'links' => \Illuminate\Support\Facades\DB::table('album_track')->count(),
+            'facts' => \App\Models\EncyclopediaFact::where('origin', '!=', 'editor')->count(),
         ];
     }
 
@@ -984,6 +1027,8 @@ class MusicBrainzImporter
                 'members' => ArtistMember::count(),
                 'covers' => Album::whereNotNull('musicbrainz_id')->whereNotNull('cover_media_id')->count(),
                 'photos' => Artist::whereNotNull('musicbrainz_id')->whereNotNull('image_media_id')->count(),
+                'links' => \Illuminate\Support\Facades\DB::table('album_track')->count(),
+                'facts' => \App\Models\EncyclopediaFact::count(),
             ],
             'last' => Cache::get('encyclopedia.import.last'),
             'running' => Cache::has('encyclopedia.import.running'),

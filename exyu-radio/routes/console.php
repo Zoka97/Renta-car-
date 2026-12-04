@@ -306,9 +306,19 @@ Artisan::command('exyu:import-musicbrainz {--minutes=9} {--items=} {--force} {--
 
         return 0;
     }
+    // 2.7.5: once after the update, the already imported archive is brought up to date (compilations, song order, facts)
+    if ($n = $imp->upgradeIfNeeded()) {
+        $this->info('Ažuriranje uvezene arhive: '.$n.' koraka u redu.');
+    }
+    $idle = ! $cfg['enabled'] && ! \App\Services\Encyclopedia\MusicBrainzImporter::job() && ! $this->option('force');
     if ($mbid = $this->option('artist')) {
         $imp->enqueue('artist', $mbid, null, 1);
-    } elseif (! $cfg['enabled'] && ! \App\Services\Encyclopedia\MusicBrainzImporter::job() && ! $this->option('force')) {
+    } elseif ($idle && \App\Models\EncyclopediaImportItem::where('status', 'pending')->where('priority', '<', 10)->whereIn('type', ['song_facts', 'album_facts'])->exists()) {
+        // songs and albums a listener opened get their facts, also when the import is otherwise off
+        $this->line('Zanimljivosti za otvorene pesme i albume: '.$imp->runOnDemand().' koraka.');
+
+        return 0;
+    } elseif ($idle) {
         $this->line('Uvoz iz MusicBrainz-a je isključen (Muzička enciklopedija → Uvoz). Za ručno pokretanje: --force');
 
         return 0;

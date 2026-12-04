@@ -12,7 +12,7 @@
                         <template x-if="$store.radio.np.current.cover"><img :src="$store.radio.np.current.cover" alt="" class="h-full w-full object-cover"></template>
                     </div>
                     <div class="min-w-0">
-                        <p class="font-display text-3xl leading-none text-cream" x-text="$store.radio.np.current.title"></p>
+                        <p class="font-display text-3xl leading-none text-cream"><template x-if="$store.radio.np.current.panel"><a :href="$store.radio.np.current.song_url" :data-panel="$store.radio.np.current.panel" class="hover:text-accent" x-text="$store.radio.np.current.title"></a></template><template x-if="! $store.radio.np.current.panel"><span x-text="$store.radio.np.current.title"></span></template></p>
                         <p class="mt-1 text-accent" x-text="$store.radio.np.current.artist"></p>
                         <p class="mt-1 text-xs text-muted" x-text="[$store.radio.np.current.album, $store.radio.np.current.year].filter(Boolean).join(' · ')"></p>
                     </div>
@@ -38,7 +38,7 @@
                     <li class="flex items-center gap-4 py-3">
                         <span class="w-12 font-mono text-xs text-teal" x-text="h.time"></span>
                         <div class="h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-surface-2"><template x-if="h.cover"><img :src="h.cover" alt="" class="h-full w-full object-cover" loading="lazy"></template></div>
-                        <div class="min-w-0"><p class="truncate text-sm font-semibold text-cream" x-text="h.title"></p><p class="truncate text-xs text-muted" x-text="h.artist || ''"></p></div>
+                        <div class="min-w-0"><p class="truncate text-sm font-semibold text-cream"><template x-if="h.panel"><a :href="h.song_url" :data-panel="h.panel" class="hover:text-accent" x-text="h.title"></a></template><template x-if="! h.panel"><span x-text="h.title"></span></template></p><p class="truncate text-xs text-muted" x-text="h.artist || ''"></p></div>
                     </li>
                 </template>
             </ol>
