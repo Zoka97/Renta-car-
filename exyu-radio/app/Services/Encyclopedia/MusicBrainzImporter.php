@@ -8,8 +8,10 @@ use App\Models\ArtistMember;
 use App\Models\EncyclopediaImportItem;
 use App\Models\EncyclopediaSource;
 use App\Models\Label;
+use App\Models\Media;
 use App\Models\Track;
 use App\Services\Ai\EncyclopediaCurator;
+use App\Services\MediaService;
 use App\Support\Audit;
 use App\Support\Settings;
 use Illuminate\Database\Eloquent\Model;
@@ -44,7 +46,13 @@ class MusicBrainzImporter
         'ME' => 'Crna Gora', 'MK' => 'Severna Makedonija', 'CS' => 'Srbija i Crna Gora', 'XK' => 'Kosovo'];
 
     public const DEFAULTS = ['enabled' => false, 'countries' => ['YU', 'RS', 'HR', 'BA', 'SI', 'ME', 'MK', 'CS'], 'year_from' => 1950, 'year_to' => 2000,
-        'members' => true, 'tracks' => true, 'compilations' => false, 'live' => true, 'minutes' => 9];
+        'members' => true, 'tracks' => true, 'compilations' => false, 'live' => true, 'minutes' => 9,
+        'images_covers' => true, 'images_artists' => true, 'images_mode' => 'auto'];
+
+    /** 2.7.4: how downloaded pictures are used. */
+    public const IMAGE_MODES = ['auto' => 'Odmah na sajt', 'review' => 'Prvo ih odobravam ja'];
+
+    public const IMAGE_FOLDER = 'enciklopedija';
 
     /** Seconds between requests (MusicBrainz allows 1 per second); 0 in tests. */
     public float $minInterval = 1.1;
@@ -117,7 +125,7 @@ class MusicBrainzImporter
         if (! $lock->get()) {
             return ['skipped' => 'Uvoz već radi u drugom procesu.'];
         }
-        $this->stats = ['items' => 0, 'errors' => 0, 'artists' => 0, 'albums' => 0, 'tracks' => 0, 'members' => 0, 'labels' => 0, 'filled' => 0];
+        $this->stats = ['items' => 0, 'errors' => 0, 'artists' => 0, 'albums' => 0, 'tracks' => 0, 'members' => 0, 'labels' => 0, 'filled' => 0, 'covers' => 0, 'photos' => 0];
         $until = microtime(true) + $seconds;
         Cache::put('encyclopedia.import.running', now()->toIso8601String(), $seconds + 120);
         try {
@@ -161,6 +169,8 @@ class MusicBrainzImporter
                 'artist' => $this->importArtist($item->external_id),
                 'albums' => $this->importDiscography($item->external_id),
                 'release_group' => $this->importReleaseGroup($item->external_id),
+                'cover' => $this->importCover($item->external_id),
+                'artist_image' => $this->importArtistImage($item->external_id),
                 default => ['note' => 'unknown type'],
             };
             $item->forceFill(['status' => ($result['skipped'] ?? false) ? 'skipped' : 'done', 'result' => $result, 'error' => null, 'done_at' => now()])->save();
@@ -309,6 +319,9 @@ class MusicBrainzImporter
             }
         }
         $this->enqueue('albums', $mbid, $name, 40);
+        if ($cfg['images_artists'] && ! $artist->image_media_id) {
+            $this->enqueue('artist_image', $mbid, $name, 45);
+        }
         $artist->forceFill(['completeness' => $this->curator->score($artist->fresh())])->saveQuietly();
 
         return ['artist_id' => $artist->id, 'filled' => $filled, 'members' => $members];
@@ -350,6 +363,9 @@ class MusicBrainzImporter
                 $this->source($album, 'https://musicbrainz.org/release-group/'.$g['id'], 'MusicBrainz – '.$title);
                 if ($cfg['tracks']) {
                     $this->enqueue('release_group', $g['id'], $artist->name.' – '.$title, 45);
+                }
+                if ($cfg['images_covers'] && ! $album->cover_media_id && $album->musicbrainz_id) {
+                    $this->enqueue('cover', $album->musicbrainz_id, $album->title.' – '.$artist->name, 50);
                 }
             }
             $offset += 100;
@@ -434,7 +450,6 @@ class MusicBrainzImporter
         }
         $this->source($album, 'https://musicbrainz.org/release/'.$pick['id'], 'MusicBrainz – '.$album->title.' ('.($rel['date'] ?? '').')');
         $album->forceFill(['completeness' => $this->curator->score($album->fresh())])->saveQuietly();
-
         return ['release' => $pick['id'], 'tracks_created' => $created, 'filled' => $filled];
     }
 
@@ -632,6 +647,240 @@ class MusicBrainzImporter
         return $slug;
     }
 
+    // ================================================================== pictures (2.7.4)
+
+    /**
+     * Album cover from the Cover Art Archive (the cover archive of MusicBrainz), found by the album's MusicBrainz ID –
+     * the picture of exactly this release group, nothing is guessed. Rights to a cover stay with the record label:
+     * the file is marked as "release cover" and shown only with its album, with the source.
+     */
+    public function importCover(string $rgid): array
+    {
+        $album = Album::with('artist')->where('musicbrainz_id', $rgid)->first();
+        if (! $album) {
+            return ['skipped' => true, 'note' => 'Album nije u enciklopediji.'];
+        }
+        if ($album->cover_media_id) {
+            return ['skipped' => true, 'note' => 'Album već ima omot.'];
+        }
+        $data = $this->fetchJson('https://coverartarchive.org/release-group/'.$rgid);
+        if ($data === null) {
+            return ['skipped' => true, 'note' => 'Cover Art Archive nema omot za ovaj album.'];
+        }
+        $img = collect((array) ($data['images'] ?? []))->first(fn ($i) => ! empty($i['front']) || in_array('Front', (array) ($i['types'] ?? []), true));
+        $url = $img ? (string) ($img['thumbnails']['1200'] ?? $img['thumbnails']['large'] ?? $img['image'] ?? '') : '';
+        if ($url === '') {
+            return ['skipped' => true, 'note' => 'Cover Art Archive nema prednju stranu omota.'];
+        }
+        $release = preg_match('~/release/([0-9a-f-]{36})~', (string) ($data['release'] ?? ''), $m) ? $m[1] : null;
+        $page = $release ? 'https://musicbrainz.org/release/'.$release.'/cover-art' : 'https://musicbrainz.org/release-group/'.$rgid;
+        $name = $album->title.' – '.($album->artist->name ?? '');
+        $media = $this->storeImage($url, $page, Str::slug(Str::limit($name, 50, '')).'-omot', [
+            'license' => 'cover', 'rights_confirmed' => false, 'credit' => 'Cover Art Archive',
+            'title' => ['sr' => Str::limit($name.' (omot)', 200, ''), 'en' => Str::limit($name.' (cover)', 200, '')],
+            'alt' => ['sr' => Str::limit('Omot albuma „'.$album->title.'“ – '.($album->artist->name ?? ''), 200, ''), 'en' => Str::limit('Cover of the album "'.$album->title.'" by '.($album->artist->name ?? ''), 200, '')],
+        ]);
+
+        return $this->useImage($album, 'cover_media_id', $media, 'covers');
+    }
+
+    /**
+     * Artist photo: the photo Wikidata lists for this artist (property P18 "image" – chosen by Wikidata editors for exactly
+     * this person or band), taken from Wikimedia Commons only when its license allows use on a commercial site
+     * (CC0, public domain, CC BY, CC BY-SA). The author and license are stored and shown under the photo.
+     */
+    public function importArtistImage(string $mbid): array
+    {
+        $artist = Artist::where('musicbrainz_id', $mbid)->first();
+        if (! $artist) {
+            return ['skipped' => true, 'note' => 'Izvođač nije u enciklopediji.'];
+        }
+        if ($artist->image_media_id) {
+            return ['skipped' => true, 'note' => 'Izvođač već ima fotografiju.'];
+        }
+        $wd = EncyclopediaSource::where('subject_type', $artist->getMorphClass())->where('subject_id', $artist->id)->where('url', 'like', '%wikidata.org/wiki/Q%')->value('url');
+        if (! $wd) {
+            foreach ((array) ($this->get('artist/'.$mbid, ['inc' => 'url-rels'])['relations'] ?? []) as $r) {
+                if (($r['type'] ?? '') === 'wikidata' && ! empty($r['url']['resource'])) {
+                    $wd = (string) $r['url']['resource'];
+                    $this->source($artist, $wd, 'Wikidata – '.$artist->name);
+                }
+            }
+        }
+        if (! $wd || ! preg_match('~(Q\d+)~', $wd, $q)) {
+            return ['skipped' => true, 'note' => 'Izvođač nema zapis na Wikidata.'];
+        }
+        $entity = $this->fetchJson('https://www.wikidata.org/wiki/Special:EntityData/'.$q[1].'.json');
+        $file = (string) data_get($entity, 'entities.'.$q[1].'.claims.P18.0.mainsnak.datavalue.value', '');
+        if ($file === '') {
+            return ['skipped' => true, 'note' => 'Wikidata nema fotografiju ovog izvođača.'];
+        }
+        $info = $this->fetchJson('https://commons.wikimedia.org/w/api.php', [
+            'action' => 'query', 'format' => 'json', 'formatversion' => 2, 'titles' => 'File:'.$file, 'prop' => 'imageinfo',
+            'iiprop' => 'url|size|mime|extmetadata', 'iiurlwidth' => 1200, 'iiextmetadatafilter' => 'LicenseShortName|Artist',
+        ]);
+        $ii = data_get($info, 'query.pages.0.imageinfo.0');
+        if (! $ii || ! in_array($ii['mime'] ?? '', ['image/jpeg', 'image/png', 'image/webp'], true)) {
+            return ['skipped' => true, 'note' => 'Fotografija na Wikimedia Commons nije dostupna.'];
+        }
+        $licName = (string) data_get($ii, 'extmetadata.LicenseShortName.value', '');
+        $lic = \App\Services\Ai\PhotoFinder::license($licName);
+        if (! $lic) {
+            return ['skipped' => true, 'note' => 'Licenca fotografije ne dozvoljava korišćenje ('.Str::limit($licName ?: 'nije navedena', 60, '').').'];
+        }
+        $author = trim(html_entity_decode(strip_tags((string) data_get($ii, 'extmetadata.Artist.value', '')), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        $author = Str::limit(preg_replace('/\s+/u', ' ', $author) ?: 'Wikimedia Commons', 120, '');
+        $media = $this->storeImage((string) ($ii['thumburl'] ?? $ii['url']), (string) ($ii['descriptionurl'] ?? 'https://commons.wikimedia.org/wiki/File:'.rawurlencode($file)), Str::slug(Str::limit($artist->name, 50, '')).'-foto', [
+            'license' => $lic['key'], 'rights_confirmed' => true, 'credit' => Str::limit($author.', '.$lic['label'].' (Wikimedia Commons)', 255, ''),
+            'title' => ['sr' => Str::limit($artist->name, 200, ''), 'en' => Str::limit($artist->name, 200, '')],
+            'alt' => ['sr' => Str::limit($artist->name.' – fotografija', 200, ''), 'en' => Str::limit($artist->name.' – photo', 200, '')],
+        ]);
+
+        return $this->useImage($artist, 'image_media_id', $media, 'photos');
+    }
+
+    /** Queues pictures for every imported artist and album that has none yet (button "Preuzmi slike"). */
+    public function seedImages(): int
+    {
+        $cfg = self::config();
+        $n = 0;
+        $queue = function (string $type, string $id, string $label, int $prio) use (&$n) {
+            $item = EncyclopediaImportItem::firstOrCreate(['source' => 'musicbrainz', 'type' => $type, 'external_id' => $id], ['label' => Str::limit($label, 250, ''), 'priority' => $prio]);
+            if ($item->wasRecentlyCreated) {
+                $n++;
+            } elseif (in_array($item->status, ['skipped', 'error'], true) || ($item->status === 'done' && ($item->result['state'] ?? null) === 'rejected')) {
+                // a cover or photo may have been added to the archive in the meantime
+                $item->forceFill(['status' => 'pending', 'attempts' => 0, 'error' => null, 'priority' => $prio])->save();
+                $n++;
+            }
+        };
+        if ($cfg['images_covers']) {
+            Album::with('artist:id,name')->whereNotNull('musicbrainz_id')->whereNull('cover_media_id')->select(['id', 'title', 'artist_id', 'musicbrainz_id'])
+                ->chunkById(500, fn ($rows) => $rows->each(fn ($a) => $queue('cover', $a->musicbrainz_id, $a->title.' – '.($a->artist->name ?? ''), 50)));
+        }
+        if ($cfg['images_artists']) {
+            Artist::whereNotNull('musicbrainz_id')->whereNull('image_media_id')->select(['id', 'name', 'musicbrainz_id'])
+                ->chunkById(500, fn ($rows) => $rows->each(fn ($a) => $queue('artist_image', $a->musicbrainz_id, $a->name, 45)));
+        }
+
+        return $n;
+    }
+
+    /** Review mode: the editor approves a downloaded picture – it is set on the artist or album. */
+    public function approveImage(EncyclopediaImportItem $item): bool
+    {
+        $media = Media::find($item->result['media_id'] ?? 0);
+        $target = $this->imageTarget($item);
+        if (! $media || ! $target || ($item->result['state'] ?? null) !== 'review') {
+            return false;
+        }
+        [$model, $field] = $target;
+        if (! $model->{$field}) {
+            $model->forceFill([$field => $media->id])->saveQuietly();
+        }
+        $item->forceFill(['result' => ['state' => 'approved'] + $item->result])->save();
+
+        return true;
+    }
+
+    /** Review mode: a rejected picture is deleted (unless something else uses it). */
+    public function rejectImage(EncyclopediaImportItem $item): void
+    {
+        $media = Media::find($item->result['media_id'] ?? 0);
+        if ($media && ! Artist::where('image_media_id', $media->id)->exists() && ! Album::where('cover_media_id', $media->id)->exists()
+            && ! Track::where('cover_media_id', $media->id)->exists() && ! \App\Models\Article::where('cover_media_id', $media->id)->exists()) {
+            app(MediaService::class)->delete($media);
+        }
+        $item->forceFill(['result' => ['state' => 'rejected'] + (array) $item->result])->save();
+    }
+
+    /** [model, field] the picture of an image step belongs to. */
+    public function imageTarget(EncyclopediaImportItem $item): ?array
+    {
+        return match ($item->type) {
+            'cover' => ($a = Album::with('artist')->where('musicbrainz_id', $item->external_id)->first()) ? [$a, 'cover_media_id'] : null,
+            'artist_image' => ($a = Artist::where('musicbrainz_id', $item->external_id)->first()) ? [$a, 'image_media_id'] : null,
+            default => null,
+        };
+    }
+
+    private function useImage(Model $model, string $field, Media $media, string $stat): array
+    {
+        if (self::config()['images_mode'] === 'review') {
+            return ['state' => 'review', 'media_id' => $media->id];
+        }
+        $model->forceFill([$field => $media->id])->saveQuietly();
+        $this->stats[$stat] = ($this->stats[$stat] ?? 0) + 1;
+
+        return ['state' => 'applied', 'media_id' => $media->id];
+    }
+
+    /** Downloads a picture and stores it like an upload (type check, GD re-encode, WebP sizes) with source and credit. */
+    private function storeImage(string $url, string $page, string $name, array $meta): Media
+    {
+        if ($existing = Media::where('source_url', Str::limit($page, 500, ''))->where('folder', self::IMAGE_FOLDER)->first()) {
+            return $existing;
+        }
+        $this->throttle();
+        try {
+            $res = Http::timeout(60)->withHeaders(['User-Agent' => $this->userAgent()])->get($url);
+        } catch (\Throwable $e) {
+            throw new MusicBrainzException('Preuzimanje slike nije uspelo: '.Str::limit($e->getMessage(), 150));
+        }
+        if (! $res->successful() || strlen($res->body()) < 200 || strlen($res->body()) > (int) config('exyu.upload.max_kb', 8192) * 1024) {
+            throw new MusicBrainzException('Preuzimanje slike nije uspelo (HTTP '.$res->status().').');
+        }
+        $media = app(MediaService::class)->storeFromString($res->body(), $name ?: 'slika', self::IMAGE_FOLDER);
+        $media->forceFill($meta + ['source_url' => Str::limit($page, 500, '')])->save();
+
+        return $media;
+    }
+
+    /** JSON from Cover Art Archive, Wikidata or Wikimedia Commons; null when the record does not exist (404). */
+    private function fetchJson(string $url, array $query = []): ?array
+    {
+        for ($try = 0; $try < 3; $try++) {
+            $this->throttle();
+            try {
+                $res = Http::timeout(30)->acceptJson()->withHeaders(['User-Agent' => $this->userAgent()])->get($url, $query);
+            } catch (\Throwable $e) {
+                if ($try === 2) {
+                    throw new MusicBrainzException('Izvor slika nije dostupan: '.Str::limit($e->getMessage(), 200));
+                }
+
+                continue;
+            }
+            if ($res->status() === 404) {
+                return null;
+            }
+            if (in_array($res->status(), [429, 502, 503], true)) {
+                usleep((int) ($this->minInterval * 2_700_000 * ($try + 1)));
+
+                continue;
+            }
+            if (! $res->successful()) {
+                throw new MusicBrainzException('Izvor slika: HTTP '.$res->status().'.');
+            }
+
+            return (array) $res->json();
+        }
+        throw new MusicBrainzException('Izvor slika je preopterećen – pokušaj kasnije.');
+    }
+
+    private function throttle(): void
+    {
+        $wait = $this->minInterval - (microtime(true) - $this->lastRequest);
+        if ($wait > 0) {
+            usleep((int) ($wait * 1_000_000));
+        }
+        $this->lastRequest = microtime(true);
+    }
+
+    private function userAgent(): string
+    {
+        return 'ExYuRadio-CMS/'.config('exyu.version').' ( '.rtrim((string) config('app.url'), '/').' )';
+    }
+
     // ================================================================== job (button "Pokreni sada")
 
     /** The running import job started from the admin, or null. Kept in settings so it survives cache clears and restarts. */
@@ -670,8 +919,11 @@ class MusicBrainzImporter
         $d = fn ($k) => max(0, ($now[$k] ?? 0) - ($base[$k] ?? 0));
         $errors = EncyclopediaImportItem::where('status', 'error')->count();
         $text = $job
-            ? sr_text('Dodato: :a izvođača, :b albuma, :t pesama, :l izdavačkih kuća, :m članstava u bendovima. Neuspelih koraka: :e.', ['a' => $d('artists'), 'b' => $d('albums'), 't' => $d('tracks'), 'l' => $d('labels'), 'm' => $d('members'), 'e' => $errors])
+            ? sr_text('Dodato: :a izvođača, :b albuma, :t pesama, :l izdavačkih kuća, :m članstava u bendovima, :c omota i :p fotografija izvođača. Neuspelih koraka: :e.', ['a' => $d('artists'), 'b' => $d('albums'), 't' => $d('tracks'), 'l' => $d('labels'), 'm' => $d('members'), 'c' => $d('covers'), 'p' => $d('photos'), 'e' => $errors])
             : sr_text('Red za uvoz je prazan. Ukupno u enciklopediji iz MusicBrainz-a: :a izvođača, :b albuma, :t pesama. Neuspelih koraka: :e.', ['a' => $now['artists'], 'b' => $now['albums'], 't' => $now['tracks'], 'e' => $errors]);
+        if ($review = EncyclopediaImportItem::imagesForReview()->count()) {
+            $text .= ' '.sr_text('Slika koje čekaju vaše odobrenje: :r.', ['r' => $review]);
+        }
         app(Settings::class)->set('encyclopedia.import_job', ['active' => false, 'finished_at' => now()->toIso8601String(), 'summary' => $text], 'encyclopedia');
         \App\Services\NotificationCenter::send('encyclopedia_import_done', sr_text('Uvoz enciklopedije iz MusicBrainz-a je završen'), $text, route('admin.encyclopedia-import.index'));
         Audit::log('encyclopedia_import_finished', null, sr_text('Uvoz iz MusicBrainz-a završen: :t', ['t' => $text]));
@@ -682,6 +934,8 @@ class MusicBrainzImporter
         return [
             'artists' => Artist::whereNotNull('musicbrainz_id')->count(), 'albums' => Album::whereNotNull('musicbrainz_id')->count(),
             'tracks' => Track::where('origin', 'musicbrainz')->count(), 'labels' => Label::whereNotNull('musicbrainz_id')->count(), 'members' => ArtistMember::count(),
+            'covers' => Album::whereNotNull('musicbrainz_id')->whereNotNull('cover_media_id')->count(),
+            'photos' => Artist::whereNotNull('musicbrainz_id')->whereNotNull('image_media_id')->count(),
         ];
     }
 
@@ -728,6 +982,8 @@ class MusicBrainzImporter
                 'tracks_linked' => Track::whereNull('origin')->whereNotNull('musicbrainz_id')->count(),
                 'labels' => Label::whereNotNull('musicbrainz_id')->count(),
                 'members' => ArtistMember::count(),
+                'covers' => Album::whereNotNull('musicbrainz_id')->whereNotNull('cover_media_id')->count(),
+                'photos' => Artist::whereNotNull('musicbrainz_id')->whereNotNull('image_media_id')->count(),
             ],
             'last' => Cache::get('encyclopedia.import.last'),
             'running' => Cache::has('encyclopedia.import.running'),

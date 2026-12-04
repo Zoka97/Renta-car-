@@ -220,6 +220,10 @@ Route::prefix('admin')->name('admin.')->middleware('admin.locale')->group(functi
             Route::post('encyclopedia-import/artist', [Admin\EncyclopediaImportController::class, 'artist'])->name('encyclopedia-import.artist')->middleware('throttle:20,1');
             Route::post('encyclopedia-import/retry', [Admin\EncyclopediaImportController::class, 'retry'])->name('encyclopedia-import.retry');
             Route::post('encyclopedia-import/stop', [Admin\EncyclopediaImportController::class, 'stop'])->name('encyclopedia-import.stop');
+            Route::post('encyclopedia-import/images', [Admin\EncyclopediaImportController::class, 'images'])->name('encyclopedia-import.images')->middleware('throttle:6,1');
+            Route::post('encyclopedia-import/images/approve-all', [Admin\EncyclopediaImportController::class, 'approveImages'])->name('encyclopedia-import.images.approve-all');
+            Route::post('encyclopedia-import/images/{item}/approve', [Admin\EncyclopediaImportController::class, 'approveImage'])->name('encyclopedia-import.images.approve');
+            Route::post('encyclopedia-import/images/{item}/reject', [Admin\EncyclopediaImportController::class, 'rejectImage'])->name('encyclopedia-import.images.reject');
             Route::get('encyclopedia-import/progress', [Admin\EncyclopediaImportController::class, 'progress'])->name('encyclopedia-import.progress');
             Route::get('encyclopedia-ai/suggestions/{suggestion}', [Admin\EncyclopediaAiController::class, 'show'])->name('encyclopedia-ai.show');
             Route::post('encyclopedia-ai/suggestions/{suggestion}/apply', [Admin\EncyclopediaAiController::class, 'apply'])->name('encyclopedia-ai.apply');

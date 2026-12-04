@@ -1,7 +1,10 @@
 <x-layouts.site>
     <section class="container-x py-10">
         <div class="grid gap-8 md:grid-cols-[320px_1fr]">
-            <div class="aspect-square overflow-hidden rounded-3xl border border-line bg-surface-2 shadow-2xl">@if ($album->cover)<img src="{{ $album->cover->url(isset($album->cover->variants['medium']) ? 'medium' : null) }}" alt="{{ $album->title }}" class="h-full w-full object-cover">@endif</div>
+            <figure>
+                <div class="flex aspect-square items-center justify-center overflow-hidden rounded-3xl border border-line bg-surface-2 shadow-2xl">@if ($album->cover)<img src="{{ $album->cover->url(isset($album->cover->variants['medium']) ? 'medium' : null) }}" alt="{{ $album->cover->altText() ?: $album->title }}" class="h-full w-full object-cover" data-album-cover>@else<svg class="h-24 w-24 text-line" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>@endif</div>
+                @if ($album->cover?->credit)<figcaption class="mt-2 text-xs text-muted" data-cover-credit>{{ $album->cover->license === 'cover' ? __('Omot:') : __('Foto:') }} {{ $album->cover->credit }}@if ($album->cover->source_url) · <a href="{{ $album->cover->source_url }}" target="_blank" rel="noopener" class="text-accent hover:underline">{{ __('izvor') }}</a>@endif</figcaption>@endif
+            </figure>
             <div>
                 <p class="section-kicker mb-3">{{ __('Album') }}</p>
                 <h1 class="section-title !text-[clamp(2.6rem,6vw,4.5rem)]">{{ $album->title }}</h1>

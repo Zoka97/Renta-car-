@@ -23,6 +23,9 @@ class EncyclopediaImportController extends Controller
                 ->when($status && in_array($status, ['pending', 'done', 'error', 'skipped'], true), fn ($q) => $q->where('status', $status))
                 ->latest('updated_at')->paginate(30)->withQueryString(),
             'status' => $status,
+            'review' => $review = EncyclopediaImportItem::imagesForReview()->orderBy('id')->limit(24)->get(),
+            'reviewCount' => $review->isNotEmpty() ? EncyclopediaImportItem::imagesForReview()->count() : 0,
+            'reviewMedia' => \App\Models\Media::whereIn('id', $review->map(fn ($i) => $i->result['media_id'] ?? 0))->get()->keyBy('id'),
         ]);
     }
 
@@ -31,11 +34,14 @@ class EncyclopediaImportController extends Controller
         $data = $request->validate([
             'countries' => 'nullable|array', 'countries.*' => [Rule::in(array_keys(MusicBrainzImporter::COUNTRIES))],
             'year_from' => 'nullable|integer|min:1900|max:2100', 'year_to' => 'nullable|integer|min:1900|max:2100|gte:year_from',
+            'images_mode' => ['nullable', Rule::in(array_keys(MusicBrainzImporter::IMAGE_MODES))],
         ]);
         MusicBrainzImporter::saveConfig([
             'enabled' => $request->boolean('enabled'), 'countries' => array_values($data['countries'] ?? []),
             'year_from' => $data['year_from'] ?? null, 'year_to' => $data['year_to'] ?? null,
             'members' => $request->boolean('members'), 'tracks' => $request->boolean('tracks'), 'live' => $request->boolean('live'), 'compilations' => $request->boolean('compilations'),
+            'images_covers' => $request->boolean('images_covers'), 'images_artists' => $request->boolean('images_artists'),
+            'images_mode' => $data['images_mode'] ?? MusicBrainzImporter::config()['images_mode'],
         ]);
         Audit::log('settings_updated', null, sr_text('Uvoz iz MusicBrainz-a: :s', ['s' => $request->boolean('enabled') ? 'uključen' : 'isključen']));
 
@@ -56,6 +62,57 @@ class EncyclopediaImportController extends Controller
         })->afterResponse();
 
         return back()->with('success', __('Uvoz je pokrenut i radi u pozadini dok se ne završi – možete da napustite ovu stranicu. Kada se završi, stići će obaveštenje.'));
+    }
+
+    /** 2.7.4: queues covers and artist photos for everything already imported and starts the job (progress bar + notification). */
+    public function images(Request $request, MusicBrainzImporter $importer)
+    {
+        $cfg = MusicBrainzImporter::config();
+        if (! $cfg['images_covers'] && ! $cfg['images_artists']) {
+            return back()->with('error', __('Uključite omote albuma ili fotografije izvođača u podešavanjima uvoza.'));
+        }
+        $n = $importer->seedImages();
+        if (! $n && ! EncyclopediaImportItem::where('status', 'pending')->exists()) {
+            return back()->with('success', __('Svi uvezeni izvođači i albumi već imaju sliku ili su već provereni.'));
+        }
+        if (! MusicBrainzImporter::job()) {
+            $importer->start($request->user());
+        }
+        Audit::log('encyclopedia_images_started', null, sr_text('Preuzimanje slika za enciklopediju pokrenuto (:n koraka)', ['n' => $n]));
+        dispatch(function () {
+            @set_time_limit(400);
+            app(MusicBrainzImporter::class)->run(240);
+        })->afterResponse();
+
+        return back()->with('success', __('Preuzimanje slika je pokrenuto (:n koraka) i radi u pozadini – kada se završi, stići će obaveštenje.', ['n' => $n]));
+    }
+
+    public function approveImage(EncyclopediaImportItem $item, MusicBrainzImporter $importer)
+    {
+        $ok = $importer->approveImage($item);
+
+        return back()->with($ok ? 'success' : 'error', $ok ? __('Slika je odobrena i prikazuje se na sajtu.') : __('Slika ne može da se odobri (obrađena je ili je odrednica obrisana).'));
+    }
+
+    public function approveImages(Request $request, MusicBrainzImporter $importer)
+    {
+        $ids = array_map('intval', (array) $request->input('ids', []));
+        $n = 0;
+        foreach (EncyclopediaImportItem::imagesForReview()->whereIn('id', array_slice($ids, 0, 100))->get() as $item) {
+            $n += (int) $importer->approveImage($item);
+        }
+        Audit::log('encyclopedia_images_approved', null, sr_text('Enciklopedija: odobreno :n slika', ['n' => $n]));
+
+        return back()->with('success', __('Odobreno slika: :n.', ['n' => $n]));
+    }
+
+    public function rejectImage(EncyclopediaImportItem $item, MusicBrainzImporter $importer)
+    {
+        if (($item->result['state'] ?? null) === 'review') {
+            $importer->rejectImage($item);
+        }
+
+        return back()->with('success', __('Slika je odbijena i obrisana.'));
     }
 
     public function stop(MusicBrainzImporter $importer)

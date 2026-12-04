@@ -44,7 +44,12 @@ class MusicBrainzImportTest extends TestCase
     /** Responses shaped like the MusicBrainz JSON web service (ws/2). */
     private function fakeMusicBrainz(): void
     {
-        Http::fake(function (Request $r) {
+        Http::fake(fn (Request $r) => $this->musicBrainzResponse($r));
+    }
+
+    private function musicBrainzResponse(Request $r)
+    {
+        {
             $path = parse_url($r->url(), PHP_URL_PATH);
             parse_str((string) parse_url($r->url(), PHP_URL_QUERY), $q);
 
@@ -99,7 +104,138 @@ class MusicBrainzImportTest extends TestCase
                     ]]]]),
                 default => Http::response(['error' => 'Not Found'], 404),
             };
+        }
+    }
+
+    /** A real PNG (GD) so the picture goes through the same checks as an upload. */
+    private function png(): string
+    {
+        $img = imagecreatetruecolor(640, 640);
+        imagefill($img, 0, 0, imagecolorallocate($img, 200, 40, 40));
+        ob_start();
+        imagepng($img);
+
+        return (string) ob_get_clean();
+    }
+
+    /** MusicBrainz + Cover Art Archive + Wikidata + Wikimedia Commons. $commonsLicense of the band photo. */
+    private function fakeWithPictures(string $commonsLicense = 'CC BY-SA 4.0'): void
+    {
+        $png = $this->png();
+        Http::fake(function (Request $r) use ($png, $commonsLicense) {
+            $url = $r->url();
+            $path = parse_url($url, PHP_URL_PATH);
+
+            return match (true) {
+                str_starts_with($url, 'https://coverartarchive.org/release-group/'.self::RG) => Http::response(['release' => 'https://musicbrainz.org/release/'.self::REL, 'images' => [
+                    ['front' => false, 'types' => ['Back'], 'image' => 'https://img.example/back.png', 'thumbnails' => ['1200' => 'https://img.example/back.png']],
+                    ['front' => true, 'types' => ['Front'], 'image' => 'https://img.example/front-full.png', 'thumbnails' => ['1200' => 'https://img.example/front.png']],
+                ]]),
+                str_starts_with($url, 'https://coverartarchive.org/') => Http::response('', 404),
+                str_starts_with($url, 'https://www.wikidata.org/wiki/Special:EntityData/Q1000.json') => Http::response(['entities' => ['Q1000' => ['claims' => ['P18' => [
+                    ['mainsnak' => ['datavalue' => ['value' => 'Bijelo dugme 1975.jpg']]],
+                ]]]]]),
+                str_starts_with($url, 'https://commons.wikimedia.org/w/api.php') => Http::response(['query' => ['pages' => [['title' => 'File:Bijelo dugme 1975.jpg', 'imageinfo' => [[
+                    'mime' => 'image/png', 'url' => 'https://img.example/band-full.png', 'thumburl' => 'https://img.example/band.png', 'descriptionurl' => 'https://commons.wikimedia.org/wiki/File:Bijelo_dugme_1975.jpg',
+                    'extmetadata' => ['LicenseShortName' => ['value' => $commonsLicense], 'Artist' => ['value' => '<a href="//commons.wikimedia.org/wiki/User:Foto">Petar Petrović</a>']],
+                ]]]]]]),
+                str_starts_with($url, 'https://img.example/') => Http::response($png, 200, ['Content-Type' => 'image/png']),
+                default => null,
+            } ?? $this->musicBrainzResponse($r);
         });
+    }
+
+    public function test_covers_and_artist_photos_with_author_license_and_source(): void
+    {
+        $this->fakeWithPictures();
+        MusicBrainzImporter::saveConfig(['members' => false]);
+        Artist::create(['name' => 'Bijelo dugme', 'slug' => 'bijelo-dugme', 'kind' => 'band']);
+        $r = $this->importer()->run(60);
+        $this->assertSame(0, $r['errors'], json_encode(EncyclopediaImportItem::where('status', 'error')->pluck('error')));
+
+        $album = Album::with('cover')->where('musicbrainz_id', self::RG)->firstOrFail();
+        $this->assertNotNull($album->cover, 'Album cover from the Cover Art Archive.');
+        $this->assertSame('cover', $album->cover->license, 'Rights stay with the label – marked as a release cover.');
+        $this->assertFalse($album->cover->hasUsageRights(), 'A cover is never offered to the AI journalist as a free photo.');
+        $this->assertSame('https://musicbrainz.org/release/'.self::REL.'/cover-art', $album->cover->source_url);
+        $this->assertSame(MusicBrainzImporter::IMAGE_FOLDER, $album->cover->folder);
+        Http::assertSent(fn (Request $q) => $q->url() === 'https://img.example/front.png');
+        Http::assertNotSent(fn (Request $q) => $q->url() === 'https://img.example/back.png');
+
+        $band = Artist::with('image')->where('musicbrainz_id', self::BAND)->firstOrFail();
+        $this->assertNotNull($band->image, 'Photo that Wikidata lists for the band.');
+        $this->assertSame('cc', $band->image->license);
+        $this->assertTrue($band->image->rights_confirmed);
+        $this->assertSame('Petar Petrović, CC BY-SA 4.0 (Wikimedia Commons)', $band->image->credit);
+        $this->assertSame('https://commons.wikimedia.org/wiki/File:Bijelo_dugme_1975.jpg', $band->image->source_url);
+        $this->assertSame(1, EncyclopediaImportItem::where('type', 'artist_image')->where('status', 'done')->count());
+
+        $this->get($band->url('sr'))->assertOk()->assertSee('data-artist-photo', false)->assertSee('Petar Petrović, CC BY-SA 4.0')->assertSee('https://commons.wikimedia.org/wiki/File:Bijelo_dugme_1975.jpg', false);
+        $this->get($album->url('sr'))->assertOk()->assertSee('data-album-cover', false)->assertSee('data-cover-credit', false)->assertSee('Cover Art Archive');
+
+        // a second run downloads nothing again
+        $media = \App\Models\Media::count();
+        $this->importer()->importCover(self::RG);
+        $this->importer()->importArtistImage(self::BAND);
+        $this->assertSame($media, \App\Models\Media::count());
+    }
+
+    public function test_photo_with_a_non_commercial_license_is_never_used(): void
+    {
+        $this->fakeWithPictures('CC BY-NC-SA 2.0');
+        MusicBrainzImporter::saveConfig(['members' => false]);
+        Artist::create(['name' => 'Bijelo dugme', 'slug' => 'bijelo-dugme', 'kind' => 'band']);
+        $this->importer()->run(60);
+        $band = Artist::where('musicbrainz_id', self::BAND)->firstOrFail();
+        $this->assertNull($band->image_media_id);
+        $item = EncyclopediaImportItem::where('type', 'artist_image')->firstOrFail();
+        $this->assertSame('skipped', $item->status);
+        $this->assertStringContainsString('Licenca', (string) $item->result['note']);
+        Http::assertNotSent(fn (Request $q) => $q->url() === 'https://img.example/band.png');
+        $this->get($band->url('sr'))->assertOk()->assertDontSee('data-artist-photo', false);
+    }
+
+    public function test_review_mode_approve_reject_and_the_images_button(): void
+    {
+        $this->fakeWithPictures();
+        MusicBrainzImporter::saveConfig(['members' => false, 'images_covers' => false, 'images_artists' => false]);
+        Artist::create(['name' => 'Bijelo dugme', 'slug' => 'bijelo-dugme', 'kind' => 'band']);
+        $this->importer()->run(60);
+        $this->assertSame(0, EncyclopediaImportItem::whereIn('type', ['cover', 'artist_image'])->count(), 'Pictures switched off.');
+
+        $this->actingAsAdmin();
+        $this->put(route('admin.encyclopedia-import.settings'), ['countries' => ['YU'], 'members' => 1, 'tracks' => 1, 'images_covers' => 1, 'images_artists' => 1, 'images_mode' => 'review'])->assertRedirect();
+        $this->assertSame('review', MusicBrainzImporter::config()['images_mode']);
+        // the button queues the pictures and starts the job; the first batch runs right after the response
+        $this->post(route('admin.encyclopedia-import.images'))->assertRedirect()->assertSessionHas('success');
+        $this->assertSame(2, EncyclopediaImportItem::whereIn('type', ['cover', 'artist_image'])->count());
+        $this->assertSame(0, EncyclopediaImportItem::where('status', 'pending')->count());
+        $this->assertNull(MusicBrainzImporter::job(), 'The job ended by itself.');
+
+        $album = Album::where('musicbrainz_id', self::RG)->firstOrFail();
+        $band = Artist::where('musicbrainz_id', self::BAND)->firstOrFail();
+        $this->assertNull($album->cover_media_id, 'Review mode: nothing on the site before approval.');
+        $this->assertNull($band->image_media_id);
+        $this->assertSame(2, EncyclopediaImportItem::imagesForReview()->count());
+        $this->get(route('admin.encyclopedia-import.index'))->assertOk()->assertSee('data-images-review', false)->assertSee('Petar Petrović');
+        $n = \App\Models\User::first()->notifications()->latest()->first();
+        $this->assertStringContainsString('čekaju vaše odobrenje: 2', json_encode($n?->data, JSON_UNESCAPED_UNICODE));
+
+        $cover = EncyclopediaImportItem::where('type', 'cover')->firstOrFail();
+        $photo = EncyclopediaImportItem::where('type', 'artist_image')->firstOrFail();
+        $this->post(route('admin.encyclopedia-import.images.approve', $cover))->assertRedirect()->assertSessionHas('success');
+        $this->assertNotNull($album->fresh()->cover_media_id);
+        $mediaId = $photo->result['media_id'];
+        $this->post(route('admin.encyclopedia-import.images.reject', $photo))->assertRedirect();
+        $this->assertNull($band->fresh()->image_media_id);
+        $this->assertNull(\App\Models\Media::find($mediaId), 'A rejected picture is deleted.');
+        $this->assertSame(0, EncyclopediaImportItem::imagesForReview()->count());
+
+        // "Preuzmi slike" again: the rejected photo is looked up again (maybe changed on Commons), approve-all works
+        $this->post(route('admin.encyclopedia-import.images'))->assertRedirect();
+        $this->assertSame(1, EncyclopediaImportItem::imagesForReview()->count());
+        $this->post(route('admin.encyclopedia-import.images.approve-all'), ['ids' => EncyclopediaImportItem::imagesForReview()->pluck('id')->all()])->assertRedirect();
+        $this->assertNotNull($band->fresh()->image_media_id);
     }
 
     public function test_full_import_of_a_band_with_members_albums_and_songs(): void
