@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.6.1 – Ispravka: greška „Scheduled command exyu:monitor failed“
+
+- Provera sistema (`exyu:monitor`, svakih 5 minuta) je iz raspoređivača vraćala izlazni kod 1 kad god je neka provera bila u stanju „greška“ (npr. stream nije aktivan). Laravel je to beležio kao grešku cron zadatka, svakih 5 minuta. Te greške su posle 50 u danu oborile i proveru „Greške aplikacije“, pa se greška sama održavala.
+- Raspoređivač sada pokreće `exyu:monitor --scheduled`: rezultati se i dalje čuvaju, a neuspela provera šalje obaveštenje u adminu (Monitoring), ali se ne beleži kao greška zadatka. Ručno pokretanje `php artisan exyu:monitor` i dalje vraća kod 1 kada neka provera ne prođe (za spoljni nadzor).
+
 ## 2.6.0 – AI fotografije, stil pisanja, samostalno objavljivanje, čišćenje, novi izgled članka
 
 - **Prave fotografije u AI člancima**: AI novinar i AI istoričar dodaju naslovnu fotografiju i 2–4 fotografije u tekstu, samo iz izvora sa dozvolom korišćenja: Media Library (fotografije sa potvrđenim pravima), Wikimedia Commons i Openverse (Creative Commons, uključujući Flickr).

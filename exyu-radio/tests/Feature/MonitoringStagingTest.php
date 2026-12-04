@@ -42,6 +42,16 @@ class MonitoringStagingTest extends TestCase
         $this->assertSame('fail', app(Monitor::class)->measure(['cron'])['cron']['status']);
     }
 
+    public function test_scheduled_monitor_does_not_report_a_failed_cron_job(): void
+    {
+        // A failing check (here: cron never ran) is an alert in the notification center, not a crashed scheduled task.
+        $this->artisan('exyu:monitor')->assertExitCode(1);
+        $this->artisan('exyu:monitor --scheduled')->assertExitCode(0);
+        $event = collect(app(\Illuminate\Console\Scheduling\Schedule::class)->events())->first(fn ($e) => str_contains((string) $e->command, 'exyu:monitor'));
+        $this->assertNotNull($event);
+        $this->assertStringContainsString('--scheduled', $event->command);
+    }
+
     public function test_run_stores_results_and_notifies_on_failure_and_recovery(): void
     {
         $admin = $this->makeUser();
