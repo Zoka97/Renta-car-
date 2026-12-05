@@ -19,6 +19,10 @@
                     </ul>
                 @endif
             </div>
+            @if ($progressive && ! $expanded)
+                <p class="-mt-1 text-xs text-muted" data-request-more>{{ __('Ukucajte izvođača ili pesmu i izaberite je sa liste.') }}
+                    <button type="button" wire:click="$set('expanded', true)" class="text-accent underline">{{ __('Pesma nije u arhivi? Upišite je ručno') }}</button></p>
+            @else
             <div class="grid gap-4 sm:grid-cols-2">
                 <div>
                     <label class="form-label" for="rf-artist">{{ __('Izvođač') }} *</label>
@@ -64,6 +68,7 @@
                 <span>{{ __('Saglasan/na sam da se želja sa imenom i posvetom javno objavi nakon odobrenja.') }} <x-consent-links :docs="['privacy', 'rules']" /></span>
             </label>
             @error('accept')<p class="form-error -mt-2">{{ __('Potrebna je saglasnost.') }}</p>@enderror
+            @endif
             <div><button type="submit" class="btn btn-accent" wire:loading.attr="disabled"><span wire:loading.remove wire:target="submit">{{ __('Pošalji želju') }}</span><span wire:loading wire:target="submit">{{ __('Slanje…') }}</span></button></div>
         </form>
     @endif

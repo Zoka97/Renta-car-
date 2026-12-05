@@ -4,16 +4,19 @@
         ->when($section->setting('category_id'), fn ($q, $c) => $q->whereHas('categories', fn ($w) => $w->whereKey($c)))
         ->latest('published_at')->take((int) $section->setting('count', 6))->get();
 @endphp
-<section class="container-x py-14">
+@if ($articles->isNotEmpty() || ! request()->routeIs('*home'))
+<section class="container-x py-14" data-magazine>
     <x-section-header :kicker="$section->t('subtitle') ?: __('Najnoviji članci')" :title="$section->t('title') ?: __('ExYu magazin')" :link="lroute('magazine')" />
     @if ($articles->isEmpty())
         <x-empty-state :text="__('Uskoro: priče o legendarnim izvođačima, kultnim albumima i koncertima.')" />
     @else
-        <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {{-- 2.8.0: one large story + small ones; on a phone the small ones become a swipe row. --}}
+        <div class="mag-mosaic grid gap-5 md:grid-cols-2 lg:grid-cols-4">
             @foreach ($articles as $i => $article)
-                <x-article-card :article="$article" :large="$i === 0" class="{{ $i === 0 ? 'md:col-span-2' : '' }}" />
+                <x-article-card :article="$article" :large="$i === 0" class="{{ $i === 0 ? 'mag-lead md:col-span-2 lg:row-span-2' : 'mag-small' }}" />
             @endforeach
         </div>
     @endif
 </section>
+@endif
 @endif

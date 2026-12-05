@@ -167,8 +167,10 @@ class ThemesTest extends TestCase
         $this->themes()->sync();
         $this->themes()->activate(Theme::where('slug', 'retro-pop-rock')->first());
         $html = $this->get('/sr')->assertOk()->getContent();
-        $this->assertStringContainsString('Muzika koja je obeležila generacije', $html);
-        $this->assertStringContainsString('Pošalji muzičku želju', $html);
+        // 2.8.0: empty sections (no archive years yet) are hidden; the requests/greetings block is always there.
+        $this->assertStringNotContainsString('Muzika koja je obeležila generacije', $html);
+        $this->assertStringContainsString('Muzičke želje i pozdravi', $html);
+        $this->assertStringContainsString('data-np-strip', $html);
         // no stream configured → no fake LIVE badge rendered server-side
         $this->assertStringNotContainsString('>LIVE<', $html);
     }

@@ -18,7 +18,10 @@
         'pwa' => module_enabled('pwa'),
         'cookieBanner' => (bool) setting('privacy.cookie_banner', true),
         'ga4' => setting('analytics.ga4_id') ?: null,
+        'homeAnimations' => (bool) setting('home.animations', true),
+        'requestTexts' => ['approved' => __('Vaša želja je odobrena:'), 'rejected' => __('Vaša želja nažalost nije odobrena:'), 'live' => __('Vaša želja ide sada!')],
     ];
+    $quickBar = setting('home.quick_actions', true) && (module_enabled('requests') || module_enabled('live_feed'));
     $alternates = $seo->alternates ?: collect(locales())->mapWithKeys(fn ($l) => [$l => lroute('home', [], $l)])->all();
 @endphp
 <!DOCTYPE html>
@@ -26,6 +29,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $seo->fullTitle() }}</title>
     <meta name="description" content="{{ $seo->metaDescription() }}">
     <meta name="robots" content="{{ $seo->robots() }}">
@@ -42,6 +46,8 @@
     <meta property="og:description" content="{{ $seo->metaDescription() }}">
     <meta property="og:url" content="{{ $seo->canonicalUrl() }}">
     <meta property="og:image" content="{{ $seo->imageUrl() }}">
+    @if ($seo->usesDefaultImage())<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">@endif
+    <meta property="og:image:alt" content="{{ $seo->title ?: $siteName }}">
     <meta property="og:locale" content="{{ config('exyu.locales.'.$locale.'.og') }}">
     @if ($seo->publishedTime)<meta property="article:published_time" content="{{ $seo->publishedTime }}">@endif
     <meta name="twitter:card" content="summary_large_image">
@@ -152,6 +158,18 @@
         <div data-panel-body class="max-h-[calc(100dvh-1.5rem)] overflow-y-auto"></div>
     </dialog>
 
+    {{-- 2.8.0: request status notices + quick actions on a phone --}}
+    <div class="exyu-toasts" x-data aria-live="polite">
+        <template x-for="n in $store.notices.items" :key="n.id">
+            <div class="exyu-toast" :class="n.live && 'is-live'" x-transition.opacity><span class="led" :class="n.live ? 'led-on' : 'led-teal'"></span><span x-text="n.text"></span></div>
+        </template>
+    </div>
+    @if ($quickBar)
+        <div x-data="quickBar" x-show="show" x-cloak x-transition.opacity class="quick-bar sm:hidden" data-quick-bar>
+            @if (module_enabled('requests'))<button type="button" class="qb-req" @click="go('request', @js(lroute('requests')))">♪ {{ __('Želja') }}</button>@endif
+            @if (module_enabled('live_feed'))<button type="button" class="qb-msg" @click="go('greeting', @js(lroute('messages')))">✉ {{ __('Pozdrav') }}</button>@endif
+        </div>
+    @endif
     @include('partials.cookie-consent')
     @if (setting('legal.reports', true))@include('partials.report-dialog')@endif
     @livewireScriptConfig

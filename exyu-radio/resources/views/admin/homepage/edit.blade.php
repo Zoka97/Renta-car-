@@ -9,8 +9,10 @@
                 'show_current' => __('Prikaži trenutnu pesmu'), 'show_next' => __('Prikaži sledeću pesmu'), 'show_history' => __('Prikaži istoriju emitovanja'), 'skip_current' => __('Ne prikazuj trenutnu pesmu u istoriji (već je u playeru)'),
                 'show_logo' => __('Veliki logo'), 'show_slogan' => __('Slogan'), 'show_live' => 'LIVE oznaka (samo kada server potvrdi da stream radi)', 'show_listeners' => __('Broj slušalaca (ako ga server šalje)'),
                 'd1970' => __('Prikaži 70-e'), 'd1980' => __('Prikaži 80-e'), 'd1990' => __('Prikaži 90-e'), 'show_albums' => __('Prikaži albume decenije'),
-                'show_artists' => __('Najpopularniji izvođači'), 'show_played' => __('Najviše emitovane pesme'), 'show_voted' => __('Pesme sa najviše glasova'), 'show_form' => __('Prikaži formu direktno u sekciji')];
-               $intLabels = ['count' => __('Broj stavki'), 'days' => __('Period (poslednjih N dana)'), 'facts_count' => __('Broj zanimljivosti')]; @endphp
+                'show_artists' => __('Najpopularniji izvođači'), 'show_played' => __('Najviše emitovane pesme'), 'show_voted' => __('Pesme sa najviše glasova'), 'show_form' => __('Prikaži formu direktno u sekciji'),
+                'show_deck' => __('Kasetofon (player) pored naslova'), 'show_like' => __('Dugme ♥ za pesmu koja svira (glas za Top listu)'), 'show_share' => __('Dugme „Podeli pesmu“'),
+                'song_of_day' => __('Pesma dana'), 'on_this_day' => __('Na današnji dan')];
+               $intLabels = ['count' => __('Broj stavki'), 'days' => __('Period (poslednjih N dana)'), 'facts_count' => __('Broj zanimljivosti'), 'history_count' => __('Broj prethodno emitovanih pesama')]; @endphp
             @if (array_search('bool', $options, true) !== false)<p class="a-label sm:col-span-2">{{ __('Elementi sekcije') }}</p>@endif
             @foreach ($options as $key => $kind)
                 @php $v = $section->settings[$key] ?? ($kind === 'bool' ? $key !== 'skip_current' : null); @endphp

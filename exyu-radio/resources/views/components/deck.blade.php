@@ -9,9 +9,9 @@
         </div>
     </div>
 
-    <div class="deck-inner relative z-10 grid gap-5 p-4 sm:p-6 lg:grid-cols-[1.05fr_1.25fr]">
+    <div class="deck-inner relative z-10 grid gap-5 p-4 sm:p-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1.25fr)]">
         {{-- Cassette compartment --}}
-        <div class="flex flex-col gap-4">
+        <div class="flex min-w-0 flex-col gap-4">
             <div class="rounded-2xl bg-black/50 p-3 shadow-[inset_0_2px_10px_rgba(0,0,0,.9)]">
                 @if ($style === 'vinyl')
                 <div class="turntable">
@@ -61,7 +61,7 @@
         </div>
 
         {{-- Display + meters --}}
-        <div class="flex flex-col gap-4">
+        <div class="flex min-w-0 flex-col gap-4">
             <div class="lcd p-4 sm:p-5">
                 <div class="flex items-center justify-between gap-3 font-panel text-[9px] tracking-[.25em]">
                     @if ($on('live'))<span class="flex items-center gap-2" :class="$store.radio.onAir ? 'lcd-amber' : 'opacity-50'">
@@ -72,7 +72,7 @@
                 </div>
 
                 <div class="mt-4 flex gap-4">
-                    @if ($on('cover'))<div class="relative h-24 w-24 shrink-0 overflow-hidden rounded-lg border border-teal/20 bg-black sm:h-28 sm:w-28">
+                    @if ($on('cover'))<div class="deck-cover relative h-24 w-24 shrink-0 overflow-hidden rounded-lg border border-teal/20 bg-black sm:h-28 sm:w-28">
                         <template x-if="$store.radio.np.current && $store.radio.np.current.cover"><img :src="$store.radio.np.current.cover" :alt="$store.radio.np.current.title" class="h-full w-full object-cover"></template>
                         <template x-if="!($store.radio.np.current && $store.radio.np.current.cover)">
                             <div class="flex h-full w-full items-center justify-center"><img src="{{ asset('brand/favicon.svg') }}" alt="" class="h-12 w-12 opacity-40"></div>
@@ -104,7 +104,7 @@
                 </div>@endif
             </div>
 
-            @if ($on('vu') || $on('eq'))<div class="grid grid-cols-[1fr_1fr] gap-3 {{ $on('vu') && $on('eq') ? 'sm:grid-cols-[1fr_1fr_1.4fr]' : '' }}">
+            @if ($on('vu') || $on('eq'))<div class="deck-meters grid grid-cols-[1fr_1fr] gap-3 {{ $on('vu') && $on('eq') ? 'sm:grid-cols-[1fr_1fr_1.4fr]' : '' }}">
                 @if ($on('vu'))
                 @foreach (['L', 'R'] as $ch)
                     <div class="vu h-24" x-data="vuMeter" aria-hidden="true">

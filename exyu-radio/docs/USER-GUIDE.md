@@ -144,6 +144,9 @@ Otpremanje prevlačenjem (JPG, PNG, WebP, GIF, PDF), automatske WebP veličine, 
 ## Struktura sajta
 
 - **Početna stranica**: lista sekcija – prevlačenjem menjate redosled, prekidačem uključujete/isključujete, *Uredi* menja naslove, broj stavki i elemente; *Dodaj sekciju* (player, emitovanje, želje, live feed, zanimljivosti, članci, top lista, baner, kontakt, newsletter, slobodan tekst, galerija, poziv na akciju). U sekciji **player** posebno se uključuju: LIVE indikator, omot albuma, naziv izvođača, sledeća pesma, VU metri, equalizer; u sekciji **emitovanje**: trenutna pesma, sledeća pesma, istorija.
+  - **Od 2.8.0**: nove sekcije **Danas** (Pesma dana + Na današnji dan), **Želje i pozdravi** (poruke + jedna forma sa karticama) i **Liste** (Top lista, Najviše emitovano, Izvođači). U sekciji *naslov (hero)* se uključuju kasetofon pored naslova, dugme ♥ (glas za Top listu) i „Podeli pesmu“; u *emitovanju* broj prethodnih pesama. Prazne sekcije se ne prikazuju.
+  - **Ponašanje početne strane**: animacije pri skrolovanju i brze akcije „Želja / Pozdrav“ na telefonu (prekidači ispod liste sekcija).
+  - **Pregled pre objave**: kada je uključen, izmene sekcija se čuvaju kao nacrt. *Pregled* otvara početnu sa nacrtom (vidite je samo vi, uz žutu traku), *Objavi* ih objavljuje posetiocima, a *Odbaci* briše nacrt.
 - **Navigacija i footer**: meniji Header, Footer i Footer – pravno; stavke (stranica, kategorija, sistemska stranica ili spoljni link) za svaki jezik, ugnježđavanje i redosled prevlačenjem.
 - **Globalna podešavanja**: opšte (naziv, slogan, opis), logo i boje, kontakt i društvene mreže, player, moderacija, top lista, SEO i analitika, oglašavanje, bezbednost, email, backup, CMS.
 - **Prevodi interfejsa**: svi tekstovi dugmadi i natpisa na sajtu na oba jezika (bez izmene koda).

@@ -2,12 +2,13 @@
     $decades = array_values(array_filter([1970, 1980, 1990], fn ($d) => (bool) $section->setting('d'.$d, true)));
     $gens = app(\App\Services\HomeData::class)->generations((int) $section->setting('count', 5), $decades);
 @endphp
+@if ($gens || ! request()->routeIs('*home'))
 <section class="generations-section container-x py-14">
     <x-section-header :kicker="$section->t('subtitle') ?: __('70-e · 80-e · 90-e')" :title="$section->t('title') ?: __('Muzika koja je obeležila generacije')" :link="module_enabled('archive') ? lroute('archive') : null" />
     @if (! $gens)
         <x-empty-state :text="__('Muzička arhiva još nema pesama sa godinom izdanja za ove decenije.')" />
     @else
-        <div class="grid gap-6 {{ [1 => 'lg:grid-cols-1', 2 => 'lg:grid-cols-2', 3 => 'lg:grid-cols-3'][min(3, count($gens))] }}">
+        <div class="swipe-row grid gap-6 {{ [1 => 'lg:grid-cols-1', 2 => 'lg:grid-cols-2', 3 => 'lg:grid-cols-3'][min(3, count($gens))] }}">
             @foreach ($gens as $year => $g)
                 <article class="gen-card card p-6">
                     <p class="gen-decade font-display text-6xl leading-none text-accent">{{ $g['label'] }}</p>
@@ -39,3 +40,4 @@
         </div>
     @endif
 </section>
+@endif

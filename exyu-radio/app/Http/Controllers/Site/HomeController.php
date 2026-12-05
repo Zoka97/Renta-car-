@@ -35,9 +35,13 @@ class HomeController extends Controller
             'potentialAction' => ['@type' => 'SearchAction', 'target' => lroute('search').'?q={search_term_string}', 'query-input' => 'required name=search_term_string'],
         ]);
 
-        $sections = HomeSection::where('is_active', true)->orderBy('sort_order')->get();
+        // 2.8.0: an administrator previewing unpublished homepage changes sees the drafts applied.
+        $preview = request()->session()->get('home_preview') && auth()->user()?->can('homepage.manage');
+        $sections = $preview
+            ? HomeSection::orderBy('sort_order')->get()->map->withDraft()->where('is_active', true)->sortBy('sort_order')->values()
+            : HomeSection::where('is_active', true)->orderBy('sort_order')->get();
 
-        return view('site.home', compact('sections'));
+        return view('site.home', compact('sections', 'preview'));
     }
 
     public function facts(SeoManager $seo)

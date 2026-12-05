@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'version' => '2.7.14',
+    'version' => '2.8.0',
 
     // Docker/Railway: code comes from the image (Git), so the web updater is disabled – updates are new deployments.
     'managed_deploy' => (bool) env('EXYU_MANAGED_DEPLOY', false),
@@ -84,6 +84,9 @@ return [
         'song_of_day' => 'Pesma dana',
         'on_this_day' => 'Na današnji dan',
         'decades' => 'Decenije',
+        'today' => 'Danas: pesma dana i na današnji dan',
+        'community' => 'Muzičke želje i pozdravi (poruke + jedna forma)',
+        'lists' => 'Liste: Top lista, najviše emitovano, izvođači',
     ],
 
     'page_block_types' => [

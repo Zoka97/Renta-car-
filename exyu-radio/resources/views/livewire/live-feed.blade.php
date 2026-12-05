@@ -17,7 +17,7 @@
                                 {{ match($item['kind']) { 'request' => __('Muzička želja'), 'dedication' => __('Posveta'), 'message' => __('Poruka'), default => __('Pozdrav') } }}
                                 @if ($item['to']) · {{ __('za') }} {{ $item['to'] }}@endif
                             </p>
-                            @if ($item['song'])<p class="mt-2 text-sm text-cream">♪ {{ $item['song'] }} @if(!empty($item['fulfilled']))<span class="chip ml-1 !py-0 text-[10px] text-teal">{{ __('emitovano') }}</span>@endif</p>@endif
+                            @if ($item['song'])<p class="mt-2 text-sm text-cream">♪ {{ $item['song'] }} @if(!empty($item['fulfilled']))<span class="chip ml-1 !py-0 text-[10px] text-teal" data-played>✓ {{ __('Emitovano') }}</span>@endif</p>@endif
                             @if ($item['text'])<p class="mt-2 text-sm leading-6 break-words text-silver">{{ $item['text'] }}</p>@endif
                             <div class="mt-1 flex"><x-report-button :type="str_starts_with($item['id'], 'r') ? 'request' : 'message'" :id="(int) substr($item['id'], 1)" class="ml-auto" /></div>
                         </div>
@@ -25,7 +25,9 @@
                 </li>
             @endforeach
         </ul>
-        @if ($items->count() >= $limit && $limit < 100)
+        @if ($moreUrl)
+            <a href="{{ $moreUrl }}" wire:navigate class="btn btn-ghost mt-4 w-full justify-center">{{ __('Još poruka') }} →</a>
+        @elseif ($items->count() >= $limit && $limit < 100)
             <div class="mt-4 text-center"><button type="button" wire:click="loadMore" class="btn btn-ghost px-4 py-2 text-xs">{{ __('Učitaj još') }}</button></div>
         @endif
     @endif

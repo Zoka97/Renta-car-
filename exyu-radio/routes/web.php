@@ -40,6 +40,9 @@ Route::get('/auth/google/callback', [Site\GoogleAuthController::class, 'callback
 // 2.7.7: „Prijavi sadržaj“ (EU Digital Services Act notice & action)
 Route::post('/report', [Site\ReportController::class, 'store'])->name('report.store')->middleware('throttle:10,1');
 Route::get('/newsletter/unsubscribe/{token}', [Site\NewsletterController::class, 'unsubscribe'])->name('newsletter.unsubscribe');
+// 2.8.0: ♥ for the playing song (a Top lista vote) and the status of the listener's own request (no personal data in the answer)
+Route::post('/np/like', [Site\HomeExtrasController::class, 'like'])->name('np.like')->middleware('throttle:20,1');
+Route::get('/request-status/{token}.json', [Site\HomeExtrasController::class, 'requestStatus'])->name('requests.status.json')->middleware(['module:requests', 'throttle:60,1'])->where('token', '[A-Za-z0-9]{32}');
 
 /*
 |--------------------------------------------------------------------------

@@ -32,6 +32,7 @@ class CoreSeeder extends Seeder
             $this->menus();
             $this->homeSections();
             static::addRetroSections();
+            \App\Services\Home\HomeLayout::apply();
             \App\Models\AiAgent::ensureDefaults();
             $this->placements();
             StreamSetting::current();
