@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.8.1 – Početna na tabletu izgleda kao na računaru
+
+- Od 768 px naviše (tablet, telefon u „prikazu za računar“ i manji ekrani računara) početna ima isti raspored kao na računaru:
+  - naslov „EXYU RADIO“ je levo, kasetofon desno. Na užim ekranima kasetofon nema klizač za jačinu, jer je jačina u plejeru na dnu ekrana;
+  - **„Muzika koja je obeležila generacije“**: 70-e, 80-e i 90-e su tri kartice jedna pored druge, umesto jedne ispod druge;
+  - „Muzičke želje i pozdravi“ su u dve kolone (poruke levo, forma desno);
+  - Magazin: jedan veliki članak i četiri mala.
+- Na telefonu (ispod 768 px) raspored ostaje kao do sada.
+- U footeru na tabletu dugmad za Android i iPhone više ne izlaze van ekrana.
+
 ## 2.8.0 – Nova početna strana
 
 **Raspored**

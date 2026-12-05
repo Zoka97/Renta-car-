@@ -8,7 +8,7 @@
     @if (! $gens)
         <x-empty-state :text="__('Muzička arhiva još nema pesama sa godinom izdanja za ove decenije.')" />
     @else
-        <div class="swipe-row grid gap-6 {{ [1 => 'lg:grid-cols-1', 2 => 'lg:grid-cols-2', 3 => 'lg:grid-cols-3'][min(3, count($gens))] }}">
+        <div class="swipe-row grid gap-6 {{ [1 => 'md:grid-cols-1', 2 => 'md:grid-cols-2', 3 => 'md:grid-cols-3 md:gap-4 lg:gap-6'][min(3, count($gens))] }}">
             @foreach ($gens as $year => $g)
                 <article class="gen-card card p-6">
                     <p class="gen-decade font-display text-6xl leading-none text-accent">{{ $g['label'] }}</p>

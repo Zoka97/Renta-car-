@@ -3,7 +3,7 @@
 @if ($req || $feed)
 <section class="container-x py-14" id="zelje" aria-labelledby="cm-{{ $section->id }}" data-community>
     <x-section-header :kicker="$section->t('subtitle') ?: __('Uživo od slušalaca')" :title="$section->t('title') ?: __('Muzičke želje i pozdravi')" id="cm-{{ $section->id }}" />
-    <div class="grid gap-8 {{ $feed ? 'lg:grid-cols-[1.25fr_1fr]' : '' }}">
+    <div class="grid gap-8 {{ $feed ? 'md:grid-cols-[1.25fr_1fr] md:gap-6 lg:gap-8' : '' }}">
         @if ($feed)
             <div class="min-w-0"><livewire:live-feed :limit="(int) $section->setting('count', 3)" :more-url="lroute('messages')" /></div>
         @endif

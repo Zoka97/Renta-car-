@@ -320,9 +320,33 @@
 @media (min-width: 1024px) { .home-sec > section.py-14 { padding-top: 3.5rem; padding-bottom: 3.5rem; } }
 @media (max-width: 639px) { .hero-deck .deck-meters { display: none; } }
 /* Next to the hero title the deck is narrower: smaller song title in the display, wrapping to two lines instead of cutting it. */
+/* From tablet up the hero looks like the computer: title left, deck right with its two compartments side by side. */
+@media (min-width: 768px) {
+    .hero-deck .deck-inner { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.25fr); gap: .9rem; padding: .9rem; }
+    .hero-deck .deck > div:first-child span { letter-spacing: .18em; }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+    .hero-deck .deck-meters { grid-template-columns: 1fr 1fr !important; }
+    .hero-deck .deck-meters > :nth-child(3) { display: none; }
+    .hero-deck .hero-listen { padding: .8rem 1.4rem !important; font-size: 1rem !important; }
+    .gen-card { padding: 1rem; } .gen-card .gen-decade { font-size: 3rem; }
+    /* the bottom player has the volume, so the deck keeps only Play / Mute here */
+    .hero-deck .deck-inner { grid-template-columns: minmax(0, .85fr) minmax(0, 1.3fr); }
+    .hero-deck .deck-inner > div:first-child > .grid { grid-template-columns: auto auto; }
+    .hero-deck .deck-inner > div:first-child > .grid > :nth-child(3) { display: none; }
+    .hero-deck .deck-cover { width: 3.25rem !important; height: 3.25rem !important; }
+    .hero-deck .lcd { padding: .8rem; }
+    .hero-deck .lcd p.font-display { font-size: 1.15rem !important; overflow-wrap: normal !important; }
+    .hero-deck .deck > div:first-child > div:last-child { display: none; }
+    .hero-deck .deck-inner > div:first-child > .grid button { padding-left: .7rem; padding-right: .7rem; min-width: 0; }
+    .hero-deck .lcd .flex.gap-4 { gap: .6rem; }
+    .hero-title { font-size: 1.6rem !important; }
+    .hero-with-deck .hero-logo { font-size: clamp(2.6rem, 6.6vw, 4.6rem) !important; }
+    .hero-with-deck .hero-slogan { font-size: 1rem; }
+}
 .hero-deck .deck-cover { width: 4.5rem; height: 4.5rem; }
 @media (min-width: 1280px) { .hero-deck .deck-cover { width: 5.5rem; height: 5.5rem; } }
-.hero-deck .lcd p.font-display { font-size: clamp(1.3rem, 1.7vw, 1.75rem); overflow-wrap: anywhere; line-height: 1.05; white-space: normal; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.hero-deck .lcd p.font-display { font-size: clamp(1.3rem, 1.7vw, 1.75rem); overflow-wrap: break-word; line-height: 1.05; white-space: normal; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .song-act { display: inline-flex; align-items: center; gap: .4rem; border-radius: 9999px; border: 1px solid rgba(255,255,255,.14); padding: .45rem .9rem; font-size: .8rem; font-weight: 600; color: var(--color-cream, #f3ede1); background: rgba(0,0,0,.25); transition: border-color .2s ease, color .2s ease, background .2s ease; }
 .song-act:hover:not(:disabled) { border-color: var(--c-accent); color: var(--c-accent); }
 .song-act:disabled { opacity: .45; cursor: not-allowed; }
@@ -339,7 +363,7 @@
 .np-cover img.is-fallback { padding: 22%; opacity: .45; object-fit: contain; }
 .lists-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: .15rem 2rem; }
 @media (min-width: 768px) { .lists-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-flow: column; grid-template-rows: repeat(var(--rows, 5), auto); } }
-@media (min-width: 1024px) { .mag-mosaic .mag-small .p-5 { padding: 1rem; } .mag-mosaic .mag-small h3 { font-size: 1.35rem; } .mag-mosaic .mag-small p.line-clamp-3 { display: none; } .mag-mosaic .mag-lead { display: flex; } .mag-mosaic .mag-lead > a { display: flex; flex-direction: column; width: 100%; } .mag-mosaic .mag-lead > a > div:first-child { flex: 1; } }
+@media (min-width: 768px) { .mag-mosaic .mag-small .p-5 { padding: 1rem; } .mag-mosaic .mag-small h3 { font-size: 1.35rem; } .mag-mosaic .mag-small p.line-clamp-3 { display: none; } .mag-mosaic .mag-lead { display: flex; } .mag-mosaic .mag-lead > a { display: flex; flex-direction: column; width: 100%; } .mag-mosaic .mag-lead > a > div:first-child { flex: 1; } }
 /* Swipe rows on a phone: generations, magazine, facts */
 @media (max-width: 767px) {
     .swipe-row, .mag-mosaic { display: flex !important; gap: .9rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: calc(var(--gutter, 1rem) * -1); padding-inline: var(--gutter, 1rem); padding-bottom: .25rem; }
@@ -364,3 +388,7 @@
     .js-reveal .home-sec { opacity: 1; transform: none; }
     *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
 }
+
+/* 2.8.1: on tablets the footer strip never pushes the app buttons off screen (long song name in the radio badge). */
+[data-footer-strip] > :first-child { min-width: 0; }
+@media (min-width: 768px) and (max-width: 1023px) { .app-badge { min-width: 0; padding: .4rem .65rem .4rem .55rem; } }
