@@ -227,7 +227,7 @@ Alpine.data('songShare', (siteName, homeUrl) => ({
     open: false, copied: false,
     get cur() { return Alpine.store('radio').np.current; },
     get url() { return this.cur?.song_url || homeUrl; },
-    get text() { const c = this.cur; return c?.title ? `♪ ${c.artist ? c.artist + ' – ' : ''}${c.title} · ${siteName}` : siteName; },
+    get text() { const c = this.cur; return c?.title ? `♪ ${c.artist ? c.artist + ' – ' : ''}${c.title} · ${siteName}` : `♪ ${siteName} – ${cfg.listenText || ''}`.replace(/ – $/, ''); },
     async share() {
         if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
             try { await navigator.share({ title: siteName, text: this.text, url: this.url }); track('song_share', { method: 'native' }); return; } catch (e) { if (e?.name === 'AbortError') return; }

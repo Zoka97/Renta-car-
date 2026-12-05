@@ -35,8 +35,8 @@
                 @endif
             </div>
             @if ($deck)
-                <div class="mt-5 flex flex-wrap items-center gap-2" x-show="$store.radio.np.current" x-cloak data-hero-actions>
-                    @if ($on('show_like') && module_enabled('chart'))<x-song-like />@endif
+                <div class="mt-5 flex flex-wrap items-center gap-2" data-hero-actions>
+                    @if ($on('show_like') && module_enabled('chart'))<template x-if="$store.radio.np.current"><x-song-like /></template>@endif
                     @if ($on('show_share'))<x-song-share />@endif
                 </div>
             @endif
@@ -65,8 +65,8 @@
                     </div>
                 </template>
             @endif
-            <div class="mt-4 flex flex-wrap items-center gap-2" x-show="$store.radio.np.current" x-cloak>
-                @if ($on('show_like') && module_enabled('chart'))<x-song-like />@endif
+            <div class="mt-4 flex flex-wrap items-center gap-2">
+                @if ($on('show_like') && module_enabled('chart'))<template x-if="$store.radio.np.current"><x-song-like /></template>@endif
                 @if ($on('show_share'))<x-song-share />@endif
             </div>
         </div>
