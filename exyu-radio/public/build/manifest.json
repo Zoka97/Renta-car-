@@ -29,7 +29,7 @@
     "src": "node_modules/leaflet/dist/leaflet.css"
   },
   "resources/css/admin.css": {
-    "file": "assets/admin-Cw5QF6An.css",
+    "file": "assets/admin-Ck6paWtd.css",
     "name": "admin",
     "names": [
       "admin.css"
@@ -46,7 +46,7 @@
     ]
   },
   "resources/css/app.css": {
-    "file": "assets/app-CJ8u45i_.css",
+    "file": "assets/app-CtU2m5l3.css",
     "name": "app",
     "names": [
       "app.css"

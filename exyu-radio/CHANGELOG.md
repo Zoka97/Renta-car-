@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.7.13 – Isti footer na računaru i tabletu
+
+- Footer izgleda isto na svakom računaru i tabletu (od 768 px naviše):
+  - gore su u jednom redu logo sa opisom, Radio, Informacije (dve kolone) i Kontakt;
+  - ispod je tanka traka sa dugmetom „Radio“ levo i dugmićima za Android i iPhone desno;
+  - zatim potpis, „© … · Podešavanja kolačića“ i „Na vrh“ desno.
+- Ranije je na ekranima užim od 1024 px logo stajao iznad kolona. Telefon ostaje prilagođen telefonu.
+
 ## 2.7.12 – Newsletter u dva uredna reda
 
 - Newsletter traka na računaru i tabletu ima dva reda. U prvom su „Budite u toku“ levo i dugme **„Prijavi se“** desno, u istoj ravni. U drugom su polje za email levo i **zaštita od spama** desno, takođe u istoj ravni. Saglasnost i „Politika privatnosti“ su ispod. Na telefonu je redosled: naslov, email, zaštita od spama, dugme.
