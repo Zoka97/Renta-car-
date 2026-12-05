@@ -1,5 +1,31 @@
 # Changelog
 
+## 2.8.0 – Nova početna strana
+
+**Raspored**
+- Naslov i kasetofon (player) su u jednom bloku na vrhu.
+- „Emitovanje“ je jedna traka: **Sada svira | Sledeće**, ispod je 6 prethodnih pesama u dve kolone, sa omotima albuma. Kada pesma nema omot, prikazuje se ikonica radija.
+- **„Muzičke želje i pozdravi“** su jedna sekcija: levo poslednje 3 poruke slušalaca, desno jedna forma sa karticama „Muzička želja“ i „Pozdrav ili posveta“. U formi za želju prvo se traži pesma; ostala polja se otvaraju kada se pesma izabere (ili klikom na „Upišite je ručno“).
+- **„Liste“** spajaju Top listu (glasovi), Najviše emitovano i Izvođače u jednu sekciju sa karticama.
+- Magazin: jedan veliki članak i četiri mala.
+- Na telefonu se Decenije, Magazin i Zanimljivosti prevlače prstom levo-desno.
+- Sekcije se smenjuju sa blago tamnijom pozadinom. Sekcija bez sadržaja se ne prikazuje.
+- Stare sekcije (player, poziv za želju, želje, live feed, popularno, top lista) nisu obrisane, samo su isključene. Sve se i dalje menja u Admin → Početna strana.
+
+**Novo**
+1. **„Danas na ExYu Radiju“:** Pesma dana i „Na današnji dan“ jedno pored drugog (prikazuje se samo kada za taj dan postoji sadržaj).
+2. **♥ „Sviđa mi se“** na pesmi koja svira je glas za Top listu, uz ista nedeljna ograničenja kao na stranici Top liste. Radi samo za pesmu koja zaista svira i koja je u muzičkoj arhivi.
+3. **Obaveštenje o želji:** pregledač pamti želje koje je slušalac poslao. Kada je želja odobrena, pojavi se poruka, a kada pesma krene: „Vaša želja ide sada!“. U listi poruka emitovane želje imaju oznaku **„✓ Emitovano“**.
+4. **Brze akcije na telefonu:** dugmad „♪ Želja“ i „✉ Pozdrav“ iznad plejera (pojavljuju se posle skrolovanja). Mogu se isključiti.
+5. **„Podeli pesmu“:** na telefonu se otvara sistemsko deljenje, a na računaru Viber, WhatsApp, Facebook i „Kopiraj link“.
+6. **Animacije:** sekcije se blago pojavljuju pri skrolovanju (mogu se isključiti; poštuje se podešavanje uređaja „manje pokreta“). Equalizer i VU metri se zaustavljaju kada nisu na ekranu.
+7. **Omoti albuma** u „Emitovanju“.
+8. **Broj slušalaca** pored „Slušaj uživo“, samo kada ga strim zaista prijavljuje.
+9. **Google Analytics:** pregled i klikovi po sekcijama početne (samo uz pristanak na sve kolačiće).
+10. **Pregled pre objave:** u Admin → Početna strana može se uključiti „Pregled pre objave“. Tada se redosled, uključivanje i podešavanja sekcija čuvaju kao nacrt, a posetioci ih vide tek posle klika na „Objavi“. Postoje dugmad „Pregled“, „Objavi“ i „Odbaci“.
+11. **Brže učitavanje:** donje sekcije se iscrtavaju tek kada se do njih skroluje.
+12. **SEO:** dodate su dimenzije i opis slike za deljenje (og:image) i „Slušaj“ akcija (ListenAction) u podacima za Google. Oznaka radio stanice i slika 1200×630 su postojale i ranije.
+
 ## 2.7.14 – Bez sekcije „Priče i zanimljivosti“ na početnoj
 
 - Sa početne strane je sklonjena sekcija **„Priče i zanimljivosti“**, jer početna već ima ExYu magazin i „Da li ste znali?“ (muzičke zanimljivosti). Sekcija je samo isključena, ne obrisana; može se ponovo uključiti u Admin → Početna strana.

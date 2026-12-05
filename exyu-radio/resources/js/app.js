@@ -6,6 +6,18 @@ const cfg = window.EXYU || {};
 
 Alpine.store('radio', radioStore(cfg));
 
+/* 2.8.0: animation loops stop while their element is off-screen (saves battery on phones). */
+function watchScreen(c) {
+    c.onScreen = true;
+    if (!('IntersectionObserver' in window)) return;
+    c.io = new IntersectionObserver(([e]) => {
+        const was = c.onScreen;
+        c.onScreen = e.isIntersecting;
+        if (c.onScreen && !was && !c.raf) c.raf = requestAnimationFrame(c.loop);
+    });
+    c.io.observe(c.$el);
+}
+
 /* Equalizer bars bound to the radio store analyser data. */
 Alpine.data('musicMap', musicMap);
 
@@ -30,11 +42,13 @@ Alpine.data('equalizer', (bars = 24) => ({
                 }
             }
             this.heights = next;
-            this.raf = requestAnimationFrame(loop);
+            this.raf = this.onScreen ? requestAnimationFrame(loop) : null;
         };
+        this.loop = loop;
+        watchScreen(this);
         this.raf = requestAnimationFrame(loop);
     },
-    destroy() { cancelAnimationFrame(this.raf); },
+    destroy() { cancelAnimationFrame(this.raf); this.io?.disconnect(); },
 }));
 
 /* Analog VU meter needle. */
@@ -56,11 +70,13 @@ Alpine.data('vuMeter', () => ({
                 }
             }
             this.angle += (target - this.angle) * 0.25;
-            this.raf = requestAnimationFrame(loop);
+            this.raf = this.onScreen ? requestAnimationFrame(loop) : null;
         };
+        this.loop = loop;
+        watchScreen(this);
         this.raf = requestAnimationFrame(loop);
     },
-    destroy() { cancelAnimationFrame(this.raf); },
+    destroy() { cancelAnimationFrame(this.raf); this.io?.disconnect(); },
 }));
 
 /* Cookie consent (loads GA4 / AdSense only after consent). */
@@ -177,6 +193,141 @@ document.addEventListener('livewire:navigated', () => {
     if (window.turnstile) document.querySelectorAll('.cf-turnstile:empty').forEach((el) => window.turnstile.render(el));
     if (window.gtag && localStorage.getItem('exyu_consent') === 'all' && cfg.ga4) window.gtag('config', cfg.ga4, { page_path: location.pathname });
 });
+
+/* ---------- 2.8.0: homepage extras ---------- */
+const csrf = () => document.querySelector('meta[name="csrf-token"]')?.content || '';
+const consentAll = () => localStorage.getItem('exyu_consent') === 'all';
+const track = (name, params) => { if (window.gtag && consentAll() && cfg.ga4) window.gtag('event', name, params); };
+
+/* ♥ on the song that is playing → a Top lista vote. */
+Alpine.data('songLike', (url) => ({
+    liked: false, busy: false, msg: '', ok: false, lastId: null,
+    init() {
+        this.$watch('$store.radio.np.current', (c) => { if ((c?.track_id || null) !== this.lastId) { this.liked = false; this.msg = ''; } });
+    },
+    async like() {
+        const c = Alpine.store('radio').np.current;
+        if (!c?.track_id || this.busy) return;
+        this.busy = true; this.lastId = c.track_id;
+        try {
+            const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf(), 'X-Requested-With': 'XMLHttpRequest' }, body: JSON.stringify({ track_id: c.track_id }) });
+            const d = await r.json().catch(() => ({}));
+            this.ok = r.ok && d.ok !== false;
+            this.liked = this.ok;
+            this.msg = d.message || '';
+            if (this.ok) track('song_like', { song: `${c.artist} – ${c.title}` });
+        } catch (e) { this.ok = false; this.msg = '…'; }
+        this.busy = false;
+        setTimeout(() => { this.msg = ''; }, 6000);
+    },
+}));
+
+/* Share the song that is playing. */
+Alpine.data('songShare', (siteName, homeUrl) => ({
+    open: false, copied: false,
+    get cur() { return Alpine.store('radio').np.current; },
+    get url() { return this.cur?.song_url || homeUrl; },
+    get text() { const c = this.cur; return c?.title ? `♪ ${c.artist ? c.artist + ' – ' : ''}${c.title} · ${siteName}` : siteName; },
+    async share() {
+        if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
+            try { await navigator.share({ title: siteName, text: this.text, url: this.url }); track('song_share', { method: 'native' }); return; } catch (e) { if (e?.name === 'AbortError') return; }
+        }
+        this.open = !this.open;
+    },
+    async copy() {
+        try { await navigator.clipboard.writeText(`${this.text} ${this.url}`); this.copied = true; track('song_share', { method: 'copy' }); setTimeout(() => { this.copied = false; this.open = false; }, 1800); } catch (e) { /* clipboard blocked */ }
+    },
+}));
+
+/* Request status notices: the browser remembers the listener's own requests and tells them when one is approved / on air. */
+Alpine.store('notices', {
+    items: [],
+    push(text, live = false) {
+        const id = Date.now() + Math.random();
+        this.items.push({ id, text, live });
+        setTimeout(() => { this.items = this.items.filter((i) => i.id !== id); }, live ? 15000 : 9000);
+    },
+});
+(() => {
+    const KEY = 'exyu_my_requests';
+    const T = cfg.requestTexts || {};
+    const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]').filter((r) => Date.now() - r.at < 3 * 864e5); } catch (e) { return []; } };
+    const save = (list) => localStorage.setItem(KEY, JSON.stringify(list.slice(-5)));
+    window.addEventListener('exyu-request-sent', (e) => {
+        const d = Array.isArray(e.detail) ? e.detail[0] : e.detail;
+        if (!d?.token) return;
+        save([...load().filter((r) => r.token !== d.token), { token: d.token, song: d.song, stage: 'received', at: Date.now() }]);
+        track('request_sent', {});
+    });
+    async function poll() {
+        const list = load();
+        const open = list.filter((r) => !['played', 'rejected', 'error'].includes(r.stage));
+        for (const r of open) {
+            try {
+                const res = await fetch(`/request-status/${r.token}.json`, { headers: { Accept: 'application/json' } });
+                if (!res.ok) { if (res.status === 404) r.stage = 'error'; continue; }
+                const d = await res.json();
+                if (d.track_id) r.track_id = d.track_id;
+                if (d.stage !== r.stage) {
+                    r.stage = d.stage;
+                    if (['approved', 'queued'].includes(d.stage)) Alpine.store('notices').push(`${T.approved || '✓'} ${r.song}`);
+                    if (d.stage === 'rejected') Alpine.store('notices').push(`${T.rejected || '✕'} ${r.song}`);
+                }
+            } catch (e) { /* offline */ }
+        }
+        save(list);
+    }
+    // „Vaša želja ide sada!“ when the song that starts playing is one of the listener's requests.
+    document.addEventListener('alpine:initialized', () => {
+        Alpine.effect(() => {
+            const c = Alpine.store('radio').np.current;
+            const id = c?.track_id;
+            if (!id) return;
+            const list = load();
+            const hit = list.find((r) => r.track_id === id && r.stage !== 'played' && r.stage !== 'rejected');
+            if (hit) { hit.stage = 'played'; save(list); Alpine.store('notices').push(`${T.live || '♪'} ${hit.song}`, true); }
+        });
+    });
+    if (load().length) setTimeout(poll, 4000);
+    setInterval(() => { if (!document.hidden && load().length) poll(); }, 45000);
+})();
+
+/* Mobile quick actions: shown after the visitor scrolls past the hero. On the homepage they open the form tab in place. */
+Alpine.data('quickBar', () => ({
+    show: false,
+    init() { const f = () => { this.show = window.scrollY > 420; }; f(); window.addEventListener('scroll', f, { passive: true }); },
+    go(tab, href) {
+        if (document.querySelector('[data-community]')) { window.dispatchEvent(new CustomEvent('exyu-open-form', { detail: { tab } })); track('quick_action', { tab }); return; }
+        window.location.href = href;
+    },
+}));
+
+/* Homepage: reveal on scroll + GA4 section views/clicks (GA only with full consent). */
+function homepageInit() {
+    const secs = document.querySelectorAll('[data-home-section]');
+    if (!secs.length || secs[0].dataset.watched) return;
+    secs[0].dataset.watched = '1';
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const animate = cfg.homeAnimations && !reduce && 'IntersectionObserver' in window;
+    if (animate) document.documentElement.classList.add('js-reveal');
+    if (!('IntersectionObserver' in window)) return;
+    const seen = new Set();
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        e.target.classList.add('is-in');
+        const t = e.target.dataset.homeSection;
+        if (!seen.has(t)) { seen.add(t); track('home_section_view', { section: t }); }
+    }), { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+    secs.forEach((s, i) => { if (i === 0) s.classList.add('is-in'); io.observe(s); });
+}
+document.addEventListener('click', (e) => {
+    const a = e.target.closest('[data-home-section] a, [data-home-section] button');
+    if (!a) return;
+    const sec = a.closest('[data-home-section]').dataset.homeSection;
+    track('home_section_click', { section: sec, label: (a.textContent || '').trim().slice(0, 60) });
+});
+document.addEventListener('DOMContentLoaded', homepageInit);
+document.addEventListener('livewire:navigated', homepageInit);
 
 Livewire.start();
 

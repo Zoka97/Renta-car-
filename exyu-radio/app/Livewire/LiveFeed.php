@@ -14,10 +14,14 @@ class LiveFeed extends Component
 
     public bool $withRequests = true;
 
-    public function mount(?int $limit = null, bool $withRequests = true): void
+    /** 2.8.0: on the homepage a link to all messages replaces „Učitaj još“. */
+    public ?string $moreUrl = null;
+
+    public function mount(?int $limit = null, bool $withRequests = true, ?string $moreUrl = null): void
     {
         $this->limit = $limit ?? (int) setting('moderation.feed_size', 12);
         $this->withRequests = $withRequests;
+        $this->moreUrl = $moreUrl;
     }
 
     #[On('listener-message-sent')]
@@ -37,7 +41,7 @@ class LiveFeed extends Component
         if ($this->withRequests) {
             $requests = MusicRequest::approved()->latest('moderated_at')->take($this->limit)->get()
                 ->map(fn ($r) => ['kind' => 'request', 'name' => $r->name, 'place' => collect([$r->city, $r->country])->filter()->implode(', '),
-                    'to' => $r->dedicated_to, 'text' => $r->message, 'song' => $r->artist_name.' – '.$r->track_title, 'fulfilled' => $r->is_fulfilled,
+                    'to' => $r->dedicated_to, 'text' => $r->message, 'song' => $r->artist_name.' – '.$r->track_title, 'fulfilled' => $r->stage() === 'played',
                     'at' => $r->moderated_at ?? $r->created_at, 'id' => 'r'.$r->id]);
             $messages = $messages->concat($requests)->sortByDesc('at')->take($this->limit)->values();
         }

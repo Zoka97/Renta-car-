@@ -2,7 +2,7 @@
 @if ($facts->isNotEmpty())
 <section class="container-x py-14">
     <x-section-header :kicker="$section->t('subtitle') ?: __('ExYu muzičke zanimljivosti')" :title="$section->t('title') ?: __('Da li ste znali?')" :link="lroute('facts')" />
-    <div class="grid gap-5 md:grid-cols-3">
+    <div class="swipe-row grid gap-5 md:grid-cols-3">
         @foreach ($facts as $fact)
             <article class="card relative overflow-hidden p-6">
                 <span class="absolute -right-3 -top-6 font-display text-[7rem] leading-none text-cream/[.04]">{{ $fact->year ?: '?' }}</span>

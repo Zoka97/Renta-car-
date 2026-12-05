@@ -134,6 +134,12 @@ Route::prefix('admin')->name('admin.')->middleware('admin.locale')->group(functi
         });
         Route::middleware('can:homepage.manage')->group(function () {
             Route::get('homepage', [Admin\HomeSectionController::class, 'index'])->name('homepage.index');
+            Route::post('homepage/options', [Admin\HomeSectionController::class, 'options'])->name('homepage.options');
+            Route::post('homepage/review-mode', [Admin\HomeSectionController::class, 'reviewMode'])->name('homepage.review_mode');
+            Route::post('homepage/preview', [Admin\HomeSectionController::class, 'preview'])->name('homepage.preview');
+            Route::get('homepage/preview/end', [Admin\HomeSectionController::class, 'endPreview'])->name('homepage.preview_end');
+            Route::post('homepage/publish', [Admin\HomeSectionController::class, 'publish'])->name('homepage.publish');
+            Route::post('homepage/discard', [Admin\HomeSectionController::class, 'discard'])->name('homepage.discard');
             Route::post('homepage/reorder', [Admin\HomeSectionController::class, 'reorder'])->name('homepage.reorder');
             Route::post('homepage', [Admin\HomeSectionController::class, 'store'])->name('homepage.store');
             Route::get('homepage/{section}/edit', [Admin\HomeSectionController::class, 'edit'])->name('homepage.edit');

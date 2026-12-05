@@ -40,6 +40,11 @@ class RequestForm extends Component
 
     public bool $compact = false;
 
+    /** 2.8.0: homepage form – only the song search first, the other fields open once a song is chosen. */
+    public bool $progressive = false;
+
+    public bool $expanded = false;
+
     public function mount(): void
     {
         if (module_enabled('community') && ($l = auth('listener')->user())) {
@@ -95,6 +100,7 @@ class RequestForm extends Component
             $this->artist_name = $t->artist?->name ?? '';
             $this->track_title = $t->title;
             $this->search = '';
+            $this->expanded = true;
         }
     }
 
@@ -110,6 +116,7 @@ class RequestForm extends Component
 
     public function submit(ContentFilter $filter): void
     {
+        $this->expanded = true;
         $data = $this->validate();
         $this->guard();
         $data = array_map(fn ($v) => is_string($v) ? trim(strip_tags($v)) : $v, $data);
@@ -168,6 +175,9 @@ class RequestForm extends Component
         $this->sent = true;
         $this->resultMessage = \App\Services\Requests\RequestReplies::text($reply);
         $this->statusUrl = lroute('requests.status', ['token' => $req->public_token]);
+        $this->expanded = false;
+        // 2.8.0: the browser keeps this token so it can tell the listener when the request is approved / on air.
+        $this->dispatch('exyu-request-sent', token: $req->public_token, song: $req->artist_name.' – '.$req->track_title);
         $this->newChallenge();
     }
 

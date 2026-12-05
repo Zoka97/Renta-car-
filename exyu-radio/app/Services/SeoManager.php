@@ -125,6 +125,12 @@ class SeoManager
         return $this->image ?: brand_asset('seo.default_og_image', 'brand/og-default.png');
     }
 
+    /** 2.8.0: the built-in 1200×630 share image is used (its size is known, so it can be announced). */
+    public function usesDefaultImage(): bool
+    {
+        return ! $this->image && ! setting('seo.default_og_image');
+    }
+
     public function canonicalUrl(): string
     {
         return $this->canonical ?: url()->current();
@@ -160,6 +166,7 @@ class SeoManager
             'sameAs' => $social ?: null,
             'genre' => ['Pop', 'Rock', 'Evergreen', 'ExYu'],
             'areaServed' => 'Worldwide',
+            'potentialAction' => ['@type' => 'ListenAction', 'target' => ['@type' => 'EntryPoint', 'urlTemplate' => lroute('live')], 'expectsAcceptanceOf' => ['@type' => 'Offer', 'price' => 0, 'priceCurrency' => 'EUR']],
         ];
     }
 
