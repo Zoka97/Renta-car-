@@ -234,7 +234,7 @@ return [
             'legal.consent_links' => ['label' => 'Saglasnost sa linkovima ka pravilima na formularima (i beleženje datuma prihvatanja)', 'type' => 'bool', 'default' => true],
             'legal.reports' => ['label' => 'Dugme „Prijavi sadržaj“ kod komentara i poruka', 'type' => 'bool', 'default' => true],
             'footer.live_badge' => ['label' => 'Footer: oznaka „Uživo“ sa trenutnom pesmom', 'type' => 'bool', 'default' => true],
-            'footer.newsletter' => ['label' => 'Footer: prijava na newsletter', 'type' => 'bool', 'default' => true],
+            'footer.newsletter' => ['label' => 'Newsletter traka iznad footera (cela širina)', 'type' => 'bool', 'default' => true],
             'footer.pwa_install' => ['label' => 'Footer: dugme „Instaliraj aplikaciju“', 'type' => 'bool', 'default' => true],
             'footer.cookie_settings' => ['label' => 'Footer: dugme „Podešavanja kolačića“', 'type' => 'bool', 'default' => true],
             'footer.back_to_top' => ['label' => 'Footer: dugme „Na vrh“', 'type' => 'bool', 'default' => true],

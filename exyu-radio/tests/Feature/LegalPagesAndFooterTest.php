@@ -163,4 +163,19 @@ class LegalPagesAndFooterTest extends TestCase
         app(Settings::class)->set('legal.reports', false, 'legal');
         $this->postJson(route('report.store'), ['type' => 'message', 'id' => $m->id, 'reason' => 'spam'])->assertNotFound();
     }
+
+    /** 2.7.8: newsletter is a full-width band above the footer (one per page), homepage newsletter and contact sections are off. */
+    public function test_newsletter_band_above_footer_and_homepage_sections_off(): void
+    {
+        $this->assertSame(0, \App\Models\HomeSection::whereIn('type', ['newsletter', 'contact'])->where('is_active', true)->count());
+        $html = $this->get('/sr')->assertOk()->getContent();
+        $this->assertSame(1, substr_count($html, 'data-footer-newsletter'), 'One newsletter form on the page.');
+        $this->assertStringContainsString('data-captcha-inline', $html);
+        $this->assertStringNotContainsString('Kontakt podaci uskoro', $html);
+        $this->assertLessThan(strpos($html, 'data-site-footer'), strpos($html, 'data-footer-newsletter'), 'The band is above the footer.');
+        $this->get('/sr/politika-privatnosti')->assertSee('data-footer-newsletter', false);
+
+        app(Settings::class)->set('footer.newsletter', false, 'legal');
+        $this->get('/sr')->assertDontSee('data-footer-newsletter', false);
+    }
 }

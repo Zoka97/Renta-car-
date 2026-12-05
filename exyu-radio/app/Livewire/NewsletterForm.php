@@ -18,10 +18,10 @@ class NewsletterForm extends Component
 
     public bool $accept = false;
 
-    /** 2.7.7: the form can appear twice on a page (home section + footer) – unique element ids, compact footer layout. */
+    /** Unique element ids when the form appears more than once; 2.7.8: "wide" one-row layout for the band above the footer. */
     public string $uid = 'nl';
 
-    public bool $compact = false;
+    public bool $wide = false;
 
     protected function formKey(): string
     {

@@ -257,6 +257,10 @@
 .report-btn { display: inline-flex; align-items: center; gap: .3rem; font-size: .7rem; color: var(--color-muted, #8a857c); opacity: .75; transition: color .2s ease, opacity .2s ease; }
 .report-btn:hover, .report-btn:focus-visible { color: #f87171; opacity: 1; }
 
+/* 2.7.8: newsletter band above the footer */
+.newsletter-band { background: radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--c-accent) 16%, transparent) 0%, transparent 55%), radial-gradient(100% 120% at 100% 100%, color-mix(in srgb, var(--c-accent2) 12%, transparent) 0%, transparent 60%), var(--c-bar, #141414); }
+.newsletter-band::before { content: ''; position: absolute; inset: 0 0 auto; height: 1px; background: linear-gradient(90deg, transparent, var(--c-accent), var(--c-accent2), transparent); }
+
 /* ---------- 2.7.7: legal documents ---------- */
 .legal-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: 1.5rem; font-size: .8rem; color: var(--color-muted, #8a857c); }
 .legal-print { border: 1px solid rgba(255,255,255,.12); border-radius: 9999px; padding: .3rem .9rem; transition: border-color .2s ease, color .2s ease; }
