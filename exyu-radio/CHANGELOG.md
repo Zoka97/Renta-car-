@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.7.12 – Newsletter u dva uredna reda
+
+- Newsletter traka na računaru i tabletu ima dva reda. U prvom su „Budite u toku“ levo i dugme **„Prijavi se“** desno, u istoj ravni. U drugom su polje za email levo i **zaštita od spama** desno, takođe u istoj ravni. Saglasnost i „Politika privatnosti“ su ispod. Na telefonu je redosled: naslov, email, zaštita od spama, dugme.
+
 ## 2.7.11 – Niža newsletter traka i kraći footer
 
 - **Newsletter:** dugme „Prijavi se“ je desno, naspram naslova „Budite u toku“, a zaštita od spama je ispod njega. Traka je niža (manji razmaci i naslov).
