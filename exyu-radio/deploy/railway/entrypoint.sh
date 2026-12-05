@@ -87,9 +87,16 @@ apache2ctl configtest 2>&1 | sed 's/^/› apache: /' >&2 || true
       curl -fsS -o /dev/null "http://127.0.0.1:${PORT}/up" 2>/dev/null && break
       sleep 2
     done
-    for path in /sr /en /sitemap.xml /manifest.webmanifest; do
-      curl -fsS -o /dev/null -m 60 "http://127.0.0.1:${PORT}${path}" 2>/dev/null || true
-    done
+    # Zahtevi moraju nositi pravi domen i HTTPS: sitemap i drugi keširani odgovori pamte adrese iz zahteva
+    # (bez toga je sitemap sat vremena sadržao https://127.0.0.1:8080/...).
+    SITE_URL="${APP_URL:-$(grep -m1 '^APP_URL=' "$DATA/.env" 2>/dev/null | cut -d= -f2- | tr -d '"')}"
+    SITE_HOST="${SITE_URL#*://}"; SITE_HOST="${SITE_HOST%%/*}"
+    if [ -n "$SITE_HOST" ] && [ "$SITE_HOST" != "localhost" ]; then
+      for path in /sr /en /sitemap.xml /manifest.webmanifest; do
+        curl -fsS -o /dev/null -m 60 -H "Host: ${SITE_HOST}" -H "X-Forwarded-Proto: https" -H "X-Forwarded-Host: ${SITE_HOST}" -H "X-Forwarded-Port: 443" \
+          "http://127.0.0.1:${PORT}${path}" 2>/dev/null || true
+      done
+    fi
     echo "› Zagrevanje završeno"
   fi
 ) &
