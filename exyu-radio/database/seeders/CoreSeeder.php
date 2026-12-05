@@ -198,7 +198,8 @@ class CoreSeeder extends Seeder
             if (HomeSection::where('type', $type)->exists()) {
                 continue;
             }
-            $added[$type] = HomeSection::create(['type' => $type, 'title' => $title, 'subtitle' => $subtitle, 'settings' => $settings, 'is_active' => true, 'sort_order' => 999])->id;
+            // 2.7.14: „Priče i zanimljivosti“ repeats the magazine and the music facts sections – it starts switched off.
+            $added[$type] = HomeSection::create(['type' => $type, 'title' => $title, 'subtitle' => $subtitle, 'settings' => $settings, 'is_active' => $type !== 'featured', 'sort_order' => 999])->id;
         }
         if (! $added) {
             return;
