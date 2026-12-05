@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.7.9 – Donji deo footera na sredini
+
+- Donji red footera je centriran, jedno ispod drugog: potpis „Napravljeno sa ❤ i nostalgijom“, zatim „© … Sva prava zadržana.“, pa „Podešavanja kolačića“. Dugme „Na vrh“ je na računaru desno, a na telefonu ispod, na sredini.
+
 ## 2.7.8 – Newsletter iznad footera, sređena početna strana
 
 - Newsletter je izbačen iz footera i stoji kao **traka celom širinom iznad footera**, na svim stranicama. Na računaru su naslov levo, a email, provera za spam i dugme „Prijavi se“ u **jednom redu** desno; na telefonu su jedno ispod drugog. Naslov i podnaslov se uzimaju iz sekcije „Newsletter“ (Admin → Početna strana). Prekidač: Podešavanja → Pravni podaci i footer → „Newsletter traka iznad footera“.

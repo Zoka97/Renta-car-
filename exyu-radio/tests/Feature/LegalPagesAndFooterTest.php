@@ -105,6 +105,18 @@ class LegalPagesAndFooterTest extends TestCase
         $this->assertStringContainsString('footer-static', $html);
     }
 
+    /** 2.7.9: signature, then copyright, then cookie settings – centred, in that order. */
+    public function test_footer_bottom_is_centred_in_order(): void
+    {
+        $html = $this->get('/sr')->assertOk()->getContent();
+        $bottom = substr($html, strpos($html, 'data-footer-bottom'));
+        $this->assertStringContainsString('text-center', substr($html, strpos($html, 'data-footer-bottom') - 200, 400));
+        $sig = strpos($bottom, 'data-footer-signature');
+        $copy = strpos($bottom, 'data-footer-copyright');
+        $cookies = strpos($bottom, 'data-cookie-settings');
+        $this->assertTrue($sig < $copy && $copy < $cookies);
+    }
+
     public function test_only_a_super_admin_can_change_the_signature(): void
     {
         $this->actingAsAdmin('administrator');

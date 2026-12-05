@@ -81,18 +81,17 @@
     </div>
 
     <div class="border-t border-line">
-        <div class="container-x flex flex-col gap-4 pt-6 pb-[calc(96px+env(safe-area-inset-bottom))] text-xs text-muted lg:flex-row lg:items-center lg:justify-between">
-            <p>© {{ date('Y') }} {{ setting('site.name', 'EXYU RADIO') }}. {{ tsetting('site.copyright') }}</p>
+        {{-- 2.7.9: signature, copyright and cookie settings centred, one under the other; „Na vrh“ on the right (centred on a phone). --}}
+        <div class="container-x relative flex flex-col items-center gap-2.5 pt-7 pb-[calc(96px+env(safe-area-inset-bottom))] text-center text-xs text-muted" data-footer-bottom>
             @if ($sigHtml)
-                <p class="footer-signature order-first lg:order-none" data-footer-signature>
+                <p class="footer-signature" data-footer-signature>
                     <svg class="footer-tape" viewBox="0 0 48 30" aria-hidden="true"><rect x="1" y="1" width="46" height="28" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><g class="reel"><circle cx="15" cy="13" r="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 8v10M10 13h10" stroke="currentColor" stroke-width="1.5"/></g><g class="reel"><circle cx="33" cy="13" r="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M33 8v10M28 13h10" stroke="currentColor" stroke-width="1.5"/></g><path d="M10 29l4-6h20l4 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>
                     <span>{!! $sigHtml !!}</span>
                 </p>
             @endif
-            <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
-                @if (setting('footer.cookie_settings', true))<button type="button" class="footer-link" @click="$dispatch('exyu-consent-open')" data-cookie-settings>{{ __('Podešavanja kolačića') }}</button>@endif
-                @if (setting('footer.back_to_top', true))<button type="button" class="footer-top" @click="top()" aria-label="{{ __('Na vrh stranice') }}" data-back-to-top><span aria-hidden="true">↑</span> {{ __('Na vrh') }}</button>@endif
-            </div>
+            <p data-footer-copyright>© {{ date('Y') }} {{ setting('site.name', 'EXYU RADIO') }}. {{ tsetting('site.copyright') }}</p>
+            @if (setting('footer.cookie_settings', true))<button type="button" class="footer-link" @click="$dispatch('exyu-consent-open')" data-cookie-settings>{{ __('Podešavanja kolačića') }}</button>@endif
+            @if (setting('footer.back_to_top', true))<button type="button" class="footer-top mt-2 lg:absolute lg:top-7 lg:right-0 lg:mt-0" @click="top()" aria-label="{{ __('Na vrh stranice') }}" data-back-to-top><span aria-hidden="true">↑</span> {{ __('Na vrh') }}</button>@endif
         </div>
     </div>
 </footer>
