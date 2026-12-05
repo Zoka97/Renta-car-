@@ -35,7 +35,7 @@
         </nav>
 
         <div class="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
-            <a href="{{ lroute('search') }}" wire:navigate class="key h-9 w-9 max-[359px]:hidden sm:h-10 sm:w-10" aria-label="{{ __('Pretraga') }}">
+            <a href="{{ lroute('search') }}" @click="if (!($event.ctrlKey || $event.metaKey || $event.shiftKey)) { $event.preventDefault(); $dispatch('exyu-search') }" class="key h-9 w-9 max-[359px]:hidden sm:h-10 sm:w-10" aria-label="{{ __('Pretraga') }}" title="{{ __('Pretraga') }} (Ctrl+K)" data-search-open>
                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
             </a>
             @if (module_enabled('community'))
@@ -66,7 +66,7 @@
 
     <div id="mobile-nav" x-cloak x-show="open" x-transition class="border-t border-line bg-bg/95 backdrop-blur lg:hidden" @click.outside="open = false">
         <nav class="container-x grid gap-1 py-4" aria-label="{{ __('Mobilna navigacija') }}">
-            <a href="{{ lroute('search') }}" @click="open=false" wire:navigate class="rounded-lg px-3 py-3 text-base font-medium text-cream hover:bg-white/5 min-[360px]:hidden">{{ __('Pretraga') }}</a>
+            <a href="{{ lroute('search') }}" @click.prevent="open=false; $dispatch('exyu-search')" class="rounded-lg px-3 py-3 text-base font-medium text-cream hover:bg-white/5 min-[360px]:hidden">{{ __('Pretraga') }}</a>
             @foreach ($menu as $item)
                 @if ($item['url'] && $item['url'] !== '#')
                     <a href="{{ $item['url'] }}" @click="open=false" @unless($item['new_tab']) wire:navigate @endunless class="rounded-lg px-3 py-3 text-base font-medium text-cream hover:bg-white/5">{{ $item['label'] }}</a>

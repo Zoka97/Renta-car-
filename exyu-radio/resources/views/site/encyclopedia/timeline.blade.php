@@ -14,7 +14,7 @@
         @else
             <ol class="relative mt-12 space-y-10 border-l border-line pl-6 sm:pl-10">
                 @foreach ($years as $year => $items)
-                    <li>
+                    <li id="y{{ $year }}" class="scroll-mt-28">
                         <span class="absolute -left-[7px] mt-3 h-3.5 w-3.5 rounded-full border-2 border-accent bg-[var(--c-bg,#111)]" aria-hidden="true"></span>
                         <h2 class="font-display text-5xl text-cream">{{ $year }}</h2>
                         <ul class="mt-4 grid gap-3 md:grid-cols-2">
