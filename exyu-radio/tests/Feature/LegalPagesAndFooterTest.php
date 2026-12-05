@@ -179,11 +179,13 @@ class LegalPagesAndFooterTest extends TestCase
     /** 2.7.8: newsletter is a full-width band above the footer (one per page), homepage newsletter and contact sections are off. */
     public function test_newsletter_band_above_footer_and_homepage_sections_off(): void
     {
-        $this->assertSame(0, \App\Models\HomeSection::whereIn('type', ['newsletter', 'contact'])->where('is_active', true)->count());
+        $this->assertSame(0, \App\Models\HomeSection::whereIn('type', ['newsletter', 'contact', 'featured'])->where('is_active', true)->count());
+        $this->assertTrue(\App\Models\HomeSection::whereIn('type', ['latest_articles', 'facts'])->where('is_active', true)->count() >= 2, 'Magazine and music facts stay on the homepage.');
         $html = $this->get('/sr')->assertOk()->getContent();
         $this->assertSame(1, substr_count($html, 'data-footer-newsletter'), 'One newsletter form on the page.');
         $this->assertStringContainsString('data-captcha-inline', $html);
         $this->assertStringNotContainsString('Kontakt podaci uskoro', $html);
+        $this->assertStringNotContainsString('Priče i zanimljivosti', $html);
         $this->assertLessThan(strpos($html, 'data-site-footer'), strpos($html, 'data-footer-newsletter'), 'The band is above the footer.');
         $this->get('/sr/politika-privatnosti')->assertSee('data-footer-newsletter', false);
         // 2.7.12: row 1 title | button, row 2 email | spam check; consent under everything.

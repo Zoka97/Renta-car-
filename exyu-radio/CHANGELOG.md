@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.7.14 – Bez sekcije „Priče i zanimljivosti“ na početnoj
+
+- Sa početne strane je sklonjena sekcija **„Priče i zanimljivosti“**, jer početna već ima ExYu magazin i „Da li ste znali?“ (muzičke zanimljivosti). Sekcija je samo isključena, ne obrisana; može se ponovo uključiti u Admin → Početna strana.
+
 ## 2.7.13 – Isti footer na računaru i tabletu
 
 - Footer izgleda isto na svakom računaru i tabletu (od 768 px naviše):
