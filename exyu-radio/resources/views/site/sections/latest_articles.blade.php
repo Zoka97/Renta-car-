@@ -11,9 +11,9 @@
         <x-empty-state :text="__('Uskoro: priče o legendarnim izvođačima, kultnim albumima i koncertima.')" />
     @else
         {{-- 2.8.0: one large story + small ones; on a phone the small ones become a swipe row. --}}
-        <div class="mag-mosaic grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+        <div class="mag-mosaic grid gap-5 md:grid-cols-4 md:gap-4 lg:gap-5">
             @foreach ($articles as $i => $article)
-                <x-article-card :article="$article" :large="$i === 0" class="{{ $i === 0 ? 'mag-lead md:col-span-2 lg:row-span-2' : 'mag-small' }}" />
+                <x-article-card :article="$article" :large="$i === 0" class="{{ $i === 0 ? 'mag-lead md:col-span-2 md:row-span-2' : 'mag-small' }}" />
             @endforeach
         </div>
     @endif

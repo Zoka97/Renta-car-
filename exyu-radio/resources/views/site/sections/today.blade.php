@@ -9,7 +9,7 @@
 @if ($song || $events->isNotEmpty())
 <section class="container-x py-14" aria-labelledby="td-{{ $section->id }}" data-today>
     <x-section-header :kicker="$section->t('subtitle') ?: today()->translatedFormat('l, j. F')" :title="$section->t('title') ?: __('Danas na ExYu Radiju')" id="td-{{ $section->id }}" />
-    <div class="grid gap-6 {{ $song && $events->isNotEmpty() ? 'lg:grid-cols-2' : '' }}">
+    <div class="grid gap-6 {{ $song && $events->isNotEmpty() ? 'md:grid-cols-2' : '' }}">
         @if ($song)
             <div class="min-w-0">
                 <div class="mb-3 flex items-center justify-between gap-3"><p class="panel-label">{{ __('Pesma dana') }}</p><a href="{{ lroute('song_of_day') }}" wire:navigate class="text-xs text-accent hover:underline">{{ __('Arhiva') }} →</a></div>

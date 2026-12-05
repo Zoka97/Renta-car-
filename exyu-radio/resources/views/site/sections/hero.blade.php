@@ -7,13 +7,13 @@
     $siteName = setting('site.name', 'EXYU RADIO');
 @endphp
 <section class="hero-section relative overflow-hidden {{ $deck ? 'hero-with-deck' : '' }}" x-data>
-    <div class="container-x relative z-10 grid items-center {{ $deck ? 'gap-7 py-8 lg:grid-cols-[.78fr_1.35fr] lg:gap-10 lg:py-12' : 'gap-10 py-14 lg:grid-cols-[1.2fr_1fr] lg:py-20' }}">
+    <div class="container-x relative z-10 grid items-center {{ $deck ? 'gap-7 py-8 md:grid-cols-[minmax(0,.66fr)_minmax(0,1.34fr)] md:gap-5 xl:grid-cols-[.8fr_1.3fr] md:py-10 lg:grid-cols-[.78fr_1.35fr] lg:gap-10 lg:py-12' : 'gap-10 py-14 lg:grid-cols-[1.2fr_1fr] lg:py-20' }}">
         <div>
             @if ($on('show_logo'))
                 @if ($heroLogo)
                     <img src="{{ $heroLogo }}" alt="{{ $siteName }}" class="hero-logo-img mb-6 h-auto max-h-48 w-auto">
                 @else
-                    <h1 class="hero-logo font-neon leading-none text-cream {{ $deck ? 'text-6xl sm:text-7xl xl:text-8xl' : 'text-6xl sm:text-8xl' }}">{{ $siteName }}</h1>
+                    <h1 class="hero-logo font-neon leading-none text-cream {{ $deck ? 'text-6xl sm:text-7xl md:text-5xl lg:text-7xl xl:text-8xl' : 'text-6xl sm:text-8xl' }}">{{ $siteName }}</h1>
                 @endif
             @endif
             @if ($section->t('title'))<p class="hero-title mt-4 font-display text-cream {{ $deck ? 'text-3xl sm:text-4xl' : 'text-4xl sm:text-5xl' }}">{{ $section->t('title') }}</p>@endif
