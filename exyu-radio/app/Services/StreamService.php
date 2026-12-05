@@ -78,7 +78,7 @@ class StreamService
             throw new \RuntimeException('Metadata URL nije podešen.');
         }
         self::assertFetchableUrl($url);
-        $res = Http::timeout(6)->withoutRedirecting()->withHeaders(['User-Agent' => 'ExYuRadio-Metadata/1.0'])->get($url);
+        $res = Http::connectTimeout(2)->timeout(3)->withoutRedirecting()->withHeaders(['User-Agent' => 'ExYuRadio-Metadata/1.0'])->get($url);
         if ($res->redirect()) {
             throw new \RuntimeException('Metadata URL preusmerava na '.mb_substr((string) $res->header('Location'), 0, 150).' – unesite konačnu adresu.');
         }
@@ -235,7 +235,16 @@ class StreamService
     /** Main entry: cached now-playing payload for the public API. */
     public function nowPlaying(): array
     {
-        return Cache::remember('exyu.nowplaying', (int) setting('stream.cache_seconds', 10), fn () => $this->buildNowPlaying());
+        $ttl = (int) setting('stream.cache_seconds', 10);
+        if (($cached = Cache::get('exyu.nowplaying')) !== null) {
+            return $cached;
+        }
+        $np = $this->buildNowPlaying();
+        // Stream server down or unreachable: every page waits for the metadata request, so remember the failure for longer (60 s)
+        // instead of making a visitor wait for a timeout every 10 s.
+        Cache::put('exyu.nowplaying', $np, ($np['live'] ?? false) || ! ($np['configured'] ?? false) ? $ttl : max($ttl, 60));
+
+        return $np;
     }
 
     public function buildNowPlaying(): array
