@@ -587,7 +587,6 @@
     "Pusti radio": "Play the radio",
     "Informacije": "Information",
     "Instaliraj aplikaciju": "Install app",
-    "Na iPhone-u: dodirnite „Podeli“, pa „Dodaj na početni ekran“ – radio dobija svoju ikonicu.": "On iPhone: tap “Share”, then “Add to Home Screen” – the radio gets its own icon.",
     "Newsletter": "Newsletter",
     "Podešavanja kolačića": "Cookie settings",
     "Na vrh stranice": "Back to top",
@@ -620,5 +619,8 @@
     "Kršenje autorskih prava": "Copyright infringement",
     "Drugi nezakonit sadržaj": "Other illegal content",
     "Drugo": "Other",
-    "Prijavite se na ExYu Radio newsletter": "Subscribe to the ExYu Radio newsletter"
+    "Prijavite se na ExYu Radio newsletter": "Subscribe to the ExYu Radio newsletter",
+    "Aplikacija za": "App for",
+    "U Chrome-u otvorite meni ⋮ i izaberite „Instaliraj aplikaciju“ ili „Dodaj na početni ekran“.": "In Chrome open the ⋮ menu and choose “Install app” or “Add to Home screen”.",
+    "U Safariju dodirnite „Podeli“, pa „Dodaj na početni ekran“ – radio dobija svoju ikonicu.": "In Safari tap “Share”, then “Add to Home Screen” – the radio gets its own icon."
 }

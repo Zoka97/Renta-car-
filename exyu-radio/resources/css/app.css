@@ -243,6 +243,29 @@
 .footer-live-song { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-silver, #c9c4ba); }
 .footer-live-icon { flex: none; color: var(--c-accent); font-size: .7rem; }
 
+/* 2.7.10: „Instaliraj aplikaciju“ – Android / Apple badges in the footer style. */
+.app-badge { display: inline-flex; align-items: center; gap: .6rem; min-width: 9.5rem; border: 1px solid rgba(255,255,255,.14); border-radius: .75rem; padding: .45rem .9rem .45rem .7rem; background: rgba(0,0,0,.35); color: var(--color-cream, #f3ead8); text-align: left; transition: border-color .2s ease, background-color .2s ease, transform .2s ease; }
+.app-badge:hover, .app-badge[aria-expanded="true"] { border-color: var(--c-accent); background: rgba(0,0,0,.55); }
+.footer-anim .app-badge:hover { transform: translateY(-2px); }
+.app-badge:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
+.app-badge-icon { width: 1.5rem; height: 1.5rem; flex: none; }
+.app-badge[data-install-android] .app-badge-icon { color: #3ddc84; }
+.app-badge-text { display: flex; flex-direction: column; line-height: 1.1; }
+.app-badge-text small { font-size: .62rem; letter-spacing: .08em; text-transform: uppercase; color: var(--color-muted, #9a958b); }
+.app-badge-text b { font-size: .9rem; font-weight: 700; }
+.footer-install-hint { margin-top: .6rem; max-width: 22rem; border-left: 2px solid var(--c-accent); padding-left: .65rem; font-size: .75rem; line-height: 1.5; color: var(--color-silver, #c9c4ba); }
+
+/* 2.7.10: „Informacije“ in two columns from a tablet up – the footer stays short. */
+.footer-cols > li { margin-bottom: .5rem; break-inside: avoid; }
+@media (min-width: 48rem) { .footer-cols { columns: 2; column-gap: 1.5rem; } }
+
+/* Phone: the link groups become tidy accordion rows. */
+@media (max-width: 47.99rem) { .footer-col { border-top: 1px solid rgba(255,255,255,.07); padding: .9rem 0; } }
+
+/* 2.7.10: newsletter band – title left, form in the middle, spam check + button on the right. */
+.nl-wide .nl-side [data-captcha-inline] { justify-content: space-between; }
+.nl-sent { border: 1px solid rgba(255,255,255,.12); border-radius: .75rem; padding: 1rem 1.25rem; color: var(--color-cream, #f3ead8); background: rgba(0,0,0,.25); }
+
 .footer-signature { display: inline-flex; align-items: center; justify-content: center; gap: .55rem; color: var(--color-silver, #c9c4ba); font-size: .8rem; }
 .footer-tape { width: 30px; height: 19px; flex: none; color: var(--c-accent2); }
 .footer-tape .reel { transform-box: fill-box; transform-origin: center; }

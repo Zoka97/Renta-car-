@@ -100,25 +100,32 @@ window.addEventListener('beforeinstallprompt', (e) => {
 });
 Alpine.data('siteFooter', () => ({
     canInstall: !!deferredInstall,
-    iosHint: false,
+    standalone: false,
+    hint: null,
     init() {
-        const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-        this.iosHint = !standalone && /iphone|ipad|ipod/i.test(navigator.userAgent) && !this.canInstall;
-        window.addEventListener('exyu-installable', () => { this.canInstall = true; this.iosHint = false; });
-        window.addEventListener('appinstalled', () => { this.canInstall = false; deferredInstall = null; });
+        this.standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+        window.addEventListener('exyu-installable', () => { this.canInstall = true; });
+        window.addEventListener('appinstalled', () => { this.canInstall = false; deferredInstall = null; this.standalone = true; });
         if (!('IntersectionObserver' in window)) { this.$el.classList.add('is-in'); return; }
         const io = new IntersectionObserver((entries) => {
             if (entries.some((e) => e.isIntersecting)) { this.$el.classList.add('is-in'); io.disconnect(); }
         }, { threshold: 0.08 });
         io.observe(this.$el);
     },
-    async install() {
-        if (!deferredInstall) return;
-        deferredInstall.prompt();
-        await deferredInstall.userChoice.catch(() => null);
-        deferredInstall = null;
-        this.canInstall = false;
+    /* 2.7.10: Android (and desktop Chrome/Edge) – the browser's own install dialog when it offers one, otherwise the menu steps. */
+    async installAndroid() {
+        if (deferredInstall) {
+            this.hint = null;
+            deferredInstall.prompt();
+            await deferredInstall.userChoice.catch(() => null);
+            deferredInstall = null;
+            this.canInstall = false;
+            return;
+        }
+        this.hint = this.hint === 'android' ? null : 'android';
     },
+    /* iOS has no install dialog – Safari's „Podeli → Dodaj na početni ekran“ is the only way. */
+    installApple() { this.hint = this.hint === 'ios' ? null : 'ios'; },
     top() {
         const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });

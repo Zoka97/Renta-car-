@@ -108,7 +108,7 @@ Podešavanja › **Pravni podaci i footer**:
 
 Pravne stranice su obične stranice sa blokom **„Pravni dokument“**. Iznad i ispod tog bloka možete dodati sopstveni tekst. Stranice su samo u footeru (meni „Footer – pravne informacije“).
 
-Dodaci u footeru se uključuju i isključuju pojedinačno: oznaka „Uživo“, newsletter, „Instaliraj aplikaciju“, „Podešavanja kolačića“, „Na vrh“, animacije i linkovi za saglasnost. Potpis menja samo Super Admin.
+Dodaci u footeru se uključuju i isključuju pojedinačno: oznaka „Uživo“, newsletter, „Instaliraj aplikaciju“ (dugmad za Android i iPhone; na Androidu se otvara instalacija, za iPhone se prikazuje uputstvo za Safari), „Podešavanja kolačića“, „Na vrh“, animacije i linkovi za saglasnost. Potpis menja samo Super Admin.
 
 Dugme „Prijavi sadržaj“ se nalazi kod komentara i poruka. Prijave stižu u Zajednica slušalaca › **Prijave sadržaja**, gde birate „Ukloni sadržaj“ ili „Odbaci prijavu“. Tekstovi su šabloni usklađeni sa propisima; preporuka je da ih pre punog pokretanja pregleda pravnik.
 
