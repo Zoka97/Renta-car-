@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.7.10 – Lepša newsletter traka, kraći footer, dugmad za Android i iPhone
+
+- **Newsletter traka:** naslov „Budite u toku“ je levo, polje za email u sredini, a **provera za spam i dugme „Prijavi se“ desno**, jedno ispod drugog. Saglasnost i link „Politika privatnosti“ su ispod svega, odvojeni tankom linijom. Posle prijave poruka o potvrdi stoji na mestu forme. Na telefonu je sve jedno ispod drugog.
+- **Kraći footer:** na računaru su sve četiri kolone u jednom redu, a „Informacije“ su u dve kolone, pa footer nije dugačak. Na tabletu je logo sa opisom gore (dugme „Radio“ i aplikacija desno od njega), a ispod su tri kolone u jednom redu. Na telefonu su „Radio“, „Informacije“ i „Kontakt“ uredni redovi koji se otvaraju dodirom.
+- **„Instaliraj aplikaciju“** sada ima dva dugmeta sa ikonicama: **Android** i **iPhone · iPad**. Na Androidu (i u Chrome-u ili Edge-u na računaru) otvara se sistemski prozor za instalaciju. Ako ga pregledač ne nudi, prikazuje se kratko uputstvo. Za iPhone se prikazuje uputstvo za Safari („Podeli“ → „Dodaj na početni ekran“). Kada je sajt već otvoren kao aplikacija, dugmad se ne prikazuju. Prekidač je i dalje u Podešavanja → Pravni podaci i footer.
+- „© … Sva prava zadržana.“ i „Podešavanja kolačića“ su od tableta naviše u jednom redu, centrirani ispod potpisa. Na telefonu su jedno ispod drugog.
+
 ## 2.7.9 – Donji deo footera na sredini
 
 - Donji red footera je centriran, jedno ispod drugog: potpis „Napravljeno sa ❤ i nostalgijom“, zatim „© … Sva prava zadržana.“, pa „Podešavanja kolačića“. Dugme „Na vrh“ je na računaru desno, a na telefonu ispod, na sredini.

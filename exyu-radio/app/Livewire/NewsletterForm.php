@@ -23,6 +23,10 @@ class NewsletterForm extends Component
 
     public bool $wide = false;
 
+    public ?string $title = null;
+
+    public ?string $subtitle = null;
+
     protected function formKey(): string
     {
         return 'newsletter';

@@ -15,62 +15,75 @@
     <div class="footer-eq" aria-hidden="true">@for ($i = 0; $i < 48; $i++)<span style="--i: {{ $i }}"></span>@endfor</div>
     <div class="h-[2px] bg-teal"></div>
 
-    <div class="container-x grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-12">
-        <div class="footer-reveal lg:col-span-4" style="--d: 0">
-            <img src="{{ brand_asset('brand.logo_horizontal', 'brand/logo-horizontal-dark.svg') }}" alt="{{ setting('site.name', 'EXYU RADIO') }}" class="footer-logo h-12 w-auto" :class="$store.radio.onAir && 'is-live'" loading="lazy" width="220" height="64">
-            <p class="mt-4 font-panel text-[11px] tracking-[.25em] text-accent uppercase">{{ tsetting('site.tagline') }}</p>
-            <p class="mt-4 max-w-md text-sm leading-6 text-muted">{{ tsetting('site.about_short') }}</p>
-
-            @if (setting('footer.live_badge', true))
-                <button type="button" x-cloak x-show="$store.radio.configured" @click="$store.radio.toggle()" class="footer-live mt-5" data-footer-live
-                    :aria-label="$store.radio.playing ? @js(__('Zaustavi radio')) : @js(__('Pusti radio'))">
-                    <span class="footer-live-dot" :class="$store.radio.onAir && 'is-on'" aria-hidden="true"></span>
-                    <span class="footer-live-label" x-text="$store.radio.np && $store.radio.np.live ? @js(__('Uživo')) : @js(__('Radio'))"></span>
-                    <span class="footer-live-song" x-text="$store.radio.np && $store.radio.np.current ? [$store.radio.np.current.artist, $store.radio.np.current.title].filter(Boolean).join(' – ') : @js(tsetting('site.tagline'))"></span>
-                    <span class="footer-live-icon" aria-hidden="true" x-text="$store.radio.playing ? '❚❚' : '▶'"></span>
-                </button>
-            @endif
-
-            @if ($socials)
-                <div class="mt-6 flex flex-wrap gap-2">
-                    @foreach ($socials as $net => $url)
-                        <a href="{{ $url }}" target="_blank" rel="noopener me" class="key footer-social h-10 w-10" aria-label="{{ ucfirst($net) }}"><x-social-icon :name="$net" class="h-4 w-4" /></a>
-                    @endforeach
-                </div>
-            @endif
-
-            @if (setting('footer.pwa_install', true) && module_enabled('pwa'))
-                <div x-cloak x-show="canInstall || iosHint" class="mt-5" data-footer-install>
-                    <button type="button" x-show="canInstall" @click="install()" class="btn btn-ghost px-4 py-2 text-xs">
-                        <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg>
-                        {{ __('Instaliraj aplikaciju') }}
+    {{-- 2.7.10: compact layout – on a computer four columns in one row, on a tablet the brand on top and three columns below, on a phone stacked with accordions. --}}
+    <div class="container-x grid gap-y-0 py-10 md:grid-cols-12 md:gap-6 xl:gap-8 lg:py-12" data-footer-grid>
+        <div class="footer-reveal max-md:mb-5 md:col-span-12 md:grid md:grid-cols-2 md:gap-x-8 xl:col-span-4 xl:block" style="--d: 0">
+            <div>
+                <img src="{{ brand_asset('brand.logo_horizontal', 'brand/logo-horizontal-dark.svg') }}" alt="{{ setting('site.name', 'EXYU RADIO') }}" class="footer-logo h-11 w-auto" :class="$store.radio.onAir && 'is-live'" loading="lazy" width="220" height="64">
+                <p class="mt-3 font-panel text-[11px] tracking-[.25em] text-accent uppercase">{{ tsetting('site.tagline') }}</p>
+                <p class="mt-3 max-w-md text-sm leading-6 text-muted line-clamp-3">{{ tsetting('site.about_short') }}</p>
+            </div>
+            <div class="mt-5 flex flex-col gap-4 md:mt-0 xl:mt-5">
+                @if (setting('footer.live_badge', true))
+                    <button type="button" x-cloak x-show="$store.radio.configured" @click="$store.radio.toggle()" class="footer-live self-start" data-footer-live
+                        :aria-label="$store.radio.playing ? @js(__('Zaustavi radio')) : @js(__('Pusti radio'))">
+                        <span class="footer-live-dot" :class="$store.radio.onAir && 'is-on'" aria-hidden="true"></span>
+                        <span class="footer-live-label" x-text="$store.radio.np && $store.radio.np.live ? @js(__('Uživo')) : @js(__('Radio'))"></span>
+                        <span class="footer-live-song" x-text="$store.radio.np && $store.radio.np.current ? [$store.radio.np.current.artist, $store.radio.np.current.title].filter(Boolean).join(' – ') : @js(tsetting('site.tagline'))"></span>
+                        <span class="footer-live-icon" aria-hidden="true" x-text="$store.radio.playing ? '❚❚' : '▶'"></span>
                     </button>
-                    <p x-show="iosHint" class="max-w-xs text-xs text-muted">{{ __('Na iPhone-u: dodirnite „Podeli“, pa „Dodaj na početni ekran“ – radio dobija svoju ikonicu.') }}</p>
-                </div>
-            @endif
+                @endif
+
+                @if ($socials)
+                    <div class="flex flex-wrap gap-2">
+                        @foreach ($socials as $net => $url)
+                            <a href="{{ $url }}" target="_blank" rel="noopener me" class="key footer-social h-10 w-10" aria-label="{{ ucfirst($net) }}"><x-social-icon :name="$net" class="h-4 w-4" /></a>
+                        @endforeach
+                    </div>
+                @endif
+
+                @if (setting('footer.pwa_install', true) && module_enabled('pwa'))
+                    {{-- The site installs as an app (PWA): Android/Chrome opens the system install dialog, iPhone/iPad shows the Safari steps. Hidden when already opened as an app. --}}
+                    <div x-cloak x-show="!standalone" data-footer-install>
+                        <p class="panel-label mb-2">{{ __('Instaliraj aplikaciju') }}</p>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" class="app-badge" @click="installAndroid()" :aria-expanded="(hint === 'android').toString()" data-install-android>
+                                <svg viewBox="0 0 24 24" class="app-badge-icon" fill="currentColor" aria-hidden="true"><path d="M7.2 3.1a.5.5 0 0 1 .7.1l1.3 1.9A7.4 7.4 0 0 1 12 4.6c1 0 1.9.2 2.8.5l1.3-1.9a.5.5 0 1 1 .8.6l-1.2 1.8A6.6 6.6 0 0 1 19 11H5a6.6 6.6 0 0 1 3.3-5.4L7.1 3.8a.5.5 0 0 1 .1-.7ZM9 8.2a.9.9 0 1 0 0 1.8.9.9 0 0 0 0-1.8Zm6 0a.9.9 0 1 0 0 1.8.9.9 0 0 0 0-1.8ZM5 12h14v6.5a1.5 1.5 0 0 1-1.5 1.5H16v2.3a1.2 1.2 0 0 1-2.4 0V20h-3.2v2.3a1.2 1.2 0 0 1-2.4 0V20H6.5A1.5 1.5 0 0 1 5 18.5V12Zm-2.8.2a1.2 1.2 0 0 1 2.4 0v5.1a1.2 1.2 0 0 1-2.4 0v-5.1Zm17.2 0a1.2 1.2 0 0 1 2.4 0v5.1a1.2 1.2 0 0 1-2.4 0v-5.1Z"/></svg>
+                                <span class="app-badge-text"><small>{{ __('Aplikacija za') }}</small><b>Android</b></span>
+                            </button>
+                            <button type="button" class="app-badge" @click="installApple()" :aria-expanded="(hint === 'ios').toString()" data-install-ios>
+                                <svg viewBox="0 0 24 24" class="app-badge-icon" fill="currentColor" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>
+                                <span class="app-badge-text"><small>{{ __('Aplikacija za') }}</small><b>iPhone · iPad</b></span>
+                            </button>
+                        </div>
+                        <p x-show="hint === 'android'" x-transition.opacity class="footer-install-hint" role="status">{{ __('U Chrome-u otvorite meni ⋮ i izaberite „Instaliraj aplikaciju“ ili „Dodaj na početni ekran“.') }}</p>
+                        <p x-show="hint === 'ios'" x-transition.opacity class="footer-install-hint" role="status">{{ __('U Safariju dodirnite „Podeli“, pa „Dodaj na početni ekran“ – radio dobija svoju ikonicu.') }}</p>
+                    </div>
+                @endif
+            </div>
         </div>
 
-        <div class="footer-reveal lg:col-span-2" style="--d: 1" x-data="{ o: false }">
-            <h2 class="panel-label mb-4"><button type="button" class="footer-acc" @click="o = !o" :aria-expanded="o.toString()">{{ __('Radio') }}<span class="footer-chev md:hidden" :class="o && 'rotate-180'" aria-hidden="true">⌄</span></button></h2>
-            <ul class="space-y-2 text-sm" :class="o ? '' : 'max-md:hidden'">
+        <div class="footer-reveal footer-col md:col-span-3 xl:col-span-2" style="--d: 1" x-data="{ o: false }">
+            <h2 class="panel-label md:mb-3"><button type="button" class="footer-acc" @click="o = !o" :aria-expanded="o.toString()">{{ __('Radio') }}<span class="footer-chev md:hidden" :class="o && 'rotate-180'" aria-hidden="true">⌄</span></button></h2>
+            <ul class="space-y-2 text-sm" :class="o ? 'max-md:pt-3' : 'max-md:hidden'">
                 @foreach ($footer as $item)
                     <li><a href="{{ $item['url'] }}" @unless($item['new_tab']) wire:navigate @endunless class="footer-link">{{ $item['label'] }}</a></li>
                 @endforeach
             </ul>
         </div>
 
-        <div class="footer-reveal lg:col-span-3" style="--d: 2" x-data="{ o: false }">
-            <h2 class="panel-label mb-4"><button type="button" class="footer-acc" @click="o = !o" :aria-expanded="o.toString()">{{ __('Informacije') }}<span class="footer-chev md:hidden" :class="o && 'rotate-180'" aria-hidden="true">⌄</span></button></h2>
-            <ul class="space-y-2 text-sm" :class="o ? '' : 'max-md:hidden'" data-footer-legal>
+        <div class="footer-reveal footer-col md:col-span-5 xl:col-span-4" style="--d: 2" x-data="{ o: false }">
+            <h2 class="panel-label md:mb-3"><button type="button" class="footer-acc" @click="o = !o" :aria-expanded="o.toString()">{{ __('Informacije') }}<span class="footer-chev md:hidden" :class="o && 'rotate-180'" aria-hidden="true">⌄</span></button></h2>
+            <ul class="footer-cols text-sm" :class="o ? 'max-md:pt-3' : 'max-md:hidden'" data-footer-legal>
                 @foreach ($legal as $item)
                     <li><a href="{{ $item['url'] }}" @unless($item['new_tab']) wire:navigate @endunless class="footer-link">{{ $item['label'] }}</a></li>
                 @endforeach
             </ul>
         </div>
 
-        <div class="footer-reveal lg:col-span-3" style="--d: 3">
-            <h2 class="panel-label mb-4">{{ __('Kontakt') }}</h2>
-            <ul class="space-y-2 text-sm text-silver">
+        <div class="footer-reveal footer-col md:col-span-4 xl:col-span-2" style="--d: 3" x-data="{ o: false }">
+            <h2 class="panel-label md:mb-3"><button type="button" class="footer-acc" @click="o = !o" :aria-expanded="o.toString()">{{ __('Kontakt') }}<span class="footer-chev md:hidden" :class="o && 'rotate-180'" aria-hidden="true">⌄</span></button></h2>
+            <ul class="space-y-2 text-sm text-silver break-words" :class="o ? 'max-md:pt-3' : 'max-md:hidden'">
                 @if (setting('contact.email'))<li><a href="mailto:{{ setting('contact.email') }}" class="footer-link">{{ setting('contact.email') }}</a></li>@endif
                 @if (setting('contact.phone'))<li><a href="tel:{{ preg_replace('/[^0-9+]/', '', setting('contact.phone')) }}" class="footer-link">{{ setting('contact.phone') }}</a></li>@endif
                 @if (tsetting('contact.address'))<li>{{ tsetting('contact.address') }}</li>@endif
@@ -82,16 +95,18 @@
 
     <div class="border-t border-line">
         {{-- 2.7.9: signature, copyright and cookie settings centred, one under the other; „Na vrh“ on the right (centred on a phone). --}}
-        <div class="container-x relative flex flex-col items-center gap-2.5 pt-7 pb-[calc(96px+env(safe-area-inset-bottom))] text-center text-xs text-muted" data-footer-bottom>
+        <div class="container-x relative flex flex-col items-center gap-2 pt-6 pb-[calc(96px+env(safe-area-inset-bottom))] text-center text-xs text-muted" data-footer-bottom>
             @if ($sigHtml)
                 <p class="footer-signature" data-footer-signature>
                     <svg class="footer-tape" viewBox="0 0 48 30" aria-hidden="true"><rect x="1" y="1" width="46" height="28" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><g class="reel"><circle cx="15" cy="13" r="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 8v10M10 13h10" stroke="currentColor" stroke-width="1.5"/></g><g class="reel"><circle cx="33" cy="13" r="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M33 8v10M28 13h10" stroke="currentColor" stroke-width="1.5"/></g><path d="M10 29l4-6h20l4 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>
                     <span>{!! $sigHtml !!}</span>
                 </p>
             @endif
-            <p data-footer-copyright>© {{ date('Y') }} {{ setting('site.name', 'EXYU RADIO') }}. {{ tsetting('site.copyright') }}</p>
-            @if (setting('footer.cookie_settings', true))<button type="button" class="footer-link" @click="$dispatch('exyu-consent-open')" data-cookie-settings>{{ __('Podešavanja kolačića') }}</button>@endif
-            @if (setting('footer.back_to_top', true))<button type="button" class="footer-top mt-2 lg:absolute lg:top-7 lg:right-0 lg:mt-0" @click="top()" aria-label="{{ __('Na vrh stranice') }}" data-back-to-top><span aria-hidden="true">↑</span> {{ __('Na vrh') }}</button>@endif
+            <div class="flex flex-col items-center gap-2 sm:flex-row sm:flex-wrap sm:justify-center sm:gap-x-3">
+                <p data-footer-copyright>© {{ date('Y') }} {{ setting('site.name', 'EXYU RADIO') }}. {{ tsetting('site.copyright') }}</p>
+                @if (setting('footer.cookie_settings', true))<span class="hidden text-line sm:inline" aria-hidden="true">·</span><button type="button" class="footer-link" @click="$dispatch('exyu-consent-open')" data-cookie-settings>{{ __('Podešavanja kolačića') }}</button>@endif
+            </div>
+            @if (setting('footer.back_to_top', true))<button type="button" class="footer-top mt-2 lg:absolute lg:top-6 lg:right-0 lg:mt-0" @click="top()" aria-label="{{ __('Na vrh stranice') }}" data-back-to-top><span aria-hidden="true">↑</span> {{ __('Na vrh') }}</button>@endif
         </div>
     </div>
 </footer>
