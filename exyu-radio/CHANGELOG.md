@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.9.0 – Brza pretraga celog sajta
+
+- Klik na **lupu** više ne vodi na posebnu stranicu: otvara se prozor za pretragu preko sajta (radio i dalje svira), a rezultati se pojavljuju **dok kucate**.
+- Pretražuje se ceo sajt: izvođači, pesme, albumi, članci iz magazina, festivali, događaji, kvizovi, zanimljivosti, stranice i delovi sajta (npr. „top lista“, „želje“).
+- Pretraga je napredna:
+  - nisu potrebne kvačice („corba“ = Čorba, „djordje“ = Đorđe), radi i **ćirilica** („рибља чорба“);
+  - reči mogu biti bilo kojim redom („lutka riblja“);
+  - ako nijedan rezultat nema sve reči, prikazuju se slični rezultati;
+  - pogođena slova su istaknuta, uz slike albuma i izvođača kada postoje.
+- Pesma se otvara u prozoru sa detaljima, bez napuštanja strane.
+- Prazan prozor prikazuje nedavne pretrage (pamte se samo u vašem pregledaču) i najslušanije izvođače ovog meseca.
+- Na računaru: strelice ↑ ↓ za izbor, Enter otvara, Esc zatvara. **Ctrl+K** ili **/** otvaraju pretragu sa bilo kog mesta. Na telefonu prozor zauzima ceo ekran.
+- Stranica „Pretraga“ i dalje postoji („Prikaži sve rezultate“): rezultati su po grupama, sa karticama za filtriranje, a pretražuje i tekst članaka.
+- Brzina: rezultati se pamte 60 sekundi, a zahtevi se šalju tek kada zastanete sa kucanjem.
+
 ## 2.8.2 – Dugme „Podeli“ je uvek vidljivo
 
 - Dugme za deljenje ispod „Slušaj uživo“ sada se vidi stalno. Dok pesma svira, piše **„Podeli pesmu“** i deli naziv pesme. Kada ništa ne svira, piše **„Podeli radio“** i deli link radija.

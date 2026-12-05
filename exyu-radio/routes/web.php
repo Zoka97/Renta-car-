@@ -138,6 +138,7 @@ foreach (array_keys(config('exyu.locales')) as $locale) {
         Route::get($s('now_playing'), [Site\ListenerController::class, 'nowPlaying'])->name('now_playing');
         Route::get($s('facts'), [Site\HomeController::class, 'facts'])->name('facts');
         Route::get($s('contact'), [Site\ContactController::class, 'show'])->name('contact');
+        Route::get($s('search').'/instant', [Site\SearchController::class, 'instant'])->name('search.instant')->middleware('throttle:90,1');
         Route::get($s('search'), [Site\SearchController::class, 'index'])->name('search');
         Route::get($s('gallery').'/{slug}', [Site\GalleryController::class, 'show'])->name('gallery');
 

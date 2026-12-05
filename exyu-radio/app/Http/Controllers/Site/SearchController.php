@@ -3,33 +3,32 @@
 namespace App\Http\Controllers\Site;
 
 use App\Http\Controllers\Controller;
-use App\Models\Article;
-use App\Models\Artist;
-use App\Models\Page;
-use App\Models\Track;
 use App\Services\SeoManager;
+use App\Services\SiteSearch;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class SearchController extends Controller
 {
-    public function index(Request $request, SeoManager $seo)
+    /** Full search page (also the fallback without JavaScript). */
+    public function index(Request $request, SeoManager $seo, SiteSearch $search)
     {
-        $q = mb_substr(trim((string) $request->query('q', '')), 0, 100);
+        $q = SiteSearch::clean((string) $request->query('q', ''));
         $seo->title($q ? __('Pretraga: :q', ['q' => $q]) : __('Pretraga'))->noindex()
             ->breadcrumb(__('Početna'), lroute('home'))->breadcrumb(__('Pretraga'))
             ->alternates(collect(locales())->mapWithKeys(fn ($l) => [$l => lroute('search', [], $l)])->all());
-        $locale = app()->getLocale();
-        $results = ['articles' => collect(), 'pages' => collect(), 'artists' => collect(), 'tracks' => collect()];
-        if (mb_strlen($q) >= 2) {
-            $like = '%'.$q.'%';
-            $results['articles'] = Article::visibleIn()->with('cover', 'categories')->where(fn ($w) => $w->where("title->$locale", 'like', $like)->orWhere("excerpt->$locale", 'like', $like)->orWhere("body->$locale", 'like', $like))->latest('published_at')->take(12)->get();
-            $results['pages'] = Page::visibleIn()->where("title->$locale", 'like', $like)->take(8)->get();
-            if (module_enabled('music_archive')) {
-                $results['artists'] = Artist::where('name', 'like', $like)->take(8)->get();
-                $results['tracks'] = Track::with('artist')->where('title', 'like', $like)->take(12)->get();
-            }
-        }
+        $res = $search->search($q, 12, true);
 
-        return view('site.search', compact('q', 'results'));
+        return view('site.search', ['q' => $q, 'res' => $res, 'popular' => $q === '' ? $search->popular(8) : []]);
+    }
+
+    /** 2.9.0: instant results for the search window in the header (JSON). */
+    public function instant(Request $request, SiteSearch $search): JsonResponse
+    {
+        $q = (string) $request->query('q', '');
+        $res = trim($q) === '' ? ['q' => '', 'groups' => [], 'total' => 0, 'similar' => false, 'popular' => $search->popular()] : $search->search($q, 5);
+        $res['all'] = $res['q'] !== '' ? lroute('search').'?q='.rawurlencode($res['q']) : null;
+
+        return response()->json($res)->header('Cache-Control', 'private, max-age=30');
     }
 }

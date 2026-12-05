@@ -329,6 +329,99 @@ document.addEventListener('click', (e) => {
 document.addEventListener('DOMContentLoaded', homepageInit);
 document.addEventListener('livewire:navigated', homepageInit);
 
+/* ---------- 2.9.0: instant site search (header magnifier, Ctrl+K or /) ---------- */
+const fold = (s) => String(s || '').replace(/[đĐ]/g, 'd').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const CYR = { 'љ': 'lj', 'њ': 'nj', 'џ': 'dž', 'а': 'a', 'б': 'b', 'в': 'v', 'г': 'g', 'д': 'd', 'ђ': 'đ', 'е': 'e', 'ж': 'ž', 'з': 'z', 'и': 'i', 'ј': 'j', 'к': 'k', 'л': 'l', 'м': 'm', 'н': 'n', 'о': 'o', 'п': 'p', 'р': 'r', 'с': 's', 'т': 't', 'ћ': 'ć', 'у': 'u', 'ф': 'f', 'х': 'h', 'ц': 'c', 'ч': 'č', 'ш': 'š' };
+const latin = (s) => String(s || '').replace(/[Ѐ-ӿ]/g, (c) => { const l = CYR[c.toLowerCase()]; return l === undefined ? c : (c === c.toLowerCase() ? l : l.charAt(0).toUpperCase() + l.slice(1)); });
+Alpine.data('siteSearch', (conf) => ({
+    cfg: conf, open: false, q: '', results: null, loading: false, active: -1, recent: [], popular: [], popularLoaded: false, ctrl: null, cache: {},
+    init() { try { this.recent = JSON.parse(localStorage.getItem('exyu_recent_search') || '[]'); } catch (e) { this.recent = []; } },
+    get flat() { return this.results ? this.results.groups.flatMap((g) => g.items) : []; },
+    show() {
+        this.open = true;
+        document.documentElement.classList.add('search-open');
+        this.$nextTick(() => { this.$refs.input.focus(); this.$refs.input.select(); });
+        if (!this.popularLoaded) this.loadPopular();
+    },
+    close() { this.open = false; document.documentElement.classList.remove('search-open'); },
+    hotkey(e) {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); this.open ? this.close() : this.show(); return; }
+        if (e.key === '/' && !this.open && !e.target.closest('input, textarea, select, [contenteditable="true"]')) { e.preventDefault(); this.show(); }
+    },
+    async get(q) {
+        const k = fold(q.trim());
+        if (this.cache[k]) return this.cache[k];
+        this.ctrl?.abort();
+        this.ctrl = new AbortController();
+        try {
+            const r = await fetch(`${this.cfg.url}?q=${encodeURIComponent(q.trim())}`, { headers: { Accept: 'application/json' }, signal: this.ctrl.signal });
+            if (!r.ok) return null;
+            const d = await r.json();
+            let i = 0;
+            (d.groups || []).forEach((g) => g.items.forEach((it) => { it._i = i++; }));
+            this.cache[k] = d;
+            return d;
+        } catch (e) { return null; }
+    },
+    async loadPopular() { this.popularLoaded = true; const d = await this.get(''); if (d) this.popular = d.popular || []; },
+    async fetchResults() {
+        const typed = this.q.trim();
+        if (typed.length < 2) { this.results = null; this.active = -1; this.loading = false; return; }
+        this.loading = true;
+        const d = await this.get(latin(typed));
+        if (typed !== this.q.trim()) return; // the visitor kept typing – a newer request is on its way
+        this.loading = false;
+        if (!d) return;
+        this.results = d;
+        this.active = d.total ? 0 : -1;
+    },
+    move(step) {
+        const n = this.flat.length;
+        if (!n) return;
+        this.active = (this.active + step + n) % n;
+        this.$nextTick(() => document.getElementById('sr-' + this.active)?.scrollIntoView({ block: 'nearest' }));
+    },
+    submit() {
+        const it = this.flat[this.active];
+        if (it) this.go(it);
+        else if (this.q.trim().length >= 2) this.go({ url: `${this.cfg.page}?q=${encodeURIComponent(latin(this.q.trim()))}` });
+    },
+    remember() {
+        const q = this.q.trim();
+        if (q.length < 2) return;
+        this.recent = [q, ...this.recent.filter((r) => fold(r) !== fold(q))].slice(0, 6);
+        localStorage.setItem('exyu_recent_search', JSON.stringify(this.recent));
+        track('search', { search_term: q });
+    },
+    clearRecent() { this.recent = []; localStorage.removeItem('exyu_recent_search'); },
+    go(it) {
+        this.remember();
+        this.close();
+        if (it.panel && window.exyuOpenPanel) { window.exyuOpenPanel(it.panel, it.url); return; }
+        if (window.Livewire?.navigate) window.Livewire.navigate(it.url); else window.location.href = it.url;
+    },
+    icon(t) { return { section: '→', artist: '★', track: '♪', album: '◉', article: '✎', festival: '♫', event: '⌛', quiz: '?', fact: '!', page: '▤' }[t] || '•'; },
+    kind(t) { return (cfg.searchKinds || {})[t] || ''; },
+    /* Highlights the typed words in a result (without diacritics, like the search itself). */
+    mark(text) {
+        const src = String(text || '');
+        const f = fold(src);
+        const words = fold(latin(this.q)).replace(/dj/g, 'd').split(/\s+/).filter((w) => w.length > 0);
+        const on = new Array(src.length).fill(false);
+        if (f.length === src.length) {
+            words.forEach((w) => { let i = f.indexOf(w); while (i !== -1) { for (let k = i; k < i + w.length; k++) on[k] = true; i = f.indexOf(w, i + w.length); } });
+        }
+        let out = '', open = false;
+        for (let i = 0; i < src.length; i++) {
+            if (on[i] && !open) { out += '<mark>'; open = true; }
+            if (!on[i] && open) { out += '</mark>'; open = false; }
+            out += esc(src[i]);
+        }
+        return out + (open ? '</mark>' : '');
+    },
+}));
+
 Livewire.start();
 
 /*
@@ -371,6 +464,7 @@ Livewire.start();
             if (e.target.closest('a[href]')) close(); // a normal link inside the panel → go there
         }
     });
+    window.exyuOpenPanel = (url, href) => open(url, href);
     document.addEventListener('livewire:navigating', close);
     document.addEventListener('close', (e) => { if (e.target?.id === 'exyu-panel' && last) last.focus?.(); }, true);
 })();

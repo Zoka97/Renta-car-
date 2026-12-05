@@ -19,6 +19,7 @@
         'cookieBanner' => (bool) setting('privacy.cookie_banner', true),
         'ga4' => setting('analytics.ga4_id') ?: null,
         'listenText' => __('Slušajte uživo'),
+        'searchKinds' => ['section' => __('Stranica'), 'artist' => __('Izvođač'), 'track' => __('Pesma'), 'album' => __('Album'), 'article' => __('Članak'), 'festival' => __('Festival'), 'event' => __('Događaj'), 'quiz' => __('Kviz'), 'fact' => __('Zanimljivost'), 'page' => __('Stranica')],
         'homeAnimations' => (bool) setting('home.animations', true),
         'requestTexts' => ['approved' => __('Vaša želja je odobrena:'), 'rejected' => __('Vaša želja nažalost nije odobrena:'), 'live' => __('Vaša želja ide sada!')],
     ];
@@ -171,6 +172,7 @@
             @if (module_enabled('live_feed'))<button type="button" class="qb-msg" @click="go('greeting', @js(lroute('messages')))">✉ {{ __('Pozdrav') }}</button>@endif
         </div>
     @endif
+    @include('partials.search-overlay')
     @include('partials.cookie-consent')
     @if (setting('legal.reports', true))@include('partials.report-dialog')@endif
     @livewireScriptConfig
