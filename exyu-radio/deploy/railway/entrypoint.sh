@@ -17,6 +17,15 @@ if ! mountpoint -q "$DATA" 2>/dev/null; then
 fi
 
 mkdir -p "$DATA"
+# Volumen je pun (ENOSPC) => HTTP 500. Obriši sve što se samo ponovo generiše (keš, kompajlirani prikazi, stari logovi)
+# i ispiši zauzeće, da se vidi šta troši prostor.
+if [ -d "$DATA/storage" ]; then
+  rm -rf "$DATA/storage/framework/cache/data" "$DATA/storage/framework/views" 2>/dev/null || true
+  find "$DATA/storage/logs" -type f -name '*.log' -mtime +3 -delete 2>/dev/null || true
+  find "$DATA/storage/framework/sessions" -type f -mtime +2 -delete 2>/dev/null || true
+fi
+echo "› Volumen /data: $(df -h "$DATA" | awk 'NR==2{print $3" od "$2" ("$5")"}')"
+du -sh "$DATA"/* "$DATA"/storage/* "$DATA"/storage/app/* 2>/dev/null | sort -rh | head -12 | sed 's/^/› du: /'
 [ -d "$DATA/storage" ] || cp -a /opt/exyu-storage.dist "$DATA/storage"
 mkdir -p "$DATA/storage/app/public" "$DATA/storage/app/private" "$DATA/storage/framework/cache/data" \
          "$DATA/storage/framework/sessions" "$DATA/storage/framework/views" "$DATA/storage/logs" \
