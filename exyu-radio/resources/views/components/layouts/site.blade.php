@@ -18,6 +18,7 @@
         'pwa' => module_enabled('pwa'),
         'cookieBanner' => (bool) setting('privacy.cookie_banner', true),
         'ga4' => setting('analytics.ga4_id') ?: null,
+        'listenText' => __('Slušajte uživo'),
         'homeAnimations' => (bool) setting('home.animations', true),
         'requestTexts' => ['approved' => __('Vaša želja je odobrena:'), 'rejected' => __('Vaša želja nažalost nije odobrena:'), 'live' => __('Vaša želja ide sada!')],
     ];

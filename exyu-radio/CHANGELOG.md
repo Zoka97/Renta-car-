@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.8.2 – Dugme „Podeli“ je uvek vidljivo
+
+- Dugme za deljenje ispod „Slušaj uživo“ sada se vidi stalno. Dok pesma svira, piše **„Podeli pesmu“** i deli naziv pesme. Kada ništa ne svira, piše **„Podeli radio“** i deli link radija.
+- **„Sviđa mi se“** se i dalje prikazuje samo dok pesma svira, jer je to glas za Top listu baš za tu pesmu.
+
 ## 2.8.1 – Početna na tabletu izgleda kao na računaru
 
 - Od 768 px naviše (tablet, telefon u „prikazu za računar“ i manji ekrani računara) početna ima isti raspored kao na računaru:

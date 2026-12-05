@@ -59,6 +59,7 @@ class HomeLayout28Test extends TestCase
         $this->assertStringContainsString('data-home-section="community"', $html);
         $this->assertStringContainsString('data-request-more', $html);
         $this->assertStringContainsString('data-song-share', $html);
+        $this->assertStringContainsString('Podeli radio', $html); // 2.8.2: visible even when nothing is playing
         $this->assertStringContainsString('name="csrf-token"', $html);
         $this->assertStringContainsString('og:image:width', $html);
         $this->assertStringContainsString('ListenAction', $html);
