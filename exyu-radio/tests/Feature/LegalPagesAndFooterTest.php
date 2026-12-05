@@ -186,14 +186,14 @@ class LegalPagesAndFooterTest extends TestCase
         $this->assertStringNotContainsString('Kontakt podaci uskoro', $html);
         $this->assertLessThan(strpos($html, 'data-site-footer'), strpos($html, 'data-footer-newsletter'), 'The band is above the footer.');
         $this->get('/sr/politika-privatnosti')->assertSee('data-footer-newsletter', false);
-        // 2.7.10: title on the left, email, then spam check and button on the right; consent under everything.
+        // 2.7.11: title on the left, email, then the button and under it the spam check on the right; consent under everything.
         $band = substr($html, strpos($html, 'data-footer-newsletter'));
         $title = strpos($band, 'nl-band-title');
         $email = strpos($band, 'nl-band-email');
         $captcha = strpos($band, 'data-captcha-inline');
         $button = strpos($band, 'Prijavi se');
         $consent = strpos($band, 'wire:model="accept"');
-        $this->assertTrue($title < $email && $email < $captcha && $captcha < $button && $button < $consent);
+        $this->assertTrue($title < $email && $email < $button && $button < $captcha && $captcha < $consent);
 
         app(Settings::class)->set('footer.newsletter', false, 'legal');
         $this->get('/sr')->assertDontSee('data-footer-newsletter', false);
