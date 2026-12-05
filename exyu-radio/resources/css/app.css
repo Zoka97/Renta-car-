@@ -264,6 +264,7 @@
 
 /* 2.7.10: newsletter band – title left, form in the middle, spam check + button on the right. */
 .nl-wide .nl-side [data-captcha-inline] { justify-content: space-between; }
+.nl-wide .nl-side [data-captcha-inline] .form-input { padding-top: .75rem; padding-bottom: .75rem; width: 6rem !important; }
 .nl-sent { border: 1px solid rgba(255,255,255,.12); border-radius: .75rem; padding: 1rem 1.25rem; color: var(--color-cream, #f3ead8); background: rgba(0,0,0,.25); }
 
 .footer-signature { display: inline-flex; align-items: center; justify-content: center; gap: .55rem; color: var(--color-silver, #c9c4ba); font-size: .8rem; }
