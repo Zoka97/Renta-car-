@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.7.11 – Niža newsletter traka i kraći footer
+
+- **Newsletter:** dugme „Prijavi se“ je desno, naspram naslova „Budite u toku“, a zaštita od spama je ispod njega. Traka je niža (manji razmaci i naslov).
+- **Footer na računaru je kraći:** gore su u jednom redu logo sa opisom, Radio, Informacije (dve kolone) i Kontakt. Ispod je jedna tanka traka: levo dugme „Radio“ (i društvene mreže), desno „Instaliraj aplikaciju“ sa dugmićima za Android i iPhone. Na tabletu je logo pored opisa, a na telefonu je raspored kao do sada.
+
 ## 2.7.10 – Lepša newsletter traka, kraći footer, dugmad za Android i iPhone
 
 - **Newsletter traka:** naslov „Budite u toku“ je levo, polje za email u sredini, a **provera za spam i dugme „Prijavi se“ desno**, jedno ispod drugog. Saglasnost i link „Politika privatnosti“ su ispod svega, odvojeni tankom linijom. Posle prijave poruka o potvrdi stoji na mestu forme. Na telefonu je sve jedno ispod drugog.
