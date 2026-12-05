@@ -155,6 +155,7 @@ return [
             'tabs' => [['admin.moderation.index', 'Poruke slušalaca', 'messages.moderate', ['type' => 'messages']], ['admin.contact.index', 'Kontakt poruke', 'contact.view']]],
         ['label' => 'Red za moderaciju', 'route' => 'admin.moderation.queue', 'perm' => ['messages.moderate', 'requests.moderate'], 'icon' => $i['shield-check'],
             'tabs' => [['admin.moderation.queue', 'Na čekanju', ['messages.moderate', 'requests.moderate']], ['admin.moderation.log', 'Evidencija moderacije', ['messages.moderate', 'requests.moderate']]]],
+        ['label' => 'Prijave sadržaja', 'route' => 'admin.reports.index', 'perm' => ['messages.moderate', 'comments.moderate'], 'icon' => $i['shield-check']],
         ['label' => 'Zajednica', 'route' => 'admin.community', 'perm' => ['community.manage', 'comments.moderate'], 'module' => 'community', 'icon' => $i['users'], 'badge' => 'comments',
             'tabs' => [
                 ['admin.community', 'Pregled', ['community.manage', 'comments.moderate']],

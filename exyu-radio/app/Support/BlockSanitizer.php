@@ -34,6 +34,7 @@ class BlockSanitizer
                     'embed' => ['url' => \App\Services\Embed::toEmbedUrl($str('url')) ? $str('url') : '', 'title' => $str('title', 200)],
                     'articles' => ['title' => $str('title', 200), 'count' => $int('count', 1, 24, 3), 'category_id' => (int) ($d['category_id'] ?? 0) ?: null],
                     'chart' => ['count' => $int('count', 3, 50, 10)],
+                    'legal_document' => ['document' => array_key_exists($d['document'] ?? '', \App\Services\Legal\LegalPages::DOCS) ? $d['document'] : 'privacy'],
                     'ad' => ['placement' => preg_replace('/[^a-z0-9_-]/', '', $str('placement', 40)) ?: 'article'],
                     'html' => $allowHtml ? ['html' => mb_substr((string) ($d['html'] ?? ''), 0, 100000)]
                         : (collect($old[$loc] ?? [])->where('type', 'html')->firstWhere('id', $b['id'] ?? '')['data'] ?? null),

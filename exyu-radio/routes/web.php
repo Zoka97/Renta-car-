@@ -37,6 +37,8 @@ Route::get('/newsletter/confirm/{token}', [Site\NewsletterController::class, 'co
 // 2.7.6: listener sign-in with Google (one redirect address for all languages – entered in Google Cloud Console)
 Route::get('/auth/google', [Site\GoogleAuthController::class, 'redirect'])->name('google.redirect')->middleware('throttle:20,1');
 Route::get('/auth/google/callback', [Site\GoogleAuthController::class, 'callback'])->name('google.callback')->middleware('throttle:20,1');
+// 2.7.7: „Prijavi sadržaj“ (EU Digital Services Act notice & action)
+Route::post('/report', [Site\ReportController::class, 'store'])->name('report.store')->middleware('throttle:10,1');
 Route::get('/newsletter/unsubscribe/{token}', [Site\NewsletterController::class, 'unsubscribe'])->name('newsletter.unsubscribe');
 
 /*

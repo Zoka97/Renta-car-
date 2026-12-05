@@ -74,7 +74,7 @@ class GoogleAuthController extends Controller
             }
             $listener = Listener::create(['name' => $g['name'] ?: __('Slušalac'), 'email' => $g['email'], 'password' => Str::random(48),
                 'locale' => in_array($g['locale'], locales(), true) ? $g['locale'] : $locale]);
-            $listener->forceFill(['google_id' => $g['sub'], 'has_password' => false, 'email_verified_at' => now()])->save();
+            $listener->forceFill(['google_id' => $g['sub'], 'has_password' => false, 'email_verified_at' => now(), 'terms_accepted_at' => now()])->save();
             $created = true;
         }
         if ($listener->is_banned) {

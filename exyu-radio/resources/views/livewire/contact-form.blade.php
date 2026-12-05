@@ -27,7 +27,7 @@
             <x-captcha :question="$captchaQuestion" />
             <label class="flex items-start gap-3 text-xs text-muted">
                 <input type="checkbox" wire:model="accept" class="mt-0.5 h-4 w-4 accent-[var(--c-accent)]">
-                <span>{{ __('Saglasan/na sam sa obradom podataka radi odgovora na poruku.') }}</span>
+                <span>{{ __('Saglasan/na sam sa obradom podataka radi odgovora na poruku.') }} <x-consent-links /></span>
             </label>
             @error('accept')<p class="form-error -mt-2">{{ __('Potrebna je saglasnost.') }}</p>@enderror
             <div><button type="submit" class="btn btn-accent" wire:loading.attr="disabled">{{ __('Pošalji') }}</button></div>

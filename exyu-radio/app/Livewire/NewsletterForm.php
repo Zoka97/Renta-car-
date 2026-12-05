@@ -18,6 +18,11 @@ class NewsletterForm extends Component
 
     public bool $accept = false;
 
+    /** 2.7.7: the form can appear twice on a page (home section + footer) – unique element ids, compact footer layout. */
+    public string $uid = 'nl';
+
+    public bool $compact = false;
+
     protected function formKey(): string
     {
         return 'newsletter';

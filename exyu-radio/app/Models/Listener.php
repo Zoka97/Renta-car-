@@ -19,7 +19,7 @@ class Listener extends Authenticatable implements MustVerifyEmail
 
     protected $hidden = ['password', 'remember_token', 'google_id'];
 
-    protected $casts = ['email_verified_at' => 'datetime', 'last_login_at' => 'datetime', 'password' => 'hashed', 'is_public' => 'boolean', 'is_banned' => 'boolean', 'has_password' => 'boolean'];
+    protected $casts = ['email_verified_at' => 'datetime', 'last_login_at' => 'datetime', 'password' => 'hashed', 'is_public' => 'boolean', 'is_banned' => 'boolean', 'has_password' => 'boolean', 'terms_accepted_at' => 'datetime'];
 
     protected $attributes = ['has_password' => true];
 

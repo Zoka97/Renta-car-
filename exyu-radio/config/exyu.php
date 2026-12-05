@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'version' => '2.7.6',
+    'version' => '2.7.7',
 
     // Docker/Railway: code comes from the image (Git), so the web updater is disabled – updates are new deployments.
     'managed_deploy' => (bool) env('EXYU_MANAGED_DEPLOY', false),
@@ -103,6 +103,7 @@ return [
         'chart' => 'Top lista',
         'ad' => 'Reklamna pozicija',
         'contact_form' => 'Kontakt forma',
+        'legal_document' => 'Pravni dokument (automatski tekst prema pravnim podacima)',
         'html' => 'Prilagođeni HTML (samo administratori)',
     ],
 

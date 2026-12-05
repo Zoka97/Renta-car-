@@ -25,6 +25,7 @@ class NotificationCenter
     public const EVENTS = [
         'request_new' => ['label' => 'Nova muzička želja', 'perm' => 'requests.moderate', 'priority' => 'normal', 'channels' => ['database', 'mail']],
         'message_new' => ['label' => 'Nova poruka slušaoca', 'perm' => 'messages.moderate', 'priority' => 'normal', 'channels' => ['database', 'mail']],
+        'content_report' => ['label' => 'Prijava sadržaja od slušaoca (komentar, poruka, želja)', 'perm' => 'messages.moderate', 'priority' => 'high', 'channels' => ['database', 'mail']],
         'comment_new' => ['label' => 'Novi komentar slušaoca (čeka odobrenje)', 'perm' => 'comments.moderate', 'priority' => 'normal', 'channels' => ['database']],
         'newsletter_done' => ['label' => 'Newsletter kampanja poslata ili prekinuta', 'perm' => 'newsletter.send', 'priority' => 'normal', 'channels' => ['database']],
         'contact_new' => ['label' => 'Nova kontakt poruka', 'perm' => 'contact.view', 'priority' => 'normal', 'channels' => ['database', 'mail']],

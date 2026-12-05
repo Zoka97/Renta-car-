@@ -78,6 +78,11 @@
                                 @if ($blockTypes->has('html'))<label class="a-label">{{ __('HTML kod (prikazuje se bez filtriranja – koristite pažljivo)') }}</label><textarea class="a-input font-mono text-xs" rows="8" x-model="b.data.html"></textarea>
                                 @else<p class="text-sm text-muted">{{ __('HTML blok može menjati samo administrator. Blok će ostati nepromenjen.') }}</p>@endif
                             </div></template>
+                            <template x-if="b.type === 'legal_document'"><div class="sm:col-span-2">
+                                <label class="a-label">{{ __('Dokument') }}</label>
+                                <select class="a-input" x-model="b.data.document">@foreach (\App\Services\Legal\LegalPages::DOCS as $k => $d)<option value="{{ $k }}">{{ __((string) $d['title']['sr']) }}</option>@endforeach</select>
+                                <p class="a-help">{{ __('Tekst se pravi automatski iz Podešavanja → Pravni podaci i footer (ko vodi sajt, kontakt) i iz uključenih modula. Iznad i ispod možete dodati sopstvene blokove.') }} <a class="text-accent" href="{{ route('admin.settings.edit', 'legal') }}">{{ __('Pravni podaci') }} →</a></p>
+                            </div></template>
                             <template x-if="['divider', 'player', 'request_form', 'message_form', 'contact_form'].includes(b.type)"><p class="sm:col-span-2 text-xs text-muted">{{ __('Ovaj blok nema podešavanja – prikazuje se automatski (tekstovi forme dolaze iz prevoda interfejsa).') }}</p></template>
                         </div>
                     </div>
