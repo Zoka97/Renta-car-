@@ -153,6 +153,7 @@
     </dialog>
 
     @include('partials.cookie-consent')
+    @if (setting('legal.reports', true))@include('partials.report-dialog')@endif
     @livewireScriptConfig
 </body>
 </html>

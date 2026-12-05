@@ -160,6 +160,11 @@ Route::prefix('admin')->name('admin.')->middleware('admin.locale')->group(functi
             Route::delete('contact/{message}', [Admin\ContactMessageController::class, 'destroy'])->name('contact.destroy');
         });
         // Listener Community (phase 4)
+        // 2.7.7: content reports (messages and requests exist without the community module)
+        Route::middleware('perm:messages.moderate|comments.moderate')->group(function () {
+            Route::get('reports', [Admin\ContentReportController::class, 'index'])->name('reports.index');
+            Route::post('reports/{report}', [Admin\ContentReportController::class, 'resolve'])->name('reports.resolve');
+        });
         Route::middleware('module:community')->group(function () {
             Route::get('community', [Admin\CommunityController::class, 'index'])->name('community')->middleware('perm:community.manage|comments.moderate');
             Route::middleware('can:community.manage')->group(function () {

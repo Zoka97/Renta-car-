@@ -19,6 +19,7 @@
                             </p>
                             @if ($item['song'])<p class="mt-2 text-sm text-cream">♪ {{ $item['song'] }} @if(!empty($item['fulfilled']))<span class="chip ml-1 !py-0 text-[10px] text-teal">{{ __('emitovano') }}</span>@endif</p>@endif
                             @if ($item['text'])<p class="mt-2 text-sm leading-6 break-words text-silver">{{ $item['text'] }}</p>@endif
+                            <div class="mt-1 flex"><x-report-button :type="str_starts_with($item['id'], 'r') ? 'request' : 'message'" :id="(int) substr($item['id'], 1)" class="ml-auto" /></div>
                         </div>
                     </div>
                 </li>

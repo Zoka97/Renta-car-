@@ -38,6 +38,7 @@ class SettingController extends Controller
             'select' => ['nullable', 'in:'.implode(',', array_keys($f['options'] ?? []))],
             'translatable', 'translatable_textarea' => ['nullable', 'array'],
             'textarea' => ['nullable', 'string', 'max:50000'],
+            'date' => ['nullable', 'date_format:Y-m-d'],
             default => ['nullable', 'string', 'max:2000'],
         };
     }
@@ -61,6 +62,9 @@ class SettingController extends Controller
 
         $values = [];
         foreach ($schema['fields'] as $key => $f) {
+            if (! empty($f['owner_only']) && ! auth()->user()->isSuperAdmin()) {
+                continue; // 2.7.7: e.g. the footer signature – only a Super Admin may change it
+            }
             $in = $names[$key];
             $v = $request->input($in);
             switch ($f['type']) {

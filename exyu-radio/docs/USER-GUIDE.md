@@ -100,6 +100,18 @@ Modul **Listener Community** (Moduli) dodaje naloge slušalaca na sajtu: registr
 - Podešavanja › **Zajednica**: otvorena registracija, komentari, pre-moderacija, prag za pouzdane slušaoce, najveća dužina i broj komentara po satu.
 - **Prijava i registracija preko Google naloga (2.7.6)**: u Google Cloud Console (APIs & Services → Credentials) napravite *OAuth client ID* tipa **Web application**; u „Authorized redirect URIs“ upišite adresu sajta + `/auth/google/callback` (npr. `https://vas-sajt.rs/auth/google/callback`). Client ID i Client secret upišite u Podešavanja › **Zajednica** i uključite „Prijava i registracija preko Google naloga“. Na stranicama prijave i registracije pojavljuje se dugme „Nastavi sa Google nalogom“. Prihvataju se samo Google nalozi sa potvrđenom email adresom; ako nalog sa tom adresom već postoji, Google se povezuje sa njim (profil se ne menja). Novi nalog dobija već potvrđen email i nema lozinku – slušalac je može postaviti kasnije u „Lozinka i podaci“, gde može i da poveže ili odvoji Google nalog. Zatvorena registracija i blokirani nalozi važe i za Google prijavu. Client secret se čuva šifrovan i nikada ne ide u pregledač.
 
+### Pravne stranice i footer (2.7.7)
+
+Podešavanja › **Pravni podaci i footer**:
+- **Ko vodi sajt**: fizičko lice, preduzetnik ili firma. Prema ovom izboru automatski se menjaju Politika privatnosti, Uslovi korišćenja, Pravila korišćenja, Obrada podataka, Kolačići i Impresum.
+- **Podaci**: upišite ime ili poslovno ime, adresu, PIB i MB (za preduzetnika i firmu), email za privatnost, odgovornog urednika i hosting. Dok nešto nedostaje, kontrolna tabla prikazuje upozorenje, a na sajtu se taj red ne prikazuje.
+
+Pravne stranice su obične stranice sa blokom **„Pravni dokument“**. Iznad i ispod tog bloka možete dodati sopstveni tekst. Stranice su samo u footeru (meni „Footer – pravne informacije“).
+
+Dodaci u footeru se uključuju i isključuju pojedinačno: oznaka „Uživo“, newsletter, „Instaliraj aplikaciju“, „Podešavanja kolačića“, „Na vrh“, animacije i linkovi za saglasnost. Potpis menja samo Super Admin.
+
+Dugme „Prijavi sadržaj“ se nalazi kod komentara i poruka. Prijave stižu u Zajednica slušalaca › **Prijave sadržaja**, gde birate „Ukloni sadržaj“ ili „Odbaci prijavu“. Tekstovi su šabloni usklađeni sa propisima; preporuka je da ih pre punog pokretanja pregleda pravnik.
+
 ### Newsletter kampanje
 
 Listener Management › Newsletter › **Kampanje**: naslov, preheader, sadržaj, jezik publike (svi ili samo sr/en). Pre slanja pošaljite **test email** sebi. Slanje odmah ili zakazano; šalje se samo potvrđenim pretplatnicima, u serijama (Podešavanja › Zajednica › veličina serije) iz cron-a, sa linkom za odjavu u svakom emailu. Slanje se može zaustaviti i nastaviti; posle 5 grešaka zaredom kampanja se prekida sa opisom greške. Ako mail nije podešen (mailer „log“), slanje je onemogućeno.

@@ -204,6 +204,12 @@ class Dashboard
                 $a[] = ['level' => 'high', 'text' => __('Na disku je ostalo manje od 500 MB.'), 'url' => null];
             }
         }
+        if ($u->hasPermission('settings.manage') && ($missing = app(\App\Services\Legal\LegalProfile::class)->missing())) {
+            $a[] = ['level' => 'normal', 'text' => __('Pravni tekstovi (politika privatnosti, impresum) nemaju sve podatke: :fields.', ['fields' => implode(', ', array_map(fn ($l) => __($l), $missing))]), 'url' => route('admin.settings.edit', 'legal')];
+        }
+        if ($u->hasPermission('messages.moderate') && ($open = \App\Models\ContentReport::where('status', 'open')->count())) {
+            $a[] = ['level' => 'high', 'text' => __('Prijave sadržaja na čekanju: :n.', ['n' => $open]), 'url' => route('admin.reports.index')];
+        }
         if ($u->hasPermission('ai.manage') && module_enabled('ai')) {
             $budget = (float) setting('ai.monthly_budget_usd', 0);
             if ($budget > 0 && app(AgentRunner::class)->monthSpend() >= $budget * .9) {

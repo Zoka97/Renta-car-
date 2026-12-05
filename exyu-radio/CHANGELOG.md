@@ -1,5 +1,36 @@
 # Changelog
 
+## 2.7.7 – Novi footer i pravne stranice (Srbija i EU)
+
+- **Šest pravnih stranica**, na srpskom i engleskom: Politika privatnosti, Uslovi korišćenja, Pravila korišćenja, Obrada podataka, Kolačići i Impresum. Usklađene su sa Zakonom o zaštiti podataka o ličnosti RS i GDPR-om, uz pozivanje na Akt o digitalnim uslugama EU (DSA), Akt o veštačkoj inteligenciji EU, Zakon o elektronskoj trgovini i Zakon o autorskom i srodnim pravima. Nalaze se samo u footeru, nikada u glavnom meniju.
+- Tekst se pravi **automatski**, iz novog bloka „Pravni dokument“:
+  - prema izboru **Ko vodi sajt** (fizičko lice, preduzetnik ili firma);
+  - prema upisanim podacima (ime, poslovno ime, adresa, PIB, MB, odgovorni urednik, hosting);
+  - prema stvarno uključenim funkcijama (nalozi, Google prijava, komentari, newsletter, Google Analytics, AdSense, AI moderacija, CAPTCHA) i rokovima čuvanja iz podešavanja.
+  
+  Podaci koji nisu upisani se ne izmišljaju, a administrator dobija upozorenje. Na svakoj stranici su datum „Važi od“, sadržaj sa linkovima na odeljke i dugme za štampu.
+- Postojeći početni tekstovi iz instalacije zamenjuju se punim dokumentima, a stari tekst ostaje u istoriji izmena. Stranice koje je vlasnik već menjao ostaju netaknute.
+- **Novi footer**: četiri kolone (O radiju, Radio, Informacije, Kontakt) koje se na telefonu otvaraju klikom. Novo:
+  - animirani equalizer na vrhu footera;
+  - kolone se postepeno pojavljuju pri skrolovanju;
+  - linkovi sa podvlačenjem koje klizi;
+  - logo svetli dok radio emituje.
+- **Potpis** „Napravljeno sa ❤ i nostalgijom · Zoran K.“ sa srcem koje kuca i kasetom čiji se kolutovi vrte. Menja ga samo Super Admin.
+- Dodaci u footeru, **svaki se posebno uključuje i isključuje** (Podešavanja → Pravni podaci i footer):
+  - oznaka **„Uživo“** sa trenutnom pesmom (klik pušta ili zaustavlja radio);
+  - prijava na **newsletter**;
+  - dugme **„Instaliraj aplikaciju“** (PWA), sa uputstvom za iPhone;
+  - **„Podešavanja kolačića“**: promena ili povlačenje pristanka; posle povlačenja brišu se analitički kolačići;
+  - **„Na vrh“**;
+  - animacije.
+  
+  Animacije se automatski isključuju kada je u sistemu uključeno smanjenje pokreta.
+- **Saglasnost sa linkovima** ka pravilima na registraciji, porukama, željama, kontaktu, newsletteru i komentarima. Datum prihvatanja pravila beleži se uz nalog i ulazi u izvoz „Moji podaci“.
+- **„Prijavi sadržaj“** (DSA) kod komentara i objavljenih poruka i želja, bez naloga, sa razlogom, opisom i opcionim emailom.
+  - Moderator dobija obaveštenje i odlučuje u Admin → Zajednica slušalaca → **Prijave sadržaja**: „Ukloni sadržaj“ ili „Odbaci prijavu“, uz obrazloženje.
+  - Prijavilac koji je ostavio email dobija odluku emailom.
+- Bezbedna migracija dodaje samo nove kolone i tabelu: `pages.system_key`, `listeners.terms_accepted_at` i `content_reports`.
+
 ## 2.7.6 – Prijava i registracija preko Google naloga
 
 - Dugme **„Nastavi sa Google nalogom“** na stranicama prijave i registracije slušalaca (prikazuje se samo kada je Google prijava uključena i podešena).

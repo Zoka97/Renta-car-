@@ -16,7 +16,7 @@ class Page extends Model
 {
     use Auditable, HasRevisions, HasSeo, HasTranslations, Publishable, SoftDeletes;
 
-    protected $fillable = ['parent_id', 'title', 'slug', 'blocks', 'template', 'status', 'published_at', 'show_in_sitemap', 'is_system', 'custom_fields', 'translation_status', 'author_id', 'version'];
+    protected $fillable = ['parent_id', 'title', 'slug', 'blocks', 'template', 'status', 'published_at', 'show_in_sitemap', 'is_system', 'system_key', 'custom_fields', 'translation_status', 'author_id', 'version'];
 
     protected array $translatable = ['title', 'slug', 'blocks'];
 

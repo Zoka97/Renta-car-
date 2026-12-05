@@ -66,15 +66,85 @@ Alpine.data('vuMeter', () => ({
 /* Cookie consent (loads GA4 / AdSense only after consent). */
 Alpine.data('consent', () => ({
     open: false,
+    current: null,
     init() {
         const v = localStorage.getItem('exyu_consent');
         if (!v && cfg.cookieBanner) this.open = true;
         if (v === 'all') window.exyuLoadTracking && window.exyuLoadTracking();
     },
+    /* 2.7.7: „Podešavanja kolačića“ in the footer – change or withdraw consent at any time (GDPR art. 7(3)). */
+    reopen() { this.current = localStorage.getItem('exyu_consent'); this.open = true; },
     accept(all) {
+        const before = localStorage.getItem('exyu_consent');
         localStorage.setItem('exyu_consent', all ? 'all' : 'essential');
         this.open = false;
         if (all) window.exyuLoadTracking && window.exyuLoadTracking();
+        else if (before === 'all') {
+            // Withdrawn: delete analytics/ad cookies and reload so the tracking scripts are gone.
+            const host = location.hostname.split('.');
+            const domains = ['', ...host.map((_, i) => '.' + host.slice(i).join('.')).filter((d) => d.split('.').length > 2)];
+            document.cookie.split(';').map((c) => c.split('=')[0].trim()).filter((n) => /^(_ga|_gid|_gat|__gads|__gpi|__eoi|_gcl)/.test(n)).forEach((n) => {
+                domains.forEach((d) => { document.cookie = `${n}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/${d ? '; domain=' + d : ''}`; });
+            });
+            location.reload();
+        }
+    },
+}));
+
+/* 2.7.7: footer – reveal on scroll, back to top, PWA install button. */
+let deferredInstall = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstall = e;
+    window.dispatchEvent(new CustomEvent('exyu-installable'));
+});
+Alpine.data('siteFooter', () => ({
+    canInstall: !!deferredInstall,
+    iosHint: false,
+    init() {
+        const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+        this.iosHint = !standalone && /iphone|ipad|ipod/i.test(navigator.userAgent) && !this.canInstall;
+        window.addEventListener('exyu-installable', () => { this.canInstall = true; this.iosHint = false; });
+        window.addEventListener('appinstalled', () => { this.canInstall = false; deferredInstall = null; });
+        if (!('IntersectionObserver' in window)) { this.$el.classList.add('is-in'); return; }
+        const io = new IntersectionObserver((entries) => {
+            if (entries.some((e) => e.isIntersecting)) { this.$el.classList.add('is-in'); io.disconnect(); }
+        }, { threshold: 0.08 });
+        io.observe(this.$el);
+    },
+    async install() {
+        if (!deferredInstall) return;
+        deferredInstall.prompt();
+        await deferredInstall.userChoice.catch(() => null);
+        deferredInstall = null;
+        this.canInstall = false;
+    },
+    top() {
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+    },
+}));
+
+/* 2.7.7: „Prijavi sadržaj“ dialog (EU Digital Services Act notice & action). */
+Alpine.data('reportDialog', () => ({
+    open: false, type: null, id: null, reason: '', details: '', email: '', website: '', busy: false, done: '', error: '',
+    show(d) { Object.assign(this, { type: d.type, id: d.id, reason: '', details: '', email: '', done: '', error: '', open: true }); },
+    async send() {
+        this.busy = true; this.error = '';
+        try {
+            const f = this.$refs.form;
+            const r = await fetch(f.action, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': f._token.value },
+                body: JSON.stringify({ type: this.type, id: this.id, reason: this.reason, details: this.details, email: this.email || null, website: this.website }),
+            });
+            const data = await r.json().catch(() => ({}));
+            if (r.ok) this.done = data.message;
+            else this.error = data.message || (document.documentElement.lang.startsWith('en') ? 'Sending failed. Please try again.' : 'Slanje nije uspelo. Pokušajte ponovo.');
+        } catch (e) {
+            this.error = document.documentElement.lang.startsWith('en') ? 'No connection. Please try again.' : 'Nema veze. Pokušajte ponovo.';
+        }
+        this.busy = false;
     },
 }));
 

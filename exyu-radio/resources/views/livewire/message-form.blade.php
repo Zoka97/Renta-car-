@@ -45,7 +45,7 @@
             <x-captcha :question="$captchaQuestion" />
             <label class="flex items-start gap-3 text-xs text-muted">
                 <input type="checkbox" wire:model="accept" class="mt-0.5 h-4 w-4 accent-[var(--c-accent)]">
-                <span>{{ __('Saglasan/na sam da se poruka sa imenom i gradom javno objavi nakon odobrenja.') }}</span>
+                <span>{{ __('Saglasan/na sam da se poruka sa imenom i gradom javno objavi nakon odobrenja.') }} <x-consent-links :docs="['privacy', 'rules']" /></span>
             </label>
             @error('accept')<p class="form-error -mt-2">{{ __('Potrebna je saglasnost.') }}</p>@enderror
             <div><button type="submit" class="btn btn-accent" wire:loading.attr="disabled"><span wire:loading.remove wire:target="submit">{{ __('Pošalji poruku') }}</span><span wire:loading wire:target="submit">{{ __('Slanje…') }}</span></button></div>

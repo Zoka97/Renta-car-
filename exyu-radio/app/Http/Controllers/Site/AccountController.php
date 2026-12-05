@@ -110,6 +110,7 @@ class AccountController extends Controller
         RateLimiter::hit($key, 3600);
 
         $l = Listener::create(['name' => strip_tags($data['name']), 'email' => Str::lower($data['email']), 'password' => $data['password'], 'locale' => app()->getLocale()]);
+        $l->forceFill(['terms_accepted_at' => now()])->save(); // 2.7.7: when the rules and privacy policy were accepted
         try {
             $l->sendEmailVerificationNotification();
         } catch (\Throwable $e) {
@@ -257,7 +258,7 @@ class AccountController extends Controller
         $l = $this->guard()->user();
         $data = [
             'exported_at' => now()->toIso8601String(),
-            'account' => $l->only(['name', 'email', 'city', 'bio', 'locale', 'is_public', 'created_at', 'email_verified_at']),
+            'account' => $l->only(['name', 'email', 'city', 'bio', 'locale', 'is_public', 'created_at', 'email_verified_at', 'terms_accepted_at']),
             'favorites' => $l->favorites()->with('artist')->get()->map(fn (Track $t) => ['artist' => $t->artist?->name, 'title' => $t->title, 'added_at' => $t->pivot->created_at])->all(),
             'comments' => $l->comments()->get()->map(fn (Comment $c) => ['body' => $c->body, 'status' => $c->status, 'created_at' => $c->created_at])->all(),
             'messages' => $l->messages()->get(['type', 'name', 'dedicated_to', 'message', 'status', 'created_at'])->all(),

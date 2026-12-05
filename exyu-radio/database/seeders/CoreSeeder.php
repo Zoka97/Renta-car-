@@ -92,15 +92,6 @@ class CoreSeeder extends Seeder
             'about' => [['sr' => 'O nama', 'en' => 'About us'], ['sr' => 'o-nama', 'en' => 'about-us'],
                 ['sr' => [$this->block('heading', ['text' => 'ExYu Radio', 'level' => 'h2']), $this->block('text', ['html' => '<p>ExYu Radio je internet radio stanica posvećena pop, rock, zabavnoj i evergreen muzici sa prostora bivše Jugoslavije – hitovima osamdesetih, devedesetih, dvehiljaditih i svih generacija.</p><p>Ovaj tekst možete izmeniti u administraciji: <em>Sadržaj → Stranice → O nama</em>.</p>'])],
                     'en' => [$this->block('heading', ['text' => 'ExYu Radio', 'level' => 'h2']), $this->block('text', ['html' => '<p>ExYu Radio is an internet radio station dedicated to pop, rock and evergreen music from the former Yugoslavia – the hits of the eighties, nineties, two-thousands and every generation.</p><p>Edit this text in the admin panel: <em>Content → Pages → About us</em>.</p>'])]]],
-            'privacy' => [['sr' => 'Politika privatnosti', 'en' => 'Privacy policy'], ['sr' => 'politika-privatnosti', 'en' => 'privacy-policy'],
-                ['sr' => [$this->block('text', ['html' => '<p><strong>Napomena:</strong> ovo je polazni tekst koji pre objavljivanja treba da pregleda i prilagodi vlasnik sajta.</p><h3>Koje podatke prikupljamo</h3><p>Kada pošaljete poruku, pozdrav ili muzičku želju čuvamo ime (ili nadimak), opcioni grad/državu i tekst poruke. IP adrese ne čuvamo u izvornom obliku već isključivo kao jednosmerni heš radi zaštite od zloupotrebe. Kontakt formular čuva ime, email i poruku.</p><h3>Analitika</h3><p>Interna statistika poseta ne koristi kolačiće. Google Analytics se učitava tek nakon vašeg pristanka.</p><h3>Brisanje podataka</h3><p>Zahtev za brisanje podataka pošaljite putem kontakt stranice.</p>'])],
-                    'en' => [$this->block('text', ['html' => '<p><strong>Note:</strong> this is a starter text that the site owner must review and adapt before publishing.</p><h3>What we collect</h3><p>When you send a message, greeting or song request we store your name (or nickname), optional city/country and the message. IP addresses are never stored in plain form, only as a one-way hash for abuse protection. The contact form stores name, email and message.</p><h3>Analytics</h3><p>Internal visit statistics use no cookies. Google Analytics is only loaded after your consent.</p><h3>Data deletion</h3><p>Send a deletion request through the contact page.</p>'])]]],
-            'cookies' => [['sr' => 'Kolačići', 'en' => 'Cookies'], ['sr' => 'kolacici', 'en' => 'cookies'],
-                ['sr' => [$this->block('text', ['html' => '<p>Sajt koristi neophodne kolačiće (sesija, CSRF zaštita, izbor jezika, pristanak). Analitički i reklamni kolačići (Google Analytics, AdSense) koriste se samo uz vaš pristanak.</p>'])],
-                    'en' => [$this->block('text', ['html' => '<p>This site uses essential cookies (session, CSRF protection, language, consent). Analytics and advertising cookies (Google Analytics, AdSense) are only used with your consent.</p>'])]]],
-            'terms' => [['sr' => 'Uslovi korišćenja', 'en' => 'Terms of use'], ['sr' => 'uslovi-koriscenja', 'en' => 'terms-of-use'],
-                ['sr' => [$this->block('text', ['html' => '<p><strong>Napomena:</strong> polazni tekst – prilagodite ga pre objavljivanja.</p><p>Slanjem poruke potvrđujete da je sadržaj vaš i da ne vređa druge. Redakcija zadržava pravo da ne objavi ili ukloni bilo koju poruku.</p>'])],
-                    'en' => [$this->block('text', ['html' => '<p><strong>Note:</strong> starter text – adapt it before publishing.</p><p>By sending a message you confirm the content is yours and does not offend others. The editors may decline or remove any message.</p>'])]]],
             'advertising' => [['sr' => 'Oglašavanje', 'en' => 'Advertising'], ['sr' => 'oglasavanje', 'en' => 'advertising'],
                 ['sr' => [$this->block('text', ['html' => '<p>Želite da se vaš brend čuje među ljubiteljima ExYu muzike? Dostupne su banner pozicije na sajtu (hero, sidebar, članci, footer, mobilni). Kontaktirajte nas za ponudu.</p>']), $this->block('contact_form', [])],
                     'en' => [$this->block('text', ['html' => '<p>Want your brand to be heard by ExYu music lovers? Banner positions are available on the site (hero, sidebar, articles, footer, mobile). Contact us for an offer.</p>']), $this->block('contact_form', [])]]],
@@ -146,16 +137,12 @@ class CoreSeeder extends Seeder
                 $this->item($footer, ['sr' => 'O nama', 'en' => 'About us'], 'page', (string) $about->id, 4);
             }
         }
+        // 2.7.7: legal pages (privacy, terms, rules, data processing, cookies, imprint) – footer only, never the main menu.
+        app(\App\Services\Legal\LegalPages::class)->install();
         $legal = Menu::firstOrCreate(['location' => 'footer_legal'], ['name' => 'Footer – pravne informacije']);
-        if ($legal->items()->doesntExist()) {
-            $i = 0;
-            foreach (['politika-privatnosti', 'kolacici', 'uslovi-koriscenja', 'oglasavanje'] as $slug) {
-                $p = Page::where('slug->sr', $slug)->first();
-                if ($p) {
-                    $this->item($legal, $p->title, 'page', (string) $p->id, $i++);
-                }
-            }
-            $this->item($legal, ['sr' => 'Kontakt', 'en' => 'Contact'], 'route', 'contact', $i);
+        $ads = Page::where('slug->sr', 'oglasavanje')->first();
+        if ($ads && ! $legal->items()->where('type', 'page')->where('target', (string) $ads->id)->exists()) {
+            $this->item($legal, $ads->title, 'page', (string) $ads->id, (int) $legal->items()->max('sort_order') + 1);
         }
     }
 

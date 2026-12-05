@@ -106,7 +106,7 @@ Alpine.data('pageBuilder', (initial = {}, locales = ['sr']) => ({
     defaults(type) {
         return { heading: { text: '', level: 'h2' }, text: { html: '' }, columns: { left: '', right: '' }, image: { media_id: null, caption: '', alt: '', link: '' }, quote: { text: '', author: '' },
             button: { label: '', url: '', style: 'accent', align: 'left' }, embed: { url: '', title: '' }, gallery: { gallery_id: '' }, articles: { title: '', count: 3, category_id: '' },
-            chart: { count: 10 }, ad: { placement: 'article' }, html: { html: '' } }[type] || {};
+            chart: { count: 10 }, ad: { placement: 'article' }, legal_document: { document: 'privacy' }, html: { html: '' } }[type] || {};
     },
     add(type) { this.blocks[this.locale].push({ id: uid(), type, data: this.defaults(type) }); this.adding = false; this.$dispatch('content-changed'); },
     remove(i) { if (confirm('Ukloniti blok?')) { this.blocks[this.locale].splice(i, 1); this.$dispatch('content-changed'); } },
