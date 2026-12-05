@@ -165,7 +165,8 @@ class CoreSeeder extends Seeder
             ['ad', null, null, ['placement' => 'footer']],
         ];
         foreach ($sections as $i => [$type, $title, $subtitle, $settings]) {
-            HomeSection::create(['type' => $type, 'title' => $title, 'subtitle' => $subtitle, 'settings' => $settings, 'is_active' => true, 'sort_order' => $i]);
+            // 2.7.8: newsletter is a band above the footer and contact details are in the footer – both sections start switched off.
+            HomeSection::create(['type' => $type, 'title' => $title, 'subtitle' => $subtitle, 'settings' => $settings, 'is_active' => ! in_array($type, ['newsletter', 'contact'], true), 'sort_order' => $i]);
         }
     }
 

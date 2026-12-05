@@ -10,6 +10,7 @@
 @endphp
 <x-ad-slot placement="footer" class="container-x mb-10" />
 <x-ad-slot placement="mobile" class="container-x mb-6 sm:hidden" device="mobile" />
+@if ($showNewsletter)@include('partials.newsletter-band')@endif
 <footer class="site-footer relative z-10 border-t border-line bg-(--c-footer) {{ $anim ? 'footer-anim' : 'footer-static' }}" x-data="siteFooter" data-site-footer>
     <div class="footer-eq" aria-hidden="true">@for ($i = 0; $i < 48; $i++)<span style="--i: {{ $i }}"></span>@endfor</div>
     <div class="h-[2px] bg-teal"></div>
@@ -76,12 +77,6 @@
                 @if (setting('contact.ads_email'))<li>{{ __('Oglašavanje') }}: <a href="mailto:{{ setting('contact.ads_email') }}" class="footer-link">{{ setting('contact.ads_email') }}</a></li>@endif
                 <li><a href="{{ lroute('contact') }}" wire:navigate class="text-accent hover:underline">{{ __('Pišite nam') }} →</a></li>
             </ul>
-            @if ($showNewsletter)
-                <div class="mt-7" data-footer-newsletter>
-                    <h2 class="panel-label mb-3">{{ __('Newsletter') }}</h2>
-                    <livewire:newsletter-form uid="nl-footer" :compact="true" />
-                </div>
-            @endif
         </div>
     </div>
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.7.8 – Newsletter iznad footera, sređena početna strana
+
+- Newsletter je izbačen iz footera i stoji kao **traka celom širinom iznad footera**, na svim stranicama. Na računaru su naslov levo, a email, provera za spam i dugme „Prijavi se“ u **jednom redu** desno; na telefonu su jedno ispod drugog. Naslov i podnaslov se uzimaju iz sekcije „Newsletter“ (Admin → Početna strana). Prekidač: Podešavanja → Pravni podaci i footer → „Newsletter traka iznad footera“.
+- Sa početne strane su sklonjene sekcije **Newsletter** i **Kontakt i mreže** (kontakt je već u footeru). Sekcije su samo isključene, ne obrisane – mogu se ponovo uključiti u Admin → Početna strana.
+
 ## 2.7.7 – Novi footer i pravne stranice (Srbija i EU)
 
 - **Šest pravnih stranica**, na srpskom i engleskom: Politika privatnosti, Uslovi korišćenja, Pravila korišćenja, Obrada podataka, Kolačići i Impresum. Usklađene su sa Zakonom o zaštiti podataka o ličnosti RS i GDPR-om, uz pozivanje na Akt o digitalnim uslugama EU (DSA), Akt o veštačkoj inteligenciji EU, Zakon o elektronskoj trgovini i Zakon o autorskom i srodnim pravima. Nalaze se samo u footeru, nikada u glavnom meniju.
