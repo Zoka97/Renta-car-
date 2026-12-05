@@ -19,8 +19,13 @@ fi
 mkdir -p "$DATA"
 # Volumen je pun (ENOSPC) => HTTP 500. Obriši sve što se samo ponovo generiše (keš, kompajlirani prikazi, stari logovi)
 # i ispiši zauzeće, da se vidi šta troši prostor.
+# Keš i kompajlirani prikazi se brišu samo kada je volumen skoro pun (>= 85 %); inače ostaju, pa prvi zahtev posle restarta nije spor.
 if [ -d "$DATA/storage" ]; then
-  rm -rf "$DATA/storage/framework/cache/data" "$DATA/storage/framework/views" 2>/dev/null || true
+  USED=$(df "$DATA" | awk 'NR==2{gsub("%","",$5); print $5}')
+  if [ "${USED:-0}" -ge 85 ]; then
+    echo "› Volumen je ${USED}% pun – brišem keš i prikaze"
+    rm -rf "$DATA/storage/framework/cache/data" "$DATA/storage/framework/views" 2>/dev/null || true
+  fi
   find "$DATA/storage/logs" -type f -name '*.log' -mtime +3 -delete 2>/dev/null || true
   find "$DATA/storage/framework/sessions" -type f -mtime +2 -delete 2>/dev/null || true
 fi
@@ -74,5 +79,19 @@ rm -f /etc/apache2/mods-enabled/mpm_event.* /etc/apache2/mods-enabled/mpm_worker
 [ -e /etc/apache2/mods-enabled/mpm_prefork.load ] || a2enmod -q mpm_prefork >/dev/null 2>&1 || true
 echo "› Apache MPM moduli: $(ls /etc/apache2/mods-enabled | grep -i mpm | tr '\n' ' ')"
 apache2ctl configtest 2>&1 | sed 's/^/› apache: /' >&2 || true
+
+# Zagrevanje: posle starta Apache-a pozovi glavne stranice, da prvi posetilac ne čeka hladan keš.
+(
+  if [ -f "$DATA/storage/app/installed.json" ]; then
+    for i in 1 2 3 4 5 6 7 8 9 10; do
+      curl -fsS -o /dev/null "http://127.0.0.1:${PORT}/up" 2>/dev/null && break
+      sleep 2
+    done
+    for path in /sr /en /sitemap.xml /manifest.webmanifest; do
+      curl -fsS -o /dev/null -m 60 "http://127.0.0.1:${PORT}${path}" 2>/dev/null || true
+    done
+    echo "› Zagrevanje završeno"
+  fi
+) &
 
 exec docker-php-entrypoint "$@"
